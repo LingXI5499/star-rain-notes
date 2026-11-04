@@ -976,6 +976,23 @@
   gap: var(--space-4);
 }
 
+/* 状态与置顶徽标并排，保持右对齐不换行 */
+.content-card__badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.content-card__pinned {
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--bg-surface);
+  background: var(--primary);
+  font-size: 11px;
+  font-weight: 700;
+}
+
 /**
  * 样式范围：.content-card__slug。
  * 颜色、字号或间距复用主题变量，变量取值由当前外壳与明暗主题决定。

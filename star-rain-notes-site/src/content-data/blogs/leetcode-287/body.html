@@ -1,0 +1,231 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 寻找重复数（Find the Duplicate Number）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/find-the-duplicate-number/description/">LeetCode 287. 寻找重复数</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 数组 / 二分查找 / 快慢指针</p>
+<p>给定一个包含 <code>n + 1</code> 个整数的数组 <code>nums</code>，其数字都在 <code>1</code> 到 <code>n</code> 之间（包括 <code>1</code> 和 <code>n</code>），可知<strong>只有一个</strong>重复的数字，但这个重复数可能重复多次。返回这个重复数。要求不修改数组、常数额外空间。</p>
+<p><strong>输入：</strong> 数组 <code>nums</code>。<code>1 &lt;= n &lt;= 10^5</code>，<code>nums.length == n+1</code>。</p>
+<p><strong>输出：</strong> 重复的那个数。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：nums = [1,3,4,2,2]
+输出：2
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>只有一个数重复，但可能重复多次。</li><li>不能修改数组、不能用额外空间。</li><li>二分法：统计小于等于 mid 的数的个数，若 &gt; mid，重复数在 <code>[1, mid]</code>；否则在 <code>[mid+1, n]</code>。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[1,3,4,2,2]</code></td>
+<td><code>2</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[3,1,3,4,2]</code></td>
+<td><code>3</code></td>
+<td>官方示例二</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[1,1]</code></td>
+<td><code>1</code></td>
+<td>两元素</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>统计 &lt;= mid</td>
+<td>每次二分</td>
+<td>计数比较</td>
+</tr>
+<tr>
+<td>缩值域</td>
+<td>根据计数</td>
+<td>移动 left/right</td>
+</tr>
+<tr>
+<td>快慢指针</td>
+<td>判圈</td>
+<td>入环点即重复数</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：值域二分</h2>
+<h3>3.1 核心思想</h3>
+<p>按值域 <code>[1, n]</code> 二分：统计数组中「小于等于 mid」的元素个数 <code>count</code>。若 <code>count &gt; mid</code>，说明 <code>[1, mid]</code> 中有重复数（因为最多只有 mid 个不同的值）；否则重复数在 <code>[mid+1, n]</code>。不断缩小直到定位重复数。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li><code>left = 1</code>、<code>right = n</code>（值域）。</li><li>当 <code>left &lt; right</code>：<code>mid = (left + right) / 2</code>；统计 <code>count = 数组中 &lt;= mid 的个数</code>。</li><li>若 <code>count &gt; mid</code>，<code>right = mid</code>；否则 <code>left = mid + 1</code>。</li><li>返回 <code>left</code>。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">int findDuplicate(int* nums, int numsSize) {
+    int left = 1, right = numsSize - 1;
+    while (left &lt; right) {
+        int mid = left + (right - left) / 2;
+        int count = 0;
+        for (int i = 0; i &lt; numsSize; i++) if (nums[i] &lt;= mid) count++;   // 统计 &lt;= mid
+        if (count &gt; mid) right = mid;   // 重复数在 [1, mid]
+        else left = mid + 1;            // 重复数在 [mid+1, n]
+    }
+    return left;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+
+class Solution {
+public:
+    int findDuplicate(std::vector&lt;int&gt;&amp; nums) {
+        int left = 1, right = nums.size() - 1;
+        while (left &lt; right) {
+            int mid = left + (right - left) / 2;
+            int count = 0;
+            for (int v : nums) if (v &lt;= mid) count++;   // 统计 &lt;= mid
+            if (count &gt; mid) right = mid;   // 重复数在 [1, mid]
+            else left = mid + 1;            // 重复数在 [mid+1, n]
+        }
+        return left;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public int findDuplicate(int[] nums) {
+        int left = 1, right = nums.length - 1;
+        while (left &lt; right) {
+            int mid = left + (right - left) / 2;
+            int count = 0;
+            for (int v : nums) if (v &lt;= mid) count++;   // 统计 &lt;= mid
+            if (count &gt; mid) right = mid;   // 重复数在 [1, mid]
+            else left = mid + 1;            // 重复数在 [mid+1, n]
+        }
+        return left;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def findDuplicate(self, nums):
+        left, right = 1, len(nums) - 1
+        while left &lt; right:
+            mid = (left + right) // 2
+            count = sum(1 for v in nums if v &lt;= mid)   # 统计 &lt;= mid
+            if count &gt; mid:
+                right = mid          # 重复数在 [1, mid]
+            else:
+                left = mid + 1       # 重复数在 [mid+1, n]
+        return left
+</code></pre>
+<pre><code class="language-javascript">var findDuplicate = function(nums) {
+    let left = 1, right = nums.length - 1;
+    while (left &lt; right) {
+        const mid = (left + right) &gt;&gt; 1;
+        let count = 0;
+        for (const v of nums) if (v &lt;= mid) count++;   // 统计 &lt;= mid
+        if (count &gt; mid) right = mid;   // 重复数在 [1, mid]
+        else left = mid + 1;            // 重复数在 [mid+1, n]
+    }
+    return left;
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n log n)</code>。二分 + 每次统计。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。</li></ul>
+<h2>四、解法二：快慢指针（判圈）</h2>
+<h3>4.1 核心思想</h3>
+<p>把数组视为一个链表：下标 <code>i</code> 指向 <code>nums[i]</code>。因为存在一个重复数，会形成环。用快慢指针判圈，再用「环形链表 II」的两阶段方法找到入环点，入环点就是重复数。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>快慢指针：<code>slow = nums[slow]</code>、<code>fast = nums[nums[fast]]</code>，相遇后进入第二阶段。</li><li>把 <code>slow</code> 归 0，两者各走一步直到相遇，相遇值即重复数。</li></ol>
+<h3>4.3 代码实现</h3>
+<pre><code class="language-c">int findDuplicate(int* nums, int numsSize) {
+    int slow = 0, fast = 0;
+    do { slow = nums[slow]; fast = nums[nums[fast]]; } while (slow != fast);   // 相遇
+    slow = 0;
+    while (slow != fast) { slow = nums[slow]; fast = nums[fast]; }   // 入环点即重复数
+    return slow;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+
+class Solution {
+public:
+    int findDuplicate(std::vector&lt;int&gt;&amp; nums) {
+        int slow = 0, fast = 0;
+        do { slow = nums[slow]; fast = nums[nums[fast]]; } while (slow != fast);
+        slow = 0;
+        while (slow != fast) { slow = nums[slow]; fast = nums[fast]; }
+        return slow;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public int findDuplicate(int[] nums) {
+        int slow = 0, fast = 0;
+        do { slow = nums[slow]; fast = nums[nums[fast]]; } while (slow != fast);
+        slow = 0;
+        while (slow != fast) { slow = nums[slow]; fast = nums[fast]; }
+        return slow;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def findDuplicate(self, nums):
+        slow = fast = 0
+        while True:
+            slow = nums[slow]
+            fast = nums[nums[fast]]
+            if slow == fast:
+                break
+        slow = 0
+        while slow != fast:
+            slow = nums[slow]
+            fast = nums[fast]
+        return slow
+</code></pre>
+<pre><code class="language-javascript">var findDuplicate = function(nums) {
+    let slow = 0, fast = 0;
+    do { slow = nums[slow]; fast = nums[nums[fast]]; } while (slow !== fast);
+    slow = 0;
+    while (slow !== fast) { slow = nums[slow]; fast = nums[fast]; }
+    return slow;
+};
+</code></pre>
+<h3>4.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>值域二分</td>
+<td>统计 &lt;= mid 数量</td>
+<td><code>O(n log n)</code></td>
+<td><code>O(1)</code></td>
+<td>直观</td>
+<td>较慢</td>
+</tr>
+<tr>
+<td>快慢指针</td>
+<td>数组当链表判圈</td>
+<td><code>O(n)</code></td>
+<td><code>O(1)</code></td>
+<td>更快</td>
+<td>较巧妙</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 快慢指针（判圈）最优；值域二分更直观。</p>
+<p><strong>题型识别信号：</strong> 「n+1 个数在 [1,n]、只一个重复、不修改数组」→ 值域二分或快慢指针（判圈）。</p>

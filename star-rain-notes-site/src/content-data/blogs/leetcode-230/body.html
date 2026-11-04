@@ -1,0 +1,340 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 二叉搜索树中第 K 小的元素（Kth Smallest Element in a BST）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/kth-smallest-element-in-a-bst/description/">LeetCode 230. 二叉搜索树中第 K 小的元素</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 二叉树 / 二叉搜索树 / 中序遍历</p>
+<p>给定一个二叉搜索树的根节点 <code>root</code> 和一个整数 <code>k</code>，返回树中第 <code>k</code> 小的元素（按中序顺序第 <code>k</code> 个节点的值）。</p>
+<p><strong>输入：</strong> 根节点 <code>root</code> 与整数 <code>k</code>。节点数 <code>1 &lt;= n &lt;= 10^4</code>，<code>1 &lt;= k &lt;= n</code>。</p>
+<p><strong>输出：</strong> 第 <code>k</code> 小的元素值。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：root = [3,1,4,null,2], k = 1
+输出：1
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>BST 的中序遍历是升序序列，第 <code>k</code> 小就是中序序列的第 <code>k</code> 个元素（从 1 开始计数）。</li><li>只需返回一个值，不必展开整棵树的序列。</li><li>可以提前终止遍历，不必访问所有节点。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入树</th>
+<th>k</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[3,1,4,null,2]</code></td>
+<td>1</td>
+<td><code>1</code></td>
+<td>官方示例（最小）</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[3,1,4,null,2]</code></td>
+<td>3</td>
+<td><code>3</code></td>
+<td>中间元素</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[3,1,4,null,2]</code></td>
+<td>4</td>
+<td><code>4</code></td>
+<td>最大元素</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[1]</code></td>
+<td>1</td>
+<td><code>1</code></td>
+<td>单节点</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>中序计数</td>
+<td>任意</td>
+<td>每访问一个节点计数 +1</td>
+</tr>
+<tr>
+<td>命中第 k 个</td>
+<td>计数 == k</td>
+<td>记录结果并提前终止</td>
+</tr>
+<tr>
+<td>左子树递归</td>
+<td>有左子</td>
+<td>先访问左子树</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：中序遍历收集序列</h2>
+<h3>3.1 核心思想</h3>
+<p>利用「BST 中序遍历为升序」的性质，把中序遍历结果收集到一个数组，返回第 <code>k - 1</code> 个元素即可。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>中序遍历整棵树，把节点值依次追加到列表 <code>vals</code>。</li><li>返回 <code>vals[k - 1]</code>。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdlib.h&gt;
+
+struct TreeNode {
+    int val;
+    struct TreeNode* left;
+    struct TreeNode* right;
+};
+
+static void inorder(struct TreeNode* node, int* vals, int* idx) {
+    if (node == NULL) return;
+    inorder(node-&gt;left, vals, idx);
+    vals[(*idx)++] = node-&gt;val;
+    inorder(node-&gt;right, vals, idx);
+}
+
+int kthSmallest(struct TreeNode* root, int k) {
+    int* vals = (int*)malloc(10000 * sizeof(int));
+    int idx = 0;
+    inorder(root, vals, &amp;idx);
+    int ans = vals[k - 1];
+    free(vals);
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+
+class Solution {
+public:
+    int kthSmallest(TreeNode* root, int k) {
+        std::vector&lt;int&gt; vals;
+        inorder(root, vals);
+        return vals[k - 1];
+    }
+
+private:
+    void inorder(TreeNode* node, std::vector&lt;int&gt;&amp; vals) {
+        if (node == nullptr) return;
+        inorder(node-&gt;left, vals);
+        vals.push_back(node-&gt;val);
+        inorder(node-&gt;right, vals);
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode(int x) { val = x; }
+}
+
+class Solution {
+    public int kthSmallest(TreeNode root, int k) {
+        List&lt;Integer&gt; vals = new ArrayList&lt;&gt;();
+        inorder(root, vals);
+        return vals.get(k - 1);
+    }
+
+    private void inorder(TreeNode node, List&lt;Integer&gt; vals) {
+        if (node == null) return;
+        inorder(node.left, vals);
+        vals.add(node.val);
+        inorder(node.right, vals);
+    }
+}
+</code></pre>
+<pre><code class="language-python">class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def kthSmallest(self, root, k):
+        vals = []
+
+        def inorder(node):
+            if node is None:
+                return
+            inorder(node.left)
+            vals.append(node.val)
+            inorder(node.right)
+
+        inorder(root)
+        return vals[k - 1]
+</code></pre>
+<pre><code class="language-javascript">var kthSmallest = function(root, k) {
+    const vals = [];
+    const inorder = (node) =&gt; {
+        if (node === null) return;
+        inorder(node.left);
+        vals.push(node.val);
+        inorder(node.right);
+    };
+    inorder(root);
+    return vals[k - 1];
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。遍历整棵树。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。序列数组存全部节点值。</li></ul>
+<h2>四、解法二：中序计数提前终止</h2>
+<h3>4.1 核心思想</h3>
+<p>不必收集全部节点：中序遍历时用计数器记录已访问的节点数，一旦访问到第 <code>k</code> 个节点就记录结果并停止后续遍历，省去不必要的访问和存储。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>维护计数 <code>cnt = 0</code> 和答案 <code>ans</code>。</li><li>中序遍历：先左子树；访问当前节点时 <code>cnt++</code>，若 <code>cnt == k</code>，记录 <code>ans = node.val</code> 并提前返回；再右子树。</li><li>返回 <code>ans</code>。</li></ol>
+<h3>4.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+
+struct TreeNode {
+    int val;
+    struct TreeNode* left;
+    struct TreeNode* right;
+};
+
+static int cnt, ans;
+
+static void inorder(struct TreeNode* node, int k) {
+    if (node == NULL || cnt &gt;= k) return;
+    inorder(node-&gt;left, k);
+    cnt++;
+    if (cnt == k) { ans = node-&gt;val; return; }   // 命中第 k 个即停
+    inorder(node-&gt;right, k);
+}
+
+int kthSmallest(struct TreeNode* root, int k) {
+    cnt = 0;
+    ans = 0;
+    inorder(root, k);
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+
+class Solution {
+    int cnt = 0, ans = 0;
+
+public:
+    int kthSmallest(TreeNode* root, int k) {
+        inorder(root, k);
+        return ans;
+    }
+
+private:
+    void inorder(TreeNode* node, int k) {
+        if (node == nullptr || cnt &gt;= k) return;
+        inorder(node-&gt;left, k);
+        if (++cnt == k) { ans = node-&gt;val; return; }   // 命中第 k 个即停
+        inorder(node-&gt;right, k);
+    }
+};
+</code></pre>
+<pre><code class="language-java">class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode(int x) { val = x; }
+}
+
+class Solution {
+    private int cnt = 0, ans = 0;
+
+    public int kthSmallest(TreeNode root, int k) {
+        inorder(root, k);
+        return ans;
+    }
+
+    private void inorder(TreeNode node, int k) {
+        if (node == null || cnt &gt;= k) return;
+        inorder(node.left, k);
+        if (++cnt == k) { ans = node.val; return; }   // 命中第 k 个即停
+        inorder(node.right, k);
+    }
+}
+</code></pre>
+<pre><code class="language-python">class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def kthSmallest(self, root, k):
+        self.cnt = 0
+        self.ans = 0
+
+        def inorder(node):
+            if node is None or self.cnt &gt;= k:
+                return
+            inorder(node.left)
+            self.cnt += 1
+            if self.cnt == k:         # 命中第 k 个即停
+                self.ans = node.val
+                return
+            inorder(node.right)
+
+        inorder(root)
+        return self.ans
+</code></pre>
+<pre><code class="language-javascript">var kthSmallest = function(root, k) {
+    let cnt = 0, ans = 0;
+    const inorder = (node) =&gt; {
+        if (node === null || cnt &gt;= k) return;
+        inorder(node.left);
+        cnt++;
+        if (cnt === k) { ans = node.val; return; }   // 命中第 k 个即停
+        inorder(node.right);
+    };
+    inorder(root);
+    return ans;
+};
+</code></pre>
+<h3>4.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(h + k)</code>。中序最多访问到第 <code>k</code> 个节点，提前终止。</li><li><strong>额外空间复杂度：</strong> <code>O(h)</code>。递归栈深度为树高。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>收集序列</td>
+<td>中序收集取第 k 个</td>
+<td><code>O(n)</code></td>
+<td><code>O(n)</code></td>
+<td>最简单</td>
+<td>需存全部节点</td>
+</tr>
+<tr>
+<td>计数提前终止</td>
+<td>中序计数到 k 即停</td>
+<td><code>O(h+k)</code></td>
+<td><code>O(h)</code></td>
+<td>更快、更省</td>
+<td>逻辑略多</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 优先计数提前终止，避免访问整棵树。</p>
+<p><strong>题型识别信号：</strong> BST 的「第 K 小/第 K 大」都源于「中序有序」，用中序遍历 + 计数，命中即停。</p>

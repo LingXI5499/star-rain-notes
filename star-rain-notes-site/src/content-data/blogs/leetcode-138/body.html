@@ -1,0 +1,505 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 随机链表的复制（Copy List with Random Pointer）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/copy-list-with-random-pointer/description/">LeetCode 138. 随机链表的复制</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 链表 / 哈希表 / 深拷贝</p>
+<p>给定一个链表，每个节点除 <code>next</code> 指针外，还有一个 <code>random</code> 指针，指向链表中任意节点或 <code>null</code>。请构造这个链表的<strong>深拷贝</strong>：新链表由全新的节点组成，<code>next</code> 与 <code>random</code> 的指向关系与原链表一致，但新链表不能与原链表共享任何节点。</p>
+<p><strong>输入：</strong> 原链表头节点 <code>head</code>。节点数 <code>0 &lt;= n &lt;= 1000</code>，<code>-10^4 &lt;= Node.val &lt;= 10^4</code>。</p>
+<p><strong>输出：</strong> 深拷贝后的新链表头节点。</p>
+<p><strong>官方示例一：</strong></p>
+<pre><code class="language-text">输入：head = [[7,null],[13,0],[11,4],[10,2],[1,0]]
+输出：[[7,null],[13,0],[11,4],[10,2],[1,0]]
+解释：每个节点的第二个值是 random 指针指向的节点下标。
+</code></pre>
+<p><strong>官方示例二：</strong></p>
+<pre><code class="language-text">输入：head = [[1,1],[2,1]]
+输出：[[1,1],[2,1]]
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>深拷贝必须创建全新的节点，不能直接复用原节点；<code>next</code> 与 <code>random</code> 都要指向新链表中的对应节点。</li><li><code>random</code> 可能指向 <code>null</code>，也可能指向链表中靠后（尚未创建）的节点，因此顺序复制时需要先记录原节点与新节点的映射。</li><li>节点值可以重复，映射必须用节点身份（引用），不能用值。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入（val, random 下标）</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[7,null],[13,0],[11,4],[10,2],[1,0]</code></td>
+<td>结构一致</td>
+<td>官方示例一</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[1,1],[2,1]</code></td>
+<td>结构一致</td>
+<td>官方示例二（random 指自身/前驱）</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>null</code></td>
+<td><code>null</code></td>
+<td>空链表</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[1,null]</code></td>
+<td><code>[1,null]</code></td>
+<td>单节点、random 为空</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>[1,0]</code></td>
+<td><code>[1,0]</code></td>
+<td>单节点自环 random</td>
+</tr>
+<tr>
+<td>B06</td>
+<td><code>[1,null],[2,null],[3,null]</code></td>
+<td><code>[1,null],[2,null],[3,null]</code></td>
+<td>全部 random 为空</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>空表直接返回</td>
+<td><code>null</code></td>
+<td>返回 <code>null</code></td>
+</tr>
+<tr>
+<td>哈希解法建映射</td>
+<td>任意输入</td>
+<td>先遍历建「原节点→新节点」映射</td>
+</tr>
+<tr>
+<td>哈希解法补 random</td>
+<td>任意输入</td>
+<td>再遍历按映射补 <code>random</code> 指向</td>
+</tr>
+<tr>
+<td>交错解法插入复制节点</td>
+<td>任意输入</td>
+<td>每个原节点后紧跟其复制节点</td>
+</tr>
+<tr>
+<td>交错解法补 random</td>
+<td>任意输入</td>
+<td>复制节点的 <code>random = 原节点.random.next</code></td>
+</tr>
+<tr>
+<td>交错解法拆链</td>
+<td>任意输入</td>
+<td>拆开两链并恢复原链 <code>next</code></td>
+</tr>
+</tbody></table>
+<h2>三、解法一：哈希表建立映射</h2>
+<h3>3.1 核心思想</h3>
+<p>深拷贝的难点在于 <code>random</code> 可能指向尚未创建的节点。用哈希表保存「原节点 → 新节点」的映射，分两遍处理：第一遍遍历原链表，为每个原节点创建新节点并记录映射；第二遍再遍历，借助映射把每个新节点的 <code>next</code> 和 <code>random</code> 指向正确的新节点。这样无论 <code>random</code> 指向哪里，都能通过映射找到对应的新节点。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>初始化空映射 <code>map</code>，保存原节点到新节点的对应关系。</li><li>第一遍遍历原链表，为每个原节点创建新节点（值相同），并写入映射。</li><li>第二遍遍历原链表，令新节点 <code>next</code> 指向 <code>map[原.next]</code>，<code>random</code> 指向 <code>map[原.random]</code>。</li><li>返回 <code>map[head]</code>，即新链表头。</li></ol>
+<h3>3.3 手工推演</h3>
+<p>输入：<code>7 → 13 → 11</code>，<code>random</code> 分别指向 <code>null</code>、<code>7</code>、<code>7</code>。</p>
+<table>
+<thead><tr>
+<th>阶段</th>
+<th>动作</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>第一遍</td>
+<td>创建 <code>7'</code>、<code>13'</code>、<code>11'</code>，映射 <code>{7:7', 13:13', 11:11'}</code></td>
+</tr>
+<tr>
+<td>第二遍</td>
+<td><code>7'.next=13'</code>、<code>7'.random=null</code>；<code>13'.next=11'</code>、<code>13'.random=7'</code>；<code>11'.random=7'</code></td>
+</tr>
+</tbody></table>
+<p>得到与原链表结构完全一致的新链表。</p>
+<h3>3.4 正确性依据</h3>
+<p>映射保证每个原节点恰好对应一个全新节点。第二遍遍历时，无论 <code>next</code> 还是 <code>random</code> 指向哪个原节点，都能通过映射得到唯一的新节点，因此新链表的结构与原链表一一对应，且不共享任何节点，满足深拷贝定义。</p>
+<h3>3.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+
+struct Node {
+    int val;
+    struct Node* next;
+    struct Node* random;
+};
+
+// 简单开放寻址哈希：键为原节点指针，值为新节点指针。
+static struct Node* find(struct Node** keys, struct Node** vals, int cap, struct Node* key) {
+    unsigned long h = (unsigned long)key * 2654435761UL;
+    int slot = (int)(h &amp; (unsigned long)(cap - 1));
+    while (keys[slot] != NULL) {
+        if (keys[slot] == key) return vals[slot];
+        slot = (slot + 1) &amp; (cap - 1);
+    }
+    return NULL;
+}
+
+static void put(struct Node** keys, struct Node** vals, int cap, struct Node* key, struct Node* val) {
+    unsigned long h = (unsigned long)key * 2654435761UL;
+    int slot = (int)(h &amp; (unsigned long)(cap - 1));
+    while (keys[slot] != NULL) slot = (slot + 1) &amp; (cap - 1);
+    keys[slot] = key;
+    vals[slot] = val;
+}
+
+struct Node* copyRandomList(struct Node* head) {
+    if (head == NULL) return NULL;
+
+    int cap = 1;
+    while (cap &lt; 2048) cap &lt;&lt;= 1;
+    struct Node** keys = (struct Node**)calloc(cap, sizeof(struct Node*));
+    struct Node** vals = (struct Node**)calloc(cap, sizeof(struct Node*));
+
+    // 第一遍：为每个原节点创建新节点并记录映射。
+    for (struct Node* p = head; p != NULL; p = p-&gt;next) {
+        struct Node* copy = (struct Node*)malloc(sizeof(struct Node));
+        copy-&gt;val = p-&gt;val;
+        copy-&gt;next = NULL;
+        copy-&gt;random = NULL;
+        put(keys, vals, cap, p, copy);
+    }
+
+    // 第二遍：补 next 与 random 指向。
+    for (struct Node* p = head; p != NULL; p = p-&gt;next) {
+        struct Node* c = find(keys, vals, cap, p);
+        c-&gt;next = (p-&gt;next != NULL) ? find(keys, vals, cap, p-&gt;next) : NULL;
+        c-&gt;random = (p-&gt;random != NULL) ? find(keys, vals, cap, p-&gt;random) : NULL;
+    }
+
+    struct Node* result = find(keys, vals, cap, head);
+    free(keys);
+    free(vals);
+    return result;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;unordered_map&gt;
+
+class Node {
+public:
+    int val;
+    Node* next;
+    Node* random;
+    Node(int _val) : val(_val), next(nullptr), random(nullptr) {}
+};
+
+class Solution {
+public:
+    Node* copyRandomList(Node* head) {
+        if (head == nullptr) return nullptr;
+        std::unordered_map&lt;Node*, Node*&gt; map;
+
+        // 第一遍：为每个原节点创建新节点并建立映射。
+        for (Node* p = head; p != nullptr; p = p-&gt;next) {
+            map[p] = new Node(p-&gt;val);
+        }
+        // 第二遍：补 next 与 random。
+        for (Node* p = head; p != nullptr; p = p-&gt;next) {
+            map[p]-&gt;next = map[p-&gt;next];
+            map[p]-&gt;random = map[p-&gt;random];
+        }
+        return map[head];
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.HashMap;
+import java.util.Map;
+
+class Node {
+    int val;
+    Node next;
+    Node random;
+    Node(int val) { this.val = val; }
+}
+
+class Solution {
+    public Node copyRandomList(Node head) {
+        if (head == null) return null;
+        Map&lt;Node, Node&gt; map = new HashMap&lt;&gt;();
+
+        // 第一遍：为每个原节点创建新节点并建立映射。
+        for (Node p = head; p != null; p = p.next) {
+            map.put(p, new Node(p.val));
+        }
+        // 第二遍：补 next 与 random。
+        for (Node p = head; p != null; p = p.next) {
+            map.get(p).next = map.get(p.next);
+            map.get(p).random = map.get(p.random);
+        }
+        return map.get(head);
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Node:
+    def __init__(self, x, next=None, random=None):
+        self.val = x
+        self.next = next
+        self.random = random
+
+class Solution:
+    def copyRandomList(self, head):
+        if head is None:
+            return None
+        mapping = {}
+
+        # 第一遍：为每个原节点创建新节点并建立映射。
+        p = head
+        while p is not None:
+            mapping[p] = Node(p.val)
+            p = p.next
+
+        # 第二遍：补 next 与 random。
+        p = head
+        while p is not None:
+            mapping[p].next = mapping.get(p.next)
+            mapping[p].random = mapping.get(p.random)
+            p = p.next
+
+        return mapping[head]
+</code></pre>
+<pre><code class="language-javascript">var copyRandomList = function(head) {
+    if (head === null) return null;
+    const map = new Map();
+
+    // 第一遍：为每个原节点创建新节点并建立映射。
+    for (let p = head; p !== null; p = p.next) {
+        map.set(p, { val: p.val, next: null, random: null });
+    }
+    // 第二遍：补 next 与 random。
+    for (let p = head; p !== null; p = p.next) {
+        map.get(p).next = map.get(p.next) ?? null;
+        map.get(p).random = map.get(p.random) ?? null;
+    }
+    return map.get(head);
+};
+</code></pre>
+<h3>3.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。两遍遍历，哈希操作平均 <code>O(1)</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。哈希表保存 <code>n</code> 个原节点到新节点的映射（新节点本身不计入额外空间，属于输出）。</li></ul>
+<h2>四、解法二：节点交错 + 拆分</h2>
+<h3>4.1 核心思想</h3>
+<p>不借助额外哈希表也能完成复制：把每个新节点直接插在原节点后面，形成「原节点 → 复制节点 → 原节点 → 复制节点……」的交错结构。此时原节点 <code>p</code> 的复制节点就是 <code>p.next</code>，而 <code>p.random</code> 的复制节点就是 <code>p.random.next</code>，可以直接定位。补完所有 <code>random</code> 后，再把交错链表拆成原链表和新链表两条。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>遍历原链表，在每个原节点后插入一个值相同的复制节点。</li><li>再遍历，令每个复制节点的 <code>random = 原节点.random.next</code>（若 <code>random</code> 非空）。</li><li>第三次遍历，把交错链表拆开，恢复原链表 <code>next</code>，并串起新链表。</li><li>返回新链表头。</li></ol>
+<h3>4.3 手工推演</h3>
+<p>输入：<code>7 → 13</code>，<code>random</code> 分别指向 <code>null</code>、<code>7</code>。</p>
+<table>
+<thead><tr>
+<th>阶段</th>
+<th>链表状态</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>插入后</td>
+<td><code>7 → 7' → 13 → 13'</code></td>
+</tr>
+<tr>
+<td>补 random</td>
+<td><code>7'.random=null</code>；<code>13'.random=7'</code></td>
+</tr>
+<tr>
+<td>拆分后</td>
+<td>原链 <code>7 → 13</code>；新链 <code>7' → 13'</code></td>
+</tr>
+</tbody></table>
+<h3>4.4 正确性依据</h3>
+<p>交错插入后，<code>p.next</code> 恒为 <code>p</code> 的复制节点，因此复制节点的 <code>random</code> 可唯一确定地通过 <code>p.random.next</code> 定位。拆分时成对处理原节点与复制节点，恢复原链并抽出新链，两链结构一一对应，实现 <code>O(1)</code> 额外空间的深拷贝。</p>
+<h3>4.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+
+struct Node {
+    int val;
+    struct Node* next;
+    struct Node* random;
+};
+
+struct Node* copyRandomList(struct Node* head) {
+    if (head == NULL) return NULL;
+
+    // 第一步：每个原节点后插入复制节点。
+    for (struct Node* p = head; p != NULL; p = p-&gt;next-&gt;next) {
+        struct Node* copy = (struct Node*)malloc(sizeof(struct Node));
+        copy-&gt;val = p-&gt;val;
+        copy-&gt;next = p-&gt;next;
+        p-&gt;next = copy;
+    }
+    // 第二步：补 random，复制节点的 random 即原节点 random 的 next。
+    for (struct Node* p = head; p != NULL; p = p-&gt;next-&gt;next) {
+        p-&gt;next-&gt;random = (p-&gt;random != NULL) ? p-&gt;random-&gt;next : NULL;
+    }
+    // 第三步：拆分并恢复原链。
+    struct Node* newHead = head-&gt;next;
+    for (struct Node* p = head; p != NULL; p = p-&gt;next) {
+        struct Node* copy = p-&gt;next;
+        p-&gt;next = copy-&gt;next;
+        copy-&gt;next = (copy-&gt;next != NULL) ? copy-&gt;next-&gt;next : NULL;
+    }
+    return newHead;
+}
+</code></pre>
+<pre><code class="language-cpp">class Node {
+public:
+    int val;
+    Node* next;
+    Node* random;
+    Node(int _val) : val(_val), next(nullptr), random(nullptr) {}
+};
+
+class Solution {
+public:
+    Node* copyRandomList(Node* head) {
+        if (head == nullptr) return nullptr;
+
+        // 第一步：每个原节点后插入复制节点。
+        for (Node* p = head; p != nullptr; p = p-&gt;next-&gt;next) {
+            Node* copy = new Node(p-&gt;val);
+            copy-&gt;next = p-&gt;next;
+            p-&gt;next = copy;
+        }
+        // 第二步：补 random。
+        for (Node* p = head; p != nullptr; p = p-&gt;next-&gt;next) {
+            p-&gt;next-&gt;random = (p-&gt;random != nullptr) ? p-&gt;random-&gt;next : nullptr;
+        }
+        // 第三步：拆分并恢复原链。
+        Node* newHead = head-&gt;next;
+        for (Node* p = head; p != nullptr; p = p-&gt;next) {
+            Node* copy = p-&gt;next;
+            p-&gt;next = copy-&gt;next;
+            copy-&gt;next = (copy-&gt;next != nullptr) ? copy-&gt;next-&gt;next : nullptr;
+        }
+        return newHead;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Node {
+    int val;
+    Node next;
+    Node random;
+    Node(int val) { this.val = val; }
+}
+
+class Solution {
+    public Node copyRandomList(Node head) {
+        if (head == null) return null;
+
+        // 第一步：每个原节点后插入复制节点。
+        for (Node p = head; p != null; p = p.next.next) {
+            Node copy = new Node(p.val);
+            copy.next = p.next;
+            p.next = copy;
+        }
+        // 第二步：补 random。
+        for (Node p = head; p != null; p = p.next.next) {
+            p.next.random = (p.random != null) ? p.random.next : null;
+        }
+        // 第三步：拆分并恢复原链。
+        Node newHead = head.next;
+        for (Node p = head; p != null; p = p.next) {
+            Node copy = p.next;
+            p.next = copy.next;
+            copy.next = (copy.next != null) ? copy.next.next : null;
+        }
+        return newHead;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Node:
+    def __init__(self, x, next=None, random=None):
+        self.val = x
+        self.next = next
+        self.random = random
+
+class Solution:
+    def copyRandomList(self, head):
+        if head is None:
+            return None
+
+        # 第一步：每个原节点后插入复制节点。
+        p = head
+        while p is not None:
+            copy = Node(p.val)
+            copy.next = p.next
+            p.next = copy
+            p = copy.next
+
+        # 第二步：补 random。
+        p = head
+        while p is not None:
+            p.next.random = p.random.next if p.random is not None else None
+            p = p.next.next
+
+        # 第三步：拆分并恢复原链。
+        new_head = head.next
+        p = head
+        while p is not None:
+            copy = p.next
+            p.next = copy.next
+            copy.next = copy.next.next if copy.next is not None else None
+            p = p.next
+
+        return new_head
+</code></pre>
+<pre><code class="language-javascript">var copyRandomList = function(head) {
+    if (head === null) return null;
+
+    // 第一步：每个原节点后插入复制节点。
+    for (let p = head; p !== null; p = p.next.next) {
+        const copy = { val: p.val, next: p.next, random: null };
+        p.next = copy;
+    }
+    // 第二步：补 random。
+    for (let p = head; p !== null; p = p.next.next) {
+        p.next.random = p.random !== null ? p.random.next : null;
+    }
+    // 第三步：拆分并恢复原链。
+    const newHead = head.next;
+    for (let p = head; p !== null; p = p.next) {
+        const copy = p.next;
+        p.next = copy.next;
+        copy.next = copy.next !== null ? copy.next.next : null;
+    }
+    return newHead;
+};
+</code></pre>
+<h3>4.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。三次遍历，每次线性。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。只使用临时指针，不随输入规模增长（新节点属于输出）。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>哈希表映射</td>
+<td>两遍遍历 + 原新映射</td>
+<td><code>O(n)</code></td>
+<td><code>O(n)</code></td>
+<td>直观、易写、通用</td>
+<td>额外空间正比于节点数</td>
+</tr>
+<tr>
+<td>节点交错 + 拆分</td>
+<td>复制节点插入原节点后</td>
+<td><code>O(n)</code></td>
+<td><code>O(1)</code></td>
+<td>空间常数级</td>
+<td>需要修改原链表、逻辑更绕</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 面试先讲哈希映射保证正确，再提交错法把空间降到 <code>O(1)</code>；实际工程若无严格空间约束，哈希映射更清晰。</p>
+<p><strong>题型识别信号：</strong> 带额外指针（如 <code>random</code>）的深拷贝，核心是「原节点到新节点的映射」——可用哈希表，或在允许修改原结构时用「交错插入」在 <code>O(1)</code> 空间内完成。</p>

@@ -1,0 +1,390 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 路径总和 III（Path Sum III）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/path-sum-iii/description/">LeetCode 437. 路径总和 III</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 二叉树 / 深度优先搜索 / 前缀和</p>
+<p>给定二叉树的根节点 <code>root</code> 和一个整数 <code>targetSum</code>，求路径和等于 <code>targetSum</code> 的路径条数。路径只能沿「父 → 子」方向向下走，起点和终点可以是任意节点，不必从根出发、也不必在叶子结束。</p>
+<p><strong>输入：</strong> 根节点 <code>root</code> 与 <code>targetSum</code>。节点数 <code>0 &lt;= n &lt;= 1000</code>，<code>-10^9 &lt;= Node.val, targetSum &lt;= 10^9</code>。</p>
+<p><strong>输出：</strong> 满足条件的路径数量。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：root = [10,5,-3,3,2,null,11,3,-2,null,1], targetSum = 8
+输出：3
+解释：路径为 5→3、5→2→1、-3→11。
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>路径必须沿父子方向向下，不能向上或转弯。</li><li>起点不一定是根，终点不一定是叶子。</li><li>节点值可为负，因此前缀和可能重复出现，需用计数而不是布尔标记。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入树</th>
+<th>targetSum</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td>官方示例</td>
+<td>8</td>
+<td><code>3</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[]</code></td>
+<td>1</td>
+<td><code>0</code></td>
+<td>空树</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[1]</code></td>
+<td>1</td>
+<td><code>1</code></td>
+<td>单节点等于目标</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[1]</code></td>
+<td>2</td>
+<td><code>0</code></td>
+<td>单节点不等于目标</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>[5,4,8]</code></td>
+<td>9</td>
+<td><code>2</code></td>
+<td>两条根到子路径</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>空节点返回</td>
+<td>空节点</td>
+<td>返回 0</td>
+</tr>
+<tr>
+<td>前缀和计数</td>
+<td>每个节点</td>
+<td>记录当前路径前缀和出现次数</td>
+</tr>
+<tr>
+<td>命中目标</td>
+<td>前缀和 - target 已存在</td>
+<td>累加对应计数</td>
+</tr>
+<tr>
+<td>回溯撤销</td>
+<td>递归返回</td>
+<td>撤销当前节点的前缀和计数</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：双重递归（枚举起点）</h2>
+<h3>3.1 核心思想</h3>
+<p>枚举每个节点作为路径起点，从它出发向下做一次 DFS，累计路径和等于 <code>targetSum</code> 的条数。外层递归遍历所有节点，内层递归从该节点向下求和。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>若 <code>root == null</code>，返回 0。</li><li>定义 <code>countFrom(node, sum)</code>：从 <code>node</code> 向下累计路径和等于 <code>targetSum</code> 的条数（<code>sum</code> 是当前累计和）。</li><li>答案 = <code>countFrom(root, 0)</code> + 对左子树的递归 + 对右子树的递归。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+
+struct TreeNode {
+    int val;
+    struct TreeNode* left;
+    struct TreeNode* right;
+};
+
+static int countFrom(struct TreeNode* node, long sum, long target) {
+    if (node == NULL) return 0;
+    sum += node-&gt;val;
+    int cnt = (sum == target) ? 1 : 0;
+    cnt += countFrom(node-&gt;left, sum, target);
+    cnt += countFrom(node-&gt;right, sum, target);
+    return cnt;
+}
+
+int pathSum(struct TreeNode* root, int targetSum) {
+    if (root == NULL) return 0;
+    // 枚举每个节点作起点，加上左右子树各自的结果。
+    return countFrom(root, 0, targetSum)
+        + pathSum(root-&gt;left, targetSum)
+        + pathSum(root-&gt;right, targetSum);
+}
+</code></pre>
+<pre><code class="language-cpp">struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+
+class Solution {
+public:
+    int pathSum(TreeNode* root, int targetSum) {
+        if (root == nullptr) return 0;
+        // 枚举每个节点作起点，加上左右子树各自的结果。
+        return countFrom(root, 0, targetSum)
+            + pathSum(root-&gt;left, targetSum)
+            + pathSum(root-&gt;right, targetSum);
+    }
+
+private:
+    int countFrom(TreeNode* node, long sum, long target) {
+        if (node == nullptr) return 0;
+        sum += node-&gt;val;
+        int cnt = (sum == target) ? 1 : 0;
+        cnt += countFrom(node-&gt;left, sum, target);
+        cnt += countFrom(node-&gt;right, sum, target);
+        return cnt;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode(int x) { val = x; }
+}
+
+class Solution {
+    public int pathSum(TreeNode root, int targetSum) {
+        if (root == null) return 0;
+        // 枚举每个节点作起点，加上左右子树各自的结果。
+        return countFrom(root, 0, targetSum)
+            + pathSum(root.left, targetSum)
+            + pathSum(root.right, targetSum);
+    }
+
+    private int countFrom(TreeNode node, long sum, long target) {
+        if (node == null) return 0;
+        sum += node.val;
+        int cnt = (sum == target) ? 1 : 0;
+        cnt += countFrom(node.left, sum, target);
+        cnt += countFrom(node.right, sum, target);
+        return cnt;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def pathSum(self, root, targetSum):
+        if root is None:
+            return 0
+
+        def count_from(node, s):
+            if node is None:
+                return 0
+            s += node.val
+            cnt = 1 if s == targetSum else 0
+            cnt += count_from(node.left, s)
+            cnt += count_from(node.right, s)
+            return cnt
+
+        # 枚举每个节点作起点，加上左右子树各自的结果。
+        return (count_from(root, 0)
+                + self.pathSum(root.left, targetSum)
+                + self.pathSum(root.right, targetSum))
+</code></pre>
+<pre><code class="language-javascript">var pathSum = function(root, targetSum) {
+    if (root === null) return 0;
+
+    const countFrom = (node, sum) =&gt; {
+        if (node === null) return 0;
+        sum += node.val;
+        let cnt = (sum === targetSum) ? 1 : 0;
+        cnt += countFrom(node.left, sum);
+        cnt += countFrom(node.right, sum);
+        return cnt;
+    };
+
+    // 枚举每个节点作起点，加上左右子树各自的结果。
+    return countFrom(root, 0) + pathSum(root.left, targetSum) + pathSum(root.right, targetSum);
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n²)</code>。每个节点作为起点都向下遍历一次，最坏退化成链。</li><li><strong>额外空间复杂度：</strong> <code>O(h)</code>。递归栈深度为树高。</li></ul>
+<h2>四、解法二：前缀和 + 哈希表</h2>
+<h3>4.1 核心思想</h3>
+<p>把「路径和」转化为「前缀和之差」。在一次 DFS 中，维护从根到当前节点的路径前缀和 <code>cur</code>，用一个哈希表记录「路径上前缀和出现的次数」。若 <code>cur - targetSum</code> 在哈希表中出现过 <code>cnt</code> 次，说明有 <code>cnt</code> 条以当前节点为终点、和为 <code>targetSum</code> 的路径。递归返回时要撤销当前前缀和的计数（回溯），避免污染兄弟分支。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>初始化哈希表 <code>map = {0: 1}</code>（表示空前缀和）。</li><li>定义 <code>dfs(node, cur)</code>：若 <code>node == null</code> 返回 0。</li><li><code>cur += node.val</code>；<code>cnt = map.get(cur - target, 0)</code>。</li><li><code>map[cur] += 1</code>。</li><li><code>cnt += dfs(node.left, cur) + dfs(node.right, cur)</code>。</li><li><code>map[cur] -= 1</code>（回溯撤销），返回 <code>cnt</code>。</li></ol>
+<h3>4.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdlib.h&gt;
+
+struct TreeNode {
+    int val;
+    struct TreeNode* left;
+    struct TreeNode* right;
+};
+
+/* 直接寻址哈希：键为前缀和（偏移 10^9 域），值为计数 */
+#define OFFSET 1000000
+static int* table;  /* 大小 2000001 */
+
+static int dfs(struct TreeNode* node, long cur, long target) {
+    if (node == NULL) return 0;
+    cur += node-&gt;val;
+    int cnt = table[cur - target + OFFSET];
+    table[cur + OFFSET]++;
+    cnt += dfs(node-&gt;left, cur, target);
+    cnt += dfs(node-&gt;right, cur, target);
+    table[cur + OFFSET]--;   /* 回溯撤销 */
+    return cnt;
+}
+
+int pathSum(struct TreeNode* root, int targetSum) {
+    table = (int*)calloc(2000001, sizeof(int));
+    table[OFFSET] = 1;   /* 空前缀和为 0 */
+    int ans = dfs(root, 0, targetSum);
+    free(table);
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;unordered_map&gt;
+
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+
+class Solution {
+    std::unordered_map&lt;long, int&gt; map;
+
+public:
+    int pathSum(TreeNode* root, int targetSum) {
+        map[0] = 1;   // 空前缀和为 0
+        return dfs(root, 0, targetSum);
+    }
+
+private:
+    int dfs(TreeNode* node, long cur, long target) {
+        if (node == nullptr) return 0;
+        cur += node-&gt;val;
+        int cnt = map[cur - target];
+        map[cur]++;
+        cnt += dfs(node-&gt;left, cur, target);
+        cnt += dfs(node-&gt;right, cur, target);
+        map[cur]--;   // 回溯撤销
+        return cnt;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.HashMap;
+import java.util.Map;
+
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode(int x) { val = x; }
+}
+
+class Solution {
+    private Map&lt;Long, Integer&gt; map = new HashMap&lt;&gt;();
+
+    public int pathSum(TreeNode root, int targetSum) {
+        map.put(0L, 1);   // 空前缀和为 0
+        return dfs(root, 0L, targetSum);
+    }
+
+    private int dfs(TreeNode node, long cur, long target) {
+        if (node == null) return 0;
+        cur += node.val;
+        int cnt = map.getOrDefault(cur - target, 0);
+        map.merge(cur, 1, Integer::sum);
+        cnt += dfs(node.left, cur, target);
+        cnt += dfs(node.right, cur, target);
+        map.merge(cur, -1, Integer::sum);   // 回溯撤销
+        return cnt;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def pathSum(self, root, targetSum):
+        from collections import defaultdict
+        prefix = defaultdict(int)
+        prefix[0] = 1  # 空前缀和为 0
+
+        def dfs(node, cur):
+            if node is None:
+                return 0
+            cur += node.val
+            cnt = prefix[cur - targetSum]
+            prefix[cur] += 1
+            cnt += dfs(node.left, cur)
+            cnt += dfs(node.right, cur)
+            prefix[cur] -= 1  # 回溯撤销
+            return cnt
+
+        return dfs(root, 0)
+</code></pre>
+<pre><code class="language-javascript">var pathSum = function(root, targetSum) {
+    const prefix = new Map([[0, 1]]);   // 空前缀和为 0
+
+    const dfs = (node, cur) =&gt; {
+        if (node === null) return 0;
+        cur += node.val;
+        let cnt = prefix.get(cur - targetSum) ?? 0;
+        prefix.set(cur, (prefix.get(cur) ?? 0) + 1);
+        cnt += dfs(node.left, cur);
+        cnt += dfs(node.right, cur);
+        prefix.set(cur, prefix.get(cur) - 1);   // 回溯撤销
+        return cnt;
+    };
+
+    return dfs(root, 0);
+};
+</code></pre>
+<h3>4.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。每个节点访问一次，哈希操作 <code>O(1)</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。哈希表最坏存 <code>n</code> 个不同前缀和。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>双重递归</td>
+<td>枚举起点向下求和</td>
+<td><code>O(n²)</code></td>
+<td><code>O(h)</code></td>
+<td>直观</td>
+<td>大输入退化</td>
+</tr>
+<tr>
+<td>前缀和 + 哈希</td>
+<td>前缀和之差 + 回溯</td>
+<td><code>O(n)</code></td>
+<td><code>O(n)</code></td>
+<td>线性时间</td>
+<td>需处理回溯撤销</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 数据大时用前缀和 + 哈希表。</p>
+<p><strong>题型识别信号：</strong> 「树上任意起点向下、和为 K 的路径」→ 前缀和之差；「某点到根路径和」用「当前前缀和 − 目标」计数，并配合回溯撤销。</p>

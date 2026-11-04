@@ -1,0 +1,287 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 子集（Subsets）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/subsets/description/">LeetCode 78. 子集</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 回溯 / 位运算</p>
+<p>给定一个整数数组 <code>nums</code>，数组中的元素互不相同，返回该数组所有可能的子集（幂集）。解集不能包含重复的子集，可以按任意顺序返回。</p>
+<p><strong>输入：</strong> 整数数组 <code>nums</code>。<code>1 &lt;= nums.length &lt;= 10</code>，元素互不相同。</p>
+<p><strong>输出：</strong> 所有子集组成的列表。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：nums = [1,2,3]
+输出：[[],[1],[2],[1,2],[3],[1,3],[2,3],[1,2,3]]
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>子集是无序的，<code>[1,2]</code> 与 <code>[2,1]</code> 是同一个子集。</li><li>空集 <code>[]</code> 也是合法子集。</li><li>元素互不相同，因此总子集数是 <code>2^n</code>。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入</th>
+<th>期望输出（数量）</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[1,2,3]</code></td>
+<td>8 个子集</td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[0]</code></td>
+<td>2 个 <code>[[],[0]]</code></td>
+<td>单元素</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[]</code></td>
+<td><code>[[]]</code></td>
+<td>空集</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>收集当前子集</td>
+<td>每个节点</td>
+<td>把当前路径加入结果</td>
+</tr>
+<tr>
+<td>选择元素</td>
+<td>递归</td>
+<td>加入元素继续</td>
+</tr>
+<tr>
+<td>不选元素</td>
+<td>回溯</td>
+<td>撤销选择尝试其它</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：回溯（选/不选）</h2>
+<h3>3.1 核心思想</h3>
+<p>对每个元素有「选」和「不选」两种选择。回溯时维护当前子集 <code>path</code>，在每一层把当前 <code>path</code> 加入结果（因为每个中间状态都是合法子集），然后对当前位置选择加入或不加入，递归处理下一个元素。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>定义 <code>backtrack(start)</code>，先把 <code>path</code> 副本加入结果。</li><li>从 <code>start</code> 到 <code>n-1</code> 遍历：把 <code>nums[i]</code> 加入 <code>path</code>，递归 <code>backtrack(i+1)</code>，再弹出撤销。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdlib.h&gt;
+
+static int** ans; static int* col; static int ansSize; static int* path; static int pathSize;
+
+static void backtrack(int* nums, int n, int start) {
+    int* copy = (int*)malloc(pathSize * sizeof(int));
+    for (int i = 0; i &lt; pathSize; i++) copy[i] = path[i];
+    ans[ansSize] = copy; col[ansSize] = pathSize; ansSize++;
+
+    for (int i = start; i &lt; n; i++) {
+        path[pathSize++] = nums[i];   // 选择
+        backtrack(nums, n, i + 1);
+        pathSize--;                   // 撤销
+    }
+}
+
+int** subsets(int* nums, int numsSize, int* returnSize, int** returnColumnSizes) {
+    int total = 1; for (int i = 0; i &lt; numsSize; i++) total *= 2;
+    ans = (int**)malloc(total * sizeof(int*));
+    col = (int*)malloc(total * sizeof(int));
+    path = (int*)malloc(numsSize * sizeof(int));
+    ansSize = pathSize = 0;
+    backtrack(nums, numsSize, 0);
+    *returnColumnSizes = col; *returnSize = ansSize;
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+
+class Solution {
+public:
+    std::vector&lt;std::vector&lt;int&gt;&gt; subsets(std::vector&lt;int&gt;&amp; nums) {
+        std::vector&lt;std::vector&lt;int&gt;&gt; ans;
+        std::vector&lt;int&gt; path;
+        backtrack(nums, 0, path, ans);
+        return ans;
+    }
+
+private:
+    void backtrack(std::vector&lt;int&gt;&amp; nums, int start, std::vector&lt;int&gt;&amp; path, std::vector&lt;std::vector&lt;int&gt;&gt;&amp; ans) {
+        ans.push_back(path);   // 每个中间状态都是合法子集
+        for (int i = start; i &lt; (int)nums.size(); ++i) {
+            path.push_back(nums[i]);   // 选择
+            backtrack(nums, i + 1, path, ans);
+            path.pop_back();           // 撤销
+        }
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+
+class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; subsets(int[] nums) {
+        List&lt;List&lt;Integer&gt;&gt; ans = new ArrayList&lt;&gt;();
+        backtrack(nums, 0, new ArrayList&lt;&gt;(), ans);
+        return ans;
+    }
+
+    private void backtrack(int[] nums, int start, List&lt;Integer&gt; path, List&lt;List&lt;Integer&gt;&gt; ans) {
+        ans.add(new ArrayList&lt;&gt;(path));   // 每个中间状态都是合法子集
+        for (int i = start; i &lt; nums.length; i++) {
+            path.add(nums[i]);   // 选择
+            backtrack(nums, i + 1, path, ans);
+            path.remove(path.size() - 1);   // 撤销
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def subsets(self, nums):
+        ans = []
+        path = []
+
+        def backtrack(start):
+            ans.append(path[:])   # 每个中间状态都是合法子集
+            for i in range(start, len(nums)):
+                path.append(nums[i])   # 选择
+                backtrack(i + 1)
+                path.pop()             # 撤销
+
+        backtrack(0)
+        return ans
+</code></pre>
+<pre><code class="language-javascript">var subsets = function(nums) {
+    const ans = [];
+    const path = [];
+
+    const backtrack = (start) =&gt; {
+        ans.push([...path]);   // 每个中间状态都是合法子集
+        for (let i = start; i &lt; nums.length; i++) {
+            path.push(nums[i]);   // 选择
+            backtrack(i + 1);
+            path.pop();           // 撤销
+        }
+    };
+    backtrack(0);
+    return ans;
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n * 2^n)</code>。共 <code>2^n</code> 个子集，每个复制 <code>O(n)</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。递归栈与路径数组。</li></ul>
+<h2>四、解法二：二进制枚举</h2>
+<h3>4.1 核心思想</h3>
+<p><code>n</code> 个元素共有 <code>2^n</code> 个子集，恰好对应 <code>0</code> 到 <code>2^n - 1</code> 的二进制表示：第 <code>i</code> 位为 1 表示选择第 <code>i</code> 个元素。枚举所有掩码，按位判断即可。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>枚举 <code>mask</code> 从 0 到 <code>2^n - 1</code>。</li><li>对每个 <code>mask</code>，遍历每一位 <code>i</code>，若 <code>mask &amp; (1 &lt;&lt; i)</code> 非零，把 <code>nums[i]</code> 加入当前子集。</li><li>收集该子集。</li></ol>
+<h3>4.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdlib.h&gt;
+
+int** subsets(int* nums, int numsSize, int* returnSize, int** returnColumnSizes) {
+    int total = 1; for (int i = 0; i &lt; numsSize; i++) total *= 2;
+    int** ans = (int**)malloc(total * sizeof(int*));
+    int* col = (int*)malloc(total * sizeof(int));
+    int idx = 0;
+
+    for (int mask = 0; mask &lt; total; mask++) {
+        int* sub = (int*)malloc(numsSize * sizeof(int));
+        int cnt = 0;
+        for (int i = 0; i &lt; numsSize; i++)
+            if (mask &amp; (1 &lt;&lt; i)) sub[cnt++] = nums[i];   // 第 i 位为 1 表示选择
+        ans[idx] = sub; col[idx] = cnt; idx++;
+    }
+    *returnColumnSizes = col; *returnSize = total;
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+
+class Solution {
+public:
+    std::vector&lt;std::vector&lt;int&gt;&gt; subsets(std::vector&lt;int&gt;&amp; nums) {
+        int n = nums.size();
+        std::vector&lt;std::vector&lt;int&gt;&gt; ans;
+        for (int mask = 0; mask &lt; (1 &lt;&lt; n); ++mask) {
+            std::vector&lt;int&gt; sub;
+            for (int i = 0; i &lt; n; ++i)
+                if (mask &amp; (1 &lt;&lt; i)) sub.push_back(nums[i]);   // 第 i 位为 1 表示选择
+            ans.push_back(sub);
+        }
+        return ans;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+
+class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; subsets(int[] nums) {
+        int n = nums.length;
+        List&lt;List&lt;Integer&gt;&gt; ans = new ArrayList&lt;&gt;();
+        for (int mask = 0; mask &lt; (1 &lt;&lt; n); mask++) {
+            List&lt;Integer&gt; sub = new ArrayList&lt;&gt;();
+            for (int i = 0; i &lt; n; i++)
+                if ((mask &amp; (1 &lt;&lt; i)) != 0) sub.add(nums[i]);   // 第 i 位为 1 表示选择
+            ans.add(sub);
+        }
+        return ans;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def subsets(self, nums):
+        n = len(nums)
+        ans = []
+        for mask in range(1 &lt;&lt; n):
+            sub = [nums[i] for i in range(n) if mask &amp; (1 &lt;&lt; i)]  # 第 i 位为 1 表示选择
+            ans.append(sub)
+        return ans
+</code></pre>
+<pre><code class="language-javascript">var subsets = function(nums) {
+    const n = nums.length;
+    const ans = [];
+    for (let mask = 0; mask &lt; (1 &lt;&lt; n); mask++) {
+        const sub = [];
+        for (let i = 0; i &lt; n; i++)
+            if (mask &amp; (1 &lt;&lt; i)) sub.push(nums[i]);   // 第 i 位为 1 表示选择
+        ans.push(sub);
+    }
+    return ans;
+};
+</code></pre>
+<h3>4.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n * 2^n)</code>。枚举所有掩码，每个检查 <code>n</code> 位。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。当前子集数组（结果计入输出）。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>回溯</td>
+<td>选/不选递归</td>
+<td><code>O(n*2^n)</code></td>
+<td><code>O(n)</code></td>
+<td>通用、可扩展剪枝</td>
+<td>递归栈</td>
+</tr>
+<tr>
+<td>二进制枚举</td>
+<td>掩码按位选择</td>
+<td><code>O(n*2^n)</code></td>
+<td><code>O(n)</code></td>
+<td>无递归、简洁</td>
+<td>n 大时掩码溢出</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> n 小时二进制枚举最简洁；需要剪枝或通用回溯框架时用回溯。</p>
+<p><strong>题型识别信号：</strong> 「枚举所有子集」→ 回溯（选/不选）或二进制枚举；二者本质都是对每个元素做「选或不选」的决策。</p>

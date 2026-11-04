@@ -1,0 +1,561 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 反转链表（Reverse Linked List）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/reverse-linked-list/">LeetCode 206. 反转链表</a> <strong>题目难度：</strong> 简单 <strong>所属专题：</strong> 链表 / 指针操作 / 三指针 / 递归</p>
+<p>给定一个单链表的头节点 <code>head</code>，请反转整个链表，并返回反转后的新头节点。</p>
+<p><strong>输入：</strong> 单链表头节点 <code>head</code>。链表节点数范围为 <code>0 &lt;= n &lt;= 5000</code>，节点值范围为 <code>-5000 &lt;= Node.val &lt;= 5000</code>。</p>
+<p><strong>输出：</strong> 反转后的链表头节点。</p>
+<p><strong>官方示例一：</strong></p>
+<pre><code class="language-text">输入：head = [1,2,3,4,5]
+输出：[5,4,3,2,1]
+</code></pre>
+<p><strong>官方示例二：</strong></p>
+<pre><code class="language-text">输入：head = [1,2]
+输出：[2,1]
+</code></pre>
+<p><strong>官方示例三：</strong></p>
+<pre><code class="language-text">输入：head = []
+输出：[]
+</code></pre>
+<p><strong>题目语义与容易误解的地方：</strong></p>
+<ol><li>反转的是节点之间的 <code>next</code> 连接方向，不是交换节点中的 <code>val</code>。</li><li>单链表没有指向前驱节点的 <code>prev</code> 字段，因此迭代时必须自己保存前驱引用。</li><li>修改 <code>curr.next</code> 之前必须保存原来的后继节点，否则未处理的链表会丢失。</li><li>反转后，原来的尾节点成为新头节点，原来的头节点成为新尾节点。</li><li>新尾节点的 <code>next</code> 必须为 <code>null</code>，否则可能形成环或残留旧连接。</li><li>递归实现会使用调用栈；节点数上限为 5000，仍需关注不同语言的栈深限制。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入链表</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>1→2→3→4→5</code></td>
+<td><code>5→4→3→2→1</code></td>
+<td>官方示例一</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>1→2</code></td>
+<td><code>2→1</code></td>
+<td>官方示例二</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>null</code></td>
+<td><code>null</code></td>
+<td>官方空链表</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>7</code></td>
+<td><code>7</code></td>
+<td>单节点</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>1→2→3</code></td>
+<td><code>3→2→1</code></td>
+<td>奇数节点</td>
+</tr>
+<tr>
+<td>B06</td>
+<td><code>1→2→3→4</code></td>
+<td><code>4→3→2→1</code></td>
+<td>偶数节点</td>
+</tr>
+<tr>
+<td>B07</td>
+<td><code>2→2→2</code></td>
+<td><code>2→2→2</code>，但节点身份顺序反转</td>
+<td>重复值不能掩盖连接错误</td>
+</tr>
+<tr>
+<td>B08</td>
+<td><code>-5→0→8</code></td>
+<td><code>8→0→-5</code></td>
+<td>负数和零</td>
+</tr>
+<tr>
+<td>B09</td>
+<td>5000 个节点，按 <code>0…4999</code> 顺序连接</td>
+<td><code>4999…0</code></td>
+<td>官方最大规模压力输入</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键状态 / 分支</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>初始前驱</td>
+<td>任意输入</td>
+<td><code>prev</code> 初始为 <code>null</code></td>
+</tr>
+<tr>
+<td>保存后继</td>
+<td>至少两个节点</td>
+<td>修改 <code>curr.next</code> 前先保存原 <code>next</code></td>
+</tr>
+<tr>
+<td>反向连接</td>
+<td>每个非空节点</td>
+<td><code>curr.next</code> 指向前驱</td>
+</tr>
+<tr>
+<td>指针推进</td>
+<td>每轮迭代</td>
+<td><code>prev</code> 与 <code>curr</code> 分别推进到下一状态</td>
+</tr>
+<tr>
+<td>迭代结束</td>
+<td><code>curr == null</code></td>
+<td><code>prev</code> 指向新头节点</td>
+</tr>
+<tr>
+<td>递归出口</td>
+<td>空链表、单节点</td>
+<td>直接返回当前节点</td>
+</tr>
+<tr>
+<td>递归回溯</td>
+<td>至少两个节点</td>
+<td><code>head.next.next = head</code> 建立反向连接</td>
+</tr>
+<tr>
+<td>断开旧连接</td>
+<td>递归回溯</td>
+<td><code>head.next = null</code>，避免残留旧方向</td>
+</tr>
+<tr>
+<td>节点完整性</td>
+<td>任意输入</td>
+<td>输出节点集合与输入完全相同，每个节点恰好出现一次</td>
+</tr>
+</tbody></table>
+<h3>2.3 三指针状态模型</h3>
+<p>迭代过程中使用三个引用：</p>
+<ul><li><code>prev</code>：已经反转好的链表头节点。</li><li><code>curr</code>：当前等待反转连接的节点。</li><li><code>nextNode</code>：原链表中 <code>curr</code> 的后继，用于保存未处理部分。</li></ul>
+<pre><code class="language-text">处理前：
+
+null ← 1 ← 2     3 → 4 → null
+       ↑         ↑
+      prev      curr
+                 │
+                 └── nextNode = 4（当前示意轮次）
+
+一次迭代的固定顺序：
+
+1. nextNode = curr.next
+2. curr.next = prev
+3. prev = curr
+4. curr = nextNode
+</code></pre>
+<p>必须先保存 <code>nextNode</code>，再改写 <code>curr.next</code>。这是三指针迭代能够不丢失链表剩余部分的关键。</p>
+<h2>三、解法一：迭代三指针（Iterative Three Pointers）</h2>
+<h3>3.1 核心思想</h3>
+<p>从链表头部开始，每次处理一个节点，把它原本指向后继节点的连接改为指向前驱节点。</p>
+<p>因为单链表只能从前往后访问，所以需要同时保留：</p>
+<ul><li>已经反转好的部分；</li><li>当前待处理节点；</li><li>尚未处理的后继部分。</li></ul>
+<p><code>prev</code> 和 <code>curr</code> 负责维护前两部分，<code>nextNode</code> 负责保护第三部分。每轮只反转一条连接，处理完全部节点后，<code>prev</code> 就是反转后的新头节点。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>初始化 <code>prev = null</code>，因为反转后的新头节点没有前驱。</li><li>初始化 <code>curr = head</code>，从原链表头部开始处理。</li><li>当 <code>curr != null</code> 时，先保存 <code>nextNode = curr.next</code>。</li><li>将 <code>curr.next</code> 改为 <code>prev</code>，反转当前节点的连接方向。</li><li>将 <code>prev</code> 移动到 <code>curr</code>，表示当前节点已经处理完成。</li><li>将 <code>curr</code> 移动到之前保存的 <code>nextNode</code>，继续处理原链表后缀。</li><li>当 <code>curr == null</code> 时，所有节点都已经处理，返回 <code>prev</code>。</li></ol>
+<h3>3.3 手工推演</h3>
+<p>输入：<code>1 → 2 → 3 → null</code></p>
+<table>
+<thead><tr>
+<th>轮次</th>
+<th><code>prev</code></th>
+<th><code>curr</code></th>
+<th><code>nextNode</code></th>
+<th>当前修改</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>初始</td>
+<td><code>null</code></td>
+<td>1</td>
+<td>—</td>
+<td>尚未处理</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>null</code></td>
+<td>1</td>
+<td>2</td>
+<td><code>1.next = null</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td><code>2.next = 1</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>2</td>
+<td>3</td>
+<td><code>null</code></td>
+<td><code>3.next = 2</code></td>
+</tr>
+<tr>
+<td>结束</td>
+<td>3</td>
+<td><code>null</code></td>
+<td>—</td>
+<td>返回节点 3</td>
+</tr>
+</tbody></table>
+<p>每轮结束后的链路变化：</p>
+<pre><code class="language-text">初始：    1 → 2 → 3 → null
+第 1 轮： null ← 1    2 → 3 → null
+第 2 轮： null ← 1 ← 2    3 → null
+第 3 轮： null ← 1 ← 2 ← 3
+</code></pre>
+<h3>3.4 正确性依据</h3>
+<p>在每轮开始时，保持以下不变量：</p>
+<ul><li><code>prev</code> 指向的链表已经正确反转；</li><li><code>curr</code> 指向尚未处理部分的第一个节点；</li><li><code>nextNode</code> 能够在修改当前连接之前保存剩余链表的入口。</li></ul>
+<p>先保存 <code>curr.next</code>，因此后续修改当前节点的 <code>next</code> 不会丢失未处理部分。再将当前节点接到已反转链表头部，最后推进两个指针。</p>
+<p>每轮恰好处理一个节点，循环最多执行 <code>n</code> 次。结束时 <code>curr == null</code>，全部原节点都已经进入反转部分，<code>prev</code> 指向反转后的头节点，因此返回 <code>prev</code> 正确。</p>
+<h3>3.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+
+struct ListNode {
+    int val;
+    struct ListNode* next;
+};
+
+struct ListNode* reverseList(struct ListNode* head) {
+    struct ListNode* prev = NULL;
+    struct ListNode* curr = head;
+
+    while (curr != NULL) {
+        // 先保存原后继，避免改写 curr-&gt;next 后丢失尚未处理的链表。
+        struct ListNode* nextNode = curr-&gt;next;
+        curr-&gt;next = prev;
+
+        // 当前节点已经接到反转部分的头部，推进前驱和当前指针。
+        prev = curr;
+        curr = nextNode;
+    }
+    return prev;
+}
+</code></pre>
+<pre><code class="language-cpp">struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+
+class Solution {
+public:
+    ListNode* reverseList(ListNode* head) {
+        ListNode* prev = nullptr;
+        ListNode* curr = head;
+
+        while (curr != nullptr) {
+            // 暂存后继节点，确保修改 next 后仍能访问剩余部分。
+            ListNode* nextNode = curr-&gt;next;
+            curr-&gt;next = prev;
+
+            // prev 指向已反转部分，curr 继续处理原链表后缀。
+            prev = curr;
+            curr = nextNode;
+        }
+        return prev;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int val) { this.val = val; }
+}
+
+class Solution {
+    public ListNode reverseList(ListNode head) {
+        ListNode prev = null;
+        ListNode curr = head;
+
+        while (curr != null) {
+            // 先保存后继引用，否则下一步改写 next 会切断未处理部分。
+            ListNode nextNode = curr.next;
+            curr.next = prev;
+
+            // 当前节点已反向连接，两个局部引用继续向原链表尾部移动。
+            prev = curr;
+            curr = nextNode;
+        }
+        return prev;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+class Solution:
+    def reverseList(self, head):
+        prev = None
+        curr = head
+
+        while curr is not None:
+            # 先保存后继节点，防止覆盖 next 后丢失剩余链表。
+            next_node = curr.next
+            curr.next = prev
+
+            # 把当前节点纳入已反转部分，再继续处理原后继。
+            prev = curr
+            curr = next_node
+        return prev
+</code></pre>
+<pre><code class="language-javascript">class ListNode {
+    constructor(val = 0, next = null) {
+        this.val = val;
+        this.next = next;
+    }
+}
+
+var reverseList = function(head) {
+    let prev = null;
+    let curr = head;
+
+    while (curr !== null) {
+        // 先保存后继引用，避免改写 next 后丢失未处理节点。
+        const nextNode = curr.next;
+        curr.next = prev;
+
+        // 当前节点完成反向连接，两个引用向原链表尾部推进。
+        prev = curr;
+        curr = nextNode;
+    }
+    return prev;
+};
+</code></pre>
+<h3>3.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。每个节点只访问并修改一次。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。只使用 <code>prev</code>、<code>curr</code>、<code>nextNode</code> 三个引用。</li><li><strong>优点：</strong> 不使用递归栈，空间复杂度最优，代码执行过程容易追踪。</li><li><strong>推荐：</strong> 面试和工程实现优先使用该方法。</li></ul>
+<h2>四、解法二：递归反转（Recursive Reversal）</h2>
+<h3>4.1 核心思想</h3>
+<p>递归版本先沿着 <code>next</code> 一直深入到链表尾部，把最后一个节点作为新头节点；然后在递归回溯过程中，逐层反转相邻节点的连接。</p>
+<p>例如：</p>
+<pre><code class="language-text">原链表：1 → 2 → 3 → null
+
+递归深入：
+reverseList(1)
+  reverseList(2)
+    reverseList(3)
+      返回节点 3
+
+递归回溯：
+3.next = 2
+2.next = null
+
+3.next = 2
+2.next = 1
+1.next = null
+
+最终：3 → 2 → 1 → null
+</code></pre>
+<p>关键代码：</p>
+<pre><code class="language-java">head.next.next = head;
+head.next = null;
+</code></pre>
+<p>第一句让原后继节点指回当前节点；第二句切断当前节点原来的正向连接，避免产生环。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>如果 <code>head == null</code> 或 <code>head.next == null</code>，说明已经到达递归出口，直接返回 <code>head</code>。</li><li>调用 <code>reverseList(head.next)</code>，先反转当前节点后面的链表。</li><li>得到后缀反转后的新头节点 <code>newHead</code>。</li><li>通过 <code>head.next.next = head</code>，让原后继节点指回当前节点。</li><li>通过 <code>head.next = null</code>，切断当前节点原来的正向连接。</li><li>返回 <code>newHead</code>，让新头节点一路传递到最外层调用。</li></ol>
+<h3>4.3 手工推演</h3>
+<p>输入：<code>1 → 2 → 3 → null</code></p>
+<p><strong>递归深入阶段：</strong></p>
+<table>
+<thead><tr>
+<th>调用</th>
+<th>当前节点</th>
+<th>下一步</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>第 1 层</td>
+<td>1</td>
+<td>递归处理节点 2</td>
+</tr>
+<tr>
+<td>第 2 层</td>
+<td>2</td>
+<td>递归处理节点 3</td>
+</tr>
+<tr>
+<td>第 3 层</td>
+<td>3</td>
+<td>命中 <code>head.next == null</code>，返回节点 3</td>
+</tr>
+</tbody></table>
+<p><strong>递归回溯阶段：</strong></p>
+<table>
+<thead><tr>
+<th>当前 <code>head</code></th>
+<th>原后继</th>
+<th>建立反向连接</th>
+<th>断开旧连接</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>3</td>
+<td><code>3.next = 2</code></td>
+<td><code>2.next = null</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td>2</td>
+<td><code>2.next = 1</code></td>
+<td><code>1.next = null</code></td>
+</tr>
+</tbody></table>
+<p>最终得到 <code>3 → 2 → 1 → null</code>，并返回最初由递归最深层确定的节点 3。</p>
+<h3>4.4 正确性依据</h3>
+<p>递归出口处，空链表或单节点链表本身就是反转结果。</p>
+<p>假设 <code>reverseList(head.next)</code> 已经正确反转了从 <code>head.next</code> 开始的后缀。由于原链表中 <code>head.next</code> 是该后缀的第一个节点，反转后它成为后缀的尾节点。回溯时执行 <code>head.next.next = head</code>，就能把当前节点接到后缀尾部；再执行 <code>head.next = null</code>，切断旧连接。</p>
+<p>因此，只要后缀反转正确，把当前节点接到后缀末尾后，整个链表仍然正确反转。由递归归纳可知，最终结果正确。</p>
+<h3>4.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+
+struct ListNode {
+    int val;
+    struct ListNode* next;
+};
+
+struct ListNode* reverseList(struct ListNode* head) {
+    // 空链表或单节点链表已经是反转结果，作为递归出口。
+    if (head == NULL || head-&gt;next == NULL) return head;
+
+    struct ListNode* newHead = reverseList(head-&gt;next);
+
+    // 回溯时让原后继指回当前节点，再切断旧方向以避免形成环。
+    head-&gt;next-&gt;next = head;
+    head-&gt;next = NULL;
+    return newHead;
+}
+</code></pre>
+<pre><code class="language-cpp">struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+
+class Solution {
+public:
+    ListNode* reverseList(ListNode* head) {
+        // 空节点或最后一个节点是递归基例，也是新链表头。
+        if (head == nullptr || head-&gt;next == nullptr) return head;
+
+        ListNode* newHead = reverseList(head-&gt;next);
+
+        // 递归返回时完成当前边的反向连接，并断开原来的正向连接。
+        head-&gt;next-&gt;next = head;
+        head-&gt;next = nullptr;
+        return newHead;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int val) { this.val = val; }
+}
+
+class Solution {
+    public ListNode reverseList(ListNode head) {
+        // 空链表和单节点链表无需继续递归。
+        if (head == null || head.next == null) return head;
+
+        ListNode newHead = reverseList(head.next);
+
+        // 回溯时让后继节点指向当前节点，再清空当前节点的旧 next。
+        head.next.next = head;
+        head.next = null;
+        return newHead;
+    }
+}
+</code></pre>
+<pre><code class="language-python">import sys
+
+# 官方节点数上限为 5000；递归版本将 Python 调用深度上限设为可覆盖该规模。
+sys.setrecursionlimit(10000)
+
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+class Solution:
+    def reverseList(self, head):
+        # 空链表或单节点链表是递归终止条件。
+        if head is None or head.next is None:
+            return head
+
+        new_head = self.reverseList(head.next)
+
+        # 回溯时建立反向连接，并切断旧方向，防止出现环。
+        head.next.next = head
+        head.next = None
+        return new_head
+</code></pre>
+<pre><code class="language-javascript">class ListNode {
+    constructor(val = 0, next = null) {
+        this.val = val;
+        this.next = next;
+    }
+}
+
+var reverseList = function(head) {
+    // 空链表或单节点链表已经完成反转。
+    if (head === null || head.next === null) return head;
+
+    const newHead = reverseList(head.next);
+
+    // 递归回溯时让后继指向当前节点，并断开旧的 next 方向。
+    head.next.next = head;
+    head.next = null;
+    return newHead;
+};
+</code></pre>
+<h3>4.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。每个节点进入一次递归调用，并在回溯时执行常数次连接操作。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。递归调用栈最多保存 <code>n</code> 层调用。</li><li><strong>栈风险：</strong> 本题最大节点数为 5000。C、C++、Java、JavaScript 的递归深度受运行时栈限制；Python 代码将递归上限设置为 10000，但这不意味着任意更大链表都适合递归。</li><li><strong>推荐：</strong> 理解递归回溯即可，实际提交优先使用迭代三指针版本。</li></ul>
+<h2>五、总结：两种解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 推荐场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>迭代三指针</td>
+<td>保存后继，逐条反转 <code>next</code></td>
+<td><code>O(n)</code></td>
+<td><code>O(1)</code></td>
+<td>空间最优、状态明确</td>
+<td>首选实现</td>
+</tr>
+<tr>
+<td>递归反转</td>
+<td>先到尾部，再在回溯时反向连接</td>
+<td><code>O(n)</code></td>
+<td><code>O(n)</code></td>
+<td>体现递归与回溯关系</td>
+<td>需要承担调用栈开销</td>
+</tr>
+</tbody></table>
+<p><strong>面试首选：</strong> 迭代三指针。需要清楚说明为什么必须先保存 <code>nextNode</code>，以及为什么最终返回的是 <code>prev</code> 而不是原来的 <code>head</code>。</p>
+<p><strong>题型识别信号：</strong> 题目要求原地反转单链表，第一反应是“保存后继 → 改写当前 next → 推进 prev/curr”。</p>
+<p><strong>必须记住：</strong></p>
+<ol><li>反转的是节点连接，不是节点值。</li><li>修改 <code>curr.next</code> 前必须保存原后继。</li><li><code>prev</code> 始终指向已经反转好的链表头部。</li><li>循环结束时 <code>curr == null</code>，<code>prev</code> 就是新头节点。</li><li>递归版本要在回溯时建立反向连接，并切断旧连接，避免形成环。</li></ol>

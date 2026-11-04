@@ -1,0 +1,154 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 跳跃游戏 II（Jump Game II）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/jump-game-ii/description/">LeetCode 45. 跳跃游戏 II</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 数组 / 贪心</p>
+<p>给定一个非负整数数组 <code>nums</code>，你最初位于数组的第一个下标。每个元素代表你在该位置可以跳跃的最大长度。你的目标是使用<strong>最少的跳跃次数</strong>到达数组的最后一个下标。题目保证一定可以到达。</p>
+<p><strong>输入：</strong> 数组 <code>nums</code>。<code>1 &lt;= nums.length &lt;= 10^4</code>，<code>0 &lt;= nums[i] &lt;= 1000</code>。</p>
+<p><strong>输出：</strong> 最少跳跃次数。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：nums = [2,3,1,1,4]
+输出：2
+解释：从 0 跳到 1（跳 1 步），再从 1 跳到 4（跳 3 步）。
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>求的是「最少次数」，不是能否到达（已保证能到达）。</li><li>贪心策略：在当前可达范围内，选能跳到「更远」的位置作为下一跳。</li><li>维护「当前这一步能到达的最远边界 <code>end</code>」和「下一步能到达的最远 <code>maxReach</code>」。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[2,3,1,1,4]</code></td>
+<td><code>2</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[2,3,0,1,4]</code></td>
+<td><code>2</code></td>
+<td>另一路径</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[0]</code></td>
+<td><code>0</code></td>
+<td>已在终点</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>更新最远</td>
+<td>每个位置</td>
+<td><code>maxReach = max(maxReach, i + nums[i])</code></td>
+</tr>
+<tr>
+<td>到达边界</td>
+<td><code>i == end</code></td>
+<td>步数 +1，更新 end = maxReach</td>
+</tr>
+<tr>
+<td>结束</td>
+<td>覆盖终点</td>
+<td>返回步数</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：贪心（记录跳跃边界）</h2>
+<h3>3.1 核心思想</h3>
+<p>用「层」的思想：<code>end</code> 表示当前这一步能到达的最远边界，<code>maxReach</code> 表示在到达边界前能跳到的最远位置。遍历时更新 <code>maxReach</code>；当 <code>i == end</code> 时，说明这一步的边界到了，需要跳一步，并令 <code>end = maxReach</code>。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li><code>end = 0</code>、<code>maxReach = 0</code>、<code>steps = 0</code>。</li><li>遍历 <code>i</code> 从 0 到 n-2（最后位置不必再跳）。</li><li><code>maxReach = max(maxReach, i + nums[i])</code>。</li><li>若 <code>i == end</code>，<code>steps++</code>，<code>end = maxReach</code>。</li><li>返回 <code>steps</code>。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">static int max(int a, int b) { return a &gt; b ? a : b; }
+
+int jump(int* nums, int numsSize) {
+    int end = 0, maxReach = 0, steps = 0;
+    for (int i = 0; i &lt; numsSize - 1; i++) {
+        maxReach = max(maxReach, i + nums[i]);   // 当前能跳到的最远
+        if (i == end) { steps++; end = maxReach; }   // 到达边界，跳一步
+    }
+    return steps;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+
+class Solution {
+public:
+    int jump(std::vector&lt;int&gt;&amp; nums) {
+        int end = 0, maxReach = 0, steps = 0;
+        for (int i = 0; i &lt; (int)nums.size() - 1; ++i) {
+            maxReach = std::max(maxReach, i + nums[i]);   // 当前能跳到的最远
+            if (i == end) { ++steps; end = maxReach; }     // 到达边界，跳一步
+        }
+        return steps;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public int jump(int[] nums) {
+        int end = 0, maxReach = 0, steps = 0;
+        for (int i = 0; i &lt; nums.length - 1; i++) {
+            maxReach = Math.max(maxReach, i + nums[i]);   // 当前能跳到的最远
+            if (i == end) { steps++; end = maxReach; }     // 到达边界，跳一步
+        }
+        return steps;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def jump(self, nums):
+        end = 0
+        max_reach = 0
+        steps = 0
+        for i in range(len(nums) - 1):
+            max_reach = max(max_reach, i + nums[i])   # 当前能跳到的最远
+            if i == end:
+                steps += 1
+                end = max_reach                      # 到达边界，跳一步
+        return steps
+</code></pre>
+<pre><code class="language-javascript">var jump = function(nums) {
+    let end = 0, maxReach = 0, steps = 0;
+    for (let i = 0; i &lt; nums.length - 1; i++) {
+        maxReach = Math.max(maxReach, i + nums[i]);   // 当前能跳到的最远
+        if (i === end) { steps++; end = maxReach; }    // 到达边界，跳一步
+    }
+    return steps;
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。一次遍历。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。</li></ul>
+<h2>四、总结：设计要点</h2>
+<table>
+<thead><tr>
+<th>要点</th>
+<th>说明</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>end 边界</td>
+<td>当前这一步能到达的最远</td>
+</tr>
+<tr>
+<td>maxReach</td>
+<td>下一步能到达的最远</td>
+</tr>
+<tr>
+<td>跳一步</td>
+<td>到达边界时 steps+1、更新 end</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 跳跃游戏 II 用贪心 + 边界记录，一次遍历求最少步数。</p>
+<p><strong>题型识别信号：</strong> 「求最少跳跃次数」→ 贪心，用 <code>end</code>/<code>maxReach</code> 两个变量维护「当前层」和「下一层」的边界。</p>

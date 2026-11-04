@@ -1,0 +1,45 @@
+{
+  "slug": "leetcode-146",
+  "title": "LeetCode 146｜LRU 缓存：哈希表 + 双向链表的 O(1) 设计",
+  "description": "围绕「实现 O(1) 的 LRU 缓存」的设计任务，说明哈希表负责按 key 定位、双向链表维护访问顺序的职责分工，以及 get 命中、put 更新、超容量逐出三种操作的节点移动逻辑。通过官方序列、容量 1 逐出、覆盖更新、未命中等用例说明边界，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 7147,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-b08890",
+      "name": "设计"
+    },
+    {
+      "slug": "tag-0d5506",
+      "name": "哈希表"
+    },
+    {
+      "slug": "tag-b5fb11",
+      "name": "双向链表"
+    },
+    {
+      "slug": "tag-875ecb",
+      "name": "LRU"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-146/"
+}

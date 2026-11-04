@@ -1,0 +1,842 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 除了自身以外数组的乘积（Product of Array Except Self）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/product-of-array-except-self/">LeetCode 238. 除了自身以外数组的乘积</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 数组 / 前缀积 / 后缀积 / 空间优化</p>
+<p>给你一个整数数组 <code>nums</code>，请你返回一个数组 <code>answer</code>，其中 <code>answer[i]</code> 等于 <code>nums</code> 中除 <code>nums[i]</code> 之外其余各元素的乘积。</p>
+<p>题目要求：</p>
+<ul><li>不允许使用除法。</li><li>必须在 <code>O(n)</code> 时间复杂度内完成。</li><li>进阶要求：额外空间复杂度为 <code>O(1)</code>，返回结果数组不计入额外空间。</li></ul>
+<p><strong>输入：</strong></p>
+<ul><li><code>nums</code>：整数数组。</li><li><code>2 &lt;= nums.length &lt;= 10^5</code>。</li><li><code>-30 &lt;= nums[i] &lt;= 30</code>。</li><li>题目保证任意位置的答案，以及相关前缀积、后缀积均在 32 位整数范围内。</li></ul>
+<p><strong>输出：</strong> 返回长度与 <code>nums</code> 相同的数组 <code>answer</code>。</p>
+<p><strong>示例：</strong></p>
+<pre><code class="language-text">输入：nums = [1,2,3,4]
+输出：[24,12,8,6]
+解释：
+answer[0] = 2 × 3 × 4 = 24
+answer[1] = 1 × 3 × 4 = 12
+answer[2] = 1 × 2 × 4 = 8
+answer[3] = 1 × 2 × 3 = 6
+</code></pre>
+<pre><code class="language-text">输入：nums = [-1,1,0,-3,3]
+输出：[0,0,9,0,0]
+解释：数组中有一个 0，只有排除这个 0 的位置才能得到非零乘积。
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>题目明确禁止除法，因此不能先计算总乘积，再除以当前元素。</li><li>数组可能包含 0，也可能包含多个 0，不能依赖除法处理。</li><li><code>answer[i]</code> 由当前位置左边所有元素与右边所有元素共同决定。</li><li>前缀积和后缀积都不包含当前位置的元素。</li><li>进阶空间复杂度中的返回数组不计入额外空间，但额外创建的前缀数组、后缀数组仍然计入。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入 <code>nums</code></th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[1,2,3,4]</code></td>
+<td><code>[24,12,8,6]</code></td>
+<td>官方典型样例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[-1,1,0,-3,3]</code></td>
+<td><code>[0,0,9,0,0]</code></td>
+<td>一个零</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[1,2]</code></td>
+<td><code>[2,1]</code></td>
+<td>最小长度</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[0,0]</code></td>
+<td><code>[0,0]</code></td>
+<td>两个零</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>[0,1,2,3]</code></td>
+<td><code>[6,0,0,0]</code></td>
+<td>零位于开头</td>
+</tr>
+<tr>
+<td>B06</td>
+<td><code>[1,2,3,0]</code></td>
+<td><code>[0,0,0,6]</code></td>
+<td>零位于末尾</td>
+</tr>
+<tr>
+<td>B07</td>
+<td><code>[2,-3,4]</code></td>
+<td><code>[-12,8,-6]</code></td>
+<td>负数与正数混合</td>
+</tr>
+<tr>
+<td>B08</td>
+<td><code>[-1,-2,-3]</code></td>
+<td><code>[6,3,2]</code></td>
+<td>多个负数</td>
+</tr>
+<tr>
+<td>B09</td>
+<td><code>[1,0,2,0,4]</code></td>
+<td><code>[0,0,0,0,0]</code></td>
+<td>多个零</td>
+</tr>
+<tr>
+<td>B10</td>
+<td><code>[2,3,5,7,11]</code></td>
+<td><code>[1155,770,462,330,210]</code></td>
+<td>多元素乘积</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支或状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>左侧没有元素</td>
+<td><code>[1,2,3]</code> 的下标 0</td>
+<td>左侧乘积应初始化为 1</td>
+</tr>
+<tr>
+<td>右侧没有元素</td>
+<td><code>[1,2,3]</code> 的最后一个下标</td>
+<td>右侧乘积应初始化为 1</td>
+</tr>
+<tr>
+<td>左右两侧均有元素</td>
+<td><code>[1,2,3,4]</code> 的下标 2</td>
+<td>结果为左侧 <code>1×2</code> 乘以右侧 <code>4</code></td>
+</tr>
+<tr>
+<td>存在一个零</td>
+<td><code>[1,2,0,4]</code></td>
+<td>只有零所在位置可能得到非零乘积</td>
+</tr>
+<tr>
+<td>存在两个零</td>
+<td><code>[1,0,2,0]</code></td>
+<td>每个位置排除自身后仍至少包含一个零</td>
+</tr>
+<tr>
+<td>负数改变乘积符号</td>
+<td><code>[-1,2,-3]</code></td>
+<td>乘积符号必须正确</td>
+</tr>
+<tr>
+<td><code>k=0</code> 式边界初始化</td>
+<td>任意数组的首尾位置</td>
+<td>空前缀、空后缀的乘积都应为 1</td>
+</tr>
+</tbody></table>
+<h3>2.3 前缀积与后缀积定义</h3>
+<p>定义：</p>
+<p>prefix[i] = nums[0] \times nums[1] \times \cdots \times nums[i-1]</p>
+<p>即 <code>prefix[i]</code> 表示 <code>i</code> 左侧所有元素的乘积，不包含 <code>nums[i]</code>。</p>
+<p>定义：</p>
+<p>suffix[i] = nums[i+1] \times nums[i+2] \times \cdots \times nums[n-1]</p>
+<p>即 <code>suffix[i]</code> 表示 <code>i</code> 右侧所有元素的乘积，不包含 <code>nums[i]</code>。</p>
+<p>于是：</p>
+<p>answer[i] = prefix[i] \times suffix[i]</p>
+<p>空前缀和空后缀的乘积按照乘法单位元定义为 1。</p>
+<h2>三、解法一：双层枚举 + 逐位置计算（暴力基准）</h2>
+<h3>3.1 核心思想</h3>
+<p>最直接的思路是：对于每一个下标 <code>i</code>，重新遍历整个数组，把所有 <code>j != i</code> 的元素乘起来。</p>
+<p>例如：</p>
+<pre><code class="language-text">nums = [1,2,3,4]
+
+i = 0：2 × 3 × 4 = 24
+i = 1：1 × 3 × 4 = 12
+i = 2：1 × 2 × 4 = 8
+i = 3：1 × 2 × 3 = 6
+</code></pre>
+<p>每个位置都独立计算，不需要理解前缀积或后缀积，因此适合作为问题基准。</p>
+<p>为了避免在乘到后续 0 之前产生不必要的中间乘积，先检查当前答案对应的其他位置是否存在 0；若存在，当前答案直接为 0。若不存在 0，题目保证最终乘积在 32 位整数范围内。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>创建长度为 <code>n</code> 的结果数组。</li><li>枚举每一个需要计算答案的位置 <code>i</code>。</li><li>检查 <code>i</code> 以外的位置是否存在 0。</li><li>如果存在其他 0，则 <code>answer[i] = 0</code>。</li><li>如果不存在其他 0，则重新遍历数组，将所有 <code>j != i</code> 的元素相乘。</li><li>所有位置计算完毕后返回结果数组。</li></ol>
+<h3>3.3 手工推演</h3>
+<p>输入：<code>nums = [1,2,3,4]</code>。</p>
+<table>
+<thead><tr>
+<th>i</th>
+<th>被排除的元素</th>
+<th>参与乘积的元素</th>
+<th>answer[i]</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>1</td>
+<td><code>2 × 3 × 4</code></td>
+<td>24</td>
+</tr>
+<tr>
+<td>1</td>
+<td>2</td>
+<td><code>1 × 3 × 4</code></td>
+<td>12</td>
+</tr>
+<tr>
+<td>2</td>
+<td>3</td>
+<td><code>1 × 2 × 4</code></td>
+<td>8</td>
+</tr>
+<tr>
+<td>3</td>
+<td>4</td>
+<td><code>1 × 2 × 3</code></td>
+<td>6</td>
+</tr>
+</tbody></table>
+<p>最终结果为 <code>[24,12,8,6]</code>。</p>
+<h3>3.4 正确性依据</h3>
+<p>对于任意位置 <code>i</code>，算法只将所有满足 <code>j != i</code> 的元素纳入乘积，因此没有遗漏任何应该参与计算的元素，也没有把 <code>nums[i]</code> 本身乘入答案。</p>
+<p>如果其他位置存在 0，那么排除 <code>nums[i]</code> 后的乘积必然包含 0，答案就是 0。否则，算法将所有其他元素相乘，得到题目定义的乘积。</p>
+<p>因此每个 <code>answer[i]</code> 都符合题意，整体结果正确。</p>
+<h3>3.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+
+int* productExceptSelf(int* nums, int numsSize, int* returnSize) {
+    *returnSize = numsSize;
+    int* answer = (int*)malloc(sizeof(int) * numsSize);
+
+    for (int i = 0; i &lt; numsSize; i++) {
+        int hasOtherZero = 0;
+
+        // 先检查排除当前位置后是否还存在零
+        for (int j = 0; j &lt; numsSize; j++) {
+            if (j != i &amp;&amp; nums[j] == 0) {
+                hasOtherZero = 1;
+                break;
+            }
+        }
+
+        if (hasOtherZero) {
+            answer[i] = 0;
+            continue;
+        }
+
+        long long product = 1;
+
+        // 只乘当前位置以外的元素，避免把自身纳入答案
+        for (int j = 0; j &lt; numsSize; j++) {
+            if (j != i) {
+                product *= nums[j];
+            }
+        }
+
+        answer[i] = (int)product;
+    }
+
+    return answer;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+using namespace std;
+
+class Solution {
+public:
+    vector&lt;int&gt; productExceptSelf(vector&lt;int&gt;&amp; nums) {
+        int n = (int)nums.size();
+        vector&lt;int&gt; answer(n, 1);
+
+        for (int i = 0; i &lt; n; i++) {
+            bool hasOtherZero = false;
+
+            // 排除当前位置后，只要还有零，结果就一定为零
+            for (int j = 0; j &lt; n; j++) {
+                if (j != i &amp;&amp; nums[j] == 0) {
+                    hasOtherZero = true;
+                    break;
+                }
+            }
+
+            if (hasOtherZero) {
+                answer[i] = 0;
+                continue;
+            }
+
+            long long product = 1;
+
+            // 重新遍历并计算当前位置以外的乘积
+            for (int j = 0; j &lt; n; j++) {
+                if (j != i) product *= nums[j];
+            }
+
+            answer[i] = (int)product;
+        }
+
+        return answer;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public int[] productExceptSelf(int[] nums) {
+        int n = nums.length;
+        int[] answer = new int[n];
+
+        for (int i = 0; i &lt; n; i++) {
+            boolean hasOtherZero = false;
+
+            // 先判断排除当前位置后是否还存在零
+            for (int j = 0; j &lt; n; j++) {
+                if (j != i &amp;&amp; nums[j] == 0) {
+                    hasOtherZero = true;
+                    break;
+                }
+            }
+
+            if (hasOtherZero) {
+                answer[i] = 0;
+                continue;
+            }
+
+            long product = 1;
+
+            // 只计算其他位置的元素乘积
+            for (int j = 0; j &lt; n; j++) {
+                if (j != i) {
+                    product *= nums[j];
+                }
+            }
+
+            answer[i] = (int) product;
+        }
+
+        return answer;
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def productExceptSelf(self, nums: List[int]) -&gt; List[int]:
+        n = len(nums)
+        answer = [0] * n
+
+        for i in range(n):
+            # 排除当前位置后若仍存在零，当前答案必然为零
+            has_other_zero = any(j != i and nums[j] == 0 for j in range(n))
+            if has_other_zero:
+                continue
+
+            product = 1
+
+            # 重新遍历数组，只乘当前位置以外的元素
+            for j in range(n):
+                if j != i:
+                    product *= nums[j]
+
+            answer[i] = product
+
+        return answer
+</code></pre>
+<pre><code class="language-javascript">var productExceptSelf = function(nums) {
+    const n = nums.length;
+    const answer = new Array(n).fill(0);
+
+    for (let i = 0; i &lt; n; i++) {
+        // 排除当前位置后若仍有零，乘积必然为零
+        const hasOtherZero = nums.some((value, j) =&gt; j !== i &amp;&amp; value === 0);
+        if (hasOtherZero) {
+            continue;
+        }
+
+        let product = 1;
+
+        // 重新遍历数组，只计算其他位置的元素乘积
+        for (let j = 0; j &lt; n; j++) {
+            if (j !== i) {
+                product *= nums[j];
+            }
+        }
+
+        answer[i] = product;
+    }
+
+    return answer;
+};
+</code></pre>
+<h3>3.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n²)</code>。每个位置都需要扫描数组，零检查和乘积计算最多各扫描一次。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。需要保存返回数组；若按题目进阶口径不计返回数组，工作空间为 <code>O(1)</code>。</li><li><strong>优点：</strong> 最容易从题意直接推导，适合作为正确性基准。</li><li><strong>局限：</strong> 重复扫描数组，无法满足题目要求的 <code>O(n)</code> 时间复杂度。</li></ul>
+<h2>四、解法二：前缀积数组 + 后缀积数组</h2>
+<h3>4.1 核心思想</h3>
+<p>暴力解法的瓶颈是：每个位置都重复计算左边和右边的乘积。</p>
+<p>观察 <code>answer[i]</code> 的定义：</p>
+<pre><code class="language-text">answer[i] = 左侧所有元素的乘积 × 右侧所有元素的乘积
+</code></pre>
+<p>如果提前计算每个位置的前缀积和后缀积，最终只需要一次乘法就能得到答案。</p>
+<p>前缀积：</p>
+<p>prefix[0]=1</p>
+<p>prefix[i]=prefix[i-1]\times nums[i-1]</p>
+<p>后缀积：</p>
+<p>suffix[n-1]=1</p>
+<p>suffix[i]=suffix[i+1]\times nums[i+1]</p>
+<p>最后：</p>
+<p>answer[i]=prefix[i]\times suffix[i]</p>
+<p>这里没有使用除法，因此 0 和负数都能自然参与计算。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>创建 <code>prefix</code>、<code>suffix</code> 和 <code>answer</code> 三个数组。</li><li>将 <code>prefix[0]</code> 初始化为 1，从左向右计算每个位置左侧的乘积。</li><li>将 <code>suffix[n-1]</code> 初始化为 1，从右向左计算每个位置右侧的乘积。</li><li>遍历每个位置，将 <code>prefix[i] * suffix[i]</code> 写入答案。</li><li>返回 <code>answer</code>。</li></ol>
+<h3>4.3 手工推演</h3>
+<p>输入：<code>nums = [1,2,3,4]</code>。</p>
+<table>
+<thead><tr>
+<th>下标 i</th>
+<th>nums[i]</th>
+<th>prefix[i]（左侧乘积）</th>
+<th>suffix[i]（右侧乘积）</th>
+<th>answer[i]</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>24</td>
+<td>24</td>
+</tr>
+<tr>
+<td>1</td>
+<td>2</td>
+<td>1</td>
+<td>12</td>
+<td>12</td>
+</tr>
+<tr>
+<td>2</td>
+<td>3</td>
+<td>2</td>
+<td>4</td>
+<td>8</td>
+</tr>
+<tr>
+<td>3</td>
+<td>4</td>
+<td>6</td>
+<td>1</td>
+<td>6</td>
+</tr>
+</tbody></table>
+<p>三个数组分别为：</p>
+<pre><code class="language-text">nums   = [1, 2, 3, 4]
+prefix = [1, 1, 2, 6]
+suffix = [24, 12, 4, 1]
+answer = [24, 12, 8, 6]
+</code></pre>
+<h3>4.4 正确性依据</h3>
+<p>根据定义，<code>prefix[i]</code> 恰好包含下标小于 <code>i</code> 的所有元素，<code>suffix[i]</code> 恰好包含下标大于 <code>i</code> 的所有元素。</p>
+<p>这两个集合互不相交，合并后恰好是原数组中除 <code>nums[i]</code> 之外的全部元素。因此二者相乘就等于 <code>answer[i]</code>。</p>
+<p>前缀和后缀的递推分别从数组两端逐步扩展，每个元素都恰好参与对应位置的累计，故所有结果均正确。</p>
+<h3>4.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+
+int* productExceptSelf(int* nums, int numsSize, int* returnSize) {
+    int n = numsSize;
+    *returnSize = n;
+
+    int* answer = (int*)malloc(sizeof(int) * n);
+    int* prefix = (int*)malloc(sizeof(int) * n);
+    int* suffix = (int*)malloc(sizeof(int) * n);
+
+    // 空前缀的乘积定义为 1
+    prefix[0] = 1;
+
+    // 从左向右保存每个位置左侧所有元素的乘积
+    for (int i = 1; i &lt; n; i++) {
+        prefix[i] = prefix[i - 1] * nums[i - 1];
+    }
+
+    // 空后缀的乘积定义为 1
+    suffix[n - 1] = 1;
+
+    // 从右向左保存每个位置右侧所有元素的乘积
+    for (int i = n - 2; i &gt;= 0; i--) {
+        suffix[i] = suffix[i + 1] * nums[i + 1];
+    }
+
+    // 左侧乘积与右侧乘积相乘得到最终答案
+    for (int i = 0; i &lt; n; i++) {
+        answer[i] = prefix[i] * suffix[i];
+    }
+
+    free(prefix);
+    free(suffix);
+    return answer;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+using namespace std;
+
+class Solution {
+public:
+    vector&lt;int&gt; productExceptSelf(vector&lt;int&gt;&amp; nums) {
+        int n = (int)nums.size();
+        vector&lt;int&gt; prefix(n, 1);
+        vector&lt;int&gt; suffix(n, 1);
+        vector&lt;int&gt; answer(n);
+
+        // prefix[i] 只保存 nums[i] 左侧元素的乘积
+        for (int i = 1; i &lt; n; i++) {
+            prefix[i] = prefix[i - 1] * nums[i - 1];
+        }
+
+        // suffix[i] 只保存 nums[i] 右侧元素的乘积
+        for (int i = n - 2; i &gt;= 0; i--) {
+            suffix[i] = suffix[i + 1] * nums[i + 1];
+        }
+
+        // 两侧乘积合并，得到不包含自身的乘积
+        for (int i = 0; i &lt; n; i++) {
+            answer[i] = prefix[i] * suffix[i];
+        }
+
+        return answer;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public int[] productExceptSelf(int[] nums) {
+        int n = nums.length;
+        int[] prefix = new int[n];
+        int[] suffix = new int[n];
+        int[] answer = new int[n];
+
+        // prefix[i] 表示 i 左侧所有元素的乘积
+        prefix[0] = 1;
+        for (int i = 1; i &lt; n; i++) {
+            prefix[i] = prefix[i - 1] * nums[i - 1];
+        }
+
+        // suffix[i] 表示 i 右侧所有元素的乘积
+        suffix[n - 1] = 1;
+        for (int i = n - 2; i &gt;= 0; i--) {
+            suffix[i] = suffix[i + 1] * nums[i + 1];
+        }
+
+        // 将当前位置左右两侧的乘积合并
+        for (int i = 0; i &lt; n; i++) {
+            answer[i] = prefix[i] * suffix[i];
+        }
+
+        return answer;
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def productExceptSelf(self, nums: List[int]) -&gt; List[int]:
+        n = len(nums)
+        prefix = [1] * n
+        suffix = [1] * n
+
+        # prefix[i] 保存当前位置左侧所有元素的乘积
+        for i in range(1, n):
+            prefix[i] = prefix[i - 1] * nums[i - 1]
+
+        # suffix[i] 保存当前位置右侧所有元素的乘积
+        for i in range(n - 2, -1, -1):
+            suffix[i] = suffix[i + 1] * nums[i + 1]
+
+        # 左右两侧相乘，排除当前位置自身
+        answer = [prefix[i] * suffix[i] for i in range(n)]
+        return answer
+</code></pre>
+<pre><code class="language-javascript">var productExceptSelf = function(nums) {
+    const n = nums.length;
+    const prefix = new Array(n).fill(1);
+    const suffix = new Array(n).fill(1);
+    const answer = new Array(n);
+
+    // prefix[i] 保存 nums[i] 左侧所有元素的乘积
+    for (let i = 1; i &lt; n; i++) {
+        prefix[i] = prefix[i - 1] * nums[i - 1];
+    }
+
+    // suffix[i] 保存 nums[i] 右侧所有元素的乘积
+    for (let i = n - 2; i &gt;= 0; i--) {
+        suffix[i] = suffix[i + 1] * nums[i + 1];
+    }
+
+    // 合并左右两侧乘积得到最终结果
+    for (let i = 0; i &lt; n; i++) {
+        const product = prefix[i] * suffix[i];
+        answer[i] = product === 0 ? 0 : product;
+    }
+
+    return answer;
+};
+</code></pre>
+<h3>4.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。计算前缀积、后缀积和最终答案各遍历一次数组。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。前缀数组和后缀数组各需要 <code>O(n)</code> 空间；返回数组不计入额外空间。</li><li><strong>优点：</strong> 定义清晰，容易验证正确性，适合第一次理解前后缀分解。</li><li><strong>局限：</strong> 前缀积和后缀积数组都只使用一次，存在进一步压缩空间的机会。</li></ul>
+<h2>五、解法三：结果数组保存前缀积 + 变量维护后缀积</h2>
+<h3>5.1 核心思想</h3>
+<p>解法二已经把时间复杂度优化到了 <code>O(n)</code>，但它额外创建了两个长度为 <code>n</code> 的数组。</p>
+<p>进一步观察：</p>
+<ul><li><code>prefix[i]</code> 最终只需要与 <code>suffix[i]</code> 相乘一次。</li><li>我们可以直接把 <code>prefix[i]</code> 写入最终结果数组。</li><li>后缀积不必提前保存整个数组，只需要一个变量从右向左滚动维护。</li></ul>
+<p>于是：</p>
+<p><strong>第一遍：</strong> 从左向右，将当前位置左侧乘积写入 <code>answer[i]</code>。</p>
+<p><strong>第二遍：</strong> 从右向左，用变量 <code>suffix</code> 保存当前位置右侧乘积，并将它乘到 <code>answer[i]</code> 上。</p>
+<p>这样只使用返回数组和一个乘积变量，就能完成计算。</p>
+<h3>5.2 执行步骤</h3>
+<ol><li>创建长度为 <code>n</code> 的结果数组 <code>answer</code>。</li><li>初始化 <code>prefix = 1</code>。</li><li>从左向右遍历：</li></ol>
+<ul><li><code>answer[i] = prefix</code>；</li><li><code>prefix *= nums[i]</code>。</li></ul>
+<ol><li>初始化 <code>suffix = 1</code>。</li><li>从右向左遍历：</li></ol>
+<ul><li><code>answer[i] *= suffix</code>；</li><li><code>suffix *= nums[i]</code>。</li></ul>
+<ol><li>返回结果数组。</li></ol>
+<h3>5.3 手工推演</h3>
+<p>输入：<code>nums = [1,2,3,4]</code>。</p>
+<p>第一遍：从左向右写入前缀积。</p>
+<table>
+<thead><tr>
+<th>i</th>
+<th>prefix（写入前）</th>
+<th>answer[i]</th>
+<th>prefix 更新后</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>6</td>
+</tr>
+<tr>
+<td>3</td>
+<td>6</td>
+<td>6</td>
+<td>24</td>
+</tr>
+</tbody></table>
+<p>此时：</p>
+<pre><code class="language-text">answer = [1,1,2,6]
+</code></pre>
+<p>第二遍：从右向左乘入后缀积。</p>
+<table>
+<thead><tr>
+<th>i</th>
+<th>suffix（写入前）</th>
+<th>answer[i] 更新</th>
+<th>suffix 更新后</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>1</td>
+<td>6 × 1 = 6</td>
+<td>4</td>
+</tr>
+<tr>
+<td>2</td>
+<td>4</td>
+<td>2 × 4 = 8</td>
+<td>12</td>
+</tr>
+<tr>
+<td>1</td>
+<td>12</td>
+<td>1 × 12 = 12</td>
+<td>24</td>
+</tr>
+<tr>
+<td>0</td>
+<td>24</td>
+<td>1 × 24 = 24</td>
+<td>24</td>
+</tr>
+</tbody></table>
+<p>最终：</p>
+<pre><code class="language-text">answer = [24,12,8,6]
+</code></pre>
+<h3>5.4 正确性依据</h3>
+<p>第一遍遍历结束时，<code>answer[i]</code> 已经保存了 <code>nums[i]</code> 左侧所有元素的乘积。</p>
+<p>第二遍从右向左扫描。在处理位置 <code>i</code> 时，变量 <code>suffix</code> 尚未乘入 <code>nums[i]</code>，因此它恰好等于 <code>nums[i]</code> 右侧所有元素的乘积。</p>
+<p>将两者相乘后：</p>
+<p>answer[i]=prefix[i]\times suffix[i]</p>
+<p>这与题目定义完全一致。每个位置都在第二遍中得到正确答案，故算法正确。</p>
+<h3>5.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+
+int* productExceptSelf(int* nums, int numsSize, int* returnSize) {
+    int n = numsSize;
+    *returnSize = n;
+    int* answer = (int*)malloc(sizeof(int) * n);
+    int prefix = 1;
+
+    // 第一遍将每个位置左侧的乘积直接写入结果数组
+    for (int i = 0; i &lt; n; i++) {
+        answer[i] = prefix;
+        prefix *= nums[i];
+    }
+
+    int suffix = 1;
+
+    // 第二遍从右向左乘入右侧乘积，不需要 suffix 数组
+    for (int i = n - 1; i &gt;= 0; i--) {
+        answer[i] *= suffix;
+        suffix *= nums[i];
+    }
+
+    return answer;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+using namespace std;
+
+class Solution {
+public:
+    vector&lt;int&gt; productExceptSelf(vector&lt;int&gt;&amp; nums) {
+        int n = (int)nums.size();
+        vector&lt;int&gt; answer(n, 1);
+        int prefix = 1;
+
+        // 从左向右，把当前位置左侧乘积写入答案
+        for (int i = 0; i &lt; n; i++) {
+            answer[i] = prefix;
+            prefix *= nums[i];
+        }
+
+        int suffix = 1;
+
+        // 从右向左滚动维护后缀积，并合并到答案
+        for (int i = n - 1; i &gt;= 0; i--) {
+            answer[i] *= suffix;
+            suffix *= nums[i];
+        }
+
+        return answer;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public int[] productExceptSelf(int[] nums) {
+        int n = nums.length;
+        int[] answer = new int[n];
+        int prefix = 1;
+
+        // 第一遍只保存当前位置左侧的乘积
+        for (int i = 0; i &lt; n; i++) {
+            answer[i] = prefix;
+            prefix *= nums[i];
+        }
+
+        int suffix = 1;
+
+        // 第二遍从右向左，将后缀积乘入结果数组
+        for (int i = n - 1; i &gt;= 0; i--) {
+            answer[i] *= suffix;
+            suffix *= nums[i];
+        }
+
+        return answer;
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def productExceptSelf(self, nums: List[int]) -&gt; List[int]:
+        n = len(nums)
+        answer = [1] * n
+        prefix = 1
+
+        # 第一遍将当前位置左侧的乘积写入结果数组
+        for i in range(n):
+            answer[i] = prefix
+            prefix *= nums[i]
+
+        suffix = 1
+
+        # 第二遍从右向左，将后缀积合并到结果中
+        for i in range(n - 1, -1, -1):
+            answer[i] *= suffix
+            suffix *= nums[i]
+
+        return answer
+</code></pre>
+<pre><code class="language-javascript">var productExceptSelf = function(nums) {
+    const n = nums.length;
+    const answer = new Array(n);
+    let prefix = 1;
+
+    // 第一遍从左向右，将左侧乘积写入结果数组
+    for (let i = 0; i &lt; n; i++) {
+        answer[i] = prefix;
+        prefix *= nums[i];
+    }
+
+    let suffix = 1;
+
+    // 第二遍从右向左，滚动计算后缀积并更新答案
+    for (let i = n - 1; i &gt;= 0; i--) {
+        const product = answer[i] * suffix;
+        answer[i] = product === 0 ? 0 : product;
+        suffix *= nums[i];
+    }
+
+    return answer;
+};
+</code></pre>
+<h3>5.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。只进行两次线性遍历。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。除返回数组外，只使用 <code>prefix</code> 和 <code>suffix</code> 两个变量。</li><li><strong>优点：</strong> 满足题目进阶要求，不使用除法，也不创建前缀数组和后缀数组。</li><li><strong>注意：</strong> 这里的 <code>O(1)</code> 是按照题目约定，不把返回数组计入额外空间。</li></ul>
+<h2>六、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>双层枚举</td>
+<td>每个位置重新计算其他元素乘积</td>
+<td><code>O(n²)</code></td>
+<td><code>O(1)</code> 工作空间</td>
+<td>直观，适合作为基准</td>
+<td>时间复杂度不满足要求</td>
+</tr>
+<tr>
+<td>前缀积 + 后缀积数组</td>
+<td>预处理左右乘积，再逐位相乘</td>
+<td><code>O(n)</code></td>
+<td><code>O(n)</code></td>
+<td>定义清晰，容易推导</td>
+<td>需要两个辅助数组</td>
+</tr>
+<tr>
+<td>结果数组 + 滚动后缀积</td>
+<td>结果数组保存前缀积，变量维护后缀积</td>
+<td><code>O(n)</code></td>
+<td><code>O(1)</code></td>
+<td>满足进阶空间要求</td>
+<td>需要准确理解两遍遍历的状态</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 先理解前缀积数组和后缀积数组的定义，再掌握第二遍如何用一个变量代替整个后缀数组。面试中应优先写出第三种方案。</p>
+<p><strong>题型识别信号：</strong></p>
+<blockquote><p>每个位置的答案由其左侧与右侧全部元素共同决定，而且不能使用除法——考虑前后缀分解。</p></blockquote>
+<p>这道题真正训练的是：<strong>把重复计算的区间信息预处理出来，再通过滚动状态压缩辅助空间。</strong></p>

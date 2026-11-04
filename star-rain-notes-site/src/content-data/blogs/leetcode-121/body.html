@@ -1,0 +1,150 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 买卖股票的最佳时机（Best Time to Buy and Sell Stock）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/best-time-to-buy-and-sell-stock/description/">LeetCode 121. 买卖股票的最佳时机</a> <strong>题目难度：</strong> 简单 <strong>所属专题：</strong> 数组 / 动态规划 / 贪心</p>
+<p>给定一个数组 <code>prices</code>，其中 <code>prices[i]</code> 表示某支股票第 <code>i</code> 天的价格。你只能选择某一天买入，并在之后的某一天卖出，设计算法求能获得的最大利润。若不能获得任何利润，返回 0。</p>
+<p><strong>输入：</strong> 价格数组 <code>prices</code>。<code>1 &lt;= prices.length &lt;= 10^5</code>。</p>
+<p><strong>输出：</strong> 最大利润。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：prices = [7,1,5,3,6,4]
+输出：5
+解释：第 2 天买入（价格 1），第 5 天卖出（价格 6），利润 5。
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>只能买卖一次，且必须先买后卖。</li><li>利润 = 卖出价 - 买入价，若一直下跌则利润为 0。</li><li>核心是「记录历史最低价，用当前价减最低价更新最大利润」。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[7,1,5,3,6,4]</code></td>
+<td><code>5</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[7,6,4,3,1]</code></td>
+<td><code>0</code></td>
+<td>一直下跌</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[1]</code></td>
+<td><code>0</code></td>
+<td>单天</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>更新最低价</td>
+<td>当前价更低</td>
+<td>更新买入价</td>
+</tr>
+<tr>
+<td>计算利润</td>
+<td>当前价更高</td>
+<td>用当前价减最低价</td>
+</tr>
+<tr>
+<td>更新最大利润</td>
+<td>利润更大</td>
+<td>记录最大利润</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：一次遍历（贪心）</h2>
+<h3>3.1 核心思想</h3>
+<p>一次遍历：维护「到当前为止的最低买入价 <code>minPrice</code>」和「最大利润 <code>maxProfit</code>」。对每一天，若价格更低则更新 <code>minPrice</code>；否则用 <code>price - minPrice</code> 更新 <code>maxProfit</code>。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>初始化 <code>minPrice = 极大值</code>、<code>maxProfit = 0</code>。</li><li>遍历 <code>prices</code>：<code>minPrice = min(minPrice, price)</code>；<code>maxProfit = max(maxProfit, price - minPrice)</code>。</li><li>返回 <code>maxProfit</code>。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;limits.h&gt;
+
+static int max(int a, int b) { return a &gt; b ? a : b; }
+static int min(int a, int b) { return a &lt; b ? a : b; }
+
+int maxProfit(int* prices, int pricesSize) {
+    int minPrice = INT_MAX, maxProfit = 0;
+    for (int i = 0; i &lt; pricesSize; i++) {
+        minPrice = min(minPrice, prices[i]);            // 历史最低买入价
+        maxProfit = max(maxProfit, prices[i] - minPrice);   // 当前卖出利润
+    }
+    return maxProfit;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+
+class Solution {
+public:
+    int maxProfit(std::vector&lt;int&gt;&amp; prices) {
+        int minPrice = INT_MAX, maxProfit = 0;
+        for (int p : prices) {
+            minPrice = std::min(minPrice, p);            // 历史最低买入价
+            maxProfit = std::max(maxProfit, p - minPrice);   // 当前卖出利润
+        }
+        return maxProfit;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public int maxProfit(int[] prices) {
+        int minPrice = Integer.MAX_VALUE, maxProfit = 0;
+        for (int p : prices) {
+            minPrice = Math.min(minPrice, p);            // 历史最低买入价
+            maxProfit = Math.max(maxProfit, p - minPrice);   // 当前卖出利润
+        }
+        return maxProfit;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def maxProfit(self, prices):
+        min_price = float('inf')
+        max_profit = 0
+        for p in prices:
+            min_price = min(min_price, p)          # 历史最低买入价
+            max_profit = max(max_profit, p - min_price)  # 当前卖出利润
+        return max_profit
+</code></pre>
+<pre><code class="language-javascript">var maxProfit = function(prices) {
+    let minPrice = Infinity, maxProfit = 0;
+    for (const p of prices) {
+        minPrice = Math.min(minPrice, p);            // 历史最低买入价
+        maxProfit = Math.max(maxProfit, p - minPrice);   // 当前卖出利润
+    }
+    return maxProfit;
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。一次遍历。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。</li></ul>
+<h2>四、总结：设计要点</h2>
+<table>
+<thead><tr>
+<th>要点</th>
+<th>说明</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>历史最低价</td>
+<td>记录到当前为止的最低买入价</td>
+</tr>
+<tr>
+<td>最大利润</td>
+<td>当前价减最低价更新</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 买卖一次股票用一次遍历记录最低价即可，贪心思想简洁且最优。</p>
+<p><strong>题型识别信号：</strong> 「买卖一次求最大利润」→ 记录历史最低价，用当前价减最低价；本质是「求前缀最小值 + 最大差值」。</p>

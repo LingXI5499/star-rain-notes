@@ -1,0 +1,45 @@
+{
+  "slug": "leetcode-283",
+  "title": "LeetCode 283｜移动零：快慢指针、稳定压缩与原地交换",
+  "description": "从原地修改和非零元素相对顺序不变这两个约束出发，推导快慢指针稳定压缩，再比较尾部补零与原地交换两种实现。文章通过区间不变量、写操作分析、边界测试解释为什么算法能够在 O(n) 时间和 O(1) 额外空间内完成移动。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 7081,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-0e67d4",
+      "name": "数组"
+    },
+    {
+      "slug": "tag-aa824d",
+      "name": "双指针"
+    },
+    {
+      "slug": "tag-95fbf8",
+      "name": "快慢指针"
+    },
+    {
+      "slug": "tag-973bc0",
+      "name": "原地算法"
+    },
+    {
+      "slug": "tag-262a25",
+      "name": "稳定性"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-283/"
+}

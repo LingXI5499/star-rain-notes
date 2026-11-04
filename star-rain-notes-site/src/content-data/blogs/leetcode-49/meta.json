@@ -1,0 +1,45 @@
+{
+  "slug": "leetcode-49",
+  "title": "LeetCode 49｜字母异位词分组：从排序键到字符频次哈希",
+  "description": "通过“规范化键”把字母异位词判断转化为哈希分组。文章从字符排序推导出 26 位频次编码，覆盖空字符串、重复字符串、键编码歧义及字符集约束，并比较两种方法的复杂度、适用条件，提供五种语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 11168,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-cc4dd1",
+      "name": "字符串"
+    },
+    {
+      "slug": "tag-0d5506",
+      "name": "哈希表"
+    },
+    {
+      "slug": "tag-def431",
+      "name": "字符计数"
+    },
+    {
+      "slug": "tag-c360e9",
+      "name": "排序"
+    },
+    {
+      "slug": "tag-829abe",
+      "name": "分组"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-49/"
+}

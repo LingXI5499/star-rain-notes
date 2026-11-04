@@ -1,0 +1,329 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 前 K 个高频元素（Top K Frequent Elements）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/top-k-frequent-elements/description/">LeetCode 347. 前 K 个高频元素</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 数组 / 堆 / 哈希表 / 桶排序</p>
+<p>给定一个整数数组 <code>nums</code> 和一个整数 <code>k</code>，返回出现频率最高的前 <code>k</code> 个元素。可以按任意顺序返回答案。</p>
+<p><strong>输入：</strong> <code>nums</code> 与 <code>k</code>。<code>1 &lt;= nums.length &lt;= 10^5</code>，<code>k</code> 在合法范围内，题目保证答案唯一。</p>
+<p><strong>输出：</strong> 前 <code>k</code> 个高频元素。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：nums = [1,1,1,2,2,3], k = 2
+输出：[1,2]
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>按「出现频率」排序取前 k，不是按元素值。</li><li>题目保证答案唯一，所以频率相同时的次序不影响结果。</li><li>需先用哈希表统计频率，再取频率最高的 k 个。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>nums</th>
+<th>k</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[1,1,1,2,2,3]</code></td>
+<td>2</td>
+<td><code>[1,2]</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[1]</code></td>
+<td>1</td>
+<td><code>[1]</code></td>
+<td>单元素</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[1,1,2,2,3,3,3]</code></td>
+<td>2</td>
+<td><code>[3,1]</code> 或 <code>[3,2]</code></td>
+<td>频率并列</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>频率统计</td>
+<td>遍历</td>
+<td>哈希表计数</td>
+</tr>
+<tr>
+<td>堆取前 k</td>
+<td>频率表</td>
+<td>维护大小为 k 的最小堆</td>
+</tr>
+<tr>
+<td>桶排序</td>
+<td>按频率分桶</td>
+<td>从高到低取 k 个</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：哈希表 + 大小为 k 的最小堆</h2>
+<h3>3.1 核心思想</h3>
+<p>先用哈希表统计每个元素的频率，再用一个大小为 <code>k</code> 的最小堆（按频率）筛选出频率最高的 <code>k</code> 个：遍历频率表入堆，超过 <code>k</code> 弹出频率最小的。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>用哈希表 <code>freq</code> 统计每个元素的出现次数。</li><li>建按频率比较的最小堆，遍历 <code>freq</code> 入堆，超过 <code>k</code> 弹堆顶。</li><li>返回堆中元素。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+
+typedef struct { int val; int freq; } Pair;
+
+static void down(Pair* heap, int n, int i) {
+    while (1) {
+        int l = 2 * i + 1, r = 2 * i + 2, m = i;
+        if (l &lt; n &amp;&amp; heap[l].freq &lt; heap[m].freq) m = l;
+        if (r &lt; n &amp;&amp; heap[r].freq &lt; heap[m].freq) m = r;
+        if (m == i) break;
+        Pair t = heap[i]; heap[i] = heap[m]; heap[m] = t;
+        i = m;
+    }
+}
+
+int* topKFrequent(int* nums, int numsSize, int k, int* returnSize) {
+    int* freq = (int*)calloc(20001, sizeof(int));
+    for (int i = 0; i &lt; numsSize; i++) freq[nums[i] + 10000]++;
+
+    Pair* heap = (Pair*)malloc(k * sizeof(Pair));
+    int size = 0;
+    for (int i = 0; i &lt; 20001; i++) {
+        if (freq[i] == 0) continue;
+        Pair p = {i - 10000, freq[i]};
+        if (size &lt; k) { heap[size++] = p; if (size == k) { for (int j = k / 2 - 1; j &gt;= 0; j--) down(heap, k, j); } }
+        else if (p.freq &gt; heap[0].freq) { heap[0] = p; down(heap, k, 0); }   // 换掉频率最小
+    }
+    int* ans = (int*)malloc(k * sizeof(int));
+    for (int i = 0; i &lt; k; i++) ans[i] = heap[i].val;
+    *returnSize = k;
+    free(freq); free(heap);
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;unordered_map&gt;
+#include &lt;queue&gt;
+
+class Solution {
+public:
+    std::vector&lt;int&gt; topKFrequent(std::vector&lt;int&gt;&amp; nums, int k) {
+        std::unordered_map&lt;int, int&gt; freq;
+        for (int v : nums) freq[v]++;
+
+        // 按频率最小堆
+        using P = std::pair&lt;int, int&gt;;
+        auto cmp = [](const P&amp; a, const P&amp; b) { return a.second &gt; b.second; };
+        std::priority_queue&lt;P, std::vector&lt;P&gt;, decltype(cmp)&gt; heap(cmp);
+        for (auto&amp; [v, f] : freq) {
+            heap.push({v, f});
+            if ((int)heap.size() &gt; k) heap.pop();
+        }
+        std::vector&lt;int&gt; ans;
+        while (!heap.empty()) { ans.push_back(heap.top().first); heap.pop(); }
+        return ans;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.HashMap;
+import java.util.Map;
+import java.util.PriorityQueue;
+
+class Solution {
+    public int[] topKFrequent(int[] nums, int k) {
+        Map&lt;Integer, Integer&gt; freq = new HashMap&lt;&gt;();
+        for (int v : nums) freq.merge(v, 1, Integer::sum);
+
+        PriorityQueue&lt;Integer&gt; heap = new PriorityQueue&lt;&gt;((a, b) -&gt; freq.get(a) - freq.get(b));
+        for (int v : freq.keySet()) {
+            heap.offer(v);
+            if (heap.size() &gt; k) heap.poll();
+        }
+        int[] ans = new int[k];
+        for (int i = 0; i &lt; k; i++) ans[i] = heap.poll();
+        return ans;
+    }
+}
+</code></pre>
+<pre><code class="language-python">import heapq
+from collections import Counter
+
+class Solution:
+    def topKFrequent(self, nums, k):
+        freq = Counter(nums)
+        heap = []
+        for v, f in freq.items():
+            heapq.heappush(heap, (f, v))
+            if len(heap) &gt; k:
+                heapq.heappop(heap)
+        return [v for f, v in heap]
+</code></pre>
+<pre><code class="language-javascript">var topKFrequent = function(nums, k) {
+    const freq = new Map();
+    for (const v of nums) freq.set(v, (freq.get(v) ?? 0) + 1);
+
+    // 桶排序：频率作为下标
+    const buckets = Array.from({ length: nums.length + 1 }, () =&gt; []);
+    for (const [v, f] of freq) buckets[f].push(v);
+
+    const ans = [];
+    for (let f = nums.length; f &gt;= 1 &amp;&amp; ans.length &lt; k; f--)
+        for (const v of buckets[f]) if (ans.length &lt; k) ans.push(v);
+    return ans;
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n log k)</code>。统计 <code>O(n)</code>，堆 <code>O(n log k)</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。哈希表。</li></ul>
+<h2>四、解法二：桶排序</h2>
+<h3>4.1 核心思想</h3>
+<p>频率的最大值不超过 <code>n</code>，因此可以建 <code>n+1</code> 个桶，把频率为 <code>f</code> 的元素放进第 <code>f</code> 个桶。然后从高频到低频遍历桶，依次取出直到凑够 <code>k</code> 个。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>哈希表统计频率。</li><li>建桶数组 <code>buckets[频率]</code>，放入对应元素。</li><li>从高频率到低遍历，收集到 <code>k</code> 个为止。</li></ol>
+<h3>4.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+
+int* topKFrequent(int* nums, int numsSize, int k, int* returnSize) {
+    /* 值域偏移 +10000，直接寻址统计频率 */
+    int* freq = (int*)calloc(20001, sizeof(int));
+    for (int i = 0; i &lt; numsSize; i++) freq[nums[i] + 10000]++;
+
+    /* 桶：按频率放元素值（原值） */
+    int** buckets = (int**)calloc(numsSize + 1, sizeof(int*));
+    int* bsz = (int*)calloc(numsSize + 1, sizeof(int));
+    for (int i = 0; i &lt; 20001; i++)
+        if (freq[i] &gt; 0) { int f = freq[i]; bsz[f]++; }
+
+    int** lists = (int**)malloc((numsSize + 1) * sizeof(int*));
+    int* lsz = (int*)calloc(numsSize + 1, sizeof(int));
+    for (int i = 0; i &lt;= numsSize; i++) if (bsz[i] &gt; 0) lists[i] = (int*)malloc(bsz[i] * sizeof(int));
+    for (int i = 0; i &lt; 20001; i++)
+        if (freq[i] &gt; 0) { int f = freq[i]; lists[f][lsz[f]++] = i - 10000; }
+
+    int* ans = (int*)malloc(k * sizeof(int));
+    int cnt = 0;
+    for (int f = numsSize; f &gt;= 1 &amp;&amp; cnt &lt; k; f--)
+        for (int j = 0; j &lt; lsz[f] &amp;&amp; cnt &lt; k; j++) ans[cnt++] = lists[f][j];
+
+    *returnSize = k;
+    free(freq); free(buckets); free(bsz);
+    for (int i = 0; i &lt;= numsSize; i++) if (bsz[i] &gt; 0) free(lists[i]);
+    free(lists); free(lsz);
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;unordered_map&gt;
+
+class Solution {
+public:
+    std::vector&lt;int&gt; topKFrequent(std::vector&lt;int&gt;&amp; nums, int k) {
+        std::unordered_map&lt;int, int&gt; freq;
+        for (int v : nums) freq[v]++;
+
+        int n = nums.size();
+        std::vector&lt;std::vector&lt;int&gt;&gt; buckets(n + 1);
+        for (auto&amp; [v, f] : freq) buckets[f].push_back(v);
+
+        std::vector&lt;int&gt; ans;
+        for (int f = n; f &gt;= 1 &amp;&amp; (int)ans.size() &lt; k; --f)
+            for (int v : buckets[f]) if ((int)ans.size() &lt; k) ans.push_back(v);
+        return ans;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+class Solution {
+    public int[] topKFrequent(int[] nums, int k) {
+        Map&lt;Integer, Integer&gt; freq = new HashMap&lt;&gt;();
+        for (int v : nums) freq.merge(v, 1, Integer::sum);
+
+        int n = nums.length;
+        List&lt;Integer&gt;[] buckets = new List[n + 1];
+        for (Map.Entry&lt;Integer, Integer&gt; e : freq.entrySet()) {
+            int f = e.getValue();
+            if (buckets[f] == null) buckets[f] = new ArrayList&lt;&gt;();
+            buckets[f].add(e.getKey());
+        }
+
+        int[] ans = new int[k];
+        int idx = 0;
+        for (int f = n; f &gt;= 1 &amp;&amp; idx &lt; k; f--)
+            if (buckets[f] != null)
+                for (int v : buckets[f]) if (idx &lt; k) ans[idx++] = v;
+        return ans;
+    }
+}
+</code></pre>
+<pre><code class="language-python">from collections import Counter
+
+class Solution:
+    def topKFrequent(self, nums, k):
+        freq = Counter(nums)
+        n = len(nums)
+        buckets = [[] for _ in range(n + 1)]
+        for v, f in freq.items():
+            buckets[f].append(v)
+
+        ans = []
+        for f in range(n, 0, -1):
+            for v in buckets[f]:
+                ans.append(v)
+                if len(ans) == k:
+                    return ans
+        return ans
+</code></pre>
+<pre><code class="language-javascript">var topKFrequent = function(nums, k) {
+    const freq = new Map();
+    for (const v of nums) freq.set(v, (freq.get(v) ?? 0) + 1);
+
+    const buckets = Array.from({ length: nums.length + 1 }, () =&gt; []);
+    for (const [v, f] of freq) buckets[f].push(v);
+
+    const ans = [];
+    for (let f = nums.length; f &gt;= 1 &amp;&amp; ans.length &lt; k; f--)
+        for (const v of buckets[f]) if (ans.length &lt; k) ans.push(v);
+    return ans;
+};
+</code></pre>
+<h3>4.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。统计 + 桶遍历。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。桶数组。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>哈希 + 堆</td>
+<td>大小为 k 的最小堆</td>
+<td><code>O(n log k)</code></td>
+<td><code>O(n)</code></td>
+<td>空间更省</td>
+<td>需堆结构</td>
+</tr>
+<tr>
+<td>哈希 + 桶</td>
+<td>频率分桶</td>
+<td><code>O(n)</code></td>
+<td><code>O(n)</code></td>
+<td>线性时间</td>
+<td>需桶数组</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 追求线性时间用桶排序；k 很小时堆更省空间。</p>
+<p><strong>题型识别信号：</strong> 「前 K 高频/高频元素」→ 哈希表统计频率，再用大小为 k 的堆或桶排序取前 k。</p>

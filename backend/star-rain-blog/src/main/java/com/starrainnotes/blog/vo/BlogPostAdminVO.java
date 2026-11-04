@@ -68,6 +68,11 @@ public class BlogPostAdminVO {
     private boolean hasBody;
 
     /**
+     * 是否置顶。
+     */
+    private Boolean pinned;
+
+    /**
      * 已发布时间。
      */
     private LocalDateTime publishedAt;

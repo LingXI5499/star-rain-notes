@@ -1,0 +1,37 @@
+{
+  "slug": "leetcode-153",
+  "title": "LeetCode 153｜寻找旋转排序数组中的最小值：与右端比较的二分",
+  "description": "围绕「在旋转升序数组中找最小值」的任务，建立每次与 nums[right] 比较、判断中点落在哪一段的二分做法，缩小区间直到 left==right。通过官方示例、未旋转、两元素旋转等用例说明落段判定，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 2536,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-0e67d4",
+      "name": "数组"
+    },
+    {
+      "slug": "tag-0ac6e5",
+      "name": "二分查找"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-153/"
+}

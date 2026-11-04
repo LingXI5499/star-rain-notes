@@ -1,0 +1,626 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 和为 K 的子数组（Subarray Sum Equals K）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/subarray-sum-equals-k/">LeetCode 560. 和为 K 的子数组</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 前缀和 / 哈希表</p>
+<p>给定一个整数数组 <code>nums</code> 和一个整数 <code>k</code>，请统计并返回数组中和为 <code>k</code> 的<strong>连续非空子数组</strong>的个数。</p>
+<p><strong>输入：</strong></p>
+<ul><li><code>nums</code>：整数数组。</li><li><code>k</code>：目标子数组和。</li><li><code>1 &lt;= nums.length &lt;= 2 * 10^4</code>。</li><li><code>-1000 &lt;= nums[i] &lt;= 1000</code>。</li><li><code>-10^7 &lt;= k &lt;= 10^7</code>。</li></ul>
+<p><strong>输出：</strong> 返回所有元素和等于 <code>k</code> 的连续非空子数组数量。</p>
+<p><strong>重要概念：子数组（Subarray）</strong></p>
+<p>子数组必须连续。例如：</p>
+<pre><code class="language-text">nums = [1, 2, 3, 4]
+
+[1, 2] 是子数组
+[2, 3, 4] 是子数组
+[1, 3] 不是子数组，因为中间跳过了 2
+</code></pre>
+<p><strong>示例：</strong></p>
+<pre><code class="language-text">输入：nums = [1,1,1], k = 2
+输出：2
+解释：满足条件的子数组为 [1,1]、[1,1]。
+</code></pre>
+<pre><code class="language-text">输入：nums = [1,2,3], k = 3
+输出：2
+解释：满足条件的子数组为 [1,2]、[3]。
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>题目要求统计子数组的<strong>数量</strong>，不是返回某一个子数组。</li><li>子数组必须连续，并且不能为空。</li><li>数组允许出现负数和 0，因此不能直接套用“窗口和超过 k 就收缩”的普通滑动窗口。</li><li>同一个前缀和可能出现多次，每一次都代表一个不同的起点，必须记录出现次数，而不只是记录是否出现过。</li><li>统计答案时，应先查询之前的前缀和，再把当前前缀和加入哈希表，避免把空区间计算进去。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入 <code>nums</code></th>
+<th><code>k</code></th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[1,1,1]</code></td>
+<td>2</td>
+<td><code>2</code></td>
+<td>官方典型样例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[1,2,3]</code></td>
+<td>3</td>
+<td><code>2</code></td>
+<td>不同长度的子数组</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[1,-1,0]</code></td>
+<td>0</td>
+<td><code>3</code></td>
+<td>负数与零</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[0,0,0]</code></td>
+<td>0</td>
+<td><code>6</code></td>
+<td>重复前缀和、多组答案</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>[3,4,7,2,-3,1,4,2]</code></td>
+<td>7</td>
+<td><code>4</code></td>
+<td>较长数组中的多段匹配</td>
+</tr>
+<tr>
+<td>B06</td>
+<td><code>[-1,-1,1]</code></td>
+<td>0</td>
+<td><code>1</code></td>
+<td>负数抵消</td>
+</tr>
+<tr>
+<td>B07</td>
+<td><code>[1]</code></td>
+<td>0</td>
+<td><code>0</code></td>
+<td>单元素、不满足目标</td>
+</tr>
+<tr>
+<td>B08</td>
+<td><code>[1]</code></td>
+<td>1</td>
+<td><code>1</code></td>
+<td>单元素、恰好满足</td>
+</tr>
+<tr>
+<td>B09</td>
+<td><code>[1,-1,1,-1]</code></td>
+<td>0</td>
+<td><code>4</code></td>
+<td>多次出现相同前缀和</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支或状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>前缀和为 0 的初始状态</td>
+<td><code>[1,-1]</code>, <code>k=1</code></td>
+<td>初始 <code>freq[0]=1</code> 能统计从下标 0 开始的子数组</td>
+</tr>
+<tr>
+<td>当前前缀和减去 k 已出现</td>
+<td><code>[1,2,3]</code>, <code>k=3</code></td>
+<td>当前前缀和为 3 时，能找到之前的前缀和 0</td>
+</tr>
+<tr>
+<td>同一个前缀和出现多次</td>
+<td><code>[0,0,0]</code>, <code>k=0</code></td>
+<td>哈希表保存频次，不能只保存布尔值</td>
+</tr>
+<tr>
+<td>负数使前缀和下降</td>
+<td><code>[1,-1,0]</code>, <code>k=0</code></td>
+<td>算法不能依赖窗口和单调变化</td>
+</tr>
+<tr>
+<td>当前前缀和重复</td>
+<td><code>[1,-1,1,-1]</code>, <code>k=0</code></td>
+<td>先查询，再更新当前前缀和频次</td>
+</tr>
+<tr>
+<td>答案累计较大</td>
+<td>20,000 个 0，<code>k=0</code></td>
+<td>答案为 <code>200010000</code>，验证计数范围</td>
+</tr>
+</tbody></table>
+<h3>2.3 前缀和核心公式</h3>
+<p>定义：</p>
+<p>prefix[i] = nums[0] + nums[1] + \cdots + nums[i-1]</p>
+<p>其中 <code>prefix[0] = 0</code>。</p>
+<p>下标区间 <code>[left, right]</code> 的子数组和为：</p>
+<p>sum(left,right) = prefix[right+1] - prefix[left]</p>
+<p>如果当前遍历到位置 <code>right</code>，当前前缀和为 <code>currentPrefix</code>，那么要让子数组和等于 <code>k</code>，之前必须出现过：</p>
+<p>previousPrefix = currentPrefix - k</p>
+<p>因此，只需要统计历史前缀和 <code>currentPrefix - k</code> 出现过多少次。</p>
+<h2>三、解法一：枚举左端点 + 累加右端点（暴力基准）</h2>
+<h3>3.1 核心思想</h3>
+<p>最直接的做法是枚举所有连续子数组：</p>
+<ul><li>固定一个左端点 <code>left</code>。</li><li>从 <code>left</code> 开始向右扩展右端点 <code>right</code>。</li><li>每扩展一次，就把新元素累加到当前子数组和中。</li><li>如果当前和等于 <code>k</code>，答案加一。</li></ul>
+<p>不需要每次重新计算整个区间的和，只需在扩展右端点时增量累加。</p>
+<p>这比“三层循环：左端点、右端点、重新求和”更好，但仍然需要枚举所有起点和终点。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>初始化答案 <code>count = 0</code>。</li><li>使用 <code>left</code> 枚举每一个可能的子数组起点。</li><li>每次固定 <code>left</code>，将当前子数组和 <code>sum</code> 重置为 0。</li><li>使用 <code>right</code> 从 <code>left</code> 向右遍历。</li><li>将 <code>nums[right]</code> 加入 <code>sum</code>。</li><li>如果 <code>sum == k</code>，则 <code>count++</code>。</li><li>所有左端点处理完成后返回 <code>count</code>。</li></ol>
+<h3>3.3 手工推演</h3>
+<p>输入：<code>nums = [1,1,1]</code>，<code>k = 2</code>。</p>
+<table>
+<thead><tr>
+<th>left</th>
+<th>right</th>
+<th>当前子数组</th>
+<th>当前和</th>
+<th>是否命中</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td><code>[1]</code></td>
+<td>1</td>
+<td>否</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td><code>[1,1]</code></td>
+<td>2</td>
+<td>是</td>
+</tr>
+<tr>
+<td>0</td>
+<td>2</td>
+<td><code>[1,1,1]</code></td>
+<td>3</td>
+<td>否</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td><code>[1]</code></td>
+<td>1</td>
+<td>否</td>
+</tr>
+<tr>
+<td>1</td>
+<td>2</td>
+<td><code>[1,1]</code></td>
+<td>2</td>
+<td>是</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2</td>
+<td><code>[1]</code></td>
+<td>1</td>
+<td>否</td>
+</tr>
+</tbody></table>
+<p>最终答案为 2。</p>
+<h3>3.4 正确性依据</h3>
+<p>任意一个非空连续子数组都唯一对应一组左右端点 <code>(left, right)</code>，其中 <code>0 &lt;= left &lt;= right &lt; n</code>。</p>
+<p>算法枚举了所有这样的端点组合，并且在固定左端点时，通过逐步累加右端点对应的元素，准确得到每个子数组的和。</p>
+<p>因此，每一个和为 <code>k</code> 的非空子数组都会被统计一次，不满足条件的子数组不会被统计，最终计数正确。</p>
+<h3>3.5 代码实现</h3>
+<pre><code class="language-c">int subarraySum(int* nums, int numsSize, int k) {
+    int count = 0;
+
+    // 枚举每一个可能的子数组左端点
+    for (int left = 0; left &lt; numsSize; left++) {
+        long long sum = 0;
+
+        // 固定左端点，逐步扩展右端点并累加区间和
+        for (int right = left; right &lt; numsSize; right++) {
+            sum += nums[right];
+
+            // 每个右端点对应一个非空连续子数组
+            if (sum == k) {
+                count++;
+            }
+        }
+    }
+
+    return count;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+using namespace std;
+
+class Solution {
+public:
+    int subarraySum(vector&lt;int&gt;&amp; nums, int k) {
+        int count = 0;
+
+        // 枚举所有可能的左端点
+        for (int left = 0; left &lt; (int)nums.size(); left++) {
+            long long sum = 0;
+
+            // 右端点不断向右扩展，避免重复计算区间和
+            for (int right = left; right &lt; (int)nums.size(); right++) {
+                sum += nums[right];
+
+                // 当前连续子数组的和等于 k 时计数
+                if (sum == k) {
+                    count++;
+                }
+            }
+        }
+
+        return count;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public int subarraySum(int[] nums, int k) {
+        int count = 0;
+
+        // 固定左端点，枚举所有可能的子数组起点
+        for (int left = 0; left &lt; nums.length; left++) {
+            long sum = 0;
+
+            // 右端点逐步扩展，当前区间和只需增量更新
+            for (int right = left; right &lt; nums.length; right++) {
+                sum += nums[right];
+
+                // 当前子数组非空，且其元素和恰好等于 k
+                if (sum == k) {
+                    count++;
+                }
+            }
+        }
+
+        return count;
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def subarraySum(self, nums: List[int], k: int) -&gt; int:
+        count = 0
+
+        # 依次固定每一个可能的子数组左端点
+        for left in range(len(nums)):
+            current_sum = 0
+
+            # 右端点向右扩展，只累加新加入的元素
+            for right in range(left, len(nums)):
+                current_sum += nums[right]
+
+                # 当前连续非空子数组满足目标和时增加计数
+                if current_sum == k:
+                    count += 1
+
+        return count
+</code></pre>
+<pre><code class="language-javascript">var subarraySum = function(nums, k) {
+    let count = 0;
+
+    // 枚举所有可能的子数组左端点
+    for (let left = 0; left &lt; nums.length; left++) {
+        let sum = 0;
+
+        // 固定左端点，逐步扩展右端点
+        for (let right = left; right &lt; nums.length; right++) {
+            sum += nums[right];
+
+            // 每次扩展后检查当前连续子数组的和
+            if (sum === k) {
+                count++;
+            }
+        }
+    }
+
+    return count;
+};
+</code></pre>
+<h3>3.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n²)</code>。左端点有 <code>n</code> 种选择，所有右端点扩展次数合计为 <code>n(n+1)/2</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。只使用当前区间和、左右端点和计数变量。</li><li><strong>优点：</strong> 思路直接，适合建立“枚举所有连续区间”的基准认识。</li><li><strong>局限：</strong> 当 <code>n = 2 * 10^4</code> 时，最坏情况下需要检查约 2 亿个区间，不能作为本题的大规模提交方案。</li></ul>
+<h2>四、解法二：前缀和 + HashMap（一次遍历统计）</h2>
+<h3>4.1 核心思想</h3>
+<p>暴力方法的瓶颈在于：固定右端点时，我们仍然需要考虑很多左端点。</p>
+<p>前缀和公式提供了一个关键转化：</p>
+<p>subarraySum = currentPrefix - previousPrefix</p>
+<p>要让子数组和为 <code>k</code>，就需要：</p>
+<p>previousPrefix = currentPrefix - k</p>
+<p>因此，在从左向右遍历数组时，可以用哈希表记录<strong>此前每个前缀和出现的次数</strong>。</p>
+<p>遍历到当前位置：</p>
+<ol><li>更新当前前缀和。</li><li>查询哈希表中 <code>currentPrefix - k</code> 的出现次数。</li><li>将这个次数累加到答案。</li><li>把当前前缀和的出现次数加一。</li></ol>
+<p>这里必须先查询、后记录当前前缀和，否则当 <code>k = 0</code> 时，当前前缀和可能与自己匹配，从而错误地把空子数组算进去。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>创建哈希表 <code>freq</code>，保存“前缀和 → 出现次数”。</li><li>初始化 <code>freq[0] = 1</code>，表示在数组开始位置之前，前缀和 0 已经出现一次。</li><li>初始化 <code>prefix = 0</code>、<code>count = 0</code>。</li><li>从左到右遍历每个元素：</li></ol>
+<ul><li><code>prefix += nums[i]</code>。</li><li>查询 <code>freq[prefix - k]</code>，并将其加入答案。</li><li>将 <code>freq[prefix]</code> 的出现次数加一。</li></ul>
+<ol><li>遍历结束后返回 <code>count</code>。</li></ol>
+<h3>4.3 手工推演</h3>
+<p>输入：<code>nums = [1,1,1]</code>，<code>k = 2</code>。</p>
+<p>初始状态：</p>
+<pre><code class="language-text">prefix = 0
+freq = {0: 1}
+count = 0
+</code></pre>
+<table>
+<thead><tr>
+<th>下标</th>
+<th>当前元素</th>
+<th>prefix</th>
+<th>需要查找的前缀和 <code>prefix-k</code></th>
+<th>查找次数</th>
+<th>count</th>
+<th>更新后的 freq</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>-1</td>
+<td>0</td>
+<td>0</td>
+<td><code>{0:1, 1:1}</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td><code>{0:1, 1:1, 2:1}</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>1</td>
+<td>3</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td><code>{0:1, 1:1, 2:1, 3:1}</code></td>
+</tr>
+</tbody></table>
+<p>最终答案为 2。</p>
+<p>再看重复前缀和：<code>nums = [0,0,0]</code>，<code>k = 0</code>。</p>
+<pre><code class="language-text">初始 freq = {0: 1}
+
+读入第一个 0：查询到 1 次，答案 +1
+读入第二个 0：查询到 2 次，答案 +2
+读入第三个 0：查询到 3 次，答案 +3
+
+总答案 = 1 + 2 + 3 = 6
+</code></pre>
+<p>这说明哈希表必须保存出现次数，而不是只保存前缀和是否出现过。</p>
+<h3>4.4 正确性依据</h3>
+<p>处理当前位置时，设当前前缀和为 <code>P</code>。任意一个以当前位置为右端点、和为 <code>k</code> 的非空子数组，都对应一个此前出现过的前缀和 <code>P-k</code>。</p>
+<p>哈希表 <code>freq</code> 中保存的正是此前每种前缀和的出现次数，因此 <code>freq[P-k]</code> 恰好等于以当前位置为右端点、和为 <code>k</code> 的子数组数量。</p>
+<p>把它累加到答案，就统计了所有以当前位置结尾的合法子数组。遍历每个位置后，每个非空子数组只会按其唯一右端点被统计一次。</p>
+<p>初始化 <code>freq[0]=1</code> 可以正确处理从数组下标 0 开始的子数组；先查询再更新，则保证当前前缀和不会与自身配对形成空区间。因此算法正确。</p>
+<h3>4.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdint.h&gt;
+#include &lt;stdlib.h&gt;
+
+// 将 64 位前缀和混合后映射到容量为 2 的幂的哈希表下标
+static unsigned int hashIndex(long long key, unsigned int mask) {
+    uint64_t value = (uint64_t)key;
+    value ^= value &gt;&gt; 33;
+    value *= UINT64_C(0xff51afd7ed558ccd);
+    value ^= value &gt;&gt; 33;
+    value *= UINT64_C(0xc4ceb9fe1a85ec53);
+    value ^= value &gt;&gt; 33;
+    return (unsigned int)(value &amp; mask);
+}
+
+int subarraySum(int* nums, int numsSize, int k) {
+    if (numsSize &lt;= 0) {
+        return 0;
+    }
+
+    // 容量取 2 的幂，并预留空间降低开放寻址哈希表的负载因子
+    int capacity = 1;
+    while (capacity &lt; (numsSize + 1) * 4) {
+        capacity &lt;&lt;= 1;
+    }
+
+    long long* keys = (long long*)calloc((size_t)capacity, sizeof(long long));
+    int* counts = (int*)calloc((size_t)capacity, sizeof(int));
+    unsigned char* used = (unsigned char*)calloc((size_t)capacity, sizeof(unsigned char));
+
+    if (keys == NULL || counts == NULL || used == NULL) {
+        free(keys);
+        free(counts);
+        free(used);
+        return 0;
+    }
+
+    unsigned int mask = (unsigned int)capacity - 1U;
+    unsigned int slot = hashIndex(0, mask);
+
+    // 前缀和 0 在数组开始之前出现一次，用于统计从下标 0 开始的区间
+    used[slot] = 1;
+    keys[slot] = 0;
+    counts[slot] = 1;
+
+    long long prefix = 0;
+    int answer = 0;
+
+    for (int i = 0; i &lt; numsSize; i++) {
+        prefix += nums[i];
+        long long wanted = prefix - k;
+
+        // 先查询历史前缀和，避免当前前缀和与自身配对
+        slot = hashIndex(wanted, mask);
+        while (used[slot] &amp;&amp; keys[slot] != wanted) {
+            slot = (slot + 1U) &amp; mask;
+        }
+        if (used[slot]) {
+            answer += counts[slot];
+        }
+
+        // 再把当前前缀和的出现次数写入哈希表
+        slot = hashIndex(prefix, mask);
+        while (used[slot] &amp;&amp; keys[slot] != prefix) {
+            slot = (slot + 1U) &amp; mask;
+        }
+        if (!used[slot]) {
+            used[slot] = 1;
+            keys[slot] = prefix;
+        }
+        counts[slot]++;
+    }
+
+    free(keys);
+    free(counts);
+    free(used);
+    return answer;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;unordered_map&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+class Solution {
+public:
+    int subarraySum(vector&lt;int&gt;&amp; nums, int k) {
+        unordered_map&lt;long long, int&gt; freq;
+
+        // 前缀和 0 先出现一次，表示数组开始位置之前的边界
+        freq[0] = 1;
+
+        long long prefix = 0;
+        int answer = 0;
+
+        for (int num : nums) {
+            prefix += num;
+            long long wanted = prefix - k;
+
+            // 查询此前需要的前缀和出现次数，累加所有合法起点
+            if (freq.count(wanted)) {
+                answer += freq[wanted];
+            }
+
+            // 当前前缀和只能在查询之后加入，避免统计空子数组
+            freq[prefix]++;
+        }
+
+        return answer;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.HashMap;
+import java.util.Map;
+
+class Solution {
+    public int subarraySum(int[] nums, int k) {
+        Map&lt;Long, Integer&gt; freq = new HashMap&lt;&gt;();
+
+        // 前缀和 0 在数组开始之前出现一次
+        freq.put(0L, 1);
+
+        long prefix = 0;
+        int answer = 0;
+
+        for (int num : nums) {
+            prefix += num;
+            long wanted = prefix - k;
+
+            // 当前前缀和减去 k，得到所有可能的历史起点前缀和
+            answer += freq.getOrDefault(wanted, 0);
+
+            // 查询结束后再登记当前前缀和及其出现次数
+            freq.put(prefix, freq.getOrDefault(prefix, 0) + 1);
+        }
+
+        return answer;
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def subarraySum(self, nums: List[int], k: int) -&gt; int:
+        freq = {0: 1}
+
+        # 初始前缀和 0 出现一次，用于覆盖从数组开头开始的子数组
+        prefix = 0
+        answer = 0
+
+        for num in nums:
+            prefix += num
+            wanted = prefix - k
+
+            # 查询此前出现过多少次所需前缀和
+            answer += freq.get(wanted, 0)
+
+            # 当前前缀和在查询后登记，保证子数组非空
+            freq[prefix] = freq.get(prefix, 0) + 1
+
+        return answer
+</code></pre>
+<pre><code class="language-javascript">var subarraySum = function(nums, k) {
+    const freq = new Map();
+
+    // 虚拟的数组起点前缀和为 0，出现次数为 1
+    freq.set(0, 1);
+
+    let prefix = 0;
+    let answer = 0;
+
+    for (const num of nums) {
+        prefix += num;
+        const wanted = prefix - k;
+
+        // 统计此前满足差值条件的前缀和数量
+        answer += freq.get(wanted) || 0;
+
+        // 查询完成后再更新当前前缀和的出现次数
+        freq.set(prefix, (freq.get(prefix) || 0) + 1);
+    }
+
+    return answer;
+};
+</code></pre>
+<h3>4.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> 平均 <code>O(n)</code>。每个元素只遍历一次，哈希表查询和更新的平均时间复杂度为 <code>O(1)</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。最坏情况下，每个位置都产生一个不同的前缀和。</li><li><strong>优点：</strong> 将枚举所有起点的过程转化为一次哈希查询，能够处理正数、负数和 0。</li><li><strong>注意：</strong> C 语言没有标准库哈希表，因此代码使用开放寻址法实现了一个轻量级整数哈希表；C++、Java、Python、JavaScript 使用各自语言的映射结构。哈希表算法的 <code>O(n)</code> 时间复杂度是平均意义上的。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>枚举左端点 + 累加右端点</td>
+<td>枚举每个连续区间并增量计算区间和</td>
+<td><code>O(n²)</code></td>
+<td><code>O(1)</code></td>
+<td>最容易理解，适合作为基准</td>
+<td>数据规模大时会超时</td>
+</tr>
+<tr>
+<td>前缀和 + HashMap</td>
+<td>查询 <code>prefix-k</code> 的历史出现次数</td>
+<td>平均 <code>O(n)</code></td>
+<td><code>O(n)</code></td>
+<td>一次遍历，支持负数和重复前缀和</td>
+<td>需要维护前缀和频次</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 先理解暴力枚举的“固定左端点、扩展右端点”，再从区间和公式推导出前缀和差值，最后引入哈希表保存历史前缀和频次。</p>
+<p><strong>题型识别信号：</strong></p>
+<blockquote><p>连续子数组 + 目标和 + 数组中可能有负数——优先考虑前缀和；如果还需要统计满足条件的区间数量，考虑前缀和 + HashMap 频次表。</p></blockquote>
+<p>这道题真正训练的是：<strong>把区间问题转化为两个前缀状态之间的差值问题，再用哈希表消除重复查找。</strong></p>

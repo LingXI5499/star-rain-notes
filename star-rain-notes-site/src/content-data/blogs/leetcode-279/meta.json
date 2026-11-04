@@ -1,0 +1,41 @@
+{
+  "slug": "leetcode-279",
+  "title": "LeetCode 279｜完全平方数：最少个数的动态规划",
+  "description": "围绕「求凑成 n 的最少完全平方数个数」的任务，建立 dp[i]=min(dp[i-j²]+1) 的完全背包型 DP。通过官方示例、两数组合、本身平方数等用例说明转移，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 2158,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-8c0589",
+      "name": "动态规划"
+    },
+    {
+      "slug": "tag-6e6583",
+      "name": "数学"
+    },
+    {
+      "slug": "tag-a4a22d",
+      "name": "完全背包"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-279/"
+}

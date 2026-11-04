@@ -1,0 +1,311 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 最长有效括号（Longest Valid Parentheses）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/longest-valid-parentheses/description/">LeetCode 32. 最长有效括号</a> <strong>题目难度：</strong> 困难 <strong>所属专题：</strong> 栈 / 动态规划 / 字符串</p>
+<p>给定一个只包含 <code>'('</code> 和 <code>')'</code> 的字符串，找出最长有效（格式正确且连续）括号子串的长度。</p>
+<p><strong>输入：</strong> 字符串 <code>s</code>。<code>0 &lt;= s.length &lt;= 3*10^4</code>。</p>
+<p><strong>输出：</strong> 最长有效括号子串长度。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：s = &quot;(()&quot;
+输出：2
+解释：最长有效括号子串是 &quot;()&quot;。
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>要求「连续」的有效括号子串，不是找所有匹配对。</li><li>栈解法：栈底放一个「最后一个无法匹配的右括号」的下标作为起点。</li><li>DP 解法：<code>dp[i]</code> 表示以 <code>s[i]</code> 结尾的最长有效括号长度。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>&quot;(()&quot;</code></td>
+<td><code>2</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>&quot;)()())&quot;</code></td>
+<td><code>4</code></td>
+<td>官方示例二</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>&quot;&quot;</code></td>
+<td><code>0</code></td>
+<td>空串</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>&quot;()(()&quot;</code></td>
+<td><code>2</code></td>
+<td>不连续</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>遇左括号</td>
+<td><code>(</code></td>
+<td>下标入栈</td>
+</tr>
+<tr>
+<td>遇右括号匹配</td>
+<td><code>)</code> 且栈顶是 <code>(</code></td>
+<td>弹出并计算长度</td>
+</tr>
+<tr>
+<td>遇右括号不匹配</td>
+<td><code>)</code> 且栈空</td>
+<td>更新栈底起点</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：栈</h2>
+<h3>3.1 核心思想</h3>
+<p>用栈保存下标。初始栈底放 <code>-1</code>（表示「最后一个无法匹配的右括号」位置，作为有效子串的起点参照）。遇到 <code>'('</code> 压入下标；遇到 <code>')'</code> 先弹出栈顶：若弹出后栈为空，说明当前 <code>')'</code> 无法匹配，把它的下标压入栈（更新起点）；否则用 <code>当前下标 - 栈顶</code> 更新最大长度。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>栈初始 <code>[-1]</code>。</li><li>遍历每个字符。</li><li>遇 <code>'('</code>：压入下标。</li><li>遇 <code>')'</code>：弹出栈顶；若栈空，压入当前下标；否则 <code>ans = max(ans, i - 栈顶)</code>。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+static int max(int a, int b) { return a &gt; b ? a : b; }
+
+int longestValidParentheses(char* s) {
+    int n = strlen(s);
+    int* stack = (int*)malloc((n + 1) * sizeof(int));
+    int top = 0, ans = 0;
+    stack[top++] = -1;   // 起点参照
+
+    for (int i = 0; i &lt; n; i++) {
+        if (s[i] == '(') { stack[top++] = i; }
+        else {
+            top--;   // 弹出（匹配或更新起点）
+            if (top == 0) stack[top++] = i;   // 当前 ) 无法匹配，更新起点
+            else ans = max(ans, i - stack[top - 1]);
+        }
+    }
+    free(stack);
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;string&gt;
+#include &lt;stack&gt;
+#include &lt;algorithm&gt;
+
+class Solution {
+public:
+    int longestValidParentheses(std::string s) {
+        std::stack&lt;int&gt; st;
+        st.push(-1);   // 起点参照
+        int ans = 0;
+        for (int i = 0; i &lt; (int)s.size(); ++i) {
+            if (s[i] == '(') st.push(i);
+            else {
+                st.pop();
+                if (st.empty()) st.push(i);   // 当前 ) 无法匹配，更新起点
+                else ans = std::max(ans, i - st.top());
+            }
+        }
+        return ans;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayDeque;
+import java.util.Deque;
+
+class Solution {
+    public int longestValidParentheses(String s) {
+        Deque&lt;Integer&gt; st = new ArrayDeque&lt;&gt;();
+        st.push(-1);   // 起点参照
+        int ans = 0;
+        for (int i = 0; i &lt; s.length(); i++) {
+            if (s.charAt(i) == '(') st.push(i);
+            else {
+                st.pop();
+                if (st.isEmpty()) st.push(i);   // 当前 ) 无法匹配，更新起点
+                else ans = Math.max(ans, i - st.peek());
+            }
+        }
+        return ans;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def longestValidParentheses(self, s):
+        stack = [-1]   # 起点参照
+        ans = 0
+        for i, c in enumerate(s):
+            if c == '(':
+                stack.append(i)
+            else:
+                stack.pop()
+                if not stack:
+                    stack.append(i)   # 当前 ) 无法匹配，更新起点
+                else:
+                    ans = max(ans, i - stack[-1])
+        return ans
+</code></pre>
+<pre><code class="language-javascript">var longestValidParentheses = function(s) {
+    const stack = [-1];   // 起点参照
+    let ans = 0;
+    for (let i = 0; i &lt; s.length; i++) {
+        if (s[i] === '(') stack.push(i);
+        else {
+            stack.pop();
+            if (stack.length === 0) stack.push(i);   // 当前 ) 无法匹配，更新起点
+            else ans = Math.max(ans, i - stack[stack.length - 1]);
+        }
+    }
+    return ans;
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。一次遍历。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。栈。</li></ul>
+<h2>四、解法二：动态规划</h2>
+<h3>4.1 核心思想</h3>
+<p><code>dp[i]</code> 表示以 <code>s[i]</code> 结尾的最长有效括号长度。若 <code>s[i] == '('</code>，<code>dp[i] = 0</code>；若 <code>s[i] == ')'</code>：</p>
+<ul><li>若 <code>s[i-1] == '('</code>，<code>dp[i] = dp[i-2] + 2</code>；</li><li>若 <code>s[i-1] == ')'</code> 且 <code>s[i - dp[i-1] - 1] == '('</code>，<code>dp[i] = dp[i-1] + 2 + dp[i - dp[i-1] - 2]</code>。</li></ul>
+<p>答案为 <code>max(dp)</code>。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>初始化 <code>dp</code> 全 0。</li><li>对 <code>i</code> 从 1 到 n-1，若 <code>s[i] == ')'</code>，按上述两种情况更新 <code>dp[i]</code>。</li><li>返回 <code>max(dp)</code>。</li></ol>
+<h3>4.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+static int max(int a, int b) { return a &gt; b ? a : b; }
+
+int longestValidParentheses(char* s) {
+    int n = strlen(s);
+    int* dp = (int*)calloc(n, sizeof(int));
+    int ans = 0;
+    for (int i = 1; i &lt; n; i++) {
+        if (s[i] == ')') {
+            if (s[i - 1] == '(') {
+                dp[i] = (i &gt;= 2 ? dp[i - 2] : 0) + 2;   // 形如 ...()
+            } else if (i - dp[i - 1] - 1 &gt;= 0 &amp;&amp; s[i - dp[i - 1] - 1] == '(') {
+                dp[i] = dp[i - 1] + 2 + (i - dp[i - 1] - 2 &gt;= 0 ? dp[i - dp[i - 1] - 2] : 0);
+            }
+            ans = max(ans, dp[i]);
+        }
+    }
+    free(dp);
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;string&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+
+class Solution {
+public:
+    int longestValidParentheses(std::string s) {
+        int n = s.size();
+        std::vector&lt;int&gt; dp(n, 0);
+        int ans = 0;
+        for (int i = 1; i &lt; n; ++i) {
+            if (s[i] == ')') {
+                if (s[i - 1] == '(') {
+                    dp[i] = (i &gt;= 2 ? dp[i - 2] : 0) + 2;   // 形如 ...()
+                } else if (i - dp[i - 1] - 1 &gt;= 0 &amp;&amp; s[i - dp[i - 1] - 1] == '(') {
+                    dp[i] = dp[i - 1] + 2 + (i - dp[i - 1] - 2 &gt;= 0 ? dp[i - dp[i - 1] - 2] : 0);
+                }
+                ans = std::max(ans, dp[i]);
+            }
+        }
+        return ans;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public int longestValidParentheses(String s) {
+        int n = s.length();
+        int[] dp = new int[n];
+        int ans = 0;
+        for (int i = 1; i &lt; n; i++) {
+            if (s.charAt(i) == ')') {
+                if (s.charAt(i - 1) == '(') {
+                    dp[i] = (i &gt;= 2 ? dp[i - 2] : 0) + 2;   // 形如 ...()
+                } else if (i - dp[i - 1] - 1 &gt;= 0 &amp;&amp; s.charAt(i - dp[i - 1] - 1) == '(') {
+                    dp[i] = dp[i - 1] + 2 + (i - dp[i - 1] - 2 &gt;= 0 ? dp[i - dp[i - 1] - 2] : 0);
+                }
+                ans = Math.max(ans, dp[i]);
+            }
+        }
+        return ans;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def longestValidParentheses(self, s):
+        n = len(s)
+        dp = [0] * n
+        ans = 0
+        for i in range(1, n):
+            if s[i] == ')':
+                if s[i - 1] == '(':
+                    dp[i] = (dp[i - 2] if i &gt;= 2 else 0) + 2   # 形如 ...()
+                elif i - dp[i - 1] - 1 &gt;= 0 and s[i - dp[i - 1] - 1] == '(':
+                    dp[i] = dp[i - 1] + 2 + (dp[i - dp[i - 1] - 2] if i - dp[i - 1] - 2 &gt;= 0 else 0)
+                ans = max(ans, dp[i])
+        return ans
+</code></pre>
+<pre><code class="language-javascript">var longestValidParentheses = function(s) {
+    const n = s.length;
+    const dp = new Array(n).fill(0);
+    let ans = 0;
+    for (let i = 1; i &lt; n; i++) {
+        if (s[i] === ')') {
+            if (s[i - 1] === '(') {
+                dp[i] = (i &gt;= 2 ? dp[i - 2] : 0) + 2;   // 形如 ...()
+            } else if (i - dp[i - 1] - 1 &gt;= 0 &amp;&amp; s[i - dp[i - 1] - 1] === '(') {
+                dp[i] = dp[i - 1] + 2 + (i - dp[i - 1] - 2 &gt;= 0 ? dp[i - dp[i - 1] - 2] : 0);
+            }
+            ans = Math.max(ans, dp[i]);
+        }
+    }
+    return ans;
+};
+</code></pre>
+<h3>4.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。一次遍历。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。dp 数组。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>栈</td>
+<td>栈底存起点下标</td>
+<td><code>O(n)</code></td>
+<td><code>O(n)</code></td>
+<td>直观</td>
+<td>需维护栈底起点</td>
+</tr>
+<tr>
+<td>动态规划</td>
+<td>dp[i] 以 i 结尾</td>
+<td><code>O(n)</code></td>
+<td><code>O(n)</code></td>
+<td>无栈</td>
+<td>转移较绕</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 栈解法更直观易写；DP 是另一种标准思路。</p>
+<p><strong>题型识别信号：</strong> 「最长有效括号子串」→ 栈（栈底起点）或 DP（以 i 结尾的有效长度）。</p>

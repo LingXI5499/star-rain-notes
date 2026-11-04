@@ -219,6 +219,7 @@ public class BlogPostServiceImpl implements BlogPostService {
         entity.setBodyMarkdown("");
         entity.setCoverMediaAssetId(request.getCoverMediaAssetId());
         entity.setStatus(BlogPostStatus.DRAFT_CODE);
+        entity.setPinned(false);
         entity.setCreatedByAccountId(actorId);
         entity.setUpdatedByAccountId(actorId);
         for (int ordinal = 1; ordinal <= 1000; ordinal++) {
@@ -301,6 +302,9 @@ public class BlogPostServiceImpl implements BlogPostService {
         }
 
         postMapper.updatePostMeta(postId, slug, title, summary, actorId);
+        if (request.getPinned() != null) {
+            postMapper.updatePostPinned(postId, request.getPinned(), actorId);
+        }
         if (BlogPostStatus.PUBLISHED_CODE.equals(post.getStatus()) && newCover != null) {
             mediaReferenceApi.assertPublicContent("/api/media/assets/" + newCover + "/content");
         }

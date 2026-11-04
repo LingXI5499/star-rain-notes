@@ -1,0 +1,184 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 单词拆分（Word Break）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/word-break/description/">LeetCode 139. 单词拆分</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 动态规划 / 字符串 / 哈希表</p>
+<p>给定一个字符串 <code>s</code> 和一个字符串列表 <code>wordDict</code> 作为字典，判断 <code>s</code> 是否可以由字典中的单词拼接而成。字典中的单词可以重复使用，拆分时不要求使用所有字典单词。</p>
+<p><strong>输入：</strong> 字符串 <code>s</code> 与字典 <code>wordDict</code>。<code>1 &lt;= s.length &lt;= 300</code>，<code>1 &lt;= wordDict.length &lt;= 1000</code>。</p>
+<p><strong>输出：</strong> 能拼接返回 <code>true</code>，否则 <code>false</code>。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：s = &quot;leetcode&quot;, wordDict = [&quot;leet&quot;,&quot;code&quot;]
+输出：true
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>单词可以重复使用，且不必用完所有字典单词。</li><li><code>dp[i]</code> 表示前 <code>i</code> 个字符能否由字典拼接。</li><li>转移：若 <code>dp[j]</code> 为真且 <code>s[j..i-1]</code> 在字典中，则 <code>dp[i]</code> 为真。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>s</th>
+<th>wordDict</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>&quot;leetcode&quot;</code></td>
+<td><code>[&quot;leet&quot;,&quot;code&quot;]</code></td>
+<td><code>true</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>&quot;applepenapple&quot;</code></td>
+<td><code>[&quot;apple&quot;,&quot;pen&quot;]</code></td>
+<td><code>true</code></td>
+<td>单词重复使用</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>&quot;catsandog&quot;</code></td>
+<td><code>[&quot;cats&quot;,&quot;dog&quot;,&quot;sand&quot;,&quot;and&quot;,&quot;cat&quot;]</code></td>
+<td><code>false</code></td>
+<td>无法拼接</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>字典命中</td>
+<td>s[j..i]</td>
+<td>在字典中且 dp[j] 为真</td>
+</tr>
+<tr>
+<td>状态转移</td>
+<td>每个 i</td>
+<td>枚举分割点 j</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：动态规划</h2>
+<h3>3.1 核心思想</h3>
+<p><code>dp[i]</code> 表示 <code>s</code> 的前 <code>i</code> 个字符能否由字典单词拼接。转移：枚举上一个分割点 <code>j</code>（<code>0 &lt;= j &lt; i</code>），若 <code>dp[j]</code> 为真且子串 <code>s[j..i-1]</code> 在字典中，则 <code>dp[i]</code> 为真。初始 <code>dp[0] = true</code>（空串可拼接）。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>把字典放入哈希集合。</li><li>初始化 <code>dp[0] = true</code>。</li><li>对 <code>i</code> 从 1 到 n：对 <code>j</code> 从 0 到 i-1：若 <code>dp[j]</code> 且 <code>s[j..i-1]</code> 在字典中，<code>dp[i] = true</code> 并跳出内层。</li><li>返回 <code>dp[n]</code>。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;string.h&gt;
+
+bool wordBreak(char* s, char** wordDict, int wordDictSize) {
+    int n = strlen(s);
+    bool* dp = (bool*)calloc(n + 1, sizeof(bool));
+    dp[0] = true;
+
+    for (int i = 1; i &lt;= n; i++) {
+        for (int j = 0; j &lt; i &amp;&amp; !dp[i]; j++) {
+            if (!dp[j]) continue;
+            int len = i - j;
+            for (int k = 0; k &lt; wordDictSize; k++) {
+                if (strlen(wordDict[k]) == len &amp;&amp; strncmp(s + j, wordDict[k], len) == 0) {
+                    dp[i] = true;   // 前 j 可拼 + s[j..i-1] 在字典
+                    break;
+                }
+            }
+        }
+    }
+    bool ans = dp[n];
+    free(dp);
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;string&gt;
+#include &lt;vector&gt;
+#include &lt;unordered_set&gt;
+
+class Solution {
+public:
+    bool wordBreak(std::string s, std::vector&lt;std::string&gt;&amp; wordDict) {
+        std::unordered_set&lt;std::string&gt; dict(wordDict.begin(), wordDict.end());
+        int n = s.size();
+        std::vector&lt;bool&gt; dp(n + 1, false);
+        dp[0] = true;
+
+        for (int i = 1; i &lt;= n; ++i)
+            for (int j = 0; j &lt; i; ++j)
+                if (dp[j] &amp;&amp; dict.count(s.substr(j, i - j))) { dp[i] = true; break; }   // 可拼接
+        return dp[n];
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+class Solution {
+    public boolean wordBreak(String s, List&lt;String&gt; wordDict) {
+        Set&lt;String&gt; dict = new HashSet&lt;&gt;(wordDict);
+        int n = s.length();
+        boolean[] dp = new boolean[n + 1];
+        dp[0] = true;
+
+        for (int i = 1; i &lt;= n; i++)
+            for (int j = 0; j &lt; i; j++)
+                if (dp[j] &amp;&amp; dict.contains(s.substring(j, i))) { dp[i] = true; break; }   // 可拼接
+        return dp[n];
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def wordBreak(self, s, wordDict):
+        words = set(wordDict)
+        n = len(s)
+        dp = [False] * (n + 1)
+        dp[0] = True
+
+        for i in range(1, n + 1):
+            for j in range(i):
+                if dp[j] and s[j:i] in words:
+                    dp[i] = True          # 可拼接
+                    break
+
+        return dp[n]
+</code></pre>
+<pre><code class="language-javascript">var wordBreak = function(s, wordDict) {
+    const words = new Set(wordDict);
+    const n = s.length;
+    const dp = new Array(n + 1).fill(false);
+    dp[0] = true;
+
+    for (let i = 1; i &lt;= n; i++)
+        for (let j = 0; j &lt; i; j++)
+            if (dp[j] &amp;&amp; words.has(s.slice(j, i))) { dp[i] = true; break; }   // 可拼接
+    return dp[n];
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n²)</code>。两层循环枚举分割点。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。dp 数组 + 字典集合。</li></ul>
+<h2>四、总结：设计要点</h2>
+<table>
+<thead><tr>
+<th>要点</th>
+<th>说明</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>状态</td>
+<td>dp[i] = 前 i 字符是否可拼接</td>
+</tr>
+<tr>
+<td>转移</td>
+<td>dp[j] 且 s[j..i-1] 在字典</td>
+</tr>
+<tr>
+<td>空串</td>
+<td>dp[0] = true</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 单词拆分用 DP 枚举分割点；也可用字典树优化子串查询。</p>
+<p><strong>题型识别信号：</strong> 「字符串能否由字典单词拼接」→ DP 枚举分割点，<code>dp[i] = dp[j] &amp;&amp; s[j..i] 在字典</code>。</p>

@@ -1,0 +1,194 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 数据流的中位数（Find Median from Data Stream）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/find-median-from-data-stream/description/">LeetCode 295. 数据流的中位数</a> <strong>题目难度：</strong> 困难 <strong>所属专题：</strong> 堆 / 设计 / 数据流</p>
+<p>实现 <code>MedianFinder</code> 类，支持动态添加整数并返回当前所有数的中位数：</p>
+<ul><li><code>MedianFinder()</code> 初始化对象。</li><li><code>addNum(num)</code> 将整数 <code>num</code> 加入数据结构。</li><li><code>findMedian()</code> 返回当前所有数的中位数。</li></ul>
+<p><strong>输入：</strong> 一系列操作。<code>-10^5 &lt;= num &lt;= 10^5</code>，调用次数不超过 <code>5 * 10^4</code>。</p>
+<p><strong>输出：</strong> <code>findMedian</code> 返回中位数。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：[&quot;MedianFinder&quot;,&quot;addNum&quot;,&quot;addNum&quot;,&quot;findMedian&quot;,&quot;addNum&quot;,&quot;findMedian&quot;]
+[[],[1],[2],[],[3],[]]
+输出：[null,null,null,1.5,null,2.0]
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>用两个堆：大顶堆存较小的一半，小顶堆存较大的一半，两堆大小差不超过 1。</li><li>中位数：奇数时是大顶堆顶；偶数时是两个堆顶的平均。</li><li>每次插入后要维护两堆平衡。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>操作序列</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td>官方示例</td>
+<td><code>1.5,2.0</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>add(1), find</code></td>
+<td><code>1.0</code></td>
+<td>单元素</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>add(5),add(2),find</code></td>
+<td><code>3.5</code></td>
+<td>偶数</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>插入到哪个堆</td>
+<td>每次 addNum</td>
+<td>与堆顶比较决定入大/小顶堆</td>
+</tr>
+<tr>
+<td>平衡两堆</td>
+<td>插入后</td>
+<td>大小差超过 1 时转移堆顶</td>
+</tr>
+<tr>
+<td>取中位数</td>
+<td>findMedian</td>
+<td>奇数取大顶堆顶，偶数取平均</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：两个堆</h2>
+<h3>3.1 核心思想</h3>
+<p>维护一个大顶堆 <code>maxHeap</code>（存较小的一半）和一个小顶堆 <code>minHeap</code>（存较大的一半），保证 <code>maxHeap</code> 的大小等于 <code>minHeap</code> 或比它大 1。插入时先按大小放入对应堆，再通过转移堆顶平衡。这样中位数要么是大顶堆顶（奇数），要么是两个堆顶的平均（偶数）。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li><code>addNum(num)</code>：先放入大顶堆；再把大顶堆顶转移到小顶堆；若小顶堆比大顶堆大，再把小顶堆顶转移回大顶堆。</li><li><code>findMedian()</code>：若大顶堆大 1，返回大顶堆顶；否则返回两堆顶平均。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+
+/* 大顶堆与数组实现，此处用简化二分插入维护有序数组更直观 */
+typedef struct { int* a; int size; int cap; } MedianFinder;
+
+MedianFinder* medianFinderCreate() {
+    MedianFinder* m = (MedianFinder*)calloc(1, sizeof(MedianFinder));
+    m-&gt;cap = 8; m-&gt;a = (int*)malloc(m-&gt;cap * sizeof(int));
+    return m;
+}
+
+void medianFinderAddNum(MedianFinder* m, int num) {
+    if (m-&gt;size == m-&gt;cap) { m-&gt;cap *= 2; m-&gt;a = realloc(m-&gt;a, m-&gt;cap * sizeof(int)); }
+    int i = m-&gt;size - 1;
+    while (i &gt;= 0 &amp;&amp; m-&gt;a[i] &gt; num) { m-&gt;a[i + 1] = m-&gt;a[i]; i--; }   // 保持有序插入
+    m-&gt;a[i + 1] = num;
+    m-&gt;size++;
+}
+
+double medianFinderFindMedian(MedianFinder* m) {
+    if (m-&gt;size % 2 == 1) return m-&gt;a[m-&gt;size / 2];
+    return (m-&gt;a[m-&gt;size / 2 - 1] + m-&gt;a[m-&gt;size / 2]) / 2.0;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;queue&gt;
+
+class MedianFinder {
+    std::priority_queue&lt;int&gt; maxHeap;                              // 较小一半，大顶堆
+    std::priority_queue&lt;int, std::vector&lt;int&gt;, std::greater&lt;int&gt;&gt; minHeap;   // 较大一半，小顶堆
+
+public:
+    void addNum(int num) {
+        maxHeap.push(num);
+        minHeap.push(maxHeap.top()); maxHeap.pop();   // 平衡
+        if (minHeap.size() &gt; maxHeap.size()) {
+            maxHeap.push(minHeap.top()); minHeap.pop();
+        }
+    }
+
+    double findMedian() {
+        if (maxHeap.size() &gt; minHeap.size()) return maxHeap.top();
+        return (maxHeap.top() + minHeap.top()) / 2.0;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.PriorityQueue;
+
+class MedianFinder {
+    private PriorityQueue&lt;Integer&gt; maxHeap = new PriorityQueue&lt;&gt;((a, b) -&gt; b - a);   // 较小一半
+    private PriorityQueue&lt;Integer&gt; minHeap = new PriorityQueue&lt;&gt;();                   // 较大一半
+
+    public void addNum(int num) {
+        maxHeap.offer(num);
+        minHeap.offer(maxHeap.poll());   // 平衡
+        if (minHeap.size() &gt; maxHeap.size()) maxHeap.offer(minHeap.poll());
+    }
+
+    public double findMedian() {
+        if (maxHeap.size() &gt; minHeap.size()) return maxHeap.peek();
+        return (maxHeap.peek() + minHeap.peek()) / 2.0;
+    }
+}
+</code></pre>
+<pre><code class="language-python">import heapq
+
+class MedianFinder:
+    def __init__(self):
+        self.max_heap = []   # 较小一半，取负模拟大顶堆
+        self.min_heap = []   # 较大一半，小顶堆
+
+    def addNum(self, num):
+        heapq.heappush(self.max_heap, -num)
+        heapq.heappush(self.min_heap, -heapq.heappop(self.max_heap))   # 平衡
+        if len(self.min_heap) &gt; len(self.max_heap):
+            heapq.heappush(self.max_heap, -heapq.heappop(self.min_heap))
+
+    def findMedian(self):
+        if len(self.max_heap) &gt; len(self.min_heap):
+            return -self.max_heap[0]
+        return (-self.max_heap[0] + self.min_heap[0]) / 2
+</code></pre>
+<pre><code class="language-javascript">class MedianFinder {
+    constructor() { this.a = []; }   // 有序数组（JS 无内置堆，用二分插入）
+
+    addNum(num) {
+        let lo = 0, hi = this.a.length;
+        while (lo &lt; hi) { const mid = (lo + hi) &gt;&gt; 1; if (this.a[mid] &lt; num) lo = mid + 1; else hi = mid; }
+        this.a.splice(lo, 0, num);
+    }
+
+    findMedian() {
+        const n = this.a.length;
+        if (n % 2 === 1) return this.a[(n &gt;&gt; 1)];
+        return (this.a[(n &gt;&gt; 1) - 1] + this.a[n &gt;&gt; 1]) / 2;
+    }
+}
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>addNum</code> 为 <code>O(log n)</code>（堆版）或 <code>O(n)</code>（有序数组插入），<code>findMedian</code> 为 <code>O(1)</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。</li></ul>
+<h2>四、总结：设计要点</h2>
+<table>
+<thead><tr>
+<th>要点</th>
+<th>说明</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>双堆</td>
+<td>大顶堆存小半、小顶堆存大半</td>
+</tr>
+<tr>
+<td>平衡</td>
+<td>两堆大小差不超过 1</td>
+</tr>
+<tr>
+<td>中位数</td>
+<td>奇数取大顶堆顶，偶数取平均</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 数据流中位数的标准做法是双堆；语言无堆时可用有序数组二分插入。</p>
+<p><strong>题型识别信号：</strong> 「动态数据流求中位数」→ 双堆（大顶堆 + 小顶堆）平衡维护。</p>

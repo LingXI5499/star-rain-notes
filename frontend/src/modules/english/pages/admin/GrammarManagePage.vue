@@ -16,7 +16,7 @@ import AppConfirmDialog from '../../../../shared/ui/AppConfirmDialog.vue'
 import { useAuthStore } from '../../../account/stores/authStore'
 import { beginOrderDrag, moveOrder } from '../../../tutorial/support/dragOrder'
 import MarkdownEditor from '../../../../shared/editor/MarkdownEditor.vue'
-import { useEditorContexts } from '../../../../shared/editor/recovery/useEditorContexts'
+import { useEditorContexts } from '../../../../shared/editor/useEditorContexts'
 const editorContext = useEditorContexts('english-grammar-course')
 
 import { errorMessage } from '../../../../shared/http'

@@ -1,0 +1,207 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 最小栈（Min Stack）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/min-stack/description/">LeetCode 155. 最小栈</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 栈 / 设计</p>
+<p>设计一个支持 <code>push</code>、<code>pop</code>、<code>top</code> 操作，并能在常数时间内检索到最小元素的栈。实现 <code>MinStack</code> 类：</p>
+<ul><li><code>MinStack()</code> 初始化栈对象。</li><li><code>push(val)</code> 将元素 <code>val</code> 压入栈。</li><li><code>pop()</code> 移除栈顶元素。</li><li><code>top()</code> 获取栈顶元素。</li><li><code>getMin()</code> 获取栈中的最小元素。</li></ul>
+<p>所有操作的时间复杂度都必须是 <code>O(1)</code>。</p>
+<p><strong>输入：</strong> 一系列操作。<code>-2^31 &lt;= val &lt;= 2^31 - 1</code>，<code>pop</code>、<code>top</code>、<code>getMin</code> 在非空栈上调用。</p>
+<p><strong>输出：</strong> 各操作的返回。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：[&quot;MinStack&quot;,&quot;push&quot;,&quot;push&quot;,&quot;push&quot;,&quot;getMin&quot;,&quot;pop&quot;,&quot;top&quot;,&quot;getMin&quot;]
+[[],[-2],[0],[-3],[],[],[],[]]
+输出：[null,null,null,null,-3,null,0,-2]
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li><code>getMin</code> 必须 <code>O(1)</code>，不能每次遍历栈找最小值。</li><li><code>pop</code> 后最小值可能改变，辅助栈需要同步弹出。</li><li>用一个辅助栈保存「当前栈中的最小值」，与主栈同步压入/弹出。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>操作序列</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td>官方示例</td>
+<td><code>-3,0,-2</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>push(1), push(1), pop, getMin</code></td>
+<td><code>1</code></td>
+<td>重复最小值</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>push(5), getMin, push(3), getMin</code></td>
+<td><code>5,3</code></td>
+<td>最小值更新</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>push 同步</td>
+<td>每次 push</td>
+<td>主栈与辅助栈同步压入</td>
+</tr>
+<tr>
+<td>辅助栈取小</td>
+<td>push 时</td>
+<td>压入 min(val, 辅助栈顶)</td>
+</tr>
+<tr>
+<td>pop 同步</td>
+<td>每次 pop</td>
+<td>两栈同步弹出</td>
+</tr>
+<tr>
+<td>getMin</td>
+<td>任意</td>
+<td>返回辅助栈顶</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：辅助栈</h2>
+<h3>3.1 核心思想</h3>
+<p>用两个栈：主栈 <code>stack</code> 存所有元素，辅助栈 <code>minStack</code> 存「到当前位置为止的最小值」。<code>push</code> 时主栈压入 <code>val</code>，辅助栈压入 <code>min(val, minStack 顶)</code>；<code>pop</code> 时两栈同步弹出；<code>getMin</code> 直接返回辅助栈顶。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li><code>push(val)</code>：<code>stack.push(val)</code>；<code>minStack.push(空 ? val : min(val, minStack.top()))</code>。</li><li><code>pop()</code>：两栈都 <code>pop</code>。</li><li><code>top()</code>：返回 <code>stack.top()</code>。</li><li><code>getMin()</code>：返回 <code>minStack.top()</code>。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+
+typedef struct { int* data; int* minData; int size; int cap; } MinStack;
+
+MinStack* minStackCreate() {
+    MinStack* s = (MinStack*)calloc(1, sizeof(MinStack));
+    s-&gt;cap = 16;
+    s-&gt;data = (int*)malloc(s-&gt;cap * sizeof(int));
+    s-&gt;minData = (int*)malloc(s-&gt;cap * sizeof(int));
+    return s;
+}
+
+void minStackPush(MinStack* s, int val) {
+    if (s-&gt;size == s-&gt;cap) { s-&gt;cap *= 2; s-&gt;data = realloc(s-&gt;data, s-&gt;cap * sizeof(int)); s-&gt;minData = realloc(s-&gt;minData, s-&gt;cap * sizeof(int)); }
+    s-&gt;data[s-&gt;size] = val;
+    int mn = (s-&gt;size == 0) ? val : (s-&gt;minData[s-&gt;size - 1] &lt; val ? s-&gt;minData[s-&gt;size - 1] : val);
+    s-&gt;minData[s-&gt;size] = mn;   // 记录到当前为止的最小值
+    s-&gt;size++;
+}
+
+void minStackPop(MinStack* s) { if (s-&gt;size &gt; 0) s-&gt;size--; }
+
+int minStackTop(MinStack* s) { return s-&gt;data[s-&gt;size - 1]; }
+
+int minStackGetMin(MinStack* s) { return s-&gt;minData[s-&gt;size - 1]; }
+
+void minStackFree(MinStack* s) { free(s-&gt;data); free(s-&gt;minData); free(s); }
+</code></pre>
+<pre><code class="language-cpp">#include &lt;stack&gt;
+
+class MinStack {
+    std::stack&lt;int&gt; st;
+    std::stack&lt;int&gt; minSt;
+
+public:
+    void push(int val) {
+        st.push(val);
+        int mn = minSt.empty() ? val : std::min(val, minSt.top());
+        minSt.push(mn);   // 记录到当前为止的最小值
+    }
+
+    void pop() { st.pop(); minSt.pop(); }
+
+    int top() { return st.top(); }
+
+    int getMin() { return minSt.top(); }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayDeque;
+import java.util.Deque;
+
+class MinStack {
+    private Deque&lt;Integer&gt; st = new ArrayDeque&lt;&gt;();
+    private Deque&lt;Integer&gt; minSt = new ArrayDeque&lt;&gt;();
+
+    public void push(int val) {
+        st.push(val);
+        int mn = minSt.isEmpty() ? val : Math.min(val, minSt.peek());
+        minSt.push(mn);   // 记录到当前为止的最小值
+    }
+
+    public void pop() { st.pop(); minSt.pop(); }
+
+    public int top() { return st.peek(); }
+
+    public int getMin() { return minSt.peek(); }
+}
+</code></pre>
+<pre><code class="language-python">class MinStack:
+    def __init__(self):
+        self.stack = []
+        self.min_stack = []
+
+    def push(self, val):
+        self.stack.append(val)
+        mn = val if not self.min_stack else min(val, self.min_stack[-1])
+        self.min_stack.append(mn)   # 记录到当前为止的最小值
+
+    def pop(self):
+        self.stack.pop()
+        self.min_stack.pop()
+
+    def top(self):
+        return self.stack[-1]
+
+    def getMin(self):
+        return self.min_stack[-1]
+</code></pre>
+<pre><code class="language-javascript">class MinStack {
+    constructor() { this.stack = []; this.minStack = []; }
+
+    push(val) {
+        this.stack.push(val);
+        const mn = this.minStack.length === 0 ? val : Math.min(val, this.minStack[this.minStack.length - 1]);
+        this.minStack.push(mn);   // 记录到当前为止的最小值
+    }
+
+    pop() { this.stack.pop(); this.minStack.pop(); }
+
+    top() { return this.stack[this.stack.length - 1]; }
+
+    getMin() { return this.minStack[this.minStack.length - 1]; }
+}
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> 所有操作均 <code>O(1)</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。辅助栈与主栈同规模。</li></ul>
+<h2>四、总结：设计要点</h2>
+<table>
+<thead><tr>
+<th>要点</th>
+<th>说明</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>辅助栈</td>
+<td>同步保存当前最小值</td>
+</tr>
+<tr>
+<td>push 取小</td>
+<td>压入 min(val, 辅助栈顶)</td>
+</tr>
+<tr>
+<td>pop 同步</td>
+<td>两栈一起弹出</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 最小栈用辅助栈实现，O(1) 取最小值，标准且简洁。</p>
+<p><strong>题型识别信号：</strong> 「栈 + 常数时间取最值」→ 辅助栈（或辅助结构）同步记录到当前位置的最值。</p>

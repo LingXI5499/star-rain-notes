@@ -9,6 +9,7 @@
  */
 
 
+import {beginOrderDrag,moveOrder} from '../../support/dragOrder'
 import { computed, onMounted, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../../../account/stores/authStore'
@@ -141,8 +142,14 @@ const moveCategoryId = ref('')
  * 用于驱动组件或组合式函数的状态变化；修改后由 Vue 更新相关视图。
  */
 const categoryForm = reactive({ id: '', name: '' })
+const orderBusy=ref(false)
 let draggingCategoryId = ''
-let draggingTutorialId = ''
+let draggingTutorialId = '',draggingTutorialCategory='',lastTutorialDrag=0
+const tutorialDropTarget=ref('')
+const canDragTutorial=item=>auth.hasPermission('tutorial:edit') && !loading.value && !orderBusy.value && !isPending(item) && item.editingStatus!=='IN_REVIEW'
+function startTutorialDrag(event,item){draggingTutorialId=beginOrderDrag(event,item.id,canDragTutorial(item));draggingTutorialCategory=activeCategoryId.value;if(draggingTutorialId)lastTutorialDrag=Date.now()}
+function endTutorialDrag(){draggingTutorialId='';draggingTutorialCategory='';tutorialDropTarget.value='';lastTutorialDrag=Date.now()}
+function openTutorial(item){if(draggingTutorialId || Date.now()-lastTutorialDrag<250)return;router.push(`/tutorials/${item.id}/curriculum`)}
 
 /**
  * 有效分类；通过 computed 建立。
@@ -356,13 +363,13 @@ async function removeCategory(category) {
  * @returns {Promise} 异步处理结果；请求或校验失败时由 Promise 的拒绝路径报告。
  */
 async function dropCategory(targetId) {
-  if (!draggingCategoryId || draggingCategoryId === String(targetId)) return
-  const ids = categories.value.map((item) => String(item.id))
-  ids.splice(ids.indexOf(draggingCategoryId), 1)
-  ids.splice(ids.indexOf(String(targetId)), 0, draggingCategoryId)
+  if (orderBusy.value || !draggingCategoryId || draggingCategoryId === String(targetId)) return
+  const ids=moveOrder(categories.value.map(item=>String(item.id)),draggingCategoryId,targetId)
+  if(!ids)return
   draggingCategoryId = ''
+  orderBusy.value=true;error.value='';notice.value='正在保存排序…'
   try { notice.value = operationNotice(await reorderCategories(ids), "顺序已保存。"); await load() }
-  catch (cause) { error.value = errorMessage(cause) }
+  catch (cause) { notice.value='';error.value = errorMessage(cause) }finally{orderBusy.value=false}
 }
 
 /**
@@ -373,19 +380,26 @@ async function dropCategory(targetId) {
  * @returns {Promise} 异步处理结果；请求或校验失败时由 Promise 的拒绝路径报告。
  */
 async function dropTutorial(targetId) {
-  if (!draggingTutorialId || draggingTutorialId === String(targetId)) return
-  if (!sorting.value) return
-  const ids = orderItems.value.map((item) => String(item.id))
-  if (!ids.includes(draggingTutorialId) || !ids.includes(String(targetId))) return
-  ids.splice(ids.indexOf(draggingTutorialId), 1)
-  ids.splice(ids.indexOf(String(targetId)), 0, draggingTutorialId)
-  draggingTutorialId = ''
+  const source=draggingTutorialId,category=draggingTutorialCategory
+  tutorialDropTarget.value=''
+  if(orderBusy.value || !source || source===String(targetId) || !category || category!==activeCategoryId.value)return
+  if(!auth.hasPermission('tutorial:edit') || pending.value.some(row=>row.scopeKey==='catalog' || row.scopeKey===`tutorial:${source}` || row.scopeKey===`tutorial:${targetId}`))return
+  const target=tutorials.value.find(item=>String(item.id)===String(targetId))
+  if(target?.editingStatus==='IN_REVIEW')return
+  orderBusy.value=true;error.value='';notice.value='正在保存排序…'
   try {
-    notice.value = operationNotice(await reorderTutorials(activeCategoryId.value, ids), "顺序已保存。")
-    sorting.value = false
+    // Cards may be filtered or paginated. Always submit the full category order.
+    const complete=sorting.value?orderItems.value:await listTutorialOrderItems(category)
+    if(category!==activeCategoryId.value){notice.value='';return}
+    const ids=moveOrder(complete.map(item=>String(item.id)),source,targetId)
+    if(!ids){notice.value='';error.value='教程目录已变化，请刷新后重新拖动。';return}
+    const result=await reorderTutorials(category,ids)
+    if(category!==activeCategoryId.value)return
+    notice.value=operationNotice(result,'顺序已保存。')
+    sorting.value=false
     await load()
-  }
-  catch (cause) { error.value = errorMessage(cause) }
+  }catch(cause){if(category===activeCategoryId.value){notice.value='';error.value=errorMessage(cause)}}
+  finally{orderBusy.value=false;endTutorialDrag()}
 }
 
 /**
@@ -502,9 +516,9 @@ onMounted(load)
             :key="category.id"
             class="tutorial-manage__system" tabindex="0" @keydown.enter.self="selectCategory(category)"
             :class="{ 'is-active': String(category.id) === activeCategoryId }"
-            draggable="true"
+            :draggable="!orderBusy && !loading && auth.hasPermission('tutorial:edit')"
             @click="selectCategory(category)"
-            @dragstart="draggingCategoryId = String(category.id)"
+            @dragstart.stop="draggingCategoryId=beginOrderDrag($event,category.id,!orderBusy && !loading && auth.hasPermission('tutorial:edit'))" @dragend="draggingCategoryId=''"
             @dragover.prevent
             @drop.prevent="dropCategory(category.id)"
           >
@@ -539,11 +553,11 @@ onMounted(load)
           </div>
         </header>
 
-        <div class="tutorial-manage__body">
+        <div class="tutorial-manage__body"><p class="tutorial-manage__sort-hint">可直接拖动教程卡片调整顺序；跨页调整可使用“调整顺序”。</p>
           <section v-if="sorting" aria-label="完整体系排序">
             <p>拖动条目调整整个体系顺序。搜索和分页不影响这份完整列表。</p>
-            <article v-for="item in orderItems" :key="item.id" class="tutorial-manage__order-item" draggable="true"
-              @dragstart="draggingTutorialId = String(item.id)" @dragover.prevent @drop.prevent="dropTutorial(item.id)">
+            <article v-for="item in orderItems" :key="item.id" class="tutorial-manage__order-item" :draggable="!orderBusy && !loading && auth.hasPermission('tutorial:edit')"
+              @dragstart.stop="startTutorialDrag($event,item)" @dragend="endTutorialDrag" @dragover.prevent @dragenter.prevent="draggingTutorialId && (tutorialDropTarget=String(item.id))" @drop.prevent.stop="dropTutorial(item.id)">
               <span aria-hidden="true">⠿</span> {{ item.title }}
             </article>
           </section>
@@ -553,18 +567,18 @@ onMounted(load)
             <h3>{{ search ? '没有匹配的教程' : '这个知识体系还没有教程' }}</h3>
             <p>{{ search ? '换一个关键词试试。' : '新建第一门教程，开始搭建课程结构。' }}</p>
           </div>
-          <div v-else class="tutorial-manage__grid">
+          <div v-else class="tutorial-manage__grid" aria-label="教程卡片，可直接拖动排序">
             <article
               v-for="item in visibleTutorials"
               :key="item.id"
               class="tutorial-manage__card"
               tabindex="0"
-              @click="router.push(`/tutorials/${item.id}/curriculum`)"
-              @keydown.enter.self="router.push(`/tutorials/${item.id}/curriculum`)"
-              :draggable="false"
-              @dragstart="draggingTutorialId = String(item.id)"
+              @click="openTutorial(item)"
+              @keydown.enter.self="openTutorial(item)"
+              :draggable="canDragTutorial(item)" :class="{'is-sort-target':tutorialDropTarget===String(item.id)}"
+              @dragstart.stop="startTutorialDrag($event,item)" @dragend="endTutorialDrag"
               @dragover.prevent
-              @drop.prevent="dropTutorial(item.id)"
+              @dragenter.prevent="draggingTutorialId && (tutorialDropTarget=String(item.id))" @drop.prevent.stop="dropTutorial(item.id)"
             >
               <div class="tutorial-manage__card-head">
                 <span class="tutorial-manage__grip" aria-hidden="true">⠿</span>
@@ -1290,3 +1304,5 @@ onMounted(load)
   .tutorial-manage__empty { min-height: 200px; padding: 24px 12px; }
 }
 </style>
+
+<style scoped>.tutorial-manage__card[draggable=true]{cursor:grab}.tutorial-manage__card[draggable=true]:active{cursor:grabbing}.tutorial-manage__card.is-sort-target{outline:2px solid var(--primary);outline-offset:-2px}.tutorial-manage__sort-hint{margin:0 0 16px;color:var(--text-secondary);font-size:14px;line-height:20px}</style>

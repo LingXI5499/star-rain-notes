@@ -160,4 +160,22 @@ describe('blog editor reliability', () => {
   it('guards summary and tag-only changes', async () => {
     await start(); await wrapper.get('[maxlength="1000"]').setValue('New summary'); await dirtyLeave()
   })
+  it('loads the pinned state from the server', async () => {
+    api.getAdminPost.mockResolvedValue(article('A', { pinned: true }))
+    await start()
+    expect(wrapper.get('input[type="checkbox"]').element.checked).toBe(true)
+  })
+  it('sends a pinned change with metadata', async () => {
+    await start()
+    await wrapper.get('input[type="checkbox"]').setValue(true)
+    await click('保存文章信息')
+    expect(api.updatePost).toHaveBeenCalledWith(1, expect.objectContaining({ pinned: true }))
+  })
+  it('does not send pinned when creating a draft', async () => {
+    await start('new')
+    await wrapper.get('[aria-label="文章标题"]').setValue('Draft')
+    await wrapper.get('input[type="checkbox"]').setValue(true)
+    await click('创建草稿')
+    expect(api.createPost.mock.calls[0][0]).not.toHaveProperty('pinned')
+  })
 })

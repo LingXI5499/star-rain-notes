@@ -1,0 +1,45 @@
+{
+  "slug": "leetcode-128",
+  "title": "LeetCode 128｜最长连续序列：从排序扫描到哈希集合起点扩展",
+  "description": "针对无序数组中的最长连续整数序列，先用排序建立清晰的 O(n log n) 基线，再利用哈希集合和“只从序列起点扩展”推导期望 O(n) 解法。文章分析重复值、负数、空数组、正确性依据与复杂度边界，并提供五种语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 9338,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-0e67d4",
+      "name": "数组"
+    },
+    {
+      "slug": "tag-0d5506",
+      "name": "哈希表"
+    },
+    {
+      "slug": "tag-4e2fea",
+      "name": "哈希集合"
+    },
+    {
+      "slug": "tag-c360e9",
+      "name": "排序"
+    },
+    {
+      "slug": "tag-94919f",
+      "name": "时间复杂度"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-128/"
+}

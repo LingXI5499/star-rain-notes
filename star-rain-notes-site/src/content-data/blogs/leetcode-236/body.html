@@ -1,0 +1,371 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 二叉树的最近公共祖先（Lowest Common Ancestor of a Binary Tree）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-tree/description/">LeetCode 236. 二叉树的最近公共祖先</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 二叉树 / 深度优先搜索</p>
+<p>给定一个二叉树，找到该树中两个指定节点 <code>p</code> 和 <code>q</code> 的最近公共祖先（LCA）。最近公共祖先定义为：深度最深的、同时是 <code>p</code> 和 <code>q</code> 的祖先的节点（一个节点可以是自己的祖先）。</p>
+<p><strong>输入：</strong> 根节点 <code>root</code> 与两个节点 <code>p</code>、<code>q</code>。<code>p != q</code>，且 <code>p</code>、<code>q</code> 都存在于树中，节点数 <code>2 &lt;= n &lt;= 10^5</code>。</p>
+<p><strong>输出：</strong> 最近公共祖先节点。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：root = [3,5,1,6,2,0,8,null,null,7,4], p = 5, q = 1
+输出：3
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>节点可以是自己的祖先，所以 <code>p</code> 的祖先包含 <code>p</code> 自己。</li><li><code>p</code>、<code>q</code> 一定在树中，题目保证。</li><li>最近公共祖先不一定是根节点。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>树</th>
+<th>p</th>
+<th>q</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[3,5,1,6,2,0,8,null,null,7,4]</code></td>
+<td>5</td>
+<td>1</td>
+<td>3</td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td>同上</td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td>p 是 q 的祖先</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[1,2]</code></td>
+<td>1</td>
+<td>2</td>
+<td>1</td>
+<td>根是公共祖先</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[1,2,3,null,4]</code></td>
+<td>4</td>
+<td>3</td>
+<td>1</td>
+<td>分属左右子树</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>命中 p/q</td>
+<td>当前节点是 p 或 q</td>
+<td>直接返回该节点</td>
+</tr>
+<tr>
+<td>左右都非空</td>
+<td>左右子树各命中一个</td>
+<td>当前节点即 LCA</td>
+</tr>
+<tr>
+<td>一侧非空</td>
+<td>只有一个子树命中</td>
+<td>返回命中的那一侧</td>
+</tr>
+<tr>
+<td>都为空</td>
+<td>左右都无 p/q</td>
+<td>返回 null</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：递归后序</h2>
+<h3>3.1 核心思想</h3>
+<p>自底向上判断：对当前节点，若它等于 <code>p</code> 或 <code>q</code>，返回自身；否则分别递归左右子树。若左右子树都返回了非空节点，说明 <code>p</code>、<code>q</code> 分居两侧，当前节点就是最近公共祖先；若只有一侧非空，则返回那一侧（<code>p</code>、<code>q</code> 都在那一侧，且那一侧已经返回了它们的 LCA）。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>若 <code>node == null</code> 或 <code>node == p</code> 或 <code>node == q</code>，返回 <code>node</code>。</li><li><code>left = lowestCommonAncestor(node.left, p, q)</code>。</li><li><code>right = lowestCommonAncestor(node.right, p, q)</code>。</li><li>若 <code>left</code> 和 <code>right</code> 都非空，返回 <code>node</code>（当前节点即 LCA）。</li><li>返回非空的那一侧（或 null）。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+
+struct TreeNode {
+    int val;
+    struct TreeNode* left;
+    struct TreeNode* right;
+};
+
+struct TreeNode* lowestCommonAncestor(struct TreeNode* root, struct TreeNode* p, struct TreeNode* q) {
+    if (root == NULL || root == p || root == q) return root;
+    struct TreeNode* left = lowestCommonAncestor(root-&gt;left, p, q);
+    struct TreeNode* right = lowestCommonAncestor(root-&gt;right, p, q);
+    if (left != NULL &amp;&amp; right != NULL) return root;   // 分居两侧，root 即 LCA
+    return left != NULL ? left : right;
+}
+</code></pre>
+<pre><code class="language-cpp">struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+
+class Solution {
+public:
+    TreeNode* lowestCommonAncestor(TreeNode* root, TreeNode* p, TreeNode* q) {
+        if (root == nullptr || root == p || root == q) return root;
+        TreeNode* left = lowestCommonAncestor(root-&gt;left, p, q);
+        TreeNode* right = lowestCommonAncestor(root-&gt;right, p, q);
+        if (left != nullptr &amp;&amp; right != nullptr) return root;   // 分居两侧
+        return left != nullptr ? left : right;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode(int x) { val = x; }
+}
+
+class Solution {
+    public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+        if (root == null || root == p || root == q) return root;
+        TreeNode left = lowestCommonAncestor(root.left, p, q);
+        TreeNode right = lowestCommonAncestor(root.right, p, q);
+        if (left != null &amp;&amp; right != null) return root;   // 分居两侧
+        return left != null ? left : right;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class TreeNode:
+    def __init__(self, x):
+        self.val = x
+        self.left = None
+        self.right = None
+
+class Solution:
+    def lowestCommonAncestor(self, root, p, q):
+        if root is None or root is p or root is q:
+            return root
+        left = self.lowestCommonAncestor(root.left, p, q)
+        right = self.lowestCommonAncestor(root.right, p, q)
+        if left is not None and right is not None:
+            return root                    # 分居两侧，root 即 LCA
+        return left if left is not None else right
+</code></pre>
+<pre><code class="language-javascript">var lowestCommonAncestor = function(root, p, q) {
+    if (root === null || root === p || root === q) return root;
+    const left = lowestCommonAncestor(root.left, p, q);
+    const right = lowestCommonAncestor(root.right, p, q);
+    if (left !== null &amp;&amp; right !== null) return root;   // 分居两侧
+    return left !== null ? left : right;
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。每个节点访问一次。</li><li><strong>额外空间复杂度：</strong> <code>O(h)</code>。递归栈深度为树高。</li></ul>
+<h2>四、解法二：哈希表记录父节点</h2>
+<h3>4.1 核心思想</h3>
+<p>先用哈希表记录每个节点的父节点；然后把 <code>p</code> 的所有祖先（含 <code>p</code> 自己）标记到集合；最后从 <code>q</code> 开始不断向上找父节点，第一个出现在集合中的节点就是最近公共祖先。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>遍历树，记录每个节点 <code>node -&gt; parent</code> 的映射。</li><li>从 <code>p</code> 向上走到根，把经过的节点加入集合 <code>ancestors</code>。</li><li>从 <code>q</code> 向上走，第一个在 <code>ancestors</code> 中的节点就是 LCA，返回它。</li></ol>
+<h3>4.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdlib.h&gt;
+
+struct TreeNode {
+    int val;
+    struct TreeNode* left;
+    struct TreeNode* right;
+};
+
+/* 开放寻址哈希：键为节点指针，值为父节点指针 */
+#define CAP 262144
+
+static unsigned long hptr(struct TreeNode* p) { return (unsigned long)p * 2654435761UL; }
+
+static struct TreeNode** parentKeys;
+static struct TreeNode** parentVals;
+static unsigned char* marked;
+
+static void setParent(struct TreeNode* child, struct TreeNode* par) {
+    unsigned long h = hptr(child);
+    int s = (int)(h &amp; (CAP - 1));
+    while (parentKeys[s] != NULL &amp;&amp; parentKeys[s] != child) s = (s + 1) &amp; (CAP - 1);
+    parentKeys[s] = child;
+    parentVals[s] = par;
+}
+
+static struct TreeNode* getParent(struct TreeNode* child) {
+    unsigned long h = hptr(child);
+    int s = (int)(h &amp; (CAP - 1));
+    while (parentKeys[s] != NULL) {
+        if (parentKeys[s] == child) return parentVals[s];
+        s = (s + 1) &amp; (CAP - 1);
+    }
+    return NULL;
+}
+
+static void record(struct TreeNode* node) {
+    if (node == NULL) return;
+    if (node-&gt;left != NULL) { setParent(node-&gt;left, node); record(node-&gt;left); }
+    if (node-&gt;right != NULL) { setParent(node-&gt;right, node); record(node-&gt;right); }
+}
+
+struct TreeNode* lowestCommonAncestor(struct TreeNode* root, struct TreeNode* p, struct TreeNode* q) {
+    parentKeys = (struct TreeNode**)calloc(CAP, sizeof(struct TreeNode*));
+    parentVals = (struct TreeNode**)calloc(CAP, sizeof(struct TreeNode*));
+    marked = (unsigned char*)calloc(CAP, sizeof(unsigned char));
+    record(root);
+    /* 标记 p 的祖先链（键为节点指针） */
+    for (struct TreeNode* x = p; x != NULL; x = getParent(x))
+        marked[(int)(hptr(x) &amp; (CAP - 1))] = 1;
+    /* q 向上找第一个被标记的节点 */
+    struct TreeNode* ans = NULL;
+    for (struct TreeNode* x = q; x != NULL; x = getParent(x)) {
+        if (marked[(int)(hptr(x) &amp; (CAP - 1))]) { ans = x; break; }
+    }
+    free(parentKeys); free(parentVals); free(marked);
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;unordered_map&gt;
+#include &lt;unordered_set&gt;
+
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+
+class Solution {
+    std::unordered_map&lt;TreeNode*, TreeNode*&gt; parent;
+
+    void record(TreeNode* node) {
+        if (node-&gt;left != nullptr) { parent[node-&gt;left] = node; record(node-&gt;left); }
+        if (node-&gt;right != nullptr) { parent[node-&gt;right] = node; record(node-&gt;right); }
+    }
+
+public:
+    TreeNode* lowestCommonAncestor(TreeNode* root, TreeNode* p, TreeNode* q) {
+        record(root);
+        std::unordered_set&lt;TreeNode*&gt; marked;
+        for (TreeNode* x = p; x != nullptr; x = parent[x]) marked.insert(x);
+        for (TreeNode* x = q; x != nullptr; x = parent[x])
+            if (marked.count(x)) return x;
+        return nullptr;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode(int x) { val = x; }
+}
+
+class Solution {
+    private Map&lt;TreeNode, TreeNode&gt; parent = new HashMap&lt;&gt;();
+
+    private void record(TreeNode node) {
+        if (node.left != null) { parent.put(node.left, node); record(node.left); }
+        if (node.right != null) { parent.put(node.right, node); record(node.right); }
+    }
+
+    public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+        record(root);
+        Set&lt;TreeNode&gt; marked = new HashSet&lt;&gt;();
+        for (TreeNode x = p; x != null; x = parent.get(x)) marked.add(x);
+        for (TreeNode x = q; x != null; x = parent.get(x))
+            if (marked.contains(x)) return x;
+        return null;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class TreeNode:
+    def __init__(self, x):
+        self.val = x
+        self.left = None
+        self.right = None
+
+class Solution:
+    def lowestCommonAncestor(self, root, p, q):
+        parent = {}
+
+        def record(node):
+            if node.left is not None:
+                parent[node.left] = node
+                record(node.left)
+            if node.right is not None:
+                parent[node.right] = node
+                record(node.right)
+
+        record(root)
+        marked = set()
+        x = p
+        while x is not None:
+            marked.add(x)
+            x = parent.get(x)
+        x = q
+        while x is not None:
+            if x in marked:
+                return x
+            x = parent.get(x)
+        return None
+</code></pre>
+<pre><code class="language-javascript">var lowestCommonAncestor = function(root, p, q) {
+    const parent = new Map();
+    const record = (node) =&gt; {
+        if (node.left !== null) { parent.set(node.left, node); record(node.left); }
+        if (node.right !== null) { parent.set(node.right, node); record(node.right); }
+    };
+    record(root);
+
+    const marked = new Set();
+    for (let x = p; x !== null; x = parent.get(x) ?? null) marked.add(x);
+    for (let x = q; x !== null; x = parent.get(x) ?? null)
+        if (marked.has(x)) return x;
+    return null;
+};
+</code></pre>
+<h3>4.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。遍历树 + 两次向上走。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。父节点哈希表与祖先集合。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>递归后序</td>
+<td>两侧命中即 LCA</td>
+<td><code>O(n)</code></td>
+<td><code>O(h)</code></td>
+<td>简洁、一次遍历</td>
+<td>依赖递归栈</td>
+</tr>
+<tr>
+<td>父节点哈希</td>
+<td>祖先集合求交</td>
+<td><code>O(n)</code></td>
+<td><code>O(n)</code></td>
+<td>无递归、可扩展多次查询</td>
+<td>额外哈希空间</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 单次查询用递归后序；需要多次查询（离线 Tarjan 或批量 LCA）时用父节点哈希更灵活。</p>
+<p><strong>题型识别信号：</strong> 求两节点 LCA——递归后序的「左右都命中即当前节点」是标准套路；核心是自底向上返回命中信息。</p>

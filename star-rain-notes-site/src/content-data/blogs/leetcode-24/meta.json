@@ -1,0 +1,21 @@
+{
+  "slug": "leetcode-24",
+  "title": "LeetCode 24. 两两交换链表中的节点：迭代重连与递归交换",
+  "description": "两两交换链表节点要求改变节点之间的 next 连接，不能只交换节点值。本文先用 dummy + prev 维护已处理前缀，再通过 first、second、nextPair 三个引用完成局部重连，随后从递归出口和回溯连接解释递归方案。重点分析奇数长度尾节点、Java 对象引用、节点身份顺序，以及迭代 `O(1)` 空间与递归调用栈之间的取舍。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 9949,
+  "tags": [
+    {
+      "slug": "tag-bd7462",
+      "name": "LeetCode、Hot 100、数据结构、链表、虚拟头节点、指针重连、递归、Java、算法题解"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-24/"
+}

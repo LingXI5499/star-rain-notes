@@ -1,0 +1,617 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 删除链表的倒数第 N 个结点（Remove Nth Node From End of List） <strong>题目来源：</strong> <a href="https://leetcode.cn/problems/remove-nth-node-from-end-of-list/">LeetCode 19. 删除链表的倒数第 N 个结点</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 链表 / 虚拟头节点 / 快慢指针 / 固定间距</p>
+<p>给定一个链表的头节点 <code>head</code> 和整数 <code>n</code>，删除链表的倒数第 <code>n</code> 个结点，并返回删除后的链表头节点。</p>
+<p><strong>输入：</strong> 单链表头节点 <code>head</code>，以及整数 <code>n</code>。 <strong>输出：</strong> 删除倒数第 <code>n</code> 个节点后的链表头节点。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">示例 1：
+head = [1,2,3,4,5], n = 2
+输出：[1,2,3,5]
+
+示例 2：
+head = [1], n = 1
+输出：[]
+
+示例 3：
+head = [1,2], n = 1
+输出：[1]
+</code></pre>
+<p><strong>数据约束：</strong></p>
+<ul><li>链表节点数 <code>sz</code> 满足 <code>1 &lt;= sz &lt;= 30</code>。</li><li><code>0 &lt;= Node.val &lt;= 100</code>。</li><li><code>1 &lt;= n &lt;= sz</code>，保证待删除节点一定存在。</li><li>进阶要求：尝试使用一趟扫描完成删除。</li></ul>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>删除节点时，真正需要修改的是<strong>待删除节点的前驱节点</strong>的 <code>next</code>，而不是待删除节点自己的 <code>val</code>。</li><li>如果要删除原头节点，它没有真实前驱。使用 <code>dummy</code> 指向原头节点，就能把“删除头节点”变成普通的链表重连。</li><li>倒数第 <code>n</code> 个节点的正向位置取决于链表长度：从头开始的 0-based 下标是 <code>length - n</code>。</li><li>快慢指针必须保持正确的间距，并且要明确循环终止条件。快指针到达 <code>null</code> 与快指针停在尾节点不是同一个状态。</li><li>题目保证 <code>n</code> 合法，因此删除时 <code>prev.next</code> 一定存在；如果把代码迁移到不保证输入合法的业务接口，应额外校验 <code>n</code>。</li><li>C/C++ 版本只负责把节点从链表连接关系中摘除。输入节点的内存由调用方管理，不能在不知道所有权的情况下随意 <code>free</code> / <code>delete</code>。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入链表</th>
+<th><code>n</code></th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[1,2,3,4,5]</code></td>
+<td>2</td>
+<td><code>[1,2,3,5]</code></td>
+<td>官方典型样例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[1]</code></td>
+<td>1</td>
+<td><code>[]</code></td>
+<td>删除唯一节点</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[1,2]</code></td>
+<td>1</td>
+<td><code>[1]</code></td>
+<td>删除尾节点</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[1,2,3,4,5]</code></td>
+<td>5</td>
+<td><code>[2,3,4,5]</code></td>
+<td>删除原头节点</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>[1,2,3,4,5]</code></td>
+<td>1</td>
+<td><code>[1,2,3,4]</code></td>
+<td>删除最后一个节点</td>
+</tr>
+<tr>
+<td>B06</td>
+<td><code>[1,2,3,4,5]</code></td>
+<td>3</td>
+<td><code>[1,2,4,5]</code></td>
+<td>删除中间节点</td>
+</tr>
+<tr>
+<td>B07</td>
+<td>30 个节点 <code>[1..30]</code></td>
+<td>15</td>
+<td><code>[1..14,16..30]</code></td>
+<td>最大节点数、内部位置</td>
+</tr>
+<tr>
+<td>B08</td>
+<td><code>[7,7,7,7]</code></td>
+<td>2</td>
+<td><code>[7,7,7]</code></td>
+<td>值相同，仍须删除指定节点对象</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>dummy.next = head</code></td>
+<td>任意合法输入</td>
+<td>为原头节点提供统一前驱</td>
+</tr>
+<tr>
+<td><code>length - n = 0</code></td>
+<td><code>n == length</code></td>
+<td>前驱停在 dummy，删除原头节点</td>
+</tr>
+<tr>
+<td><code>n == 1</code></td>
+<td>删除尾节点</td>
+<td>前驱停在倒数第二个节点</td>
+</tr>
+<tr>
+<td>快指针提前建立间距</td>
+<td>任意合法输入</td>
+<td><code>fast</code> 与 <code>slow</code> 的距离保持固定</td>
+</tr>
+<tr>
+<td>快指针到达 <code>null</code></td>
+<td><code>n == length</code> 或普通输入最终状态</td>
+<td><code>slow</code> 正好停在待删除节点前面</td>
+</tr>
+<tr>
+<td>删除连接</td>
+<td>所有合法输入</td>
+<td><code>prev.next</code> 越过目标节点，其他节点顺序不变</td>
+</tr>
+<tr>
+<td>节点身份</td>
+<td>节点值重复</td>
+<td>删除的是指定位置的节点对象，而不是任意同值节点</td>
+</tr>
+<tr>
+<td>结构完整性</td>
+<td>删除前后</td>
+<td>结果节点数量减少 1，顺序正确，且不成环</td>
+</tr>
+</tbody></table>
+<h3>2.3 为什么需要前驱节点？</h3>
+<p>假设要删除节点 <code>4</code>：</p>
+<pre><code class="language-text">删除前：
+dummy → 1 → 2 → 3 → 4 → 5 → null
+                    ↑   ↑
+                  prev target
+
+修改：prev.next = target.next
+
+删除后：
+dummy → 1 → 2 → 3 ─────→ 5 → null
+</code></pre>
+<p>链表没有数组那样的连续下标。要让 <code>3</code> 不再指向 <code>4</code>，必须拿到 <code>3</code> 的引用。因此算法最终定位的目标不是“待删除节点”，而是“待删除节点的前驱”。<code>dummy</code> 让这个前驱在任何情况下都存在。</p>
+<h2>三、解法一：计算长度 + 虚拟头节点（Two Passes + Dummy）</h2>
+<h3>3.1 核心思想</h3>
+<p>先完整遍历一次链表，统计节点总数 <code>length</code>。倒数第 <code>n</code> 个节点从头开始的 0-based 位置是 <code>length - n</code>，因此它的前驱正好是从 <code>dummy</code> 开始向后移动 <code>length - n</code> 步后到达的节点。</p>
+<p>例如链表长度为 5，删除倒数第 2 个节点：目标节点是正数第 4 个节点，前驱是正数第 3 个节点。<code>length - n = 3</code>，从 dummy 移动 3 步就会到达该前驱。</p>
+<p>这种方法需要两次遍历，但推导最直观，适合作为理解双指针方案的基准。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>创建 <code>dummy</code>，令 <code>dummy.next = head</code>。</li><li>从 <code>head</code> 出发遍历链表，统计真实节点数量 <code>length</code>。</li><li>计算 <code>steps = length - n</code>。</li><li>令 <code>prev = dummy</code>，向后移动 <code>steps</code> 次。</li><li>此时 <code>prev.next</code> 就是待删除节点，保存为 <code>removed</code>。</li><li>执行 <code>prev.next = removed.next</code>，让前驱直接连接目标节点的后继。</li><li>将 <code>removed.next</code> 置为 <code>null</code>，隔离被摘除节点，最后返回 <code>dummy.next</code>。</li></ol>
+<h3>3.3 手工推演</h3>
+<p>输入：<code>head = 1 → 2 → 3 → 4 → 5</code>，<code>n = 2</code>。</p>
+<table>
+<thead><tr>
+<th>步骤</th>
+<th>操作</th>
+<th><code>prev</code> 所在位置</th>
+<th>说明</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>创建 dummy</td>
+<td>dummy</td>
+<td><code>dummy.next = 1</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>统计长度</td>
+<td>—</td>
+<td><code>length = 5</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>计算移动次数</td>
+<td>—</td>
+<td><code>steps = 5 - 2 = 3</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>第 1 步</td>
+<td>1</td>
+<td>从 dummy 到节点 1</td>
+</tr>
+<tr>
+<td>5</td>
+<td>第 2 步</td>
+<td>2</td>
+<td>继续前进</td>
+</tr>
+<tr>
+<td>6</td>
+<td>第 3 步</td>
+<td>3</td>
+<td>到达目标节点 4 的前驱</td>
+</tr>
+<tr>
+<td>7</td>
+<td>重连</td>
+<td>3</td>
+<td><code>3.next = 5</code></td>
+</tr>
+</tbody></table>
+<p>最终：<code>1 → 2 → 3 → 5 → null</code>。</p>
+<p>如果 <code>n = 5</code>，则 <code>steps = 0</code>，<code>prev</code> 保持在 dummy，执行 <code>dummy.next = head.next</code> 即可删除原头节点，不需要单独写一个头节点分支。</p>
+<h3>3.4 正确性依据</h3>
+<p>设链表长度为 <code>L</code>，节点从头开始按 0-based 编号为 <code>0</code> 到 <code>L-1</code>。倒数第 <code>n</code> 个节点的编号为 <code>L-n</code>，它的前驱编号为 <code>L-n-1</code>。</p>
+<p>虚拟头节点可视为编号 <code>-1</code>。从 dummy 出发移动 <code>L-n</code> 步，恰好到达编号 <code>L-n-1</code> 的节点，也就是待删除节点的前驱。当 <code>n=L</code> 时移动 0 步，前驱就是 dummy。</p>
+<p>因此，算法定位的 <code>prev</code> 始终是正确前驱。把 <code>prev.next</code> 改为 <code>removed.next</code> 后，目标节点从返回链表中消失，其他节点的相对顺序不变，删除操作正确。</p>
+<h3>3.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+
+struct ListNode {
+    int val;
+    struct ListNode* next;
+};
+
+struct ListNode* removeNthFromEnd(struct ListNode* head, int n) {
+    struct ListNode dummy = {0, head};
+    int length = 0;
+
+    // First traversal counts the number of real nodes.
+    for (struct ListNode* p = head; p != NULL; p = p-&gt;next) length++;
+
+    int steps = length - n;
+    struct ListNode* prev = &amp;dummy;
+    // Move from the dummy node to the predecessor of the target node.
+    while (steps &gt; 0) {
+        prev = prev-&gt;next;
+        steps--;
+    }
+
+    // Detach the removed input node; its storage remains owned by the caller.
+    struct ListNode* removed = prev-&gt;next;
+    prev-&gt;next = removed-&gt;next;
+    removed-&gt;next = NULL;
+    return dummy.next;
+}
+</code></pre>
+<pre><code class="language-cpp">struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+
+class Solution {
+public:
+    ListNode* removeNthFromEnd(ListNode* head, int n) {
+        ListNode dummy(0);
+        dummy.next = head;
+        int length = 0;
+
+        // Count the original list so the target's forward position is known.
+        for (ListNode* p = head; p != nullptr; p = p-&gt;next) length++;
+
+        int steps = length - n;
+        ListNode* prev = &amp;dummy;
+        // The dummy node makes deleting the original head an ordinary relink.
+        while (steps-- &gt; 0) prev = prev-&gt;next;
+
+        // Isolate the removed node but do not delete caller-owned input storage.
+        ListNode* removed = prev-&gt;next;
+        prev-&gt;next = removed-&gt;next;
+        removed-&gt;next = nullptr;
+        return dummy.next;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int val) { this.val = val; }
+}
+
+class Solution {
+    public ListNode removeNthFromEnd(ListNode head, int n) {
+        ListNode dummy = new ListNode(0);
+        dummy.next = head;
+        int length = 0;
+
+        // First pass obtains the list length without changing any links.
+        for (ListNode p = head; p != null; p = p.next) length++;
+
+        int steps = length - n;
+        ListNode prev = dummy;
+        // Move exactly to the node immediately before the one to remove.
+        while (steps-- &gt; 0) prev = prev.next;
+
+        // Reconnect around the target; the removed object is no longer in the result.
+        ListNode removed = prev.next;
+        prev.next = removed.next;
+        removed.next = null;
+        return dummy.next;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+class Solution:
+    def removeNthFromEnd(self, head, n):
+        dummy = ListNode(0, head)
+        length = 0
+
+        # Count nodes first; the target's zero-based index is length - n.
+        current = head
+        while current is not None:
+            length += 1
+            current = current.next
+
+        steps = length - n
+        prev = dummy
+        # Stop at the predecessor, not at the node that will be removed.
+        while steps &gt; 0:
+            prev = prev.next
+            steps -= 1
+
+        # Bypass and isolate the removed node while preserving all other objects.
+        removed = prev.next
+        prev.next = removed.next
+        removed.next = None
+        return dummy.next
+</code></pre>
+<pre><code class="language-javascript">class ListNode {
+    constructor(val = 0, next = null) {
+        this.val = val;
+        this.next = next;
+    }
+}
+
+var removeNthFromEnd = function(head, n) {
+    const dummy = new ListNode(0, head);
+    let length = 0;
+
+    // The first pass measures the list without changing its structure.
+    for (let current = head; current !== null; current = current.next) length++;
+
+    let steps = length - n;
+    let prev = dummy;
+    // Dummy is position zero, so it can also be the predecessor of the old head.
+    while (steps &gt; 0) {
+        prev = prev.next;
+        steps--;
+    }
+
+    // Bypass the target reference and detach it from the returned chain.
+    const removed = prev.next;
+    prev.next = removed.next;
+    removed.next = null;
+    return dummy.next;
+};
+</code></pre>
+<h3>3.6 复杂度分析</h3>
+<p>设链表长度为 <code>L</code>。</p>
+<ul><li><strong>时间复杂度：</strong> <code>O(L)</code>。第一次遍历统计长度，第二次最多移动 <code>L-n</code> 步，两个线性过程相加仍为 <code>O(L)</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。只使用 dummy、prev、length、steps 等固定数量变量。</li><li><strong>特点：</strong> 需要两次遍历，但位置计算非常直观，适合作为正确性基准和调试方案。</li></ul>
+<h2>四、解法二：虚拟头节点 + 快慢指针固定间距（One Pass）</h2>
+<h3>4.1 核心思想</h3>
+<p>上一种方法先计算总长度，再计算目标节点的位置。能否不提前知道总长度，直接找到目标节点的前驱？</p>
+<p>可以让两个指针保持固定距离：先让 <code>fast</code> 从 dummy 出发领先 <code>slow</code> <code>n+1</code> 条边，然后让两个指针同步前进，直到 <code>fast</code> 走到 <code>null</code>。此时 <code>slow</code> 恰好停在待删除节点的前驱。</p>
+<p>这里的 <code>n+1</code> 与循环条件 <code>fast != null</code> 是配套的：</p>
+<ul><li><code>dummy</code> 到原头节点也算一条边；</li><li><code>fast</code> 先走 <code>n+1</code> 条边；</li><li>之后每轮 <code>fast</code>、<code>slow</code> 各走一条边；</li><li>当 <code>fast</code> 走出尾节点变成 <code>null</code> 时，<code>slow</code> 正好位于目标节点之前。</li></ul>
+<p><strong>注意：不能把循环条件随意改成 <code>fast.next != null</code>。</strong> 如果先走了 <code>n+1</code> 步，却只在 <code>fast</code> 到尾节点时停止，<code>slow</code> 会少走一步，定位结果就会偏前。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>创建 <code>dummy</code>，令 <code>dummy.next = head</code>。</li><li>初始化 <code>fast = dummy</code>、<code>slow = dummy</code>。</li><li>让 <code>fast</code> 先移动 <code>n+1</code> 次。</li><li>当 <code>fast != null</code> 时，每轮让 <code>fast = fast.next</code>、<code>slow = slow.next</code>。</li><li>循环结束时，<code>fast == null</code>，<code>slow</code> 指向待删除节点的前驱。</li><li>保存 <code>removed = slow.next</code>，执行 <code>slow.next = removed.next</code>。</li><li>将 <code>removed.next</code> 置为 <code>null</code>，返回 <code>dummy.next</code>。</li></ol>
+<h3>4.3 手工推演</h3>
+<p>输入：<code>1 → 2 → 3 → 4 → 5</code>，<code>n = 2</code>。</p>
+<p>先从 dummy 让 <code>fast</code> 走 <code>n+1=3</code> 条边：</p>
+<pre><code class="language-text">dummy → 1 → 2 → 3 → 4 → 5 → null
+                      ↑
+                    fast
+slow 仍在 dummy
+</code></pre>
+<p>随后同步移动：</p>
+<table>
+<thead><tr>
+<th>同步轮次</th>
+<th><code>fast</code></th>
+<th><code>slow</code></th>
+<th>说明</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>初始</td>
+<td>3</td>
+<td>dummy</td>
+<td>两指针相差 3 条边</td>
+</tr>
+<tr>
+<td>1</td>
+<td>4</td>
+<td>1</td>
+<td>同时前进一步</td>
+</tr>
+<tr>
+<td>2</td>
+<td>5</td>
+<td>2</td>
+<td>间距不变</td>
+</tr>
+<tr>
+<td>3</td>
+<td>null</td>
+<td>3</td>
+<td>fast 越过尾节点，slow 到达目标 4 的前驱</td>
+</tr>
+</tbody></table>
+<p>此时执行 <code>slow.next = slow.next.next</code>，也就是让节点 3 直接连接节点 5，得到 <code>1 → 2 → 3 → 5</code>。</p>
+<p>如果 <code>n=5</code>，fast 先走 6 条边后就变成 <code>null</code>，同步循环不执行，slow 保持在 dummy，于是可以直接删除原头节点。这正是 dummy 的价值。</p>
+<h3>4.4 正确性依据</h3>
+<p>设链表有 <code>L</code> 个真实节点，把 dummy 视为位置 0，真实节点依次处于位置 <code>1...L</code>，<code>null</code> 视为位置 <code>L+1</code>。</p>
+<p>fast 先从位置 0 前进 <code>n+1</code> 条边，到达位置 <code>n+1</code>。之后每次同步前进，fast 与 slow 的位置差始终为 <code>n+1</code>。当 fast 到达位置 <code>L+1</code>（即 <code>null</code>）时，slow 的位置为：</p>
+<p>(L+1)-(n+1)=L-n</p>
+<p>位置 <code>L-n</code> 对应的正是倒数第 <code>n</code> 个节点的前驱：当 <code>n=L</code> 时位置为 0，即 dummy；其他情况则是某个真实节点。</p>
+<p>因此，循环结束时 <code>slow.next</code> 必然是待删除节点。把 <code>slow.next</code> 改为其后继即可完成删除，且其他节点顺序不变。</p>
+<h3>4.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+
+struct ListNode {
+    int val;
+    struct ListNode* next;
+};
+
+struct ListNode* removeNthFromEnd(struct ListNode* head, int n) {
+    struct ListNode dummy = {0, head};
+    struct ListNode* fast = &amp;dummy;
+    struct ListNode* slow = &amp;dummy;
+
+    // Create a gap of n + 1 links so slow will stop before the target.
+    for (int i = 0; i &lt; n + 1; i++) fast = fast-&gt;next;
+
+    // Move fast to null and move slow by the same number of links.
+    while (fast != NULL) {
+        fast = fast-&gt;next;
+        slow = slow-&gt;next;
+    }
+
+    // slow is the predecessor; detach the target without freeing caller-owned memory.
+    struct ListNode* removed = slow-&gt;next;
+    slow-&gt;next = removed-&gt;next;
+    removed-&gt;next = NULL;
+    return dummy.next;
+}
+</code></pre>
+<pre><code class="language-cpp">struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+
+class Solution {
+public:
+    ListNode* removeNthFromEnd(ListNode* head, int n) {
+        ListNode dummy(0);
+        dummy.next = head;
+        ListNode* fast = &amp;dummy;
+        ListNode* slow = &amp;dummy;
+
+        // Advance fast n + 1 links to establish the required fixed gap.
+        for (int i = 0; i &lt; n + 1; i++) fast = fast-&gt;next;
+
+        // When fast reaches nullptr, slow is exactly before the target node.
+        while (fast != nullptr) {
+            fast = fast-&gt;next;
+            slow = slow-&gt;next;
+        }
+
+        // Relink around the target; input node memory remains caller-owned.
+        ListNode* removed = slow-&gt;next;
+        slow-&gt;next = removed-&gt;next;
+        removed-&gt;next = nullptr;
+        return dummy.next;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int val) { this.val = val; }
+}
+
+class Solution {
+    public ListNode removeNthFromEnd(ListNode head, int n) {
+        ListNode dummy = new ListNode(0);
+        dummy.next = head;
+        ListNode fast = dummy;
+        ListNode slow = dummy;
+
+        // Move fast n + 1 links first; the extra link accounts for the predecessor.
+        for (int i = 0; i &lt; n + 1; i++) fast = fast.next;
+
+        // Use fast == null as the stopping condition, including n == list length.
+        while (fast != null) {
+            fast = fast.next;
+            slow = slow.next;
+        }
+
+        // slow.next is guaranteed to exist because 1 &lt;= n &lt;= list length.
+        ListNode removed = slow.next;
+        slow.next = removed.next;
+        removed.next = null;
+        return dummy.next;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+class Solution:
+    def removeNthFromEnd(self, head, n):
+        dummy = ListNode(0, head)
+        fast = slow = dummy
+
+        # Advance fast n + 1 links so the gap includes the target's predecessor.
+        for _ in range(n + 1):
+            fast = fast.next
+
+        # Stop only after fast has moved one link beyond the tail to None.
+        while fast is not None:
+            fast = fast.next
+            slow = slow.next
+
+        # The slow reference now points to the node before the one to remove.
+        removed = slow.next
+        slow.next = removed.next
+        removed.next = None
+        return dummy.next
+</code></pre>
+<pre><code class="language-javascript">class ListNode {
+    constructor(val = 0, next = null) {
+        this.val = val;
+        this.next = next;
+    }
+}
+
+var removeNthFromEnd = function(head, n) {
+    const dummy = new ListNode(0, head);
+    let fast = dummy;
+    let slow = dummy;
+
+    // Establish a gap of n + 1 links before moving the two references together.
+    for (let i = 0; i &lt; n + 1; i++) fast = fast.next;
+
+    // The loop ends when fast becomes null, even when the head is the target.
+    while (fast !== null) {
+        fast = fast.next;
+        slow = slow.next;
+    }
+
+    // The target is slow.next; bypass it and isolate the detached object.
+    const removed = slow.next;
+    slow.next = removed.next;
+    removed.next = null;
+    return dummy.next;
+};
+</code></pre>
+<h3>4.6 复杂度分析</h3>
+<p>设链表长度为 <code>L</code>。</p>
+<ul><li><strong>时间复杂度：</strong> <code>O(L)</code>。fast 先走 <code>n+1</code> 步，随后最多再走 <code>L-n</code> 步；slow 只在第二阶段同步移动，总体仍是线性时间。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。只使用 dummy、fast、slow 和一个 removed 引用。</li><li><strong>特点：</strong> 只需一次沿链表方向的扫描，不必提前统计长度；是面试中更值得优先掌握的方案。</li></ul>
+<h2>五、总结：两种解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>比较维度</th>
+<th>长度计算法</th>
+<th>快慢指针固定间距</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>遍历次数</td>
+<td>两次</td>
+<td>一次</td>
+</tr>
+<tr>
+<td>核心思想</td>
+<td><code>length - n</code> 定位前驱</td>
+<td>先建立 <code>n+1</code> 条边的间距，再同步走到 null</td>
+</tr>
+<tr>
+<td>时间复杂度</td>
+<td><code>O(L)</code></td>
+<td><code>O(L)</code></td>
+</tr>
+<tr>
+<td>额外空间</td>
+<td><code>O(1)</code></td>
+<td><code>O(1)</code></td>
+</tr>
+<tr>
+<td>dummy 的作用</td>
+<td>统一处理删除头节点</td>
+<td>统一处理删除头节点，并作为双指针起点</td>
+</tr>
+<tr>
+<td>主要难点</td>
+<td>下标换算</td>
+<td>固定间距与终止条件必须配套</td>
+</tr>
+<tr>
+<td>推荐场景</td>
+<td>建立直觉、容易调试</td>
+<td>面试首选、一趟扫描</td>
+</tr>
+</tbody></table>
+<p><strong>题型识别信号：</strong> 当题目要求“倒数第 K 个节点”，而单链表只能从头向后走时，可以考虑先统计长度，或者使用快慢指针制造固定距离差。若最终需要删除节点，记住必须定位它的前驱，dummy 可以消除头节点的特殊分支。</p>
+<p><strong>面试表达：</strong> “我先创建 dummy 指向 head。fast 从 dummy 先走 <code>n+1</code> 步，再和 slow 同步走到 fast 为 null。由于两者间距始终固定，slow 最终正好是目标节点的前驱。然后跳过 <code>slow.next</code> 即可。时间 <code>O(L)</code>，额外空间 <code>O(1)</code>。”</p>
+<p><strong>必须记住：</strong> 本文采用的是“先走 <code>n+1</code> 步，随后 <code>while (fast != null)</code>”这一组配套写法。不要把它与“先走 <code>n</code> 步，随后 <code>while (fast.next != null)</code>”混合，否则会出现偏移一位的错误。</p>

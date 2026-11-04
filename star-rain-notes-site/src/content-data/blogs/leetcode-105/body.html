@@ -1,0 +1,364 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 从前序与中序遍历序列构造二叉树（Construct Binary Tree from Preorder and Inorder Traversal）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/construct-binary-tree-from-preorder-and-inorder-traversal/description/">LeetCode 105. 从前序与中序遍历序列构造二叉树</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 二叉树 / 分治 / 哈希表</p>
+<p>给定一棵二叉树的前序遍历 <code>preorder</code> 与中序遍历 <code>inorder</code>（两个数组中的元素互不相同），请构造并返回该二叉树。</p>
+<p><strong>输入：</strong> 前序数组 <code>preorder</code> 与中序数组 <code>inorder</code>。<code>1 &lt;= 长度 &lt;= 3000</code>，元素互不相同。</p>
+<p><strong>输出：</strong> 构造出的二叉树根节点。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：preorder = [3,9,20,15,7], inorder = [9,3,15,20,7]
+输出：[3,9,20,null,null,15,7]
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>前序遍历的第一个元素一定是整棵树（或当前子树）的根。</li><li>在中序遍历中，根左边的元素属于左子树、右边的属于右子树，据此划分左右子树规模。</li><li>两个数组元素互不相同，这是能唯一确定树的关键。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>前序</th>
+<th>中序</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[3,9,20,15,7]</code></td>
+<td><code>[9,3,15,20,7]</code></td>
+<td><code>[3,9,20,15,7]</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[1]</code></td>
+<td><code>[1]</code></td>
+<td><code>[1]</code></td>
+<td>单节点</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[1,2]</code></td>
+<td><code>[2,1]</code></td>
+<td><code>[1,2]</code></td>
+<td>只有左子</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[1,2]</code></td>
+<td><code>[1,2]</code></td>
+<td><code>[1,2]</code></td>
+<td>只有右子</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>区间为空</td>
+<td>左右下标交叉</td>
+<td>返回 null</td>
+</tr>
+<tr>
+<td>定位根</td>
+<td>前序当前元素</td>
+<td>在中序中找到根下标</td>
+</tr>
+<tr>
+<td>划分左右</td>
+<td>根下标</td>
+<td>左子树规模 = 根下标 - inL</td>
+</tr>
+<tr>
+<td>递归构建</td>
+<td>左右子区间</td>
+<td>分别递归构造左右子树</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：递归 + 线性查找根</h2>
+<h3>3.1 核心思想</h3>
+<p>前序第一个元素是根，在中序中找到它，把中序分成左、右两部分，同时前序也按对应规模切成左、右两段，分别递归构造左右子树。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>定义 <code>build(preL, preR, inL, inR)</code>。</li><li>若 <code>preL &gt; preR</code>，返回 <code>null</code>。</li><li>根值 = <code>preorder[preL]</code>，在中序 <code>[inL, inR]</code> 中线性查找其下标 <code>idx</code>。</li><li>左子树规模 <code>leftSize = idx - inL</code>。</li><li>左子树 = <code>build(preL + 1, preL + leftSize, inL, idx - 1)</code>。</li><li>右子树 = <code>build(preL + leftSize + 1, preR, idx + 1, inR)</code>。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdlib.h&gt;
+
+struct TreeNode {
+    int val;
+    struct TreeNode* left;
+    struct TreeNode* right;
+};
+
+static struct TreeNode* build(int* pre, int* in, int preL, int preR, int inL, int inR) {
+    if (preL &gt; preR) return NULL;
+    struct TreeNode* node = (struct TreeNode*)malloc(sizeof(struct TreeNode));
+    node-&gt;val = pre[preL];
+    int idx = inL;
+    while (in[idx] != node-&gt;val) idx++;   // 在中序中找根
+    int leftSize = idx - inL;
+    node-&gt;left = build(pre, in, preL + 1, preL + leftSize, inL, idx - 1);
+    node-&gt;right = build(pre, in, preL + leftSize + 1, preR, idx + 1, inR);
+    return node;
+}
+
+struct TreeNode* buildTree(int* preorder, int preorderSize, int* inorder, int inorderSize) {
+    return build(preorder, inorder, 0, preorderSize - 1, 0, inorderSize - 1);
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+
+class Solution {
+public:
+    TreeNode* buildTree(std::vector&lt;int&gt;&amp; preorder, std::vector&lt;int&gt;&amp; inorder) {
+        return build(preorder, inorder, 0, preorder.size() - 1, 0, inorder.size() - 1);
+    }
+
+private:
+    TreeNode* build(std::vector&lt;int&gt;&amp; pre, std::vector&lt;int&gt;&amp; in, int preL, int preR, int inL, int inR) {
+        if (preL &gt; preR) return nullptr;
+        TreeNode* node = new TreeNode(pre[preL]);
+        int idx = inL;
+        while (in[idx] != node-&gt;val) ++idx;   // 在中序中找根
+        int leftSize = idx - inL;
+        node-&gt;left = build(pre, in, preL + 1, preL + leftSize, inL, idx - 1);
+        node-&gt;right = build(pre, in, preL + leftSize + 1, preR, idx + 1, inR);
+        return node;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode(int x) { val = x; }
+}
+
+class Solution {
+    public TreeNode buildTree(int[] preorder, int[] inorder) {
+        return build(preorder, inorder, 0, preorder.length - 1, 0, inorder.length - 1);
+    }
+
+    private TreeNode build(int[] pre, int[] in, int preL, int preR, int inL, int inR) {
+        if (preL &gt; preR) return null;
+        TreeNode node = new TreeNode(pre[preL]);
+        int idx = inL;
+        while (in[idx] != node.val) idx++;   // 在中序中找根
+        int leftSize = idx - inL;
+        node.left = build(pre, in, preL + 1, preL + leftSize, inL, idx - 1);
+        node.right = build(pre, in, preL + leftSize + 1, preR, idx + 1, inR);
+        return node;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def buildTree(self, preorder, inorder):
+        def build(preL, preR, inL, inR):
+            if preL &gt; preR:
+                return None
+            node = TreeNode(preorder[preL])
+            idx = inorder.index(node.val, inL, inR + 1)  # 在中序中找根
+            left_size = idx - inL
+            node.left = build(preL + 1, preL + left_size, inL, idx - 1)
+            node.right = build(preL + left_size + 1, preR, idx + 1, inR)
+            return node
+
+        return build(0, len(preorder) - 1, 0, len(inorder) - 1)
+</code></pre>
+<pre><code class="language-javascript">var buildTree = function(preorder, inorder) {
+    const build = (preL, preR, inL, inR) =&gt; {
+        if (preL &gt; preR) return null;
+        const node = { val: preorder[preL], left: null, right: null };
+        let idx = inL;
+        while (inorder[idx] !== node.val) idx++;   // 在中序中找根
+        const leftSize = idx - inL;
+        node.left = build(preL + 1, preL + leftSize, inL, idx - 1);
+        node.right = build(preL + leftSize + 1, preR, idx + 1, inR);
+        return node;
+    };
+    return build(0, preorder.length - 1, 0, inorder.length - 1);
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n²)</code>。每个节点都要在中序区间线性查找，最坏退化成链。</li><li><strong>额外空间复杂度：</strong> <code>O(h)</code>。递归栈深度为树高。</li></ul>
+<h2>四、解法二：递归 + 哈希表定位根</h2>
+<h3>4.1 核心思想</h3>
+<p>解法一的瓶颈是每次线性查找根的位置。预先用哈希表记录「中序值 → 下标」，找根从 <code>O(n)</code> 降到 <code>O(1)</code>，总时间降到 <code>O(n)</code>。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>建立哈希表 <code>map</code>：<code>inorder[i] → i</code>。</li><li>与解法一相同的递归划分，只是 <code>idx = map[preorder[preL]]</code> 常数时间得到。</li></ol>
+<h3>4.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdlib.h&gt;
+
+struct TreeNode {
+    int val;
+    struct TreeNode* left;
+    struct TreeNode* right;
+};
+
+/* 值范围较小且互不相同，用直接寻址表做「值 -&gt; 中序下标」映射 */
+static int pos[6001];
+
+static struct TreeNode* build(int* pre, int* in, int preL, int preR, int inL, int inR) {
+    if (preL &gt; preR) return NULL;
+    struct TreeNode* node = (struct TreeNode*)malloc(sizeof(struct TreeNode));
+    node-&gt;val = pre[preL];
+    int idx = pos[node-&gt;val + 3000];   // O(1) 定位根
+    int leftSize = idx - inL;
+    node-&gt;left = build(pre, in, preL + 1, preL + leftSize, inL, idx - 1);
+    node-&gt;right = build(pre, in, preL + leftSize + 1, preR, idx + 1, inR);
+    return node;
+}
+
+struct TreeNode* buildTree(int* preorder, int preorderSize, int* inorder, int inorderSize) {
+    for (int i = 0; i &lt; inorderSize; i++) pos[inorder[i] + 3000] = i;
+    return build(preorder, inorder, 0, preorderSize - 1, 0, inorderSize - 1);
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;unordered_map&gt;
+
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+
+class Solution {
+    std::unordered_map&lt;int, int&gt; pos;
+
+public:
+    TreeNode* buildTree(std::vector&lt;int&gt;&amp; preorder, std::vector&lt;int&gt;&amp; inorder) {
+        for (int i = 0; i &lt; (int)inorder.size(); ++i) pos[inorder[i]] = i;
+        return build(preorder, inorder, 0, preorder.size() - 1, 0, inorder.size() - 1);
+    }
+
+private:
+    TreeNode* build(std::vector&lt;int&gt;&amp; pre, std::vector&lt;int&gt;&amp; in, int preL, int preR, int inL, int inR) {
+        if (preL &gt; preR) return nullptr;
+        TreeNode* node = new TreeNode(pre[preL]);
+        int idx = pos[node-&gt;val];      // O(1) 定位根
+        int leftSize = idx - inL;
+        node-&gt;left = build(pre, in, preL + 1, preL + leftSize, inL, idx - 1);
+        node-&gt;right = build(pre, in, preL + leftSize + 1, preR, idx + 1, inR);
+        return node;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.HashMap;
+import java.util.Map;
+
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode(int x) { val = x; }
+}
+
+class Solution {
+    private Map&lt;Integer, Integer&gt; pos = new HashMap&lt;&gt;();
+
+    public TreeNode buildTree(int[] preorder, int[] inorder) {
+        for (int i = 0; i &lt; inorder.length; i++) pos.put(inorder[i], i);
+        return build(preorder, inorder, 0, preorder.length - 1, 0, inorder.length - 1);
+    }
+
+    private TreeNode build(int[] pre, int[] in, int preL, int preR, int inL, int inR) {
+        if (preL &gt; preR) return null;
+        TreeNode node = new TreeNode(pre[preL]);
+        int idx = pos.get(node.val);   // O(1) 定位根
+        int leftSize = idx - inL;
+        node.left = build(pre, in, preL + 1, preL + leftSize, inL, idx - 1);
+        node.right = build(pre, in, preL + leftSize + 1, preR, idx + 1, inR);
+        return node;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def buildTree(self, preorder, inorder):
+        pos = {v: i for i, v in enumerate(inorder)}
+
+        def build(preL, preR, inL, inR):
+            if preL &gt; preR:
+                return None
+            node = TreeNode(preorder[preL])
+            idx = pos[node.val]          # O(1) 定位根
+            left_size = idx - inL
+            node.left = build(preL + 1, preL + left_size, inL, idx - 1)
+            node.right = build(preL + left_size + 1, preR, idx + 1, inR)
+            return node
+
+        return build(0, len(preorder) - 1, 0, len(inorder) - 1)
+</code></pre>
+<pre><code class="language-javascript">var buildTree = function(preorder, inorder) {
+    const pos = new Map();
+    inorder.forEach((v, i) =&gt; pos.set(v, i));
+
+    const build = (preL, preR, inL, inR) =&gt; {
+        if (preL &gt; preR) return null;
+        const node = { val: preorder[preL], left: null, right: null };
+        const idx = pos.get(node.val);   // O(1) 定位根
+        const leftSize = idx - inL;
+        node.left = build(preL + 1, preL + leftSize, inL, idx - 1);
+        node.right = build(preL + leftSize + 1, preR, idx + 1, inR);
+        return node;
+    };
+    return build(0, preorder.length - 1, 0, inorder.length - 1);
+};
+</code></pre>
+<h3>4.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。每个节点构造一次，定位根 <code>O(1)</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。哈希表存中序下标（递归栈 <code>O(h)</code>）。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>递归 + 线性查找</td>
+<td>中序线性定位根</td>
+<td><code>O(n²)</code></td>
+<td><code>O(h)</code></td>
+<td>实现简单</td>
+<td>大输入退化</td>
+</tr>
+<tr>
+<td>递归 + 哈希表</td>
+<td>哈希定位根</td>
+<td><code>O(n)</code></td>
+<td><code>O(n)</code></td>
+<td>线性时间</td>
+<td>额外哈希空间</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 优先哈希表版，把找根降到 <code>O(1)</code>。</p>
+<p><strong>题型识别信号：</strong> 「前序/中序/后序构造树」的核心是「定位根 + 划分左右子区间」；前序首元素或后序末元素是根，中序决定左右边界，配哈希表优化定位。</p>

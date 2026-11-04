@@ -1,0 +1,41 @@
+{
+  "slug": "leetcode-4",
+  "title": "LeetCode 4｜寻找两个正序数组的中位数：划分二分",
+  "description": "围绕「求两个升序数组中位数且 O(log(m+n))」的任务，建立保证较短数组上二分划分、令 j=(m+n+1)/2-i、端点用 ±∞、左半最大小于等于右半最小的划分二分做法。通过奇数、偶数总数、空数组、全零等用例说明中位数语义，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 4899,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-0e67d4",
+      "name": "数组"
+    },
+    {
+      "slug": "tag-0ac6e5",
+      "name": "二分查找"
+    },
+    {
+      "slug": "tag-c30037",
+      "name": "中位数"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-4/"
+}

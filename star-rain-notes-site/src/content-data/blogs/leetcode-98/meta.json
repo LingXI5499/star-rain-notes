@@ -1,0 +1,45 @@
+{
+  "slug": "leetcode-98",
+  "title": "LeetCode 98｜验证二叉搜索树：从递归上下界到中序递增",
+  "description": "围绕「判断是否为有效 BST」的任务，先建立逐层收紧合法值区间的递归上下界解法，再推导检查中序遍历严格递增的做法。通过右子小于根、跨层违反、相等值、边界值等用例说明 BST 的严格性与跨层约束，比较两种实现，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 5844,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-383fcb",
+      "name": "二叉搜索树"
+    },
+    {
+      "slug": "tag-8178ad",
+      "name": "二叉树"
+    },
+    {
+      "slug": "tag-099427",
+      "name": "递归"
+    },
+    {
+      "slug": "tag-5ca1aa",
+      "name": "中序遍历"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-98/"
+}

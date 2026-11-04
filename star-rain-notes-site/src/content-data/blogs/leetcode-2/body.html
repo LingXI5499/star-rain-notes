@@ -1,0 +1,626 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 两数相加（Add Two Numbers） <strong>题目来源：</strong> <a href="https://leetcode.cn/problems/add-two-numbers/">LeetCode 2. 两数相加</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 链表 / 模拟 / 进位处理 / 递归</p>
+<p>给定两个<strong>非空</strong>链表 <code>l1</code> 和 <code>l2</code>，它们分别表示两个非负整数。每个节点只保存一位数字，并且数字按照<strong>逆序</strong>存储：头节点是个位，第二个节点是十位，依此类推。要求将两个整数相加，并以相同的逆序链表形式返回结果。</p>
+<p><strong>输入：</strong> 两个非空单链表 <code>l1</code>、<code>l2</code>。 <strong>输出：</strong> 表示两数之和的新链表，仍按个位到高位的顺序存储。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">示例 1：
+l1 = [2,4,3]
+l2 = [5,6,4]
+输出：[7,0,8]
+解释：342 + 465 = 807。
+
+示例 2：
+l1 = [0]
+l2 = [0]
+输出：[0]
+
+示例 3：
+l1 = [9,9,9,9,9,9,9]
+l2 = [9,9,9,9]
+输出：[8,9,9,9,0,0,0,1]
+</code></pre>
+<p><strong>数据约束：</strong></p>
+<ul><li>每个链表的节点数范围为 <code>1～100</code>。</li><li><code>0 &lt;= Node.val &lt;= 9</code>，每个节点只存储一位数字。</li><li>题目保证除了数字 <code>0</code> 之外，链表表示的数字没有前导零。</li><li>两个链表长度可以不同。</li></ul>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li><strong>逆序存储不是把数字倒过来理解。</strong> <code>[2,4,3]</code> 表示 <code>342</code>，因为头节点 <code>2</code> 是个位，而不是 <code>243</code>。</li><li>正因为个位在链表头部，所以可以从头到尾直接模拟竖式加法，不需要先反转链表。</li><li>当前位的和不仅包括两个节点值，还必须加上上一位产生的 <code>carry</code>。</li><li>某一条链表先结束时，另一条链表仍要继续参与计算；结束的一方当前位按 <code>0</code> 处理。</li><li>两条链表都结束后，如果 <code>carry</code> 仍为 <code>1</code>，必须再创建一个结果节点，不能丢掉最高位进位。</li><li>返回结果通常由新节点组成。不要为了节省节点而直接改写输入链表，这会破坏输入数据，也会让两个输入共享的节点关系变得复杂。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th><code>l1</code></th>
+<th><code>l2</code></th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[2,4,3]</code></td>
+<td><code>[5,6,4]</code></td>
+<td><code>[7,0,8]</code></td>
+<td>官方典型样例：342 + 465</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[0]</code></td>
+<td><code>[0]</code></td>
+<td><code>[0]</code></td>
+<td>两个最小合法数字</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[9,9,9,9,9,9,9]</code></td>
+<td><code>[9,9,9,9]</code></td>
+<td><code>[8,9,9,9,0,0,0,1]</code></td>
+<td>连续进位且结果比输入更长</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[9]</code></td>
+<td><code>[1]</code></td>
+<td><code>[0,1]</code></td>
+<td>单节点产生最终进位</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>[1]</code></td>
+<td><code>[9,9,9]</code></td>
+<td><code>[0,0,0,1]</code></td>
+<td>长度差较大且进位持续传播</td>
+</tr>
+<tr>
+<td>B06</td>
+<td><code>[1,2,3,4]</code></td>
+<td><code>[5]</code></td>
+<td><code>[6,2,3,4]</code></td>
+<td>一条链表先结束且无进位</td>
+</tr>
+<tr>
+<td>B07</td>
+<td><code>[8,1]</code></td>
+<td><code>[2,8]</code></td>
+<td><code>[0,0,1]</code></td>
+<td>中间位进位并传播到最高位</td>
+</tr>
+<tr>
+<td>B08</td>
+<td>100 个 <code>9</code></td>
+<td><code>[1]</code></td>
+<td>100 个 <code>0</code> 后接 <code>1</code></td>
+<td>最大长度与最终进位压力</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>两位都存在</td>
+<td><code>[2,4,3]</code> 与 <code>[5,6,4]</code></td>
+<td>同时读取两个当前节点</td>
+</tr>
+<tr>
+<td><code>sum &lt; 10</code></td>
+<td><code>1 + 2</code></td>
+<td>当前位写入 <code>sum</code>，<code>carry=0</code></td>
+</tr>
+<tr>
+<td><code>sum &gt;= 10</code></td>
+<td><code>9 + 9</code></td>
+<td>当前位写入 <code>sum % 10</code>，<code>carry=1</code></td>
+</tr>
+<tr>
+<td><code>l1 == null</code></td>
+<td>短链表先耗尽</td>
+<td><code>x</code> 按 <code>0</code> 参与本位运算</td>
+</tr>
+<tr>
+<td><code>l2 == null</code></td>
+<td>另一条链表先耗尽</td>
+<td><code>y</code> 按 <code>0</code> 参与本位运算</td>
+</tr>
+<tr>
+<td>仅剩进位</td>
+<td>两条输入都到末尾但 <code>carry=1</code></td>
+<td>仍然创建一个值为 <code>1</code> 的节点</td>
+</tr>
+<tr>
+<td>结果节点身份</td>
+<td>任意合法输入</td>
+<td>结果节点是新建节点，输入链表的 <code>next</code> 关系保持不变</td>
+</tr>
+<tr>
+<td>递归出口</td>
+<td>两条输入均为 <code>null</code> 且 <code>carry=0</code></td>
+<td>返回 <code>null</code>，不多创建一个零节点</td>
+</tr>
+</tbody></table>
+<h3>2.3 逐位加法的状态模型</h3>
+<p>每一轮只处理同一个十进制位。设当前两位分别为 <code>x</code>、<code>y</code>，上一位传来的进位为 <code>carry</code>：</p>
+<p>sum = x + y + carry</p>
+<p>digit = sum \bmod 10, \qquad carry = \lfloor sum/10 \rfloor</p>
+<p>因为 <code>x</code>、<code>y</code> 都在 <code>0～9</code>，而 <code>carry</code> 只能是 <code>0</code> 或 <code>1</code>，所以 <code>sum</code> 最大为 <code>19</code>，新进位也只可能是 <code>0</code> 或 <code>1</code>。</p>
+<pre><code class="language-text">l1：2 → 4 → 3       表示 342
+l2：5 → 6 → 4       表示 465
+    ↓   ↓   ↓
+  2+5 4+6 3+4
+    7  10   8
+    ↓   ↓   ↓
+结果：7 → 0 → 8       表示 807
+          ↑
+       中间位产生 carry=1，并传给百位
+</code></pre>
+<h2>三、解法一：虚拟头节点 + 迭代模拟（Dummy Head + Iteration）</h2>
+<h3>3.1 核心思想</h3>
+<p>把链表看作一列从低位到高位排列的数字，直接模拟小学竖式加法。</p>
+<p>建立虚拟头节点 <code>dummy</code>，用 <code>tail</code> 指向结果链表末尾。每次从 <code>l1</code>、<code>l2</code> 读取当前位：如果某一条链表已经结束，就把该位当成 <code>0</code>。计算 <code>sum = x + y + carry</code> 后，将 <code>sum % 10</code> 创建为一个新节点接到结果末尾，再把 <code>sum / 10</code> 保存为下一轮的进位。</p>
+<p>循环条件必须同时考虑三件事：<code>l1</code> 还有节点、<code>l2</code> 还有节点、<code>carry</code> 仍不为零。只要其中任意一个成立，就还存在需要写入结果的数字。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>创建虚拟头节点 <code>dummy</code>，令 <code>tail = dummy</code>，初始化 <code>carry = 0</code>。</li><li>当 <code>l1 != null || l2 != null || carry != 0</code> 时继续循环。</li><li>读取 <code>x</code>、<code>y</code>：对应链表当前节点存在就取 <code>val</code>，否则取 <code>0</code>。</li><li>计算 <code>sum = x + y + carry</code>。</li><li>当前结果位为 <code>sum % 10</code>，新进位为 <code>sum / 10</code>。</li><li>创建一个新节点保存当前结果位，并接到 <code>tail.next</code>，然后移动 <code>tail</code>。</li><li><code>l1</code>、<code>l2</code> 分别向后移动一步；已经为 <code>null</code> 的指针保持不变。</li><li>循环结束后返回 <code>dummy.next</code>。虚拟头节点只负责简化首节点处理，不属于结果。</li></ol>
+<h3>3.3 手工推演</h3>
+<p>输入：<code>l1 = [2,4,3]</code>，<code>l2 = [5,6,4]</code>。</p>
+<table>
+<thead><tr>
+<th>轮次</th>
+<th><code>x</code></th>
+<th><code>y</code></th>
+<th>旧 <code>carry</code></th>
+<th><code>sum</code></th>
+<th>写入节点</th>
+<th>新 <code>carry</code></th>
+</tr></thead>
+<tbody>
+<tr>
+<td>1（个位）</td>
+<td>2</td>
+<td>5</td>
+<td>0</td>
+<td>7</td>
+<td>7</td>
+<td>0</td>
+</tr>
+<tr>
+<td>2（十位）</td>
+<td>4</td>
+<td>6</td>
+<td>0</td>
+<td>10</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>3（百位）</td>
+<td>3</td>
+<td>4</td>
+<td>1</td>
+<td>8</td>
+<td>8</td>
+<td>0</td>
+</tr>
+</tbody></table>
+<p>最终结果链表：<code>7 → 0 → 8</code>，逆序表示整数 <code>807</code>。</p>
+<p>再看最终进位：<code>[9] + [1]</code>。</p>
+<table>
+<thead><tr>
+<th>轮次</th>
+<th><code>x</code></th>
+<th><code>y</code></th>
+<th>旧 <code>carry</code></th>
+<th><code>sum</code></th>
+<th>写入节点</th>
+<th>新 <code>carry</code></th>
+</tr></thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>9</td>
+<td>1</td>
+<td>0</td>
+<td>10</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0（两条链表均结束）</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+</tbody></table>
+<p>结果是 <code>0 → 1</code>，即 <code>10</code>。第二轮没有输入节点，但进位仍然要求创建结果节点。</p>
+<h3>3.4 正确性依据</h3>
+<p>把两个输入整数按十进制位从低到高表示。循环第 <code>i</code> 轮开始时，<code>l1</code>、<code>l2</code> 分别指向尚未处理的第 <code>i</code> 位，<code>carry</code> 保存前 <code>i-1</code> 位相加后传来的进位。</p>
+<p>本轮计算 <code>x + y + carry</code>，其中不存在的输入位按 <code>0</code> 处理。根据十进制除法，<code>sum % 10</code> 恰好是当前位应写入的数字，<code>sum / 10</code> 恰好是需要传给下一位的进位。因此每轮都正确写出一位，并保持下一轮所需状态正确。</p>
+<p>每轮至少消耗一条尚未结束的输入链表中的一个节点；当两条输入都结束且 <code>carry=0</code> 时，所有有效位均已处理，算法终止。若最后仍有进位，循环条件会再执行一轮把它写入结果。故返回链表与两个输入整数的和完全一致。</p>
+<h3>3.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+
+struct ListNode {
+    int val;
+    struct ListNode* next;
+};
+
+struct ListNode* addTwoNumbers(struct ListNode* l1, struct ListNode* l2) {
+    struct ListNode dummy = {0, NULL};
+    struct ListNode* tail = &amp;dummy;
+    int carry = 0;
+
+    // Continue while either input has digits or a final carry remains.
+    while (l1 != NULL || l2 != NULL || carry != 0) {
+        int x = (l1 != NULL) ? l1-&gt;val : 0;
+        int y = (l2 != NULL) ? l2-&gt;val : 0;
+        int sum = x + y + carry;
+        carry = sum / 10;
+
+        // Allocate a fresh result node; the caller owns and releases the returned list.
+        struct ListNode* node = (struct ListNode*)malloc(sizeof(struct ListNode));
+        node-&gt;val = sum % 10;
+        node-&gt;next = NULL;
+        tail-&gt;next = node;
+        tail = node;
+
+        // Advance only the input lists that still contain a digit.
+        if (l1 != NULL) l1 = l1-&gt;next;
+        if (l2 != NULL) l2 = l2-&gt;next;
+    }
+    return dummy.next;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+
+struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+
+class Solution {
+public:
+    ListNode* addTwoNumbers(ListNode* l1, ListNode* l2) {
+        ListNode dummy(0);
+        ListNode* tail = &amp;dummy;
+        int carry = 0;
+
+        // Process the same digit position from both reversed lists.
+        while (l1 != nullptr || l2 != nullptr || carry != 0) {
+            int x = (l1 != nullptr) ? l1-&gt;val : 0;
+            int y = (l2 != nullptr) ? l2-&gt;val : 0;
+            int sum = x + y + carry;
+            carry = sum / 10;
+
+            // Each result digit is stored in a newly allocated node.
+            tail-&gt;next = new ListNode(sum % 10);
+            tail = tail-&gt;next;
+
+            // Move each source pointer independently because lengths may differ.
+            if (l1 != nullptr) l1 = l1-&gt;next;
+            if (l2 != nullptr) l2 = l2-&gt;next;
+        }
+        return dummy.next;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int val) { this.val = val; }
+}
+
+class Solution {
+    public ListNode addTwoNumbers(ListNode l1, ListNode l2) {
+        ListNode dummy = new ListNode(0);
+        ListNode tail = dummy;
+        int carry = 0;
+
+        // The head of each input stores its least significant digit.
+        while (l1 != null || l2 != null || carry != 0) {
+            int x = (l1 != null) ? l1.val : 0;
+            int y = (l2 != null) ? l2.val : 0;
+            int sum = x + y + carry;
+            carry = sum / 10;
+
+            // Create a result node instead of changing either input node.
+            tail.next = new ListNode(sum % 10);
+            tail = tail.next;
+
+            // The two input references advance separately when their lengths differ.
+            if (l1 != null) l1 = l1.next;
+            if (l2 != null) l2 = l2.next;
+        }
+        return dummy.next;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+class Solution:
+    def addTwoNumbers(self, l1, l2):
+        dummy = ListNode(0)
+        tail = dummy
+        carry = 0
+
+        # Reversed digits let us add from the units position without reversing either list.
+        while l1 is not None or l2 is not None or carry != 0:
+            x = l1.val if l1 is not None else 0
+            y = l2.val if l2 is not None else 0
+            total = x + y + carry
+            carry = total // 10
+
+            # Append a fresh node containing this position's result digit.
+            tail.next = ListNode(total % 10)
+            tail = tail.next
+
+            # Advance only a list that has not reached its end.
+            if l1 is not None:
+                l1 = l1.next
+            if l2 is not None:
+                l2 = l2.next
+        return dummy.next
+</code></pre>
+<pre><code class="language-javascript">class ListNode {
+    constructor(val = 0, next = null) {
+        this.val = val;
+        this.next = next;
+    }
+}
+
+var addTwoNumbers = function(l1, l2) {
+    const dummy = new ListNode(0);
+    let tail = dummy;
+    let carry = 0;
+
+    // Input digits are reversed, so the first nodes are the units digits.
+    while (l1 !== null || l2 !== null || carry !== 0) {
+        const x = l1 !== null ? l1.val : 0;
+        const y = l2 !== null ? l2.val : 0;
+        const sum = x + y + carry;
+        carry = Math.floor(sum / 10);
+
+        // Build a new result node; do not mutate the source lists.
+        tail.next = new ListNode(sum % 10);
+        tail = tail.next;
+
+        // Advance each input reference only when that list has a next digit.
+        if (l1 !== null) l1 = l1.next;
+        if (l2 !== null) l2 = l2.next;
+    }
+    return dummy.next;
+};
+</code></pre>
+<h3>3.6 复杂度分析</h3>
+<p>设两个链表长度分别为 <code>m</code>、<code>n</code>，令 <code>L = max(m,n)</code>。</p>
+<ul><li><strong>时间复杂度：</strong> <code>O(L)</code>。每一轮最多消耗两个输入节点中的各一个，循环次数不超过 <code>L+1</code>，额外的一轮只可能用于写出最终进位。</li><li><strong>辅助空间复杂度：</strong> <code>O(1)</code>。迭代过程中只使用 <code>dummy</code>、<code>tail</code>、<code>carry</code>、<code>sum</code> 等固定数量变量。</li><li><strong>结果空间：</strong> <code>O(L)</code>，因为需要为和的每一位创建结果节点，最多比较长输入多一个节点。</li><li><strong>C/C++ 内存管理：</strong> 结果节点由 <code>malloc</code> / <code>new</code> 创建，函数返回后由调用方负责释放；不能在函数返回前释放结果链表。</li></ul>
+<h2>四、解法二：递归逐位相加（Recursive Digit Addition）</h2>
+<h3>4.1 核心思想</h3>
+<p>迭代法用循环推进两个输入指针；递归法则把“处理当前位，再处理下一位”定义成一个递归过程。</p>
+<p>递归函数接收三个参数：当前 <code>l1</code> 节点、当前 <code>l2</code> 节点，以及从低一位传来的 <code>carry</code>。当前调用只负责计算一位并创建一个结果节点，随后递归处理两个输入链表的后继节点。递归返回的链表接到当前结果节点的 <code>next</code> 上。</p>
+<p>递归出口不是简单的“两个链表都为空”，还必须检查 <code>carry</code>：如果两条链表都结束但仍有进位，就需要再创建一个节点。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>定义递归函数 <code>addDigits(l1, l2, carry)</code>。</li><li>如果 <code>l1 == null &amp;&amp; l2 == null &amp;&amp; carry == 0</code>，返回 <code>null</code>。</li><li>将 <code>carry</code> 作为当前和的初始值；若 <code>l1</code> 存在，加上 <code>l1.val</code>；若 <code>l2</code> 存在，加上 <code>l2.val</code>。</li><li>创建当前结果节点，节点值为 <code>sum % 10</code>。</li><li>递归处理 <code>l1.next</code>、<code>l2.next</code>，新进位为 <code>sum / 10</code>。</li><li>将递归返回的后续结果接到当前节点的 <code>next</code>，返回当前节点。</li><li>最外层从 <code>carry=0</code> 开始调用递归函数。</li></ol>
+<h3>4.3 手工推演</h3>
+<p>输入：<code>[2,4,3] + [5,6,4]</code>。</p>
+<p>递归深入过程：</p>
+<pre><code class="language-text">add(2, 5, carry=0)  -&gt; 当前 sum=7，创建节点 7
+  add(4, 6, carry=0) -&gt; 当前 sum=10，创建节点 0
+    add(3, 4, carry=1) -&gt; 当前 sum=8，创建节点 8
+      add(null, null, carry=0) -&gt; 返回 null
+</code></pre>
+<p>递归返回时连接：</p>
+<pre><code class="language-text">节点 8.next = null
+节点 0.next = 节点 8
+节点 7.next = 节点 0
+
+最终：7 → 0 → 8
+</code></pre>
+<p>对于 <code>[9] + [1]</code>，递归会额外进入 <code>add(null, null, 1)</code>，在该层创建节点 <code>1</code>，随后进入 <code>add(null, null, 0)</code> 才真正终止。这个例子说明：<strong>进位本身也是待处理的数据状态</strong>。</p>
+<h3>4.4 正确性依据</h3>
+<p>递归函数的语义是：返回由当前两个输入后缀及 <code>carry</code> 相加得到的结果链表。</p>
+<p>当两个输入后缀都为空且 <code>carry=0</code> 时，结果确实为空，递归出口正确。否则，当前位的和由两个当前数字（缺失时为 0）与进位组成。<code>sum % 10</code> 是该位正确的十进制数字，<code>sum / 10</code> 是下一位应接收的进位。</p>
+<p>递归调用处理更高一位，并返回该后缀的正确结果；当前节点再把这个结果连接到 <code>next</code>。因此，只要更深一层返回正确，当前层也正确。由递归归纳可知，最外层返回的链表就是完整的和。</p>
+<h3>4.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+
+struct ListNode {
+    int val;
+    struct ListNode* next;
+};
+
+static struct ListNode* addDigitsRecursive(struct ListNode* l1,
+                                           struct ListNode* l2,
+                                           int carry) {
+    // Stop only when both lists are exhausted and no carry needs to be written.
+    if (l1 == NULL &amp;&amp; l2 == NULL &amp;&amp; carry == 0) return NULL;
+
+    int sum = carry;
+    if (l1 != NULL) sum += l1-&gt;val;
+    if (l2 != NULL) sum += l2-&gt;val;
+
+    // Allocate the current digit, then let recursion construct the remaining suffix.
+    struct ListNode* node = (struct ListNode*)malloc(sizeof(struct ListNode));
+    node-&gt;val = sum % 10;
+    node-&gt;next = addDigitsRecursive(l1 ? l1-&gt;next : NULL,
+                                    l2 ? l2-&gt;next : NULL,
+                                    sum / 10);
+    return node;
+}
+
+struct ListNode* addTwoNumbers(struct ListNode* l1, struct ListNode* l2) {
+    // The recursive helper carries the overflow to the next digit position.
+    return addDigitsRecursive(l1, l2, 0);
+}
+</code></pre>
+<pre><code class="language-cpp">struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+
+class Solution {
+    ListNode* addDigits(ListNode* l1, ListNode* l2, int carry) {
+        // Both lists ending with no carry is the only recursive stopping condition.
+        if (l1 == nullptr &amp;&amp; l2 == nullptr &amp;&amp; carry == 0) return nullptr;
+
+        int sum = carry;
+        if (l1 != nullptr) sum += l1-&gt;val;
+        if (l2 != nullptr) sum += l2-&gt;val;
+
+        // The current node stores one digit; the recursive call builds its successor.
+        ListNode* node = new ListNode(sum % 10);
+        node-&gt;next = addDigits(l1 ? l1-&gt;next : nullptr,
+                               l2 ? l2-&gt;next : nullptr,
+                               sum / 10);
+        return node;
+    }
+
+public:
+    ListNode* addTwoNumbers(ListNode* l1, ListNode* l2) {
+        // Start with zero carry at the least significant digit.
+        return addDigits(l1, l2, 0);
+    }
+};
+</code></pre>
+<pre><code class="language-java">class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int val) { this.val = val; }
+}
+
+class Solution {
+    private ListNode addDigits(ListNode l1, ListNode l2, int carry) {
+        // If no input digit and no carry remain, the result suffix is empty.
+        if (l1 == null &amp;&amp; l2 == null &amp;&amp; carry == 0) return null;
+
+        int sum = carry;
+        if (l1 != null) sum += l1.val;
+        if (l2 != null) sum += l2.val;
+
+        // Create this result digit and recursively connect the next position.
+        ListNode node = new ListNode(sum % 10);
+        node.next = addDigits(l1 == null ? null : l1.next,
+                              l2 == null ? null : l2.next,
+                              sum / 10);
+        return node;
+    }
+
+    public ListNode addTwoNumbers(ListNode l1, ListNode l2) {
+        // The first recursive frame starts at the units position with no carry.
+        return addDigits(l1, l2, 0);
+    }
+}
+</code></pre>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+class Solution:
+    def _add_digits(self, l1, l2, carry):
+        # Stop when both input suffixes and the pending carry are empty.
+        if l1 is None and l2 is None and carry == 0:
+            return None
+
+        total = carry
+        if l1 is not None:
+            total += l1.val
+        if l2 is not None:
+            total += l2.val
+
+        # The current frame creates one digit and delegates the remaining suffix.
+        node = ListNode(total % 10)
+        node.next = self._add_digits(
+            l1.next if l1 is not None else None,
+            l2.next if l2 is not None else None,
+            total // 10
+        )
+        return node
+
+    def addTwoNumbers(self, l1, l2):
+        # At most 101 frames are needed under the official 100-node constraint.
+        return self._add_digits(l1, l2, 0)
+</code></pre>
+<pre><code class="language-javascript">class ListNode {
+    constructor(val = 0, next = null) {
+        this.val = val;
+        this.next = next;
+    }
+}
+
+var addTwoNumbers = function(l1, l2) {
+    const addDigits = (a, b, carry) =&gt; {
+        // Return null only after both lists and the carry have been exhausted.
+        if (a === null &amp;&amp; b === null &amp;&amp; carry === 0) return null;
+
+        const sum = carry + (a !== null ? a.val : 0) + (b !== null ? b.val : 0);
+        // One recursive frame creates exactly one result digit.
+        const node = new ListNode(sum % 10);
+        node.next = addDigits(a !== null ? a.next : null,
+                              b !== null ? b.next : null,
+                              Math.floor(sum / 10));
+        return node;
+    };
+
+    // Begin at the units digit with an initial carry of zero.
+    return addDigits(l1, l2, 0);
+};
+</code></pre>
+<h3>4.6 复杂度分析</h3>
+<p>设较长输入链表长度为 <code>L</code>。</p>
+<ul><li><strong>时间复杂度：</strong> <code>O(L)</code>。每个递归层处理一个数位，最多再多一层处理最终进位。</li><li><strong>额外空间复杂度：</strong> <code>O(L)</code>。递归调用栈最多约 <code>L+1</code> 层；返回结果链表本身另占 <code>O(L)</code> 空间。</li><li><strong>递归深度风险：</strong> 官方最大长度为 100，Java、C、C++、Python、JavaScript 的这一深度均较小，正常运行环境可以承受。若把此算法推广到数万位数字，迭代方案更稳妥。</li></ul>
+<h2>五、总结：两种解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>比较维度</th>
+<th>迭代模拟</th>
+<th>递归逐位相加</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>核心思想</td>
+<td>循环处理每一位并维护 carry</td>
+<td>每层递归处理一位并把后缀交给下一层</td>
+</tr>
+<tr>
+<td>时间复杂度</td>
+<td><code>O(max(m,n))</code></td>
+<td><code>O(max(m,n))</code></td>
+</tr>
+<tr>
+<td>额外辅助空间</td>
+<td><code>O(1)</code></td>
+<td><code>O(max(m,n))</code> 调用栈</td>
+</tr>
+<tr>
+<td>结果空间</td>
+<td><code>O(max(m,n))</code></td>
+<td><code>O(max(m,n))</code></td>
+</tr>
+<tr>
+<td>节点处理</td>
+<td>创建新结果节点</td>
+<td>创建新结果节点</td>
+</tr>
+<tr>
+<td>优点</td>
+<td>状态变化直接、无递归栈</td>
+<td>体现递归定义，代码结构紧凑</td>
+</tr>
+<tr>
+<td>推荐场景</td>
+<td>面试首选、工程实现</td>
+<td>递归训练与理解进位状态</td>
+</tr>
+</tbody></table>
+<p><strong>题型识别信号：</strong> 当链表节点按低位到高位存储数字时，优先考虑从头开始逐位模拟；当每个节点只存一位数字时，不需要把整个大整数转换成 <code>int</code> 或 <code>long</code>，直接维护进位即可。</p>
+<p><strong>面试表达：</strong> “由于链表是逆序存储，个位在头节点，我可以同步遍历两个链表，缺失位按 0 处理。每轮计算两位数字和进位，当前节点写 <code>sum % 10</code>，下一轮进位写 <code>sum / 10</code>。时间复杂度是 <code>O(max(m,n))</code>，迭代辅助空间是 <code>O(1)</code>，结果链表需要线性空间。”</p>
+<p><strong>必须记住：</strong> <code>while (l1 != null || l2 != null || carry != 0)</code> 不能漏掉最后一个条件；否则两个输入结束后的最高位进位会丢失。</p>

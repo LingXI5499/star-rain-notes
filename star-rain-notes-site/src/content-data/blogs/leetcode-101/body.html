@@ -1,0 +1,371 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 对称二叉树（Symmetric Tree）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/symmetric-tree/description/">LeetCode 101. 对称二叉树</a> <strong>题目难度：</strong> 简单 <strong>所属专题：</strong> 二叉树 / 递归 / 迭代</p>
+<p>给定一个二叉树的根节点 <code>root</code>，检查它是否轴对称（以根节点为中心，左右镜像对称）。</p>
+<p><strong>输入：</strong> 二叉树根节点 <code>root</code>。节点数 <code>0 &lt;= n &lt;= 1000</code>。</p>
+<p><strong>输出：</strong> 对称返回 <code>true</code>，否则 <code>false</code>。</p>
+<p><strong>官方示例一：</strong></p>
+<pre><code class="language-text">输入：root = [1,2,2,3,4,4,3]
+输出：true
+</code></pre>
+<p><strong>官方示例二：</strong></p>
+<pre><code class="language-text">输入：root = [1,2,2,null,3,null,3]
+输出：false
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>对称要求左右子树互为镜像：左子树的左孩子对应右子树的右孩子，左子树的右孩子对应右子树的左孩子。</li><li>不能只比较节点值是否相同，还要比较结构（一个为空一个不为空即不对称）。</li><li>空树和单节点树是对称的。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入树</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[1,2,2,3,4,4,3]</code></td>
+<td><code>true</code></td>
+<td>官方示例一</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[1,2,2,null,3,null,3]</code></td>
+<td><code>false</code></td>
+<td>官方示例二</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[]</code></td>
+<td><code>true</code></td>
+<td>空树</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[1]</code></td>
+<td><code>true</code></td>
+<td>单节点</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>[1,2,2,3,null,null,3]</code></td>
+<td><code>false</code></td>
+<td>结构不对称（一侧缺子）</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>两节点都为空</td>
+<td>对称位置</td>
+<td>返回 true</td>
+</tr>
+<tr>
+<td>一个为空一个非空</td>
+<td>不对称位置</td>
+<td>返回 false</td>
+</tr>
+<tr>
+<td>值不等</td>
+<td>对称位置</td>
+<td>返回 false</td>
+</tr>
+<tr>
+<td>值相等</td>
+<td>对称位置</td>
+<td>继续比较「左左 vs 右右」和「左右 vs 右左」</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：递归</h2>
+<h3>3.1 核心思想</h3>
+<p>把问题转化为「判断左右两棵子树是否互为镜像」。定义函数 <code>mirror(a, b)</code>：当 <code>a</code>、<code>b</code> 都为空时对称；一个为空时不对称；值不同时不对称；否则需要 <code>a.left</code> 与 <code>b.right</code> 镜像，且 <code>a.right</code> 与 <code>b.left</code> 镜像。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>若 <code>root == null</code>，返回 <code>true</code>。</li><li>调用 <code>mirror(root.left, root.right)</code> 判断左右子树是否互为镜像。</li><li><code>mirror(a, b)</code>：都空返回 <code>true</code>；一个空返回 <code>false</code>；值不同返回 <code>false</code>；否则返回 <code>mirror(a.left, b.right) &amp;&amp; mirror(a.right, b.left)</code>。</li></ol>
+<h3>3.3 正确性依据</h3>
+<p>镜像的递归定义：两棵树互为镜像当且仅当根值相等，且「左的左边」与「右的右边」镜像、「左的右边」与「右的左边」镜像。该定义完整刻画了轴对称，递归判断不会漏判或误判。</p>
+<h3>3.4 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdbool.h&gt;
+
+struct TreeNode {
+    int val;
+    struct TreeNode* left;
+    struct TreeNode* right;
+};
+
+static bool mirror(struct TreeNode* a, struct TreeNode* b) {
+    if (a == NULL &amp;&amp; b == NULL) return true;
+    if (a == NULL || b == NULL) return false;
+    if (a-&gt;val != b-&gt;val) return false;
+    // 左的左 vs 右的右，左的右 vs 右的左。
+    return mirror(a-&gt;left, b-&gt;right) &amp;&amp; mirror(a-&gt;right, b-&gt;left);
+}
+
+bool isSymmetric(struct TreeNode* root) {
+    if (root == NULL) return true;
+    return mirror(root-&gt;left, root-&gt;right);
+}
+</code></pre>
+<pre><code class="language-cpp">struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+
+class Solution {
+public:
+    bool isSymmetric(TreeNode* root) {
+        if (root == nullptr) return true;
+        return mirror(root-&gt;left, root-&gt;right);
+    }
+
+private:
+    bool mirror(TreeNode* a, TreeNode* b) {
+        if (a == nullptr &amp;&amp; b == nullptr) return true;
+        if (a == nullptr || b == nullptr) return false;
+        if (a-&gt;val != b-&gt;val) return false;
+        // 左的左 vs 右的右，左的右 vs 右的左。
+        return mirror(a-&gt;left, b-&gt;right) &amp;&amp; mirror(a-&gt;right, b-&gt;left);
+    }
+};
+</code></pre>
+<pre><code class="language-java">class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode(int x) { val = x; }
+}
+
+class Solution {
+    public boolean isSymmetric(TreeNode root) {
+        if (root == null) return true;
+        return mirror(root.left, root.right);
+    }
+
+    private boolean mirror(TreeNode a, TreeNode b) {
+        if (a == null &amp;&amp; b == null) return true;
+        if (a == null || b == null) return false;
+        if (a.val != b.val) return false;
+        // 左的左 vs 右的右，左的右 vs 右的左。
+        return mirror(a.left, b.right) &amp;&amp; mirror(a.right, b.left);
+    }
+}
+</code></pre>
+<pre><code class="language-python">class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def isSymmetric(self, root):
+        if root is None:
+            return True
+        return self.mirror(root.left, root.right)
+
+    def mirror(self, a, b):
+        if a is None and b is None:
+            return True
+        if a is None or b is None:
+            return False
+        if a.val != b.val:
+            return False
+        # 左的左 vs 右的右，左的右 vs 右的左。
+        return self.mirror(a.left, b.right) and self.mirror(a.right, b.left)
+</code></pre>
+<pre><code class="language-javascript">var isSymmetric = function(root) {
+    if (root === null) return true;
+    return mirror(root.left, root.right);
+};
+
+function mirror(a, b) {
+    if (a === null &amp;&amp; b === null) return true;
+    if (a === null || b === null) return false;
+    if (a.val !== b.val) return false;
+    // 左的左 vs 右的右，左的右 vs 右的左。
+    return mirror(a.left, b.right) &amp;&amp; mirror(a.right, b.left);
+}
+</code></pre>
+<h3>3.5 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。每对对称节点比较一次。</li><li><strong>额外空间复杂度：</strong> <code>O(h)</code>。递归栈深度为树高。</li></ul>
+<h2>四、解法二：迭代 + 队列</h2>
+<h3>4.1 核心思想</h3>
+<p>把递归的「比较两节点」用队列模拟：初始把 <code>root.left</code> 和 <code>root.right</code> 入队，每次取出两个节点比较，若对称则把「左.left 与 右.right」「左.right 与 右.left」成对入队。用队列替代递归栈。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>若 <code>root == null</code>，返回 <code>true</code>。</li><li>初始化队列，把 <code>root.left</code>、<code>root.right</code> 入队。</li><li>当队列非空时：取出两个节点 <code>a</code>、<code>b</code>；都空则继续；一个空返回 <code>false</code>；值不同返回 <code>false</code>；否则把 <code>a.left, b.right</code> 和 <code>a.right, b.left</code> 依次入队。</li><li>队列为空返回 <code>true</code>。</li></ol>
+<h3>4.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;stdlib.h&gt;
+
+struct TreeNode {
+    int val;
+    struct TreeNode* left;
+    struct TreeNode* right;
+};
+
+bool isSymmetric(struct TreeNode* root) {
+    if (root == NULL) return true;
+    struct TreeNode** q = (struct TreeNode**)malloc(2002 * sizeof(struct TreeNode*));
+    int head = 0, tail = 0;
+    q[tail++] = root-&gt;left;
+    q[tail++] = root-&gt;right;
+
+    while (head &lt; tail) {
+        struct TreeNode* a = q[head++];
+        struct TreeNode* b = q[head++];
+        if (a == NULL &amp;&amp; b == NULL) continue;
+        if (a == NULL || b == NULL) { free(q); return false; }
+        if (a-&gt;val != b-&gt;val) { free(q); return false; }
+        q[tail++] = a-&gt;left;  q[tail++] = b-&gt;right;
+        q[tail++] = a-&gt;right; q[tail++] = b-&gt;left;
+    }
+    free(q);
+    return true;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;queue&gt;
+
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+
+class Solution {
+public:
+    bool isSymmetric(TreeNode* root) {
+        if (root == nullptr) return true;
+        std::queue&lt;TreeNode*&gt; q;
+        q.push(root-&gt;left);
+        q.push(root-&gt;right);
+
+        while (!q.empty()) {
+            TreeNode* a = q.front(); q.pop();
+            TreeNode* b = q.front(); q.pop();
+            if (a == nullptr &amp;&amp; b == nullptr) continue;
+            if (a == nullptr || b == nullptr) return false;
+            if (a-&gt;val != b-&gt;val) return false;
+            q.push(a-&gt;left); q.push(b-&gt;right);
+            q.push(a-&gt;right); q.push(b-&gt;left);
+        }
+        return true;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.LinkedList;
+import java.util.Queue;
+
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode(int x) { val = x; }
+}
+
+class Solution {
+    public boolean isSymmetric(TreeNode root) {
+        if (root == null) return true;
+        Queue&lt;TreeNode&gt; q = new LinkedList&lt;&gt;();
+        q.offer(root.left);
+        q.offer(root.right);
+
+        while (!q.isEmpty()) {
+            TreeNode a = q.poll();
+            TreeNode b = q.poll();
+            if (a == null &amp;&amp; b == null) continue;
+            if (a == null || b == null) return false;
+            if (a.val != b.val) return false;
+            q.offer(a.left); q.offer(b.right);
+            q.offer(a.right); q.offer(b.left);
+        }
+        return true;
+    }
+}
+</code></pre>
+<pre><code class="language-python">from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def isSymmetric(self, root):
+        if root is None:
+            return True
+        q = deque([root.left, root.right])
+
+        while q:
+            a = q.popleft()
+            b = q.popleft()
+            if a is None and b is None:
+                continue
+            if a is None or b is None:
+                return False
+            if a.val != b.val:
+                return False
+            q.append(a.left); q.append(b.right)
+            q.append(a.right); q.append(b.left)
+
+        return True
+</code></pre>
+<pre><code class="language-javascript">var isSymmetric = function(root) {
+    if (root === null) return true;
+    const q = [root.left, root.right];
+
+    while (q.length &gt; 0) {
+        const a = q.shift();
+        const b = q.shift();
+        if (a === null &amp;&amp; b === null) continue;
+        if (a === null || b === null) return false;
+        if (a.val !== b.val) return false;
+        q.push(a.left, b.right);
+        q.push(a.right, b.left);
+    }
+    return true;
+};
+</code></pre>
+<h3>4.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。每个节点比较一次。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。队列最坏存一层节点。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>递归</td>
+<td>mirror(a,b) 互比</td>
+<td><code>O(n)</code></td>
+<td><code>O(h)</code></td>
+<td>简洁</td>
+<td>深链栈溢出</td>
+</tr>
+<tr>
+<td>迭代 + 队列</td>
+<td>成对入队比较</td>
+<td><code>O(n)</code></td>
+<td><code>O(n)</code></td>
+<td>无递归栈</td>
+<td>队列空间较大</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 日常用递归；避免栈溢出时用迭代。</p>
+<p><strong>题型识别信号：</strong> 判断轴对称/镜像，核心是把「比较两棵子树是否互为镜像」抽象成「交叉比较对应位置」，即「左左 ↔ 右右、左右 ↔ 右左」。</p>

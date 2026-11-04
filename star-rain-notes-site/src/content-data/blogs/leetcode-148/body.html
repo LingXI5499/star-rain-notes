@@ -1,0 +1,685 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 排序链表（Sort List）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/sort-list/description/">LeetCode 148. 排序链表</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 链表 / 归并排序 / 分治</p>
+<p>给定一个链表的头节点 <code>head</code>，将其按升序排列并返回排序后的链表。要求时间复杂度不超过 <code>O(n log n)</code>，且尽量使用常数级额外空间。</p>
+<p><strong>输入：</strong> 链表头节点 <code>head</code>。节点数 <code>0 &lt;= n &lt;= 5 * 10^4</code>，<code>-10^5 &lt;= Node.val &lt;= 10^5</code>。</p>
+<p><strong>输出：</strong> 升序排序后的链表头节点。</p>
+<p><strong>官方示例一：</strong></p>
+<pre><code class="language-text">输入：head = [4,2,1,3]
+输出：[1,2,3,4]
+</code></pre>
+<p><strong>官方示例二：</strong></p>
+<pre><code class="language-text">输入：head = [-1,5,3,4,0]
+输出：[-1,0,3,4,5]
+</code></pre>
+<p><strong>官方示例三：</strong></p>
+<pre><code class="language-text">输入：head = []
+输出：[]
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>链表没有随机访问，快速排序的随机 pivot 效率不稳，通常改用归并排序来保证 <code>O(n log n)</code>。</li><li>归并排序在数组上需要 <code>O(n)</code> 辅助数组，但在链表上可以通过调整指针原地合并，辅助空间更省。</li><li>自底向上迭代版可以不使用递归，从而把额外空间降到 <code>O(1)</code>。</li><li>空链表和单节点链表已经有序，直接返回。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入链表</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>4→2→1→3</code></td>
+<td><code>1→2→3→4</code></td>
+<td>官方示例一</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>-1→5→3→4→0</code></td>
+<td><code>-1→0→3→4→5</code></td>
+<td>官方示例二（含负数）</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>null</code></td>
+<td><code>null</code></td>
+<td>官方示例三</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>7</code></td>
+<td><code>7</code></td>
+<td>单节点</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>5→5→5</code></td>
+<td><code>5→5→5</code></td>
+<td>全部相等</td>
+</tr>
+<tr>
+<td>B06</td>
+<td><code>3→2→1</code></td>
+<td><code>1→2→3</code></td>
+<td>完全逆序</td>
+</tr>
+<tr>
+<td>B07</td>
+<td><code>1→2→3→4</code></td>
+<td><code>1→2→3→4</code></td>
+<td>已经有序</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>递归出口</td>
+<td>空表、单节点</td>
+<td>直接返回</td>
+</tr>
+<tr>
+<td>找中点</td>
+<td>至少两节点</td>
+<td>快慢指针把链表分成两半</td>
+</tr>
+<tr>
+<td>断开中点</td>
+<td>至少两节点</td>
+<td>左半段尾的 <code>next</code> 置 <code>null</code></td>
+</tr>
+<tr>
+<td>合并两个有序段</td>
+<td>递归回溯</td>
+<td>按「取较小头」归并</td>
+</tr>
+<tr>
+<td>自底向上步长</td>
+<td>迭代版</td>
+<td><code>step</code> 从 1 开始每次翻倍</td>
+</tr>
+<tr>
+<td>迭代归并分组</td>
+<td>迭代版</td>
+<td>每次取两个长度为 <code>step</code> 的段合并</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：自顶向下归并（递归）</h2>
+<h3>3.1 核心思想</h3>
+<p>归并排序分治：把链表从中间分成左右两半，分别递归排序，再合并两个已排序的子链表。找中点用快慢指针（<code>slow</code> 每次一步、<code>fast</code> 每次两步），合并复用「合并两个有序链表」的逻辑——每次取两个头节点中较小的接到结果尾部。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>若 <code>head == null</code> 或 <code>head.next == null</code>，直接返回 <code>head</code>（已有序）。</li><li>用快慢指针找到中点：<code>slow</code> 走一步、<code>fast</code> 走两步，直到 <code>fast</code> 到末尾。</li><li>令右半段头 <code>right = slow.next</code>，并断开 <code>slow.next = null</code>。</li><li>递归排序左半段 <code>left = sortList(head)</code>、右半段 <code>right = sortList(right)</code>。</li><li>合并 <code>left</code> 与 <code>right</code> 并返回合并结果。</li></ol>
+<h3>3.3 手工推演</h3>
+<p>输入：<code>4→2→1→3</code>。</p>
+<table>
+<thead><tr>
+<th>拆分层级</th>
+<th>子链表</th>
+<th>排序后</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>第 1 层</td>
+<td><code>4→2</code> 与 <code>1→3</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>第 2 层</td>
+<td><code>4</code>、<code>2</code>、<code>1</code>、<code>3</code></td>
+<td>各自已有序</td>
+</tr>
+<tr>
+<td>归并</td>
+<td><code>2→4</code> 与 <code>1→3</code></td>
+<td><code>1→2→3→4</code></td>
+</tr>
+</tbody></table>
+<p>最终得到 <code>1→2→3→4</code>。</p>
+<h3>3.4 正确性依据</h3>
+<p>归并排序的正确性来自：划分把问题等分为两半，递归对两半各自排序（归纳假设成立），归并步骤把两个有序序列合并成一个有序序列。链表归并每次取两个头中较小者，保证结果升序且不遗漏节点。</p>
+<h3>3.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+
+struct ListNode {
+    int val;
+    struct ListNode* next;
+};
+
+// 合并两个升序链表，返回新头。
+static struct ListNode* merge(struct ListNode* a, struct ListNode* b) {
+    struct ListNode dummy;
+    dummy.next = NULL;
+    struct ListNode* tail = &amp;dummy;
+    while (a != NULL &amp;&amp; b != NULL) {
+        if (a-&gt;val &lt;= b-&gt;val) { tail-&gt;next = a; a = a-&gt;next; }
+        else { tail-&gt;next = b; b = b-&gt;next; }
+        tail = tail-&gt;next;
+    }
+    tail-&gt;next = (a != NULL) ? a : b;
+    return dummy.next;
+}
+
+struct ListNode* sortList(struct ListNode* head) {
+    if (head == NULL || head-&gt;next == NULL) return head;
+
+    // 快慢指针找中点。
+    struct ListNode* slow = head;
+    struct ListNode* fast = head-&gt;next;
+    while (fast != NULL &amp;&amp; fast-&gt;next != NULL) {
+        slow = slow-&gt;next;
+        fast = fast-&gt;next-&gt;next;
+    }
+    struct ListNode* right = slow-&gt;next;
+    slow-&gt;next = NULL;
+
+    // 递归排序两半，再合并。
+    return merge(sortList(head), sortList(right));
+}
+</code></pre>
+<pre><code class="language-cpp">struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+
+class Solution {
+public:
+    ListNode* sortList(ListNode* head) {
+        if (head == nullptr || head-&gt;next == nullptr) return head;
+
+        // 快慢指针找中点。
+        ListNode* slow = head;
+        ListNode* fast = head-&gt;next;
+        while (fast != nullptr &amp;&amp; fast-&gt;next != nullptr) {
+            slow = slow-&gt;next;
+            fast = fast-&gt;next-&gt;next;
+        }
+        ListNode* right = slow-&gt;next;
+        slow-&gt;next = nullptr;
+
+        // 递归排序两半，再合并。
+        return merge(sortList(head), sortList(right));
+    }
+
+private:
+    ListNode* merge(ListNode* a, ListNode* b) {
+        ListNode dummy(0);
+        ListNode* tail = &amp;dummy;
+        while (a != nullptr &amp;&amp; b != nullptr) {
+            if (a-&gt;val &lt;= b-&gt;val) { tail-&gt;next = a; a = a-&gt;next; }
+            else { tail-&gt;next = b; b = b-&gt;next; }
+            tail = tail-&gt;next;
+        }
+        tail-&gt;next = (a != nullptr) ? a : b;
+        return dummy.next;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int x) { val = x; }
+}
+
+class Solution {
+    public ListNode sortList(ListNode head) {
+        if (head == null || head.next == null) return head;
+
+        // 快慢指针找中点。
+        ListNode slow = head;
+        ListNode fast = head.next;
+        while (fast != null &amp;&amp; fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        ListNode right = slow.next;
+        slow.next = null;
+
+        // 递归排序两半，再合并。
+        return merge(sortList(head), sortList(right));
+    }
+
+    private ListNode merge(ListNode a, ListNode b) {
+        ListNode dummy = new ListNode(0);
+        ListNode tail = dummy;
+        while (a != null &amp;&amp; b != null) {
+            if (a.val &lt;= b.val) { tail.next = a; a = a.next; }
+            else { tail.next = b; b = b.next; }
+            tail = tail.next;
+        }
+        tail.next = (a != null) ? a : b;
+        return dummy.next;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+class Solution:
+    def sortList(self, head):
+        if head is None or head.next is None:
+            return head
+
+        # 快慢指针找中点。
+        slow = head
+        fast = head.next
+        while fast is not None and fast.next is not None:
+            slow = slow.next
+            fast = fast.next.next
+        right = slow.next
+        slow.next = None
+
+        # 递归排序两半，再合并。
+        return self.merge(self.sortList(head), self.sortList(right))
+
+    def merge(self, a, b):
+        dummy = ListNode(0)
+        tail = dummy
+        while a is not None and b is not None:
+            if a.val &lt;= b.val:
+                tail.next = a
+                a = a.next
+            else:
+                tail.next = b
+                b = b.next
+            tail = tail.next
+        tail.next = a if a is not None else b
+        return dummy.next
+</code></pre>
+<pre><code class="language-javascript">var sortList = function(head) {
+    if (head === null || head.next === null) return head;
+
+    // 快慢指针找中点。
+    let slow = head;
+    let fast = head.next;
+    while (fast !== null &amp;&amp; fast.next !== null) {
+        slow = slow.next;
+        fast = fast.next.next;
+    }
+    const right = slow.next;
+    slow.next = null;
+
+    // 递归排序两半，再合并。
+    return merge(sortList(head), sortList(right));
+};
+
+function merge(a, b) {
+    const dummy = { val: 0, next: null };
+    let tail = dummy;
+    while (a !== null &amp;&amp; b !== null) {
+        if (a.val &lt;= b.val) { tail.next = a; a = a.next; }
+        else { tail.next = b; b = b.next; }
+        tail = tail.next;
+    }
+    tail.next = a !== null ? a : b;
+    return dummy.next;
+}
+</code></pre>
+<h3>3.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n log n)</code>。每层归并处理 <code>n</code> 个节点，共 <code>log n</code> 层。</li><li><strong>额外空间复杂度：</strong> <code>O(log n)</code>。递归调用栈深度为 <code>log n</code> 层；链表归并不需要额外数组。</li></ul>
+<h2>四、解法二：自底向上归并（迭代）</h2>
+<h3>4.1 核心思想</h3>
+<p>递归版虽然时间达到 <code>O(n log n)</code>，但调用栈占 <code>O(log n)</code> 空间。自底向上的迭代归并可以去掉递归：从步长 <code>step = 1</code> 开始，把链表按 <code>step</code> 分成若干段，两两合并；每轮结束后 <code>step</code> 翻倍，直到 <code>step &gt;= n</code>。用哑节点统一头节点处理，用指针切分并连接每一组。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>先统计链表长度 <code>n</code>。</li><li>创建哑节点 <code>dummy</code>，令 <code>dummy.next = head</code>。</li><li>令 <code>step = 1</code>，当 <code>step &lt; n</code> 时循环：</li></ol>
+<p>a. 用 <code>prev = dummy</code>、<code>cur = dummy.next</code> 遍历。 b. 每次切下两段长度各为 <code>step</code> 的子链表，分别断开尾。 c. 合并这两段，接到 <code>prev</code> 后面，更新 <code>prev</code> 到合并段尾。 d. 一轮结束后 <code>step *= 2</code>。</p>
+<ol><li>返回 <code>dummy.next</code>。</li></ol>
+<h3>4.3 手工推演</h3>
+<p>输入：<code>4→2→1→3</code>（长度 4）。</p>
+<table>
+<thead><tr>
+<th>轮次</th>
+<th>step</th>
+<th>分组与合并</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1</td>
+<td><code>[4][2]→2→4</code>，<code>[1][3]→1→3</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>2</td>
+<td><code>[2→4][1→3]→1→2→3→4</code></td>
+</tr>
+</tbody></table>
+<p>结果：<code>1→2→3→4</code>。</p>
+<h3>4.4 正确性依据</h3>
+<p>自底向上归并等价于自顶向下归并，只是合并顺序从「先递归到底再逐层合并」变成「从小步长到大步长逐轮合并」。每轮处理全部节点，合并的段长度翻倍，因此经过 <code>ceil(log2 n)</code> 轮后整个链表有序。哑节点保证每轮都能稳定地定位结果头。</p>
+<h3>4.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+
+struct ListNode {
+    int val;
+    struct ListNode* next;
+};
+
+static struct ListNode* merge(struct ListNode* a, struct ListNode* b) {
+    struct ListNode dummy;
+    dummy.next = NULL;
+    struct ListNode* tail = &amp;dummy;
+    while (a != NULL &amp;&amp; b != NULL) {
+        if (a-&gt;val &lt;= b-&gt;val) { tail-&gt;next = a; a = a-&gt;next; }
+        else { tail-&gt;next = b; b = b-&gt;next; }
+        tail = tail-&gt;next;
+    }
+    tail-&gt;next = (a != NULL) ? a : b;
+    return dummy.next;
+}
+
+struct ListNode* sortList(struct ListNode* head) {
+    if (head == NULL || head-&gt;next == NULL) return head;
+
+    // 统计长度。
+    int n = 0;
+    for (struct ListNode* p = head; p != NULL; p = p-&gt;next) n++;
+
+    struct ListNode dummy;
+    dummy.next = head;
+
+    for (int step = 1; step &lt; n; step &lt;&lt;= 1) {
+        struct ListNode* prev = &amp;dummy;
+        struct ListNode* cur = dummy.next;
+
+        while (cur != NULL) {
+            // 切下第一段，长度 step。
+            struct ListNode* left = cur;
+            for (int i = 1; i &lt; step &amp;&amp; cur-&gt;next != NULL; i++) cur = cur-&gt;next;
+            struct ListNode* right = cur-&gt;next;
+            cur-&gt;next = NULL;
+            cur = right;
+
+            // 切下第二段，长度 step。
+            for (int i = 1; i &lt; step &amp;&amp; cur != NULL &amp;&amp; cur-&gt;next != NULL; i++) cur = cur-&gt;next;
+            struct ListNode* nextRound = NULL;
+            if (cur != NULL) { nextRound = cur-&gt;next; cur-&gt;next = NULL; }
+
+            // 合并两段，接到 prev 后面，并把 prev 移到段尾。
+            struct ListNode* merged = merge(left, right);
+            prev-&gt;next = merged;
+            while (prev-&gt;next != NULL) prev = prev-&gt;next;
+
+            cur = nextRound;
+        }
+    }
+    return dummy.next;
+}
+</code></pre>
+<pre><code class="language-cpp">struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+
+class Solution {
+public:
+    ListNode* sortList(ListNode* head) {
+        if (head == nullptr || head-&gt;next == nullptr) return head;
+
+        int n = 0;
+        for (ListNode* p = head; p != nullptr; p = p-&gt;next) ++n;
+
+        ListNode dummy(0);
+        dummy.next = head;
+
+        for (int step = 1; step &lt; n; step &lt;&lt;= 1) {
+            ListNode* prev = &amp;dummy;
+            ListNode* cur = dummy.next;
+
+            while (cur != nullptr) {
+                // 切第一段。
+                ListNode* left = cur;
+                for (int i = 1; i &lt; step &amp;&amp; cur-&gt;next != nullptr; ++i) cur = cur-&gt;next;
+                ListNode* right = cur-&gt;next;
+                cur-&gt;next = nullptr;
+                cur = right;
+
+                // 切第二段。
+                for (int i = 1; i &lt; step &amp;&amp; cur != nullptr &amp;&amp; cur-&gt;next != nullptr; ++i) cur = cur-&gt;next;
+                ListNode* nextRound = nullptr;
+                if (cur != nullptr) { nextRound = cur-&gt;next; cur-&gt;next = nullptr; }
+
+                // 合并两段并连接。
+                ListNode* merged = merge(left, right);
+                prev-&gt;next = merged;
+                while (prev-&gt;next != nullptr) prev = prev-&gt;next;
+
+                cur = nextRound;
+            }
+        }
+        return dummy.next;
+    }
+
+private:
+    ListNode* merge(ListNode* a, ListNode* b) {
+        ListNode dummy(0);
+        ListNode* tail = &amp;dummy;
+        while (a != nullptr &amp;&amp; b != nullptr) {
+            if (a-&gt;val &lt;= b-&gt;val) { tail-&gt;next = a; a = a-&gt;next; }
+            else { tail-&gt;next = b; b = b-&gt;next; }
+            tail = tail-&gt;next;
+        }
+        tail-&gt;next = (a != nullptr) ? a : b;
+        return dummy.next;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int x) { val = x; }
+}
+
+class Solution {
+    public ListNode sortList(ListNode head) {
+        if (head == null || head.next == null) return head;
+
+        int n = 0;
+        for (ListNode p = head; p != null; p = p.next) n++;
+
+        ListNode dummy = new ListNode(0);
+        dummy.next = head;
+
+        for (int step = 1; step &lt; n; step &lt;&lt;= 1) {
+            ListNode prev = dummy;
+            ListNode cur = dummy.next;
+
+            while (cur != null) {
+                // 切第一段。
+                ListNode left = cur;
+                for (int i = 1; i &lt; step &amp;&amp; cur.next != null; i++) cur = cur.next;
+                ListNode right = cur.next;
+                cur.next = null;
+                cur = right;
+
+                // 切第二段。
+                for (int i = 1; i &lt; step &amp;&amp; cur != null &amp;&amp; cur.next != null; i++) cur = cur.next;
+                ListNode nextRound = null;
+                if (cur != null) { nextRound = cur.next; cur.next = null; }
+
+                // 合并两段并连接。
+                ListNode merged = merge(left, right);
+                prev.next = merged;
+                while (prev.next != null) prev = prev.next;
+
+                cur = nextRound;
+            }
+        }
+        return dummy.next;
+    }
+
+    private ListNode merge(ListNode a, ListNode b) {
+        ListNode dummy = new ListNode(0);
+        ListNode tail = dummy;
+        while (a != null &amp;&amp; b != null) {
+            if (a.val &lt;= b.val) { tail.next = a; a = a.next; }
+            else { tail.next = b; b = b.next; }
+            tail = tail.next;
+        }
+        tail.next = (a != null) ? a : b;
+        return dummy.next;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+class Solution:
+    def sortList(self, head):
+        if head is None or head.next is None:
+            return head
+
+        # 统计长度。
+        n = 0
+        p = head
+        while p is not None:
+            n += 1
+            p = p.next
+
+        dummy = ListNode(0)
+        dummy.next = head
+
+        step = 1
+        while step &lt; n:
+            prev = dummy
+            cur = dummy.next
+
+            while cur is not None:
+                # 切第一段。
+                left = cur
+                for _ in range(1, step):
+                    if cur.next is None:
+                        break
+                    cur = cur.next
+                right = cur.next
+                cur.next = None
+                cur = right
+
+                # 切第二段。
+                for _ in range(1, step):
+                    if cur is None or cur.next is None:
+                        break
+                    cur = cur.next
+                next_round = None
+                if cur is not None:
+                    next_round = cur.next
+                    cur.next = None
+
+                # 合并两段并连接。
+                merged = self.merge(left, right)
+                prev.next = merged
+                while prev.next is not None:
+                    prev = prev.next
+
+                cur = next_round
+
+            step &lt;&lt;= 1
+
+        return dummy.next
+
+    def merge(self, a, b):
+        dummy = ListNode(0)
+        tail = dummy
+        while a is not None and b is not None:
+            if a.val &lt;= b.val:
+                tail.next = a
+                a = a.next
+            else:
+                tail.next = b
+                b = b.next
+            tail = tail.next
+        tail.next = a if a is not None else b
+        return dummy.next
+</code></pre>
+<pre><code class="language-javascript">var sortList = function(head) {
+    if (head === null || head.next === null) return head;
+
+    // 统计长度。
+    let n = 0;
+    for (let p = head; p !== null; p = p.next) n++;
+
+    const dummy = { val: 0, next: head };
+
+    for (let step = 1; step &lt; n; step &lt;&lt;= 1) {
+        let prev = dummy;
+        let cur = dummy.next;
+
+        while (cur !== null) {
+            // 切第一段。
+            const left = cur;
+            for (let i = 1; i &lt; step &amp;&amp; cur.next !== null; i++) cur = cur.next;
+            const right = cur.next;
+            cur.next = null;
+            cur = right;
+
+            // 切第二段。
+            for (let i = 1; i &lt; step &amp;&amp; cur !== null &amp;&amp; cur.next !== null; i++) cur = cur.next;
+            let nextRound = null;
+            if (cur !== null) { nextRound = cur.next; cur.next = null; }
+
+            // 合并两段并连接。
+            const merged = merge(left, right);
+            prev.next = merged;
+            while (prev.next !== null) prev = prev.next;
+
+            cur = nextRound;
+        }
+    }
+    return dummy.next;
+};
+
+function merge(a, b) {
+    const dummy = { val: 0, next: null };
+    let tail = dummy;
+    while (a !== null &amp;&amp; b !== null) {
+        if (a.val &lt;= b.val) { tail.next = a; a = a.next; }
+        else { tail.next = b; b = b.next; }
+        tail = tail.next;
+    }
+    tail.next = a !== null ? a : b;
+    return dummy.next;
+}
+</code></pre>
+<h3>4.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n log n)</code>。每轮处理 <code>n</code> 个节点，共 <code>log n</code> 轮。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。只使用哑节点与若干指针，无递归、无辅助数组。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>自顶向下归并</td>
+<td>找中点递归排序 + 归并</td>
+<td><code>O(n log n)</code></td>
+<td><code>O(log n)</code></td>
+<td>思路直观、易实现</td>
+<td>递归栈占空间</td>
+</tr>
+<tr>
+<td>自底向上归并</td>
+<td>步长翻倍迭代归并</td>
+<td><code>O(n log n)</code></td>
+<td><code>O(1)</code></td>
+<td>空间常数级</td>
+<td>切分连接逻辑较繁</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 追求常数空间时选自底向上迭代归并；教学和快速实现时自顶向下递归更清晰。两者时间同为 <code>O(n log n)</code>。</p>
+<p><strong>题型识别信号：</strong> 链表排序且要求 <code>O(n log n)</code>，首选归并排序（链表归并可原地完成、无随机访问劣势）；其核心是「快慢指针找中点」或「步长翻倍」的划分，配合「合并两个有序链表」的归并。</p>

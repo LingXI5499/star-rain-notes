@@ -1,0 +1,212 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 不同路径（Unique Paths）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/unique-paths/description/">LeetCode 62. 不同路径</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 动态规划 / 数学</p>
+<p>一个机器人位于 <code>m x n</code> 网格的左上角，机器人每次只能向下或向右移动一步。机器人试图达到网格的右下角。问总共有多少条不同的路径。</p>
+<p><strong>输入：</strong> <code>m</code> 与 <code>n</code>。<code>1 &lt;= m, n &lt;= 100</code>。</p>
+<p><strong>输出：</strong> 不同路径总数。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：m = 3, n = 7
+输出：28
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>只能向下或向右，不能向上或向左。</li><li><code>dp[i][j] = dp[i-1][j] + dp[i][j-1]</code>（到达 (i,j) 来自上方或左方）。</li><li>第一行、第一列都只有 1 条路径。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>m</th>
+<th>n</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td>3</td>
+<td>7</td>
+<td><code>28</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td>3</td>
+<td>2</td>
+<td><code>3</code></td>
+<td>小网格</td>
+</tr>
+<tr>
+<td>B03</td>
+<td>1</td>
+<td>1</td>
+<td><code>1</code></td>
+<td>单格</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>首行首列</td>
+<td>边界</td>
+<td>值恒为 1</td>
+</tr>
+<tr>
+<td>状态转移</td>
+<td>内部格</td>
+<td>dp[i][j] = 上 + 左</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：动态规划</h2>
+<h3>3.1 核心思想</h3>
+<p>到达 <code>(i, j)</code> 的路径数 = 到达 <code>(i-1, j)</code>（从上）+ 到达 <code>(i, j-1)</code>（从左）。用二维 DP 逐格累加；可用一维滚动数组优化空间。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>初始化一维 <code>dp[0..n-1]</code> 全 1（第一行）。</li><li>对每行 <code>i</code> 从 1 到 m-1：对每列 <code>j</code> 从 1 到 n-1：<code>dp[j] += dp[j-1]</code>。</li><li>返回 <code>dp[n-1]</code>。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+
+int uniquePaths(int m, int n) {
+    int* dp = (int*)malloc(n * sizeof(int));
+    for (int j = 0; j &lt; n; j++) dp[j] = 1;   // 第一行全 1
+    for (int i = 1; i &lt; m; i++)
+        for (int j = 1; j &lt; n; j++)
+            dp[j] += dp[j - 1];   // 上 + 左（滚动）
+    int ans = dp[n - 1];
+    free(dp);
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+
+class Solution {
+public:
+    int uniquePaths(int m, int n) {
+        std::vector&lt;int&gt; dp(n, 1);   // 第一行全 1
+        for (int i = 1; i &lt; m; ++i)
+            for (int j = 1; j &lt; n; ++j)
+                dp[j] += dp[j - 1];   // 上 + 左（滚动）
+        return dp[n - 1];
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.Arrays;
+
+class Solution {
+    public int uniquePaths(int m, int n) {
+        int[] dp = new int[n];
+        Arrays.fill(dp, 1);   // 第一行全 1
+        for (int i = 1; i &lt; m; i++)
+            for (int j = 1; j &lt; n; j++)
+                dp[j] += dp[j - 1];   // 上 + 左（滚动）
+        return dp[n - 1];
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def uniquePaths(self, m, n):
+        dp = [1] * n   # 第一行全 1
+        for i in range(1, m):
+            for j in range(1, n):
+                dp[j] += dp[j - 1]   # 上 + 左（滚动）
+        return dp[-1]
+</code></pre>
+<pre><code class="language-javascript">var uniquePaths = function(m, n) {
+    const dp = new Array(n).fill(1);   // 第一行全 1
+    for (let i = 1; i &lt; m; i++)
+        for (let j = 1; j &lt; n; j++)
+            dp[j] += dp[j - 1];   // 上 + 左（滚动）
+    return dp[n - 1];
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(m*n)</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。滚动数组。</li></ul>
+<h2>四、解法二：组合数</h2>
+<h3>4.1 核心思想</h3>
+<p>从左上到右下共需走 <code>m+n-2</code> 步，其中 <code>m-1</code> 步向下、<code>n-1</code> 步向右。路径数等于组合数 <code>C(m+n-2, m-1)</code>。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>计算 <code>C(m+n-2, m-1)</code>，用连乘/连除避免溢出（<code>m,n &lt;= 100</code>，结果在 int 范围内）。</li></ol>
+<h3>4.3 代码实现</h3>
+<pre><code class="language-c">int uniquePaths(int m, int n) {
+    long ans = 1;
+    int total = m + n - 2;
+    int k = (m - 1) &lt; (n - 1) ? (m - 1) : (n - 1);   // 取较小者减少乘法次数
+    for (int i = 1; i &lt;= k; i++)
+        ans = ans * (total - k + i) / i;   // 组合数 C(total, k)
+    return (int)ans;
+}
+</code></pre>
+<pre><code class="language-cpp">class Solution {
+public:
+    int uniquePaths(int m, int n) {
+        long long ans = 1;
+        int total = m + n - 2;
+        int k = std::min(m - 1, n - 1);
+        for (int i = 1; i &lt;= k; ++i)
+            ans = ans * (total - k + i) / i;   // 组合数 C(total, k)
+        return (int)ans;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public int uniquePaths(int m, int n) {
+        long ans = 1;
+        int total = m + n - 2;
+        int k = Math.min(m - 1, n - 1);
+        for (int i = 1; i &lt;= k; i++)
+            ans = ans * (total - k + i) / i;   // 组合数 C(total, k)
+        return (int) ans;
+    }
+}
+</code></pre>
+<pre><code class="language-python">import math
+
+class Solution:
+    def uniquePaths(self, m, n):
+        return math.comb(m + n - 2, m - 1)   # 组合数
+</code></pre>
+<pre><code class="language-javascript">var uniquePaths = function(m, n) {
+    const total = m + n - 2;
+    const k = Math.min(m - 1, n - 1);
+    let ans = 1;
+    for (let i = 1; i &lt;= k; i++)
+        ans = ans * (total - k + i) / i;   // 组合数 C(total, k)
+    return ans;
+};
+</code></pre>
+<h3>4.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(min(m,n))</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>动态规划</td>
+<td>上 + 左累加</td>
+<td><code>O(m*n)</code></td>
+<td><code>O(n)</code></td>
+<td>通用</td>
+<td>网格大时慢</td>
+</tr>
+<tr>
+<td>组合数</td>
+<td>C(m+n-2, m-1)</td>
+<td><code>O(min(m,n))</code></td>
+<td><code>O(1)</code></td>
+<td>更快</td>
+<td>需理解组合意义</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 求路径总数用组合数更高效；DP 是通用网格路径模板。</p>
+<p><strong>题型识别信号：</strong> 「网格路径计数、只能向下/向右」→ DP（上 + 左）或组合数 C(m+n-2, m-1)。</p>

@@ -1,0 +1,41 @@
+{
+  "slug": "leetcode-5",
+  "title": "LeetCode 5｜最长回文子串：从中心扩展到区间动态规划",
+  "description": "围绕「求最长回文子串」的任务，先建立枚举奇偶中心、双指针向外扩展的中心扩展法，再推导 dp[i][j] 区间回文递推的动态规划。通过官方示例、偶数长度、单字符等用例说明回文判定，比较两种实现的时空，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 5300,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-cc4dd1",
+      "name": "字符串"
+    },
+    {
+      "slug": "tag-8c0589",
+      "name": "动态规划"
+    },
+    {
+      "slug": "tag-aa824d",
+      "name": "双指针"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-5/"
+}

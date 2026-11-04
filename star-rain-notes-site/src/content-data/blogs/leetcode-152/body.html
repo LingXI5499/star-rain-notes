@@ -1,0 +1,158 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 乘积最大子数组（Maximum Product Subarray）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/maximum-product-subarray/description/">LeetCode 152. 乘积最大子数组</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 数组 / 动态规划</p>
+<p>给定一个整数数组 <code>nums</code>（可能包含负数），找出数组中乘积最大的连续子数组（至少包含一个数），并返回该子数组的乘积。</p>
+<p><strong>输入：</strong> 数组 <code>nums</code>。<code>1 &lt;= nums.length &lt;= 2*10^4</code>，<code>-10 &lt;= nums[i] &lt;= 10</code>。</p>
+<p><strong>输出：</strong> 乘积最大的连续子数组的乘积。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：nums = [2,3,-2,4]
+输出：6
+解释：子数组 [2,3] 有最大乘积 6。
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>因为有负数，最大值可能来自「最小值（负数）乘以当前负数」。</li><li>需要同时维护「以当前位置结尾的最大乘积」和「最小乘积」。</li><li>遇到 0 时，乘积会归零，相当于重新开始。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[2,3,-2,4]</code></td>
+<td><code>6</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[-2,0,-1]</code></td>
+<td><code>0</code></td>
+<td>含 0</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[-2,3,-4]</code></td>
+<td><code>24</code></td>
+<td>两个负数相乘</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>维护最大最小</td>
+<td>每个元素</td>
+<td>同时记录以 i 结尾的最大/最小乘积</td>
+</tr>
+<tr>
+<td>负数交换</td>
+<td>乘负数</td>
+<td>最大最小互换</td>
+</tr>
+<tr>
+<td>更新全局最大</td>
+<td>每步</td>
+<td>记录全局最大</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：动态规划（维护最大与最小）</h2>
+<h3>3.1 核心思想</h3>
+<p>以当前位置结尾的最大乘积，可能来自「前一位置的最大乘积 × 当前数」或「前一位置的最小乘积 × 当前数」（负负得正）或「当前数本身」。因此同时维护 <code>curMax</code> 和 <code>curMin</code>，遍历时更新，并记录全局最大。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>初始化 <code>curMax = curMin = nums[0]</code>，<code>ans = nums[0]</code>。</li><li>从 1 到 n-1：若 <code>nums[i] &lt; 0</code>，交换 <code>curMax</code>、<code>curMin</code>（负负得正）。</li><li><code>curMax = max(nums[i], curMax * nums[i])</code>；<code>curMin = min(nums[i], curMin * nums[i])</code>。</li><li><code>ans = max(ans, curMax)</code>。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">static int max(int a, int b) { return a &gt; b ? a : b; }
+static int min(int a, int b) { return a &lt; b ? a : b; }
+
+int maxProduct(int* nums, int numsSize) {
+    int curMax = nums[0], curMin = nums[0], ans = nums[0];
+    for (int i = 1; i &lt; numsSize; i++) {
+        if (nums[i] &lt; 0) { int t = curMax; curMax = curMin; curMin = t; }   // 负负得正
+        curMax = max(nums[i], curMax * nums[i]);
+        curMin = min(nums[i], curMin * nums[i]);
+        ans = max(ans, curMax);
+    }
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+
+class Solution {
+public:
+    int maxProduct(std::vector&lt;int&gt;&amp; nums) {
+        int curMax = nums[0], curMin = nums[0], ans = nums[0];
+        for (int i = 1; i &lt; (int)nums.size(); ++i) {
+            if (nums[i] &lt; 0) std::swap(curMax, curMin);   // 负负得正
+            curMax = std::max(nums[i], curMax * nums[i]);
+            curMin = std::min(nums[i], curMin * nums[i]);
+            ans = std::max(ans, curMax);
+        }
+        return ans;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public int maxProduct(int[] nums) {
+        int curMax = nums[0], curMin = nums[0], ans = nums[0];
+        for (int i = 1; i &lt; nums.length; i++) {
+            if (nums[i] &lt; 0) { int t = curMax; curMax = curMin; curMin = t; }   // 负负得正
+            curMax = Math.max(nums[i], curMax * nums[i]);
+            curMin = Math.min(nums[i], curMin * nums[i]);
+            ans = Math.max(ans, curMax);
+        }
+        return ans;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def maxProduct(self, nums):
+        cur_max = cur_min = ans = nums[0]
+        for x in nums[1:]:
+            if x &lt; 0:
+                cur_max, cur_min = cur_min, cur_max   # 负负得正
+            cur_max = max(x, cur_max * x)
+            cur_min = min(x, cur_min * x)
+            ans = max(ans, cur_max)
+        return ans
+</code></pre>
+<pre><code class="language-javascript">var maxProduct = function(nums) {
+    let curMax = nums[0], curMin = nums[0], ans = nums[0];
+    for (let i = 1; i &lt; nums.length; i++) {
+        if (nums[i] &lt; 0) { const t = curMax; curMax = curMin; curMin = t; }   // 负负得正
+        curMax = Math.max(nums[i], curMax * nums[i]);
+        curMin = Math.min(nums[i], curMin * nums[i]);
+        ans = Math.max(ans, curMax);
+    }
+    return ans;
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。一次遍历。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。</li></ul>
+<h2>四、总结：设计要点</h2>
+<table>
+<thead><tr>
+<th>要点</th>
+<th>说明</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>维护最大最小</td>
+<td>负数使最小值可能变最大值</td>
+</tr>
+<tr>
+<td>负负得正</td>
+<td>遇负数交换最大最小</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 乘积最大子数组用「同时维护最大/最小乘积」的 DP，一次遍历。</p>
+<p><strong>题型识别信号：</strong> 「连续子数组最大乘积、含负数」→ 同时维护以 i 结尾的最大/最小乘积，遇负数交换。</p>

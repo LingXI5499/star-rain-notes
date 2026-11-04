@@ -1,0 +1,388 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 岛屿数量（Number of Islands）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/number-of-islands/description/">LeetCode 200. 岛屿数量</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 图论 / 深度优先搜索 / 广度优先搜索 / 并查集</p>
+<p>给定一个由 <code>'1'</code>（陆地）和 <code>'0'</code>（水）组成的二维网格 <code>grid</code>，计算岛屿的数量。岛屿由水平或垂直相邻的陆地组成，网格的四条边被水包围。可以假设网格的四条边均被水包围。</p>
+<p><strong>输入：</strong> 字符二维数组 <code>grid</code>。<code>1 &lt;= m, n &lt;= 300</code>。</p>
+<p><strong>输出：</strong> 岛屿数量（整数）。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：grid = [
+  [&quot;1&quot;,&quot;1&quot;,&quot;1&quot;,&quot;1&quot;,&quot;0&quot;],
+  [&quot;1&quot;,&quot;1&quot;,&quot;0&quot;,&quot;1&quot;,&quot;0&quot;],
+  [&quot;1&quot;,&quot;1&quot;,&quot;0&quot;,&quot;0&quot;,&quot;0&quot;],
+  [&quot;0&quot;,&quot;0&quot;,&quot;0&quot;,&quot;0&quot;,&quot;0&quot;]
+]
+输出：1
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>只有水平或垂直相邻才算连通，斜对角不算。</li><li>遍历到 <code>'1'</code> 时，要把整个连通块都标记（避免重复计数），常见做法是 DFS/BFS 淹没或改成 <code>'0'</code>。</li><li>岛屿数量 = 连通分量个数。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入网格</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td>官方示例</td>
+<td><code>1</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[[&quot;1&quot;,&quot;0&quot;],[&quot;0&quot;,&quot;1&quot;]]</code></td>
+<td><code>2</code></td>
+<td>两个独立岛屿</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[[&quot;1&quot;]]</code></td>
+<td><code>1</code></td>
+<td>单格</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[[&quot;0&quot;]]</code></td>
+<td><code>0</code></td>
+<td>无水格</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>[[&quot;1&quot;,&quot;1&quot;],[&quot;1&quot;,&quot;1&quot;]]</code></td>
+<td><code>1</code></td>
+<td>全连通</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>遇到陆地</td>
+<td><code>'1'</code></td>
+<td>计数 +1，并淹没整个连通块</td>
+</tr>
+<tr>
+<td>遇到水</td>
+<td><code>'0'</code></td>
+<td>跳过</td>
+</tr>
+<tr>
+<td>越界/已访问</td>
+<td>边界或非 <code>'1'</code></td>
+<td>返回不递归</td>
+</tr>
+<tr>
+<td>四方向扩展</td>
+<td>每个陆地</td>
+<td>向上下左右递归标记</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：深度优先淹没</h2>
+<h3>3.1 核心思想</h3>
+<p>遍历每个格子，遇到 <code>'1'</code> 就把岛屿计数加一，然后用 DFS 把这个 <code>'1'</code> 所在的整个连通块都标记为 <code>'0'</code>（淹没），避免后续重复计数。DFS 向上下左右四个方向扩展。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>遍历所有格子。</li><li>遇到 <code>'1'</code>：<code>count++</code>，调用 <code>dfs(i, j)</code> 淹没该连通块。</li><li><code>dfs(i, j)</code>：若越界或 <code>grid[i][j] == '0'</code>，返回；否则置 <code>'0'</code>，向四个方向递归。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+
+static void dfs(char** grid, int m, int n, int i, int j) {
+    if (i &lt; 0 || i &gt;= m || j &lt; 0 || j &gt;= n || grid[i][j] == '0') return;
+    grid[i][j] = '0';   // 淹没当前陆地
+    dfs(grid, m, n, i + 1, j);
+    dfs(grid, m, n, i - 1, j);
+    dfs(grid, m, n, i, j + 1);
+    dfs(grid, m, n, i, j - 1);
+}
+
+int numIslands(char** grid, int gridSize, int* gridColSize) {
+    int count = 0;
+    int n = gridColSize[0];
+    for (int i = 0; i &lt; gridSize; i++) {
+        for (int j = 0; j &lt; n; j++) {
+            if (grid[i][j] == '1') {
+                count++;
+                dfs(grid, gridSize, n, i, j);
+            }
+        }
+    }
+    return count;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+
+class Solution {
+public:
+    int numIslands(std::vector&lt;std::vector&lt;char&gt;&gt;&amp; grid) {
+        int count = 0;
+        for (int i = 0; i &lt; (int)grid.size(); ++i)
+            for (int j = 0; j &lt; (int)grid[0].size(); ++j)
+                if (grid[i][j] == '1') { ++count; dfs(grid, i, j); }
+        return count;
+    }
+
+private:
+    void dfs(std::vector&lt;std::vector&lt;char&gt;&gt;&amp; grid, int i, int j) {
+        if (i &lt; 0 || i &gt;= (int)grid.size() || j &lt; 0 || j &gt;= (int)grid[0].size() || grid[i][j] == '0') return;
+        grid[i][j] = '0';   // 淹没当前陆地
+        dfs(grid, i + 1, j);
+        dfs(grid, i - 1, j);
+        dfs(grid, i, j + 1);
+        dfs(grid, i, j - 1);
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public int numIslands(char[][] grid) {
+        int count = 0;
+        for (int i = 0; i &lt; grid.length; i++)
+            for (int j = 0; j &lt; grid[0].length; j++)
+                if (grid[i][j] == '1') { count++; dfs(grid, i, j); }
+        return count;
+    }
+
+    private void dfs(char[][] grid, int i, int j) {
+        if (i &lt; 0 || i &gt;= grid.length || j &lt; 0 || j &gt;= grid[0].length || grid[i][j] == '0') return;
+        grid[i][j] = '0';   // 淹没当前陆地
+        dfs(grid, i + 1, j);
+        dfs(grid, i - 1, j);
+        dfs(grid, i, j + 1);
+        dfs(grid, i, j - 1);
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def numIslands(self, grid):
+        m, n = len(grid), len(grid[0])
+        count = 0
+
+        def dfs(i, j):
+            if i &lt; 0 or i &gt;= m or j &lt; 0 or j &gt;= n or grid[i][j] == '0':
+                return
+            grid[i][j] = '0'      # 淹没当前陆地
+            dfs(i + 1, j)
+            dfs(i - 1, j)
+            dfs(i, j + 1)
+            dfs(i, j - 1)
+
+        for i in range(m):
+            for j in range(n):
+                if grid[i][j] == '1':
+                    count += 1
+                    dfs(i, j)
+        return count
+</code></pre>
+<pre><code class="language-javascript">var numIslands = function(grid) {
+    const m = grid.length, n = grid[0].length;
+    let count = 0;
+
+    const dfs = (i, j) =&gt; {
+        if (i &lt; 0 || i &gt;= m || j &lt; 0 || j &gt;= n || grid[i][j] === '0') return;
+        grid[i][j] = '0';      // 淹没当前陆地
+        dfs(i + 1, j);
+        dfs(i - 1, j);
+        dfs(i, j + 1);
+        dfs(i, j - 1);
+    };
+
+    for (let i = 0; i &lt; m; i++)
+        for (let j = 0; j &lt; n; j++)
+            if (grid[i][j] === '1') { count++; dfs(i, j); }
+    return count;
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(m*n)</code>。每个格子访问常数次。</li><li><strong>额外空间复杂度：</strong> <code>O(m*n)</code>。递归栈最坏为整个网格（全陆地）。</li></ul>
+<h2>四、解法二：广度优先 + 队列</h2>
+<h3>4.1 核心思想</h3>
+<p>与 DFS 同构，只是用队列做广度优先淹没：遇到 <code>'1'</code> 计数后，把它入队，逐层把四方向相邻陆地标记为 <code>'0'</code> 并入队，直到队列为空。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>遍历格子，遇到 <code>'1'</code>：计数 +1，入队，标记 <code>'0'</code>。</li><li>队列非空时，出队，检查四方向相邻格子，遇到 <code>'1'</code> 标记 <code>'0'</code> 并入队。</li></ol>
+<h3>4.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdlib.h&gt;
+
+int numIslands(char** grid, int gridSize, int* gridColSize) {
+    int n = gridColSize[0];
+    int* q = (int*)malloc(gridSize * n * 2 * sizeof(int));
+    int head = 0, tail = 0;
+    int count = 0;
+
+    for (int i = 0; i &lt; gridSize; i++) {
+        for (int j = 0; j &lt; n; j++) {
+            if (grid[i][j] == '1') {
+                count++;
+                q[tail++] = i; q[tail++] = j;
+                grid[i][j] = '0';
+                while (head &lt; tail) {
+                    int x = q[head++], y = q[head++];
+                    int dir[4][2] = {{1,0},{-1,0},{0,1},{0,-1}};
+                    for (int d = 0; d &lt; 4; d++) {
+                        int nx = x + dir[d][0], ny = y + dir[d][1];
+                        if (nx &gt;= 0 &amp;&amp; nx &lt; gridSize &amp;&amp; ny &gt;= 0 &amp;&amp; ny &lt; n &amp;&amp; grid[nx][ny] == '1') {
+                            grid[nx][ny] = '0';
+                            q[tail++] = nx; q[tail++] = ny;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    free(q);
+    return count;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;queue&gt;
+
+class Solution {
+public:
+    int numIslands(std::vector&lt;std::vector&lt;char&gt;&gt;&amp; grid) {
+        int m = grid.size(), n = grid[0].size(), count = 0;
+        int dir[4][2] = {{1,0},{-1,0},{0,1},{0,-1}};
+        std::queue&lt;std::pair&lt;int,int&gt;&gt; q;
+
+        for (int i = 0; i &lt; m; ++i) {
+            for (int j = 0; j &lt; n; ++j) {
+                if (grid[i][j] == '1') {
+                    ++count;
+                    grid[i][j] = '0';
+                    q.push({i, j});
+                    while (!q.empty()) {
+                        auto [x, y] = q.front(); q.pop();
+                        for (auto&amp; d : dir) {
+                            int nx = x + d[0], ny = y + d[1];
+                            if (nx &gt;= 0 &amp;&amp; nx &lt; m &amp;&amp; ny &gt;= 0 &amp;&amp; ny &lt; n &amp;&amp; grid[nx][ny] == '1') {
+                                grid[nx][ny] = '0';
+                                q.push({nx, ny});
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return count;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.LinkedList;
+import java.util.Queue;
+
+class Solution {
+    public int numIslands(char[][] grid) {
+        int m = grid.length, n = grid[0].length, count = 0;
+        int[][] dir = {{1,0},{-1,0},{0,1},{0,-1}};
+        Queue&lt;int[]&gt; q = new LinkedList&lt;&gt;();
+
+        for (int i = 0; i &lt; m; i++) {
+            for (int j = 0; j &lt; n; j++) {
+                if (grid[i][j] == '1') {
+                    count++;
+                    grid[i][j] = '0';
+                    q.offer(new int[]{i, j});
+                    while (!q.isEmpty()) {
+                        int[] cur = q.poll();
+                        for (int[] d : dir) {
+                            int nx = cur[0] + d[0], ny = cur[1] + d[1];
+                            if (nx &gt;= 0 &amp;&amp; nx &lt; m &amp;&amp; ny &gt;= 0 &amp;&amp; ny &lt; n &amp;&amp; grid[nx][ny] == '1') {
+                                grid[nx][ny] = '0';
+                                q.offer(new int[]{nx, ny});
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return count;
+    }
+}
+</code></pre>
+<pre><code class="language-python">from collections import deque
+
+class Solution:
+    def numIslands(self, grid):
+        m, n = len(grid), len(grid[0])
+        count = 0
+        dirs = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+
+        for i in range(m):
+            for j in range(n):
+                if grid[i][j] == '1':
+                    count += 1
+                    grid[i][j] = '0'
+                    q = deque([(i, j)])
+                    while q:
+                        x, y = q.popleft()
+                        for dx, dy in dirs:
+                            nx, ny = x + dx, y + dy
+                            if 0 &lt;= nx &lt; m and 0 &lt;= ny &lt; n and grid[nx][ny] == '1':
+                                grid[nx][ny] = '0'
+                                q.append((nx, ny))
+        return count
+</code></pre>
+<pre><code class="language-javascript">var numIslands = function(grid) {
+    const m = grid.length, n = grid[0].length;
+    const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+    let count = 0;
+
+    for (let i = 0; i &lt; m; i++) {
+        for (let j = 0; j &lt; n; j++) {
+            if (grid[i][j] === '1') {
+                count++;
+                grid[i][j] = '0';
+                const q = [[i, j]];
+                while (q.length &gt; 0) {
+                    const [x, y] = q.shift();
+                    for (const [dx, dy] of dirs) {
+                        const nx = x + dx, ny = y + dy;
+                        if (nx &gt;= 0 &amp;&amp; nx &lt; m &amp;&amp; ny &gt;= 0 &amp;&amp; ny &lt; n &amp;&amp; grid[nx][ny] === '1') {
+                            grid[nx][ny] = '0';
+                            q.push([nx, ny]);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return count;
+};
+</code></pre>
+<h3>4.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(m*n)</code>。每个格子访问常数次。</li><li><strong>额外空间复杂度：</strong> <code>O(m*n)</code>。队列最坏存整个网格。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>DFS 淹没</td>
+<td>递归标记连通块</td>
+<td><code>O(m*n)</code></td>
+<td><code>O(m*n)</code></td>
+<td>简洁</td>
+<td>深网格可能栈溢出</td>
+</tr>
+<tr>
+<td>BFS 队列</td>
+<td>队列逐层标记</td>
+<td><code>O(m*n)</code></td>
+<td><code>O(m*n)</code></td>
+<td>无递归栈</td>
+<td>队列空间较大</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 二者等价；担心栈溢出用 BFS，追求简洁用 DFS。</p>
+<p><strong>题型识别信号：</strong> 网格连通分量计数（岛屿、被围绕区域等）用 DFS/BFS「淹没」标记；「连通分量个数」也可用并查集。</p>

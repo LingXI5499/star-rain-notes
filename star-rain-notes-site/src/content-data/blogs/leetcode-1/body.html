@@ -1,0 +1,433 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 两数之和（Two Sum）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/two-sum/description/">LeetCode 1. 两数之和</a> <strong>题目难度：</strong> 简单 <strong>所属专题：</strong> 哈希</p>
+<p>给定一个整数数组 <code>nums</code> 和目标值 <code>target</code>，需要找到两个不同位置的元素，使它们的和恰好等于 <code>target</code>，最终返回这两个元素的<strong>数组下标</strong>。题目保证恰好存在一个有效答案，并且同一个数组位置不能使用两次。</p>
+<p><strong>输入：</strong></p>
+<ul><li><code>nums</code>：整数数组，长度满足 <code>2 &lt;= nums.length &lt;= 10^4</code>。</li><li><code>target</code>：目标整数。</li><li><code>nums[i]</code> 和 <code>target</code> 的取值范围均为 <code>[-10^9, 10^9]</code>。</li></ul>
+<p><strong>输出：</strong> 两个整数构成的下标数组，例如 <code>[i, j]</code>，满足 <code>i != j</code> 且 <code>nums[i] + nums[j] == target</code>。返回顺序不作要求。</p>
+<p><strong>示例：</strong></p>
+<pre><code class="language-text">输入：nums = [2, 7, 11, 15], target = 9
+输出：[0, 1]
+解释：nums[0] + nums[1] = 2 + 7 = 9。
+</code></pre>
+<pre><code class="language-text">输入：nums = [3, 2, 4], target = 6
+输出：[1, 2]
+解释：nums[1] + nums[2] = 2 + 4 = 6。
+</code></pre>
+<pre><code class="language-text">输入：nums = [3, 3], target = 6
+输出：[0, 1]
+解释：两个数值相同，但它们位于不同下标，仍然是两个不同元素。
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>题目要求返回下标，而不是返回两个数值。</li><li>数组没有声明有序，不能直接套用有序数组的对撞双指针。</li><li>两个元素可以数值相同，但不能是同一个下标。</li><li>负数和重复值都是合法输入，不能假设数组元素互不相同。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<p>黑盒测试先确定输入输出关系，再检查实现，不依赖具体代码结构。</p>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>nums=[2,7,11,15], target=9</code></td>
+<td><code>[0,1]</code></td>
+<td>官方典型样例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>nums=[3,2,4], target=6</code></td>
+<td><code>[1,2]</code></td>
+<td>答案元素不相邻</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>nums=[3,3], target=6</code></td>
+<td><code>[0,1]</code></td>
+<td>相同数值必须使用不同下标</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>nums=[-3,4,3,90], target=0</code></td>
+<td><code>[0,2]</code></td>
+<td>负数与正数配对</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>nums=[0,4,3,0], target=0</code></td>
+<td><code>[0,3]</code></td>
+<td>零值重复出现</td>
+</tr>
+</tbody></table>
+<p>由于返回顺序不作要求，测试时应比较两个下标组成的集合，而不是强制要求输出顺序完全一致。</p>
+<h3>2.2 白盒测试</h3>
+<p>白盒测试关注实现中的关键分支。</p>
+<table>
+<thead><tr>
+<th>关键分支</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>暴力法找到匹配数对</td>
+<td><code>[2,7,11,15]</code>, <code>target=9</code></td>
+<td>内层循环命中后立即返回</td>
+</tr>
+<tr>
+<td>哈希表未找到补数</td>
+<td>遍历第一个元素 <code>2</code></td>
+<td>查询失败，随后保存 <code>2 -&gt; 0</code></td>
+</tr>
+<tr>
+<td>哈希表找到补数</td>
+<td>遍历到 <code>7</code></td>
+<td>查询到 <code>9-7=2</code>，返回 <code>[0,1]</code></td>
+</tr>
+<tr>
+<td>相同数值使用不同下标</td>
+<td><code>[3,3]</code>, <code>target=6</code></td>
+<td>第一个 <code>3</code> 先入表，第二个 <code>3</code> 命中第一个下标</td>
+</tr>
+<tr>
+<td>答案位于数组后部</td>
+<td><code>[0,4,3,0]</code>, <code>target=0</code></td>
+<td>遍历到最后一个 <code>0</code> 时命中之前保存的 <code>0</code></td>
+</tr>
+</tbody></table>
+<h3>2.3 边界与数值检查</h3>
+<ul><li>数组最小长度为 2，两个位置必须分别参与计算。</li><li><code>target - nums[i]</code> 在当前题目约束下位于 <code>[-2×10^9, 2×10^9]</code>，仍处于 Java <code>int</code> 的表示范围内。</li><li>如果把该算法迁移到更宽的整数范围，应使用更宽的整数类型计算补数，避免减法溢出。</li></ul>
+<h2>三、解法一：双重枚举（暴力基线）</h2>
+<h3>3.1 核心思想</h3>
+<p>最直接的思路是把所有可能的两个元素都检查一遍。</p>
+<p>如果数组长度为 <code>n</code>，我们先固定第一个下标 <code>i</code>，再从 <code>i+1</code> 开始枚举第二个下标 <code>j</code>。只要发现：</p>
+<p>nums[i] + nums[j] = target</p>
+<p>就返回这两个下标。</p>
+<p>这里使用 <code>j = i + 1</code> 而不是从 <code>0</code> 开始，有两个目的：</p>
+<ul><li>保证两个下标不同，不会把同一个元素使用两次。</li><li>每一对下标只检查一次，避免重复检查 <code>(i,j)</code> 和 <code>(j,i)</code>。</li></ul>
+<h3>3.2 执行步骤</h3>
+<ol><li>从数组第一个位置开始，使用 <code>i</code> 固定第一个元素。</li><li>令 <code>j = i + 1</code>，从当前元素后面寻找第二个元素。</li><li>计算 <code>nums[i] + nums[j]</code>。</li><li>如果结果等于 <code>target</code>，立即返回 <code>[i, j]</code>。</li><li>如果不相等，继续增加 <code>j</code>。</li><li>当前 <code>i</code> 没有找到答案时，增加 <code>i</code>，继续检查下一组候选。</li><li>题目保证存在答案，因此最终一定会找到一组下标。</li></ol>
+<h3>3.3 正确性依据</h3>
+<p>任意一组合法答案都可以写成两个下标 <code>p</code> 和 <code>q</code>。由于两个下标不同，总可以令较小者为 <code>p</code>，较大者为 <code>q</code>，即 <code>p &lt; q</code>。</p>
+<p>外层循环会枚举到 <code>i = p</code>，内层循环会枚举到 <code>j = q</code>。因此所有合法数对都不会被遗漏。算法只有在两个元素之和等于目标值时才返回，所以返回结果一定合法。</p>
+<h3>3.4 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+
+int* twoSum(int* nums, int numsSize, int target, int* returnSize) {
+    *returnSize = 0;
+
+    // i 固定第一个元素，j 只从 i 后面开始，保证下标不同
+    for (int i = 0; i &lt; numsSize; i++) {
+        for (int j = i + 1; j &lt; numsSize; j++) {
+            // 逐一检查所有尚未检查过的数对
+            if (nums[i] + nums[j] == target) {
+                int* answer = (int*)malloc(2 * sizeof(int));
+                answer[0] = i;
+                answer[1] = j;
+                *returnSize = 2;
+                return answer;
+            }
+        }
+    }
+
+    return NULL; // 题目保证有解，正常情况下不会执行到这里
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+using namespace std;
+
+class Solution {
+public:
+    vector&lt;int&gt; twoSum(vector&lt;int&gt;&amp; nums, int target) {
+        // 枚举所有 i &lt; j 的组合，避免重复使用同一个位置
+        for (int i = 0; i &lt; (int)nums.size(); i++) {
+            for (int j = i + 1; j &lt; (int)nums.size(); j++) {
+                // 找到满足目标和的第一组下标即可返回
+                if (nums[i] + nums[j] == target) {
+                    return {i, j};
+                }
+            }
+        }
+        return {};
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        // 外层固定第一个下标，内层只搜索它右侧的元素
+        for (int i = 0; i &lt; nums.length; i++) {
+            for (int j = i + 1; j &lt; nums.length; j++) {
+                // 只有两个不同位置的元素才会参与比较
+                if (nums[i] + nums[j] == target) {
+                    return new int[]{i, j};
+                }
+            }
+        }
+        return new int[0];
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def twoSum(self, nums: List[int], target: int) -&gt; List[int]:
+        # 枚举每一个可能的第一个下标
+        for i in range(len(nums)):
+            for j in range(i + 1, len(nums)):
+                # j 从 i + 1 开始，天然排除同一个元素
+                if nums[i] + nums[j] == target:
+                    return [i, j]
+        return []
+</code></pre>
+<pre><code class="language-javascript">var twoSum = function(nums, target) {
+    // 枚举所有满足 i &lt; j 的下标组合
+    for (let i = 0; i &lt; nums.length; i++) {
+        for (let j = i + 1; j &lt; nums.length; j++) {
+            // 找到目标和后立即返回，不再检查其他组合
+            if (nums[i] + nums[j] === target) {
+                return [i, j];
+            }
+        }
+    }
+    return [];
+};
+</code></pre>
+<h3>3.5 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n²)</code>。最坏情况下需要检查所有 <code>i &lt; j</code> 的数对，组合数量为 <code>n(n-1)/2</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。只使用循环变量和固定长度的结果数组；结果数组本身占用常数空间。</li></ul>
+<p>这种方法的优势是实现简单、逻辑直接，适合作为正确性基线；问题在于数组变大后，需要检查的数对数量按平方增长。</p>
+<h2>四、解法二：哈希表补数查询（推荐解法）</h2>
+<h3>4.1 核心思想</h3>
+<p>暴力法的主要浪费在于：固定一个数 <code>x</code> 后，我们需要遍历后面的元素，寻找 <code>target - x</code>。</p>
+<p>真正需要解决的不是“如何把所有数对都试一遍”，而是：</p>
+<blockquote><p>遍历到当前数字时，能不能快速知道它需要的补数之前是否出现过？</p></blockquote>
+<p>哈希表（Hash Map）可以保存“数字 → 该数字第一次出现的下标”。当遍历到 <code>nums[i]</code> 时，先计算：</p>
+<p>need = target - nums[i]</p>
+<p>再查询哈希表中是否已经存在 <code>need</code>：</p>
+<ul><li>存在：说明之前已经遇到过一个数，直接返回它的下标和当前下标。</li><li>不存在：把当前数字及其下标保存起来，供后面的元素查询。</li></ul>
+<p><strong>关键顺序：先查询，再保存。</strong> 这样哈希表中只包含当前元素之前的数字，不会把当前元素与自己配对。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>创建一个空哈希表 <code>seen</code>，键保存数字，值保存该数字的下标。</li><li>从左到右遍历数组，当前下标为 <code>i</code>，当前值为 <code>x</code>。</li><li>计算补数 <code>need = target - x</code>。</li><li>查询 <code>seen</code> 是否包含 <code>need</code>。</li><li>如果存在，取出之前保存的下标 <code>j</code>，返回 <code>[j, i]</code>。</li><li>如果不存在，将 <code>x -&gt; i</code> 放入哈希表。</li><li>继续处理下一个元素，直到找到答案。</li></ol>
+<h3>4.3 手工推演</h3>
+<p>以 <code>nums = [2, 7, 11, 15]</code>、<code>target = 9</code> 为例：</p>
+<table>
+<thead><tr>
+<th>当前下标 <code>i</code></th>
+<th>当前值 <code>x</code></th>
+<th>补数 <code>9-x</code></th>
+<th>查询结果</th>
+<th>哈希表变化</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>2</td>
+<td>7</td>
+<td>不存在</td>
+<td>保存 <code>2 -&gt; 0</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td>7</td>
+<td>2</td>
+<td>找到下标 0</td>
+<td>返回 <code>[0,1]</code></td>
+</tr>
+</tbody></table>
+<p>再看重复元素：<code>nums = [3,3]</code>、<code>target = 6</code>。</p>
+<ul><li>第一个 <code>3</code>：需要另一个 <code>3</code>，哈希表为空，因此先保存 <code>3 -&gt; 0</code>。</li><li>第二个 <code>3</code>：需要的补数仍为 <code>3</code>，哈希表已经存在该值，因此返回 <code>[0,1]</code>。</li></ul>
+<p>如果先保存当前值再查询，可能错误地让同一个位置与自己配对。查询在前、插入在后，是本题最重要的实现细节。</p>
+<h3>4.4 正确性证明</h3>
+<p>遍历到下标 <code>i</code> 时，哈希表只保存已经处理过的下标，因此其中任意下标 <code>j</code> 都满足 <code>j &lt; i</code>。</p>
+<p>如果查询到 <code>need = target - nums[i]</code>，就有：</p>
+<p>nums[j] = target - nums[i]</p>
+<p>因此：</p>
+<p>nums[j] + nums[i] = target</p>
+<p>且 <code>j &lt; i</code>，所以两个位置必然不同，返回结果合法。</p>
+<p>反过来，设题目唯一答案为 <code>(p,q)</code>，其中 <code>p &lt; q</code>。遍历到 <code>q</code> 之前，算法已经处理过 <code>p</code>，并将 <code>nums[p]</code> 保存到哈希表。当遍历到 <code>q</code> 时，查询的补数正好是 <code>target - nums[q] = nums[p]</code>，因此一定能够命中。算法不会漏掉答案。</p>
+<h3>4.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdint.h&gt;
+#include &lt;stdlib.h&gt;
+
+static uint32_t hashInt(int value) {
+    // 将整数位模式混合，减少相邻整数落入同一桶的概率
+    uint32_t x = (uint32_t)value;
+    x ^= x &gt;&gt; 16;
+    x *= 0x7feb352dU;
+    x ^= x &gt;&gt; 15;
+    x *= 0x846ca68bU;
+    x ^= x &gt;&gt; 16;
+    return x;
+}
+
+int* twoSum(int* nums, int numsSize, int target, int* returnSize) {
+    *returnSize = 0;
+
+    // 容量取 2 的幂且至少为元素数量的两倍，控制开放寻址的装载因子
+    int capacity = 1;
+    while (capacity &lt; numsSize * 2) capacity &lt;&lt;= 1;
+
+    int* keys = (int*)malloc(capacity * sizeof(int));
+    int* indices = (int*)malloc(capacity * sizeof(int));
+    unsigned char* used = (unsigned char*)calloc(capacity, sizeof(unsigned char));
+
+    for (int i = 0; i &lt; numsSize; i++) {
+        int need = target - nums[i];
+        uint32_t slot = hashInt(need) &amp; (uint32_t)(capacity - 1);
+
+        // 线性探测，直到找到补数或遇到空槽
+        while (used[slot] &amp;&amp; keys[slot] != need) {
+            slot = (slot + 1) &amp; (uint32_t)(capacity - 1);
+        }
+
+        if (used[slot]) {
+            int* answer = (int*)malloc(2 * sizeof(int));
+            answer[0] = indices[slot];
+            answer[1] = i;
+            *returnSize = 2;
+            free(keys);
+            free(indices);
+            free(used);
+            return answer;
+        }
+
+        // 只有查询失败后才插入当前数字，防止当前元素与自身配对
+        slot = hashInt(nums[i]) &amp; (uint32_t)(capacity - 1);
+        while (used[slot] &amp;&amp; keys[slot] != nums[i]) {
+            slot = (slot + 1) &amp; (uint32_t)(capacity - 1);
+        }
+        if (!used[slot]) {
+            used[slot] = 1;
+            keys[slot] = nums[i];
+            indices[slot] = i;
+        }
+    }
+
+    free(keys);
+    free(indices);
+    free(used);
+    return NULL;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;unordered_map&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+class Solution {
+public:
+    vector&lt;int&gt; twoSum(vector&lt;int&gt;&amp; nums, int target) {
+        unordered_map&lt;int, int&gt; seen;
+        seen.reserve(nums.size());
+
+        for (int i = 0; i &lt; (int)nums.size(); i++) {
+            int need = target - nums[i];
+
+            // 先查找之前出现过的补数，命中后两个下标一定不同
+            auto it = seen.find(need);
+            if (it != seen.end()) {
+                return {it-&gt;second, i};
+            }
+
+            // 保留数字第一次出现的位置，供后续元素查询
+            seen.emplace(nums[i], i);
+        }
+        return {};
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.HashMap;
+import java.util.Map;
+
+class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        Map&lt;Integer, Integer&gt; seen = new HashMap&lt;&gt;();
+
+        for (int i = 0; i &lt; nums.length; i++) {
+            int need = target - nums[i];
+
+            // 查询必须发生在插入当前元素之前
+            Integer previousIndex = seen.get(need);
+            if (previousIndex != null) {
+                return new int[]{previousIndex, i};
+            }
+
+            // 保留第一次出现的下标，避免覆盖更早的可用位置
+            seen.putIfAbsent(nums[i], i);
+        }
+        return new int[0];
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def twoSum(self, nums: List[int], target: int) -&gt; List[int]:
+        seen = {}
+
+        for i, value in enumerate(nums):
+            need = target - value
+
+            # 字典中只保存当前下标之前出现过的元素
+            if need in seen:
+                return [seen[need], i]
+
+            # setdefault 保留该数第一次出现的位置
+            seen.setdefault(value, i)
+
+        return []
+</code></pre>
+<pre><code class="language-javascript">var twoSum = function(nums, target) {
+    const seen = new Map();
+
+    for (let i = 0; i &lt; nums.length; i++) {
+        const need = target - nums[i];
+
+        // Map.has 可以正确区分“不存在”和下标为 0 的情况
+        if (seen.has(need)) {
+            return [seen.get(need), i];
+        }
+
+        // 先查询再写入，避免把当前元素与自身配对
+        if (!seen.has(nums[i])) {
+            seen.set(nums[i], i);
+        }
+    }
+    return [];
+};
+</code></pre>
+<h3>4.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> 期望 <code>O(n)</code>。每个元素只遍历一次，哈希表查询和插入的平均时间复杂度为 <code>O(1)</code>。C 版本采用开放寻址哈希表，平均查询时间同样为 <code>O(1)</code>；极端哈希冲突下不保证严格 <code>O(1)</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。最坏情况下需要保存数组中的大部分元素。</li><li><strong>数值安全：</strong> 当前题目中 <code>target</code> 和 <code>nums[i]</code> 的范围保证 <code>target - nums[i]</code> 不会超过 32 位有符号整数范围。若迁移到更大范围，应使用 <code>long</code>、<code>long long</code> 或对应的宽整数类型。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>双重枚举</td>
+<td>检查所有 <code>i &lt; j</code></td>
+<td><code>O(n²)</code></td>
+<td><code>O(1)</code></td>
+<td>最容易理解，可作为正确性基线</td>
+<td>数据量增大后检查次数增长很快</td>
+</tr>
+<tr>
+<td>哈希表</td>
+<td>保存已访问数字及下标，查询补数</td>
+<td>期望 <code>O(n)</code></td>
+<td><code>O(n)</code></td>
+<td>一次遍历，适合无序数组</td>
+<td>需要额外空间，依赖哈希表平均性能</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 面试中先用一句话说出暴力枚举的 <code>O(n²)</code>，再指出重复工作是“为每个元素重新扫描数组寻找补数”，最后引出哈希表将查找压缩为平均 <code>O(1)</code>。</p>
+<p><strong>题型识别信号：</strong></p>
+<blockquote><p>遍历数组时，需要快速判断某个目标值、补数或之前出现过的元素是否存在，并且还要保存其位置——优先考虑 <code>HashMap</code>。</p></blockquote>
+<p>这道题的核心不是背下 <code>put</code> 和 <code>get</code>，而是理解：<strong>把“反复搜索”变成“边遍历、边记录、边查询”。</strong></p>

@@ -1,0 +1,579 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> K 个一组翻转链表（Reverse Nodes in k-Group）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/reverse-nodes-in-k-group/description/">LeetCode 25. K 个一组翻转链表</a> <strong>题目难度：</strong> 困难 <strong>所属专题：</strong> 链表 / 分组翻转 / 递归 / 迭代</p>
+<p>给定一个链表的头节点 <code>head</code> 和一个整数 <code>k</code>，按每 <code>k</code> 个节点一组对链表进行翻转，并返回翻转后的链表头节点。<code>k</code> 是正整数，且其值小于或等于链表的长度。如果节点总数不是 <code>k</code> 的整数倍，那么最后剩余的节点保持原有顺序。<strong>不能改变节点值，只能进行节点交换。</strong></p>
+<p><strong>输入：</strong> 链表头节点 <code>head</code> 与正整数 <code>k</code>。节点数 <code>1 &lt;= n &lt;= 5000</code>，<code>1 &lt;= k &lt;= n</code>，<code>0 &lt;= Node.val &lt;= 1000</code>。</p>
+<p><strong>输出：</strong> 按 <code>k</code> 个一组翻转后的链表头节点。</p>
+<p><strong>官方示例一：</strong></p>
+<pre><code class="language-text">输入：head = [1,2,3,4,5], k = 2
+输出：[2,1,4,3,5]
+</code></pre>
+<p><strong>官方示例二：</strong></p>
+<pre><code class="language-text">输入：head = [1,2,3,4,5], k = 3
+输出：[3,2,1,4,5]
+解释：前 3 个节点翻转，剩余 [4,5] 不足 3 个，保持原序。
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>只对「完整」的 <code>k</code> 个一组翻转，末尾不足 <code>k</code> 个的节点保持原顺序，不能部分翻转。</li><li>只能交换节点连接，不能改变节点值。</li><li>翻转后每一组内部反转，但组与组之间仍按原来的先后顺序连接。</li><li><code>k = 1</code> 时等于不翻转，<code>k = n</code> 时等于整表翻转，都是合法边界。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入链表</th>
+<th>k</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>1→2→3→4→5</code></td>
+<td>2</td>
+<td><code>2→1→4→3→5</code></td>
+<td>官方示例一</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>1→2→3→4→5</code></td>
+<td>3</td>
+<td><code>3→2→1→4→5</code></td>
+<td>官方示例二（末组不足）</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>1→2→3→4</code></td>
+<td>2</td>
+<td><code>2→1→4→3</code></td>
+<td>恰好整除</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>1→2→3</code></td>
+<td>3</td>
+<td><code>3→2→1</code></td>
+<td>整表翻转</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>1</code></td>
+<td>1</td>
+<td><code>1</code></td>
+<td>单节点</td>
+</tr>
+<tr>
+<td>B06</td>
+<td><code>1→2→3</code></td>
+<td>1</td>
+<td><code>1→2→3</code></td>
+<td>k=1 不翻转</td>
+</tr>
+<tr>
+<td>B07</td>
+<td><code>1→2→3→4→5→6→7</code></td>
+<td>4</td>
+<td><code>4→3→2→1→5→6→7</code></td>
+<td>末组 3 个不足 4，保持原序</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>不足 k 个节点</td>
+<td>末组节点数 &lt; k</td>
+<td>直接返回当前头，不翻转</td>
+</tr>
+<tr>
+<td>恰好 k 个节点</td>
+<td>剩余节点数 = k</td>
+<td>翻转该组，返回新头</td>
+</tr>
+<tr>
+<td>递归翻转前 k 个</td>
+<td>剩余 &gt;= k</td>
+<td>先翻转前 k 个，再递归处理后继</td>
+</tr>
+<tr>
+<td>翻转段的首尾连接</td>
+<td>每组翻转后</td>
+<td>原头节点的 <code>next</code> 接到下一组的新头</td>
+</tr>
+<tr>
+<td>迭代分组计数</td>
+<td>每轮</td>
+<td>先探测是否有 k 个节点，再翻转</td>
+</tr>
+<tr>
+<td>哑节点稳定性</td>
+<td>迭代全程</td>
+<td><code>dummy.next</code> 始终指向最终结果头</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：递归分组翻转</h2>
+<h3>3.1 核心思想</h3>
+<p>把问题拆成两半：先翻转链表的前 <code>k</code> 个节点，再把剩下的部分交给递归去处理。递归出口是「剩余节点不足 <code>k</code> 个」，此时不做任何改动直接返回。翻转前 <code>k</code> 个节点是「反转链表」的变体——逐节点把当前节点接到新链表头部，翻转恰好 <code>k</code> 次即可。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>令 <code>cur = head</code>，向后数 <code>k</code> 个节点，判断是否够 <code>k</code> 个。</li><li>若不足 <code>k</code> 个，直接返回 <code>head</code>（保持原序）。</li><li>否则对当前段做 <code>k</code> 次头插式反转：维护 <code>prev = null</code>，每次取 <code>cur</code>，保存 <code>next</code>，令 <code>cur.next = prev</code>，推进 <code>prev</code> 与 <code>cur</code>。</li><li>反转结束后，<code>prev</code> 是新段头；原来的 <code>head</code> 现在是新段尾。</li><li>令 <code>head.next = 递归处理(cur, k)</code>，把下一组的翻转结果接到段尾。</li><li>返回 <code>prev</code>。</li></ol>
+<h3>3.3 手工推演</h3>
+<p>输入：<code>1→2→3→4→5</code>，<code>k = 2</code>。</p>
+<table>
+<thead><tr>
+<th>递归层</th>
+<th>当前段</th>
+<th>翻转后</th>
+<th>接续</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>第 1 层</td>
+<td><code>1→2</code>（剩余 <code>3→4→5</code>）</td>
+<td><code>2→1</code></td>
+<td>尾 <code>1</code> 接第 2 层结果</td>
+</tr>
+<tr>
+<td>第 2 层</td>
+<td><code>3→4</code>（剩余 <code>5</code>）</td>
+<td><code>4→3</code></td>
+<td>尾 <code>3</code> 接第 3 层结果</td>
+</tr>
+<tr>
+<td>第 3 层</td>
+<td><code>5</code> 不足 2 个</td>
+<td>保持 <code>5</code></td>
+<td>返回 <code>5</code></td>
+</tr>
+</tbody></table>
+<p>回溯后得到 <code>2→1→4→3→5</code>。</p>
+<h3>3.4 正确性依据</h3>
+<p>对长度 <code>n</code> 归纳。若 <code>n &lt; k</code>，无需翻转，正确。若 <code>n &gt;= k</code>，翻转前 <code>k</code> 个节点后，这段内部逆序且首尾连接正确；剩余 <code>n - k</code> 个节点由递归按同一规则翻转，段尾接到其新头，得到完整结果。翻转过程用头插法恰好处理 <code>k</code> 个节点，不越界、不漏节点。</p>
+<h3>3.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+
+struct ListNode {
+    int val;
+    struct ListNode* next;
+};
+
+struct ListNode* reverseKGroup(struct ListNode* head, int k) {
+    // 探测剩余节点是否够 k 个，不足则不翻转。
+    struct ListNode* probe = head;
+    int count = 0;
+    while (probe != NULL &amp;&amp; count &lt; k) {
+        probe = probe-&gt;next;
+        count++;
+    }
+    if (count &lt; k) return head;
+
+    // 头插式翻转前 k 个节点。
+    struct ListNode* prev = NULL;
+    struct ListNode* cur = head;
+    for (int i = 0; i &lt; k; i++) {
+        struct ListNode* next = cur-&gt;next;
+        cur-&gt;next = prev;
+        prev = cur;
+        cur = next;
+    }
+
+    // 原头节点成为段尾，递归处理剩余部分并接上。
+    head-&gt;next = reverseKGroup(cur, k);
+    return prev;
+}
+</code></pre>
+<pre><code class="language-cpp">struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+
+class Solution {
+public:
+    ListNode* reverseKGroup(ListNode* head, int k) {
+        // 探测剩余节点是否够 k 个。
+        ListNode* probe = head;
+        int count = 0;
+        while (probe != nullptr &amp;&amp; count &lt; k) {
+            probe = probe-&gt;next;
+            ++count;
+        }
+        if (count &lt; k) return head;
+
+        // 头插式翻转前 k 个节点。
+        ListNode* prev = nullptr;
+        ListNode* cur = head;
+        for (int i = 0; i &lt; k; ++i) {
+            ListNode* next = cur-&gt;next;
+            cur-&gt;next = prev;
+            prev = cur;
+            cur = next;
+        }
+
+        // 段尾接递归处理的剩余部分。
+        head-&gt;next = reverseKGroup(cur, k);
+        return prev;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int x) { val = x; }
+}
+
+class Solution {
+    public ListNode reverseKGroup(ListNode head, int k) {
+        // 探测剩余节点是否够 k 个。
+        ListNode probe = head;
+        int count = 0;
+        while (probe != null &amp;&amp; count &lt; k) {
+            probe = probe.next;
+            count++;
+        }
+        if (count &lt; k) return head;
+
+        // 头插式翻转前 k 个节点。
+        ListNode prev = null;
+        ListNode cur = head;
+        for (int i = 0; i &lt; k; i++) {
+            ListNode next = cur.next;
+            cur.next = prev;
+            prev = cur;
+            cur = next;
+        }
+
+        // 段尾接递归处理的剩余部分。
+        head.next = reverseKGroup(cur, k);
+        return prev;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+class Solution:
+    def reverseKGroup(self, head, k):
+        # 探测剩余节点是否够 k 个。
+        probe = head
+        count = 0
+        while probe is not None and count &lt; k:
+            probe = probe.next
+            count += 1
+        if count &lt; k:
+            return head
+
+        # 头插式翻转前 k 个节点。
+        prev = None
+        cur = head
+        for _ in range(k):
+            nxt = cur.next
+            cur.next = prev
+            prev = cur
+            cur = nxt
+
+        # 段尾接递归处理的剩余部分。
+        head.next = self.reverseKGroup(cur, k)
+        return prev
+</code></pre>
+<pre><code class="language-javascript">var reverseKGroup = function(head, k) {
+    // 探测剩余节点是否够 k 个。
+    let probe = head;
+    let count = 0;
+    while (probe !== null &amp;&amp; count &lt; k) {
+        probe = probe.next;
+        count++;
+    }
+    if (count &lt; k) return head;
+
+    // 头插式翻转前 k 个节点。
+    let prev = null;
+    let cur = head;
+    for (let i = 0; i &lt; k; i++) {
+        const next = cur.next;
+        cur.next = prev;
+        prev = cur;
+        cur = next;
+    }
+
+    // 段尾接递归处理的剩余部分。
+    head.next = reverseKGroup(cur, k);
+    return prev;
+};
+</code></pre>
+<h3>3.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。每个节点被探测一次、翻转一次，递归层数约为 <code>n / k</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(n / k)</code>。递归调用栈深度为组数；每组内的头插法只用常数空间。</li></ul>
+<h2>四、解法二：迭代 + 哑节点</h2>
+<h3>4.1 核心思想</h3>
+<p>递归会消耗与组数成正比的调用栈。迭代版本用哑节点 <code>dummy</code> 统一处理，维护一个 <code>prevGroupTail</code> 指向上一组的尾节点。每次先探测剩余节点是否够 <code>k</code> 个：够就翻转这一组，并把上一组尾节点接到新组头、把新组尾接到剩余部分；不够就直接结束。这样不需要递归，空间降到常数级。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>创建哑节点 <code>dummy</code>，令 <code>dummy.next = head</code>。</li><li>令 <code>prevGroupTail = dummy</code>，指向「已处理部分的尾节点」。</li><li>用 <code>probe</code> 从 <code>prevGroupTail.next</code> 向后数 <code>k</code> 个；若不足 <code>k</code> 个，结束循环。</li><li>记录组头 <code>groupHead = prevGroupTail.next</code>；对该组做头插式翻转 <code>k</code> 次。</li><li>翻转后，<code>groupTail</code>（原组头）接到 <code>probe</code>，<code>prevGroupTail.next</code> 接到新组头 <code>prev</code>。</li><li>令 <code>prevGroupTail = groupTail</code>，继续处理下一组。</li><li>返回 <code>dummy.next</code>。</li></ol>
+<h3>4.3 手工推演</h3>
+<p>输入：<code>1→2→3→4→5</code>，<code>k = 2</code>。</p>
+<table>
+<thead><tr>
+<th>轮次</th>
+<th>待处理段</th>
+<th>翻转结果</th>
+<th>连接结果</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>1→2</code></td>
+<td><code>2→1</code></td>
+<td><code>dummy → 2→1</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>3→4</code></td>
+<td><code>4→3</code></td>
+<td><code>1 → 4→3</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>5</code> 不足 2</td>
+<td>—</td>
+<td>保持，结束</td>
+</tr>
+</tbody></table>
+<p>最终：<code>dummy → 2→1→4→3→5</code>。</p>
+<h3>4.4 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+
+struct ListNode {
+    int val;
+    struct ListNode* next;
+};
+
+struct ListNode* reverseKGroup(struct ListNode* head, int k) {
+    struct ListNode dummy;
+    dummy.next = head;
+    struct ListNode* prevGroupTail = &amp;dummy;
+
+    while (1) {
+        // 探测剩余节点是否够 k 个。
+        struct ListNode* probe = prevGroupTail-&gt;next;
+        int count = 0;
+        while (probe != NULL &amp;&amp; count &lt; k) {
+            probe = probe-&gt;next;
+            count++;
+        }
+        if (count &lt; k) break;
+
+        // 头插式翻转这一组。
+        struct ListNode* groupHead = prevGroupTail-&gt;next;
+        struct ListNode* prev = NULL;
+        struct ListNode* cur = groupHead;
+        for (int i = 0; i &lt; k; i++) {
+            struct ListNode* next = cur-&gt;next;
+            cur-&gt;next = prev;
+            prev = cur;
+            cur = next;
+        }
+
+        // 连接：上组尾接新组头，本组尾接剩余部分。
+        prevGroupTail-&gt;next = prev;
+        groupHead-&gt;next = probe;
+        prevGroupTail = groupHead;
+    }
+
+    return dummy.next;
+}
+</code></pre>
+<pre><code class="language-cpp">struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+
+class Solution {
+public:
+    ListNode* reverseKGroup(ListNode* head, int k) {
+        ListNode dummy(0);
+        dummy.next = head;
+        ListNode* prevGroupTail = &amp;dummy;
+
+        while (true) {
+            // 探测剩余节点是否够 k 个。
+            ListNode* probe = prevGroupTail-&gt;next;
+            int count = 0;
+            while (probe != nullptr &amp;&amp; count &lt; k) {
+                probe = probe-&gt;next;
+                ++count;
+            }
+            if (count &lt; k) break;
+
+            // 头插式翻转这一组。
+            ListNode* groupHead = prevGroupTail-&gt;next;
+            ListNode* prev = nullptr;
+            ListNode* cur = groupHead;
+            for (int i = 0; i &lt; k; ++i) {
+                ListNode* next = cur-&gt;next;
+                cur-&gt;next = prev;
+                prev = cur;
+                cur = next;
+            }
+
+            // 连接上下组。
+            prevGroupTail-&gt;next = prev;
+            groupHead-&gt;next = probe;
+            prevGroupTail = groupHead;
+        }
+
+        return dummy.next;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int x) { val = x; }
+}
+
+class Solution {
+    public ListNode reverseKGroup(ListNode head, int k) {
+        ListNode dummy = new ListNode(0);
+        dummy.next = head;
+        ListNode prevGroupTail = dummy;
+
+        while (true) {
+            // 探测剩余节点是否够 k 个。
+            ListNode probe = prevGroupTail.next;
+            int count = 0;
+            while (probe != null &amp;&amp; count &lt; k) {
+                probe = probe.next;
+                count++;
+            }
+            if (count &lt; k) break;
+
+            // 头插式翻转这一组。
+            ListNode groupHead = prevGroupTail.next;
+            ListNode prev = null;
+            ListNode cur = groupHead;
+            for (int i = 0; i &lt; k; i++) {
+                ListNode next = cur.next;
+                cur.next = prev;
+                prev = cur;
+                cur = next;
+            }
+
+            // 连接上下组。
+            prevGroupTail.next = prev;
+            groupHead.next = probe;
+            prevGroupTail = groupHead;
+        }
+
+        return dummy.next;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+class Solution:
+    def reverseKGroup(self, head, k):
+        dummy = ListNode(0)
+        dummy.next = head
+        prev_group_tail = dummy
+
+        while True:
+            # 探测剩余节点是否够 k 个。
+            probe = prev_group_tail.next
+            count = 0
+            while probe is not None and count &lt; k:
+                probe = probe.next
+                count += 1
+            if count &lt; k:
+                break
+
+            # 头插式翻转这一组。
+            group_head = prev_group_tail.next
+            prev = None
+            cur = group_head
+            for _ in range(k):
+                nxt = cur.next
+                cur.next = prev
+                prev = cur
+                cur = nxt
+
+            # 连接上下组。
+            prev_group_tail.next = prev
+            group_head.next = probe
+            prev_group_tail = group_head
+
+        return dummy.next
+</code></pre>
+<pre><code class="language-javascript">var reverseKGroup = function(head, k) {
+    const dummy = { val: 0, next: head };
+    let prevGroupTail = dummy;
+
+    while (true) {
+        // 探测剩余节点是否够 k 个。
+        let probe = prevGroupTail.next;
+        let count = 0;
+        while (probe !== null &amp;&amp; count &lt; k) {
+            probe = probe.next;
+            count++;
+        }
+        if (count &lt; k) break;
+
+        // 头插式翻转这一组。
+        const groupHead = prevGroupTail.next;
+        let prev = null;
+        let cur = groupHead;
+        for (let i = 0; i &lt; k; i++) {
+            const next = cur.next;
+            cur.next = prev;
+            prev = cur;
+            cur = next;
+        }
+
+        // 连接上下组。
+        prevGroupTail.next = prev;
+        groupHead.next = probe;
+        prevGroupTail = groupHead;
+    }
+
+    return dummy.next;
+};
+</code></pre>
+<h3>4.5 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。每个节点最多被探测一次、翻转一次。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。只使用哑节点和几个指针，不随输入规模增长。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>递归分组</td>
+<td>翻转前 k 个 + 递归处理剩余</td>
+<td><code>O(n)</code></td>
+<td><code>O(n/k)</code></td>
+<td>思路直接、代码短</td>
+<td>组数多时递归栈较深</td>
+</tr>
+<tr>
+<td>迭代 + 哑节点</td>
+<td>逐组探测 + 头插翻转 + 连接</td>
+<td><code>O(n)</code></td>
+<td><code>O(1)</code></td>
+<td>空间常数级、无栈风险</td>
+<td>连接逻辑稍繁琐</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 实际工程优先迭代 + 哑节点，空间恒定；递归版本适合教学和快速实现。</p>
+<p><strong>题型识别信号：</strong> 链表按固定长度分组翻转，本质是「反转链表」的批处理版——用头插法翻转一段，再妥善连接组间关系；关键是先探测是否有完整的一组，再决定是否翻转。</p>

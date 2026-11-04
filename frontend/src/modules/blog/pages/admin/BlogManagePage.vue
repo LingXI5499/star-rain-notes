@@ -314,7 +314,10 @@ usePaginationScroll(() => `${page.value}:${pageSize.value}`, () => loading.value
               <p class="content-card__slug">编号 {{ post.id }} · {{ post.slug }}</p>
               <h2>{{ post.title }}</h2>
             </div>
-            <BlogStatusPill :status="post.status" />
+            <div class="content-card__badges">
+              <span v-if="post.pinned" class="content-card__pinned">置顶</span>
+              <BlogStatusPill :status="post.status" />
+            </div>
           </div>
 
           <p class="content-card__summary">{{ post.summary || '（暂无摘要，发布时会按正文自动生成）' }}</p>

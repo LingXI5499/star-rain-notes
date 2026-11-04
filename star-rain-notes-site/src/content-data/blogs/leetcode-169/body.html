@@ -1,0 +1,155 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 多数元素（Majority Element）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/majority-element/description/">LeetCode 169. 多数元素</a> <strong>题目难度：</strong> 简单 <strong>所属专题：</strong> 数组 / 摩尔投票 / 哈希表</p>
+<p>给定一个大小为 <code>n</code> 的数组 <code>nums</code>，返回其中的<strong>多数元素</strong>。多数元素是指在数组中出现次数<strong>超过</strong> <code>n/2</code> 的元素。你可以假设数组是非空的，并且给定的数组总是存在多数元素。</p>
+<p><strong>输入：</strong> 数组 <code>nums</code>。<code>1 &lt;= n &lt;= 5*10^4</code>。</p>
+<p><strong>输出：</strong> 多数元素。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：nums = [2,2,1,1,1,2,2]
+输出：2
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>多数元素是出现次数超过一半，且题目保证存在。</li><li>摩尔投票：若当前候选为 0 票数，把当前元素设为新候选；与候选相同票数 +1，不同 -1。</li><li>最终剩下的候选就是多数元素。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[2,2,1,1,1,2,2]</code></td>
+<td><code>2</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[3,2,3]</code></td>
+<td><code>3</code></td>
+<td>官方示例二</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[1]</code></td>
+<td><code>1</code></td>
+<td>单元素</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>候选归零</td>
+<td>票数为 0</td>
+<td>换新候选</td>
+</tr>
+<tr>
+<td>同/异候选</td>
+<td>相同 +1 / 不同 -1</td>
+<td>票数增减</td>
+</tr>
+<tr>
+<td>最终候选</td>
+<td>结束</td>
+<td>即多数元素</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：摩尔投票</h2>
+<h3>3.1 核心思想</h3>
+<p>摩尔投票：遍历数组，维护一个候选 <code>candidate</code> 和票数 <code>count</code>。若 <code>count == 0</code>，把当前元素设为新候选；若当前元素与候选相同，<code>count++</code>，否则 <code>count--</code>。因为多数元素超过一半，最终剩下的候选必然是多数元素。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>初始化 <code>count = 0</code>、<code>candidate</code> 任意。</li><li>遍历 <code>nums</code>：若 <code>count == 0</code>，<code>candidate = nums[i]</code>；若 <code>nums[i] == candidate</code>，<code>count++</code>，否则 <code>count--</code>。</li><li>返回 <code>candidate</code>。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">int majorityElement(int* nums, int numsSize) {
+    int candidate = 0, count = 0;
+    for (int i = 0; i &lt; numsSize; i++) {
+        if (count == 0) candidate = nums[i];   // 票数为 0 换新候选
+        if (nums[i] == candidate) count++;
+        else count--;
+    }
+    return candidate;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+
+class Solution {
+public:
+    int majorityElement(std::vector&lt;int&gt;&amp; nums) {
+        int candidate = 0, count = 0;
+        for (int v : nums) {
+            if (count == 0) candidate = v;   // 票数为 0 换新候选
+            if (v == candidate) count++;
+            else count--;
+        }
+        return candidate;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public int majorityElement(int[] nums) {
+        int candidate = 0, count = 0;
+        for (int v : nums) {
+            if (count == 0) candidate = v;   // 票数为 0 换新候选
+            if (v == candidate) count++;
+            else count--;
+        }
+        return candidate;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def majorityElement(self, nums):
+        candidate = 0
+        count = 0
+        for v in nums:
+            if count == 0:
+                candidate = v   # 票数为 0 换新候选
+            if v == candidate:
+                count += 1
+            else:
+                count -= 1
+        return candidate
+</code></pre>
+<pre><code class="language-javascript">var majorityElement = function(nums) {
+    let candidate = 0, count = 0;
+    for (const v of nums) {
+        if (count === 0) candidate = v;   // 票数为 0 换新候选
+        if (v === candidate) count++;
+        else count--;
+    }
+    return candidate;
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。一次遍历。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。</li></ul>
+<h2>四、总结：设计要点</h2>
+<table>
+<thead><tr>
+<th>要点</th>
+<th>说明</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>摩尔投票</td>
+<td>候选 + 票数</td>
+</tr>
+<tr>
+<td>归零换候选</td>
+<td>票数为 0 时换当前元素</td>
+</tr>
+<tr>
+<td>多数必胜</td>
+<td>超过一半的元素必然留下</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 多数元素用摩尔投票，O(1) 空间，标准且最优。</p>
+<p><strong>题型识别信号：</strong> 「出现次数超过一半的元素」→ 摩尔投票；候选归零换候选、相同加一不同减一。</p>

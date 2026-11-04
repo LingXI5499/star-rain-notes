@@ -1,0 +1,204 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 柱状图中最大的矩形（Largest Rectangle in Histogram）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/largest-rectangle-in-histogram/description/">LeetCode 84. 柱状图中最大的矩形</a> <strong>题目难度：</strong> 困难 <strong>所属专题：</strong> 栈 / 单调栈 / 数组</p>
+<p>给定 <code>n</code> 个非负整数表示柱状图每个柱子的高度，每个柱子的宽度为 1，求柱状图中能勾勒出的最大矩形面积。</p>
+<p><strong>输入：</strong> 高度数组 <code>heights</code>。<code>1 &lt;= n &lt;= 10^5</code>，<code>0 &lt;= heights[i] &lt;= 10^4</code>。</p>
+<p><strong>输出：</strong> 最大矩形面积。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：heights = [2,1,5,6,2,3]
+输出：10
+解释：最大的矩形是高度为 5、宽度为 2 的矩形（面积 10）。
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>以某根柱子为高度，能向左右扩展的宽度取决于「左右第一个比它矮的柱子」。</li><li>矩形高度必须等于其中某根柱子的高度。</li><li>单调递增栈可以同时求出每个柱子左右第一个更矮的位置。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[2,1,5,6,2,3]</code></td>
+<td><code>10</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[2,4]</code></td>
+<td><code>4</code></td>
+<td>两柱</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[1]</code></td>
+<td><code>1</code></td>
+<td>单柱</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[2,1,2]</code></td>
+<td><code>3</code></td>
+<td>中间矮</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>单调递增栈</td>
+<td>高度递增</td>
+<td>下标入栈</td>
+</tr>
+<tr>
+<td>破坏单调</td>
+<td>遇到更矮</td>
+<td>弹栈计算面积</td>
+</tr>
+<tr>
+<td>计算宽度</td>
+<td>弹栈</td>
+<td>用左右边界差计算宽度</td>
+</tr>
+<tr>
+<td>收尾</td>
+<td>遍历完</td>
+<td>用哨兵清空栈</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：单调递增栈</h2>
+<h3>3.1 核心思想</h3>
+<p>枚举每根柱子作为矩形高度，它的最大矩形宽度由「左边第一个更矮柱子的右一位」到「右边第一个更矮柱子的左一位」决定。用单调递增栈：遍历时遇到比栈顶矮的柱子，就说明栈顶柱子的「右边界」找到了，弹出并计算以其为高度的矩形面积；栈中剩下的就是它的「左边界」。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>在 <code>heights</code> 末尾加哨兵 <code>0</code>（保证最后清空栈）。</li><li>遍历每个下标 <code>i</code>。</li><li>当栈非空且 <code>heights[i] &lt; heights[栈顶]</code>：弹出 <code>h = heights[栈顶]</code>，计算宽度 <code>w = 栈空 ? i : i - 栈顶 - 1</code>，面积 <code>h * w</code> 更新最大值。</li><li>把 <code>i</code> 入栈。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+
+static int max(int a, int b) { return a &gt; b ? a : b; }
+
+int largestRectangleArea(int* heights, int heightsSize) {
+    int* stack = (int*)malloc((heightsSize + 1) * sizeof(int));
+    int top = 0, ans = 0;
+
+    for (int i = 0; i &lt;= heightsSize; i++) {
+        int cur = (i == heightsSize) ? 0 : heights[i];   // 哨兵 0 清空栈
+        while (top &gt; 0 &amp;&amp; cur &lt; heights[stack[top - 1]]) {
+            int h = heights[stack[--top]];
+            int w = (top == 0) ? i : i - stack[top - 1] - 1;   // 左右边界差
+            ans = max(ans, h * w);
+        }
+        stack[top++] = i;
+    }
+    free(stack);
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;stack&gt;
+
+class Solution {
+public:
+    int largestRectangleArea(std::vector&lt;int&gt;&amp; heights) {
+        heights.push_back(0);   // 哨兵清空栈
+        std::stack&lt;int&gt; st;
+        int ans = 0;
+
+        for (int i = 0; i &lt; (int)heights.size(); ++i) {
+            while (!st.empty() &amp;&amp; heights[i] &lt; heights[st.top()]) {
+                int h = heights[st.top()]; st.pop();
+                int w = st.empty() ? i : i - st.top() - 1;   // 左右边界差
+                ans = std::max(ans, h * w);
+            }
+            st.push(i);
+        }
+        return ans;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayDeque;
+import java.util.Deque;
+
+class Solution {
+    public int largestRectangleArea(int[] heights) {
+        int n = heights.length;
+        int[] h = new int[n + 1];   // 末尾加哨兵 0
+        System.arraycopy(heights, 0, h, 0, n);
+        Deque&lt;Integer&gt; st = new ArrayDeque&lt;&gt;();
+        int ans = 0;
+
+        for (int i = 0; i &lt;= n; i++) {
+            while (!st.isEmpty() &amp;&amp; h[i] &lt; h[st.peek()]) {
+                int height = h[st.pop()];
+                int width = st.isEmpty() ? i : i - st.peek() - 1;   // 左右边界差
+                ans = Math.max(ans, height * width);
+            }
+            st.push(i);
+        }
+        return ans;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def largestRectangleArea(self, heights):
+        heights.append(0)      # 哨兵清空栈
+        stack = []
+        ans = 0
+
+        for i in range(len(heights)):
+            while stack and heights[i] &lt; heights[stack[-1]]:
+                h = heights[stack.pop()]
+                w = i if not stack else i - stack[-1] - 1   # 左右边界差
+                ans = max(ans, h * w)
+            stack.append(i)
+
+        return ans
+</code></pre>
+<pre><code class="language-javascript">var largestRectangleArea = function(heights) {
+    heights.push(0);      // 哨兵清空栈
+    const stack = [];
+    let ans = 0;
+
+    for (let i = 0; i &lt; heights.length; i++) {
+        while (stack.length &gt; 0 &amp;&amp; heights[i] &lt; heights[stack[stack.length - 1]]) {
+            const h = heights[stack.pop()];
+            const w = stack.length === 0 ? i : i - stack[stack.length - 1] - 1;   // 左右边界差
+            ans = Math.max(ans, h * w);
+        }
+        stack.push(i);
+    }
+    return ans;
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。每个下标入栈、出栈各一次。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。栈的空间。</li></ul>
+<h2>四、总结：设计要点</h2>
+<table>
+<thead><tr>
+<th>要点</th>
+<th>说明</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>枚举高度</td>
+<td>每根柱子作为矩形高度</td>
+</tr>
+<tr>
+<td>单调递增栈</td>
+<td>找左右第一个更矮位置</td>
+</tr>
+<tr>
+<td>哨兵</td>
+<td>末尾加 0 清空栈</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 柱状图最大矩形是单调栈的经典题，核心是「遇更矮弹栈、用左右边界差算宽度」。</p>
+<p><strong>题型识别信号：</strong> 「柱状图/直方图最大面积」→ 单调栈求每个元素的左右边界；本质是找「左右第一个更小元素」。</p>

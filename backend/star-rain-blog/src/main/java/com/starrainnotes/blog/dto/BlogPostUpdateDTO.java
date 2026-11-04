@@ -51,4 +51,10 @@ public class BlogPostUpdateDTO {
      * 标签标识集合。
      */
     private List<Long> tagIds;
+
+    // null 表示“本次不改置顶状态”，与 false（取消置顶）区分开
+    /**
+     * 是否置顶。
+     */
+    private Boolean pinned;
 }

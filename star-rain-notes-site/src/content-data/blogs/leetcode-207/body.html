@@ -1,0 +1,380 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 课程表（Course Schedule）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/course-schedule/description/">LeetCode 207. 课程表</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 图论 / 拓扑排序 / 深度优先搜索</p>
+<p>本学期必须修读 <code>numCourses</code> 门课程，编号 <code>0</code> 到 <code>numCourses - 1</code>。给定先修关系数组 <code>prerequisites</code>，其中 <code>prerequisites[i] = [a, b]</code> 表示学习课程 <code>a</code> 前必须先学习课程 <code>b</code>。判断是否可能完成所有课程的学习（即是否存在拓扑排序）。</p>
+<p><strong>输入：</strong> <code>numCourses</code> 与 <code>prerequisites</code>。<code>1 &lt;= numCourses &lt;= 2000</code>，<code>0 &lt;= prerequisites.length &lt;= 5000</code>。</p>
+<p><strong>输出：</strong> 能完成返回 <code>true</code>，否则 <code>false</code>。</p>
+<p><strong>官方示例一：</strong></p>
+<pre><code class="language-text">输入：numCourses = 2, prerequisites = [[1,0]]
+输出：true
+</code></pre>
+<p><strong>官方示例二：</strong></p>
+<pre><code class="language-text">输入：numCourses = 2, prerequisites = [[1,0],[0,1]]
+输出：false
+解释：课程 0 和 1 互为先修，形成环，无法完成。
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>问题是「有向图是否有环」，有环则无法拓扑排序、不能完成。</li><li><code>[a, b]</code> 的边方向是 <code>b → a</code>（先学 b 再学 a）。</li><li>无先修关系的课程可以任意顺序学习。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>numCourses</th>
+<th>prerequisites</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td>2</td>
+<td><code>[[1,0]]</code></td>
+<td><code>true</code></td>
+<td>官方示例一</td>
+</tr>
+<tr>
+<td>B02</td>
+<td>2</td>
+<td><code>[[1,0],[0,1]]</code></td>
+<td><code>false</code></td>
+<td>官方示例二（环）</td>
+</tr>
+<tr>
+<td>B03</td>
+<td>1</td>
+<td><code>[]</code></td>
+<td><code>true</code></td>
+<td>无先修</td>
+</tr>
+<tr>
+<td>B04</td>
+<td>3</td>
+<td><code>[[1,0],[2,1]]</code></td>
+<td><code>true</code></td>
+<td>线性链</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>入度为 0 入队</td>
+<td>无先修的课</td>
+<td>先处理入度为 0 的课程</td>
+</tr>
+<tr>
+<td>移除课程</td>
+<td>拓扑排序</td>
+<td>删除该课并减少后继的入度</td>
+</tr>
+<tr>
+<td>计数判定</td>
+<td>结束</td>
+<td>处理课程数 == numCourses 则无环</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：拓扑排序（Kahn 算法，BFS）</h2>
+<h3>3.1 核心思想</h3>
+<p>统计每门课的入度（先修课程数），把入度为 0 的课入队。每次出队一门课，把它所有后继课的入度减一，若减到 0 就入队。如果最终能出队 <code>numCourses</code> 门课，说明无环、可以完成；否则存在环。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>建邻接表 <code>graph</code> 和入度数组 <code>indegree</code>：对每个 <code>[a, b]</code>，<code>graph[b]</code> 加入 <code>a</code>，<code>indegree[a]++</code>。</li><li>把入度为 0 的课入队。</li><li>出队计数 <code>count++</code>；对每个后继，入度减一，减到 0 入队。</li><li>返回 <code>count == numCourses</code>。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdlib.h&gt;
+
+bool canFinish(int numCourses, int** prerequisites, int prerequisitesSize, int* prerequisitesColSize) {
+    int* indegree = (int*)calloc(numCourses, sizeof(int));
+    int** adj = (int**)calloc(numCourses, sizeof(int*));
+    int* adjSize = (int*)calloc(numCourses, sizeof(int));
+    int* adjCap = (int*)calloc(numCourses, sizeof(int));
+
+    for (int i = 0; i &lt; prerequisitesSize; i++) {
+        int a = prerequisites[i][0], b = prerequisites[i][1];
+        indegree[a]++;
+        if (adjSize[b] == adjCap[b]) { adjCap[b] = adjCap[b] ? adjCap[b] * 2 : 4; adj[b] = (int*)realloc(adj[b], adjCap[b] * sizeof(int)); }
+        adj[b][adjSize[b]++] = a;
+    }
+
+    int* q = (int*)malloc(numCourses * sizeof(int));
+    int head = 0, tail = 0;
+    for (int i = 0; i &lt; numCourses; i++) if (indegree[i] == 0) q[tail++] = i;
+
+    int count = 0;
+    while (head &lt; tail) {
+        int cur = q[head++]; count++;
+        for (int i = 0; i &lt; adjSize[cur]; i++) {
+            int next = adj[cur][i];
+            if (--indegree[next] == 0) q[tail++] = next;
+        }
+    }
+
+    for (int i = 0; i &lt; numCourses; i++) free(adj[i]);
+    free(adj); free(adjSize); free(adjCap); free(indegree); free(q);
+    return count == numCourses;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;queue&gt;
+
+class Solution {
+public:
+    bool canFinish(int numCourses, std::vector&lt;std::vector&lt;int&gt;&gt;&amp; prerequisites) {
+        std::vector&lt;std::vector&lt;int&gt;&gt; graph(numCourses);
+        std::vector&lt;int&gt; indegree(numCourses, 0);
+
+        for (auto&amp; p : prerequisites) { graph[p[1]].push_back(p[0]); indegree[p[0]]++; }
+
+        std::queue&lt;int&gt; q;
+        for (int i = 0; i &lt; numCourses; ++i) if (indegree[i] == 0) q.push(i);
+
+        int count = 0;
+        while (!q.empty()) {
+            int cur = q.front(); q.pop(); count++;
+            for (int next : graph[cur]) if (--indegree[next] == 0) q.push(next);
+        }
+        return count == numCourses;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Queue;
+
+class Solution {
+    public boolean canFinish(int numCourses, int[][] prerequisites) {
+        List&lt;List&lt;Integer&gt;&gt; graph = new ArrayList&lt;&gt;();
+        int[] indegree = new int[numCourses];
+        for (int i = 0; i &lt; numCourses; i++) graph.add(new ArrayList&lt;&gt;());
+
+        for (int[] p : prerequisites) { graph.get(p[1]).add(p[0]); indegree[p[0]]++; }
+
+        Queue&lt;Integer&gt; q = new LinkedList&lt;&gt;();
+        for (int i = 0; i &lt; numCourses; i++) if (indegree[i] == 0) q.offer(i);
+
+        int count = 0;
+        while (!q.isEmpty()) {
+            int cur = q.poll(); count++;
+            for (int next : graph.get(cur)) if (--indegree[next] == 0) q.offer(next);
+        }
+        return count == numCourses;
+    }
+}
+</code></pre>
+<pre><code class="language-python">from collections import deque
+
+class Solution:
+    def canFinish(self, numCourses, prerequisites):
+        graph = [[] for _ in range(numCourses)]
+        indegree = [0] * numCourses
+
+        for a, b in prerequisites:
+            graph[b].append(a)
+            indegree[a] += 1
+
+        q = deque([i for i in range(numCourses) if indegree[i] == 0])
+        count = 0
+
+        while q:
+            cur = q.popleft()
+            count += 1
+            for nxt in graph[cur]:
+                indegree[nxt] -= 1
+                if indegree[nxt] == 0:
+                    q.append(nxt)
+
+        return count == numCourses
+</code></pre>
+<pre><code class="language-javascript">var canFinish = function(numCourses, prerequisites) {
+    const graph = Array.from({ length: numCourses }, () =&gt; []);
+    const indegree = new Array(numCourses).fill(0);
+
+    for (const [a, b] of prerequisites) { graph[b].push(a); indegree[a]++; }
+
+    const q = [];
+    for (let i = 0; i &lt; numCourses; i++) if (indegree[i] === 0) q.push(i);
+
+    let count = 0;
+    while (q.length &gt; 0) {
+        const cur = q.shift(); count++;
+        for (const next of graph[cur]) if (--indegree[next] === 0) q.push(next);
+    }
+    return count === numCourses;
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(V + E)</code>。<code>V = numCourses</code>，<code>E = prerequisites 长度</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(V + E)</code>。邻接表与入度数组。</li></ul>
+<h2>四、解法二：深度优先检测环</h2>
+<h3>4.1 核心思想</h3>
+<p>对每门课做 DFS，用三种状态标记：<code>0</code> 未访问、<code>1</code> 正在访问（在当前递归栈中）、<code>2</code> 已访问完成。若 DFS 过程中遇到状态为 <code>1</code> 的节点，说明存在环。DFS 结束无环即可完成。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>建邻接表。维护状态数组 <code>state</code>（初始 0）。</li><li>对每门未访问的课调用 <code>dfs(i)</code>。</li><li><code>dfs</code>：标记 <code>state[i]=1</code>；遍历后继，若后继状态为 1 返回 <code>false</code>（环），若为 0 且递归返回 <code>false</code> 则返回 <code>false</code>；最后标记 <code>state[i]=2</code>，返回 <code>true</code>。</li></ol>
+<h3>4.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;stdbool.h&gt;
+
+static int** adj; static int* adjSize; static int* state;
+
+static bool dfs(int i) {
+    state[i] = 1;   // 正在访问
+    for (int k = 0; k &lt; adjSize[i]; k++) {
+        int nxt = adj[i][k];
+        if (state[nxt] == 1) return false;          // 遇到环
+        if (state[nxt] == 0 &amp;&amp; !dfs(nxt)) return false;
+    }
+    state[i] = 2;   // 已访问完成
+    return true;
+}
+
+bool canFinish(int numCourses, int** prerequisites, int prerequisitesSize, int* prerequisitesColSize) {
+    adj = (int**)calloc(numCourses, sizeof(int*));
+    adjSize = (int*)calloc(numCourses, sizeof(int));
+    state = (int*)calloc(numCourses, sizeof(int));
+    int* cap = (int*)calloc(numCourses, sizeof(int));
+
+    for (int i = 0; i &lt; prerequisitesSize; i++) {
+        int a = prerequisites[i][0], b = prerequisites[i][1];
+        if (adjSize[b] == cap[b]) { cap[b] = cap[b] ? cap[b] * 2 : 4; adj[b] = (int*)realloc(adj[b], cap[b] * sizeof(int)); }
+        adj[b][adjSize[b]++] = a;
+    }
+
+    for (int i = 0; i &lt; numCourses; i++)
+        if (state[i] == 0 &amp;&amp; !dfs(i)) return false;
+    return true;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+
+class Solution {
+public:
+    bool canFinish(int numCourses, std::vector&lt;std::vector&lt;int&gt;&gt;&amp; prerequisites) {
+        graph.assign(numCourses, {});
+        state.assign(numCourses, 0);
+        for (auto&amp; p : prerequisites) graph[p[1]].push_back(p[0]);
+        for (int i = 0; i &lt; numCourses; ++i) if (state[i] == 0 &amp;&amp; !dfs(i)) return false;
+        return true;
+    }
+
+private:
+    std::vector&lt;std::vector&lt;int&gt;&gt; graph;
+    std::vector&lt;int&gt; state;
+
+    bool dfs(int i) {
+        state[i] = 1;   // 正在访问
+        for (int nxt : graph[i]) {
+            if (state[nxt] == 1) return false;          // 遇到环
+            if (state[nxt] == 0 &amp;&amp; !dfs(nxt)) return false;
+        }
+        state[i] = 2;   // 已访问完成
+        return true;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+
+class Solution {
+    private List&lt;List&lt;Integer&gt;&gt; graph;
+    private int[] state;
+
+    public boolean canFinish(int numCourses, int[][] prerequisites) {
+        graph = new ArrayList&lt;&gt;();
+        state = new int[numCourses];
+        for (int i = 0; i &lt; numCourses; i++) graph.add(new ArrayList&lt;&gt;());
+        for (int[] p : prerequisites) graph.get(p[1]).add(p[0]);
+
+        for (int i = 0; i &lt; numCourses; i++) if (state[i] == 0 &amp;&amp; !dfs(i)) return false;
+        return true;
+    }
+
+    private boolean dfs(int i) {
+        state[i] = 1;   // 正在访问
+        for (int nxt : graph.get(i)) {
+            if (state[nxt] == 1) return false;          // 遇到环
+            if (state[nxt] == 0 &amp;&amp; !dfs(nxt)) return false;
+        }
+        state[i] = 2;   // 已访问完成
+        return true;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def canFinish(self, numCourses, prerequisites):
+        graph = [[] for _ in range(numCourses)]
+        for a, b in prerequisites:
+            graph[b].append(a)
+
+        state = [0] * numCourses  # 0 未访问，1 访问中，2 已完成
+
+        def dfs(i):
+            if state[i] == 1:
+                return False            # 遇到环
+            if state[i] == 2:
+                return True
+            state[i] = 1
+            for nxt in graph[i]:
+                if not dfs(nxt):
+                    return False
+            state[i] = 2
+            return True
+
+        return all(dfs(i) for i in range(numCourses))
+</code></pre>
+<pre><code class="language-javascript">var canFinish = function(numCourses, prerequisites) {
+    const graph = Array.from({ length: numCourses }, () =&gt; []);
+    for (const [a, b] of prerequisites) graph[b].push(a);
+
+    const state = new Array(numCourses).fill(0);  // 0 未访问，1 访问中，2 已完成
+
+    const dfs = (i) =&gt; {
+        if (state[i] === 1) return false;          // 遇到环
+        if (state[i] === 2) return true;
+        state[i] = 1;
+        for (const nxt of graph[i]) if (!dfs(nxt)) return false;
+        state[i] = 2;
+        return true;
+    };
+
+    for (let i = 0; i &lt; numCourses; i++) if (state[i] === 0 &amp;&amp; !dfs(i)) return false;
+    return true;
+};
+</code></pre>
+<h3>4.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(V + E)</code>。每条边访问一次。</li><li><strong>额外空间复杂度：</strong> <code>O(V + E)</code>。邻接表与状态数组（递归栈 <code>O(V)</code>）。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>拓扑排序 BFS</td>
+<td>入度为零逐层消除</td>
+<td><code>O(V+E)</code></td>
+<td><code>O(V+E)</code></td>
+<td>可顺带输出拓扑序</td>
+<td>需维护入度</td>
+</tr>
+<tr>
+<td>DFS 检测环</td>
+<td>三色标记找环</td>
+<td><code>O(V+E)</code></td>
+<td><code>O(V+E)</code></td>
+<td>直观</td>
+<td>递归栈较深</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 需要拓扑序时用 Kahn（BFS）；只判断环用 DFS 三色标记更简洁。</p>
+<p><strong>题型识别信号：</strong> 「先修课程、依赖关系」→ 有向图是否有环；Kahn 入度法或 DFS 三色标记是两种标准做法。</p>

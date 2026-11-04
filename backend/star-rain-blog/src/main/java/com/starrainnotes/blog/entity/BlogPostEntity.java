@@ -75,6 +75,12 @@ public class BlogPostEntity {
      */
     private LocalDateTime withdrawnAt;
 
+    // 是否置顶：置顶文章在公开列表与专题页里排在前面
+    /**
+     * 是否置顶。
+     */
+    private Boolean pinned;
+
     /**
      * 创建该记录的账号标识。
      */

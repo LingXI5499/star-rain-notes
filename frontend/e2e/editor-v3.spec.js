@@ -307,25 +307,13 @@ test('TSV has an explicit preview and inserts only after confirmation at the cap
   await expect.poll(() => fixture.savedBodies.length).toBe(1)
   expect(fixture.savedBodies.at(-1)).toContain('转义\\|字符');expect(fixture.savedBodies.at(-1)).toContain('Original body')
 })
-test('browser recovery survives reload and never saves until the user confirms server saving', async ({
-  page,
-  fixture,
-}) => {
-  const input = await open(page)
-  await input.click()
-  await page.keyboard.press('Control+End')
-  await page.keyboard.type('Local offline text')
-  await expect(page.getByRole('status').filter({ hasText: '已备份到当前浏览器' })).toBeVisible()
-  await page.reload()
-  await expect(page.getByRole('dialog', { name: '本地草稿对比' })).toBeVisible()
-  expect(fixture.savedBodies).toHaveLength(0)
-  await page.getByRole('button', { name: '载入此恢复点到编辑器' }).click()
-  await expect(page.locator('.vditor-sv[contenteditable=true]')).toContainText('Local offline text')
-  expect(fixture.savedBodies).toHaveLength(0)
-  await page.getByRole('button', { name: '保存正文', exact: true }).click()
-  await expect.poll(() => fixture.savedBodies.length).toBe(1)
-  expect(fixture.savedBodies.at(-1)).toContain('Local offline text')
+test('writing has no browser recovery flow and saves only through the existing server action', async ({page,fixture}) => {
+ const input=await open(page);await input.click();await page.keyboard.press('Control+End');await page.keyboard.type('Current page input')
+ await expect(page.locator('.editor-recovery')).toHaveCount(0);expect(fixture.savedBodies).toHaveLength(0)
+ await page.getByRole('button',{name:'保存正文',exact:true}).click();await expect.poll(()=>fixture.savedBodies.length).toBe(1)
+ expect(fixture.savedBodies.at(-1)).toContain('Current page input')
 })
+
 test('Markdown import can be cancelled, then explicitly applied and exported without saving', async ({
   page,
   fixture,
@@ -369,7 +357,7 @@ test('Word export downloads a real docx and account shortcut settings apply only
   expect((await downloaded).suggestedFilename()).toMatch(/\.docx$/)
   expect(fixture.savedBodies).toHaveLength(0)
 })
-test('English and Chinese editors isolate focus and import suspends existing automatic saving', async ({
+test('English and Chinese editors isolate focus and imported text uses normal server autosaving', async ({
   page,
   fixture,
 }) => {
@@ -389,35 +377,20 @@ test('English and Chinese editors isolate focus and import suspends existing aut
   await en
     .locator('.editor-file-tools input[type=file]')
     .setInputFiles({
-      name: 'recovery.md',
+      name: 'import.md',
       mimeType: 'text/markdown',
       buffer: Buffer.from('# Restored draft\n\nLocal only\n'),
     })
   await en.getByRole('button', { name: '确认导入到编辑器' }).click()
-  await expect(page.getByRole('status').filter({ hasText: '自动保存已暂停' })).toBeVisible()
-  await page.waitForTimeout(1800)
-  expect(fixture.writingSaves).toHaveLength(count)
-  await page.getByRole('button', { name: '确认保存恢复稿', exact: true }).click()
+  await expect(page.getByRole('button', { name: '确认保存恢复稿', exact: true })).toHaveCount(0)
   await expect.poll(() => fixture.writingSaves.length).toBe(count + 1)
   expect(fixture.writingSaves.at(-1).bodyMarkdown).toContain('Restored draft')
   expect(fixture.writingSaves.at(-1).translationZhMarkdown).toContain('中文正文')
 })
-test('HTTP 409 retains the local backup for a deliberate recovery after reload', async ({
-  page,
-  fixture,
-}) => {
-  const input = await open(page)
-  await input.click()
-  await page.keyboard.press('Control+End')
-  await page.keyboard.type('Conflict draft')
-  fixture.bodyFailure = true
-  await page.getByRole('button', { name: '保存正文', exact: true }).click()
-  await expect(page.getByRole('alert')).toContainText('CONTENT_VERSION_CONFLICT')
-  await expect(page.getByRole('status').filter({ hasText: '已备份到当前浏览器' })).toBeVisible()
-  await page.reload()
-  await expect(page.getByRole('dialog', { name: '本地草稿对比' })).toBeVisible()
-  await expect(page.getByRole('textbox', { name: '本地恢复原文' })).toHaveValue(/Conflict draft/)
-  expect(fixture.savedBodies).toHaveLength(0)
+test('HTTP 409 keeps current-page input without browser backups',async({page,fixture})=>{
+ const input=await open(page);await input.click();await page.keyboard.press('Control+End');await page.keyboard.type('Conflict draft');fixture.bodyFailure=true
+ await page.getByRole('button',{name:'保存正文',exact:true}).click();await expect(page.getByRole('alert')).toContainText('CONTENT_VERSION_CONFLICT')
+ await expect(input).toContainText('Conflict draft');await expect(page.locator('.editor-recovery')).toHaveCount(0);expect(fixture.savedBodies).toHaveLength(0)
 })
 for (const size of [5000, 50000, 100000, 200000])
   test(`structured document ${size} characters keeps input and worker diagnostics responsive`, async ({

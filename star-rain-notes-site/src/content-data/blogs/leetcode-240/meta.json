@@ -1,0 +1,45 @@
+{
+  "slug": "leetcode-240",
+  "title": "LeetCode 240｜搜索二维矩阵 II：逐行二分与右上角阶梯搜索",
+  "description": "从暴力扫描建立正确性基准，再利用每行升序进行逐行二分；最后利用行列同时有序的性质，从右上角出发，每一步排除一整行或一整列，实现 O(m+n) 时间与 O(1) 额外空间。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 10702,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-0144e4",
+      "name": "二维矩阵"
+    },
+    {
+      "slug": "tag-0ac6e5",
+      "name": "二分查找"
+    },
+    {
+      "slug": "tag-3fa786",
+      "name": "单调性"
+    },
+    {
+      "slug": "tag-672035",
+      "name": "阶梯搜索"
+    },
+    {
+      "slug": "tag-05b71b",
+      "name": "矩阵搜索"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-240/"
+}

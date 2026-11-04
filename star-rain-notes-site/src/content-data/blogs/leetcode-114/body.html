@@ -1,0 +1,328 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 二叉树展开为链表（Flatten Binary Tree to Linked List）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/flatten-binary-tree-to-linked-list/description/">LeetCode 114. 二叉树展开为链表</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 二叉树 / 深度优先搜索 / 链表</p>
+<p>给定二叉树的根节点 <code>root</code>，将其<strong>原地</strong>展开为一个单链表：按先序遍历顺序，每个节点的左子指针为空、右子指针指向先序遍历中的下一个节点。</p>
+<p><strong>输入：</strong> 二叉树根节点 <code>root</code>。节点数 <code>0 &lt;= n &lt;= 2000</code>。</p>
+<p><strong>输出：</strong> 原地展开后的根节点（链表形态，无返回值）。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：root = [1,2,5,3,4,null,6]
+输出：[1,null,2,null,3,null,4,null,5,null,6]
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>展开后的顺序是「先序遍历」顺序，不是层序或中序。</li><li>必须原地修改，展开后每个节点 <code>left = null</code>、<code>right</code> 指向后继。</li><li>展开顺序：根 → 左子树展开 → 右子树展开，且左子树整体接在根与右子树之间。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入树</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[1,2,5,3,4,null,6]</code></td>
+<td><code>1→2→3→4→5→6</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[]</code></td>
+<td><code>[]</code></td>
+<td>空树</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[1]</code></td>
+<td><code>1</code></td>
+<td>单节点</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[1,2,null,3]</code></td>
+<td><code>1→2→3</code></td>
+<td>左斜链</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>递归展开左右子树</td>
+<td>非空节点</td>
+<td>先展开左、再展开右</td>
+</tr>
+<tr>
+<td>左子树接到右</td>
+<td>有左子</td>
+<td>左子树插到根与右子树之间</td>
+</tr>
+<tr>
+<td>左指针置空</td>
+<td>每个节点</td>
+<td>最终所有 <code>left = null</code></td>
+</tr>
+</tbody></table>
+<h2>三、解法一：反向后序递归</h2>
+<h3>3.1 核心思想</h3>
+<p>按「右 → 左 → 根」的逆先序顺序递归：用一个指针 <code>prev</code> 记录上一个已处理好的节点（即当前节点的后继）。访问当前节点时，令其右指针指向 <code>prev</code>、左指针置空，然后更新 <code>prev = 当前节点</code>。这样从最右端往回拼接，最终整棵树变成右斜链表。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>维护 <code>prev = null</code>。</li><li>定义 <code>flatten(node)</code>：若 <code>node == null</code> 返回。</li><li>先递归 <code>flatten(node.right)</code>，再 <code>flatten(node.left)</code>。</li><li>令 <code>node.right = prev</code>、<code>node.left = null</code>、<code>prev = node</code>。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+
+struct TreeNode {
+    int val;
+    struct TreeNode* left;
+    struct TreeNode* right;
+};
+
+static struct TreeNode* prev;
+
+static void flatten(struct TreeNode* node) {
+    if (node == NULL) return;
+    flatten(node-&gt;right);   // 逆先序：先右
+    flatten(node-&gt;left);    // 再左
+    node-&gt;right = prev;     // 当前节点接到已处理链表前面
+    node-&gt;left = NULL;
+    prev = node;
+}
+
+void flattenTree(struct TreeNode* root) {
+    prev = NULL;
+    flatten(root);
+}
+</code></pre>
+<pre><code class="language-cpp">struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+
+class Solution {
+public:
+    void flatten(TreeNode* root) {
+        prev = nullptr;
+        flattenNode(root);
+    }
+
+private:
+    TreeNode* prev = nullptr;
+
+    void flattenNode(TreeNode* node) {
+        if (node == nullptr) return;
+        flattenNode(node-&gt;right);   // 逆先序：先右
+        flattenNode(node-&gt;left);    // 再左
+        node-&gt;right = prev;         // 当前节点接到已处理链表前面
+        node-&gt;left = nullptr;
+        prev = node;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode(int x) { val = x; }
+}
+
+class Solution {
+    private TreeNode prev = null;
+
+    public void flatten(TreeNode root) {
+        flattenNode(root);
+    }
+
+    private void flattenNode(TreeNode node) {
+        if (node == null) return;
+        flattenNode(node.right);   // 逆先序：先右
+        flattenNode(node.left);    // 再左
+        node.right = prev;         // 当前节点接到已处理链表前面
+        node.left = null;
+        prev = node;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def flatten(self, root):
+        self.prev = None
+
+        def flatten_node(node):
+            if node is None:
+                return
+            flatten_node(node.right)   # 逆先序：先右
+            flatten_node(node.left)    # 再左
+            node.right = self.prev     # 当前节点接到已处理链表前面
+            node.left = None
+            self.prev = node
+
+        flatten_node(root)
+</code></pre>
+<pre><code class="language-javascript">var flatten = function(root) {
+    let prev = null;
+    const flattenNode = (node) =&gt; {
+        if (node === null) return;
+        flattenNode(node.right);   // 逆先序：先右
+        flattenNode(node.left);    // 再左
+        node.right = prev;         // 当前节点接到已处理链表前面
+        node.left = null;
+        prev = node;
+    };
+    flattenNode(root);
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。每个节点访问一次。</li><li><strong>额外空间复杂度：</strong> <code>O(h)</code>。递归栈深度为树高。</li></ul>
+<h2>四、解法二：迭代找前驱</h2>
+<h3>4.1 核心思想</h3>
+<p>对每个节点 <code>cur</code>，如果它有左子树，则左子树最右节点（先序中左子树最后一个节点）的 <code>right</code> 应该指向 <code>cur</code> 的右子树。做法：找到左子树最右节点 <code>pre</code>，令 <code>pre.right = cur.right</code>、<code>cur.right = cur.left</code>、<code>cur.left = null</code>，然后 <code>cur</code> 向右移动。没有左子树则直接右移。这样不断把左子树「搬」到右边。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>令 <code>cur = root</code>。</li><li>当 <code>cur != null</code>：若 <code>cur.left != null</code>，找左子树最右节点 <code>pre</code>，令 <code>pre.right = cur.right</code>、<code>cur.right = cur.left</code>、<code>cur.left = null</code>；然后 <code>cur = cur.right</code>。</li></ol>
+<h3>4.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+
+struct TreeNode {
+    int val;
+    struct TreeNode* left;
+    struct TreeNode* right;
+};
+
+void flattenTree(struct TreeNode* root) {
+    struct TreeNode* cur = root;
+    while (cur != NULL) {
+        if (cur-&gt;left != NULL) {
+            struct TreeNode* pre = cur-&gt;left;
+            while (pre-&gt;right != NULL) pre = pre-&gt;right;  // 左子树最右节点
+            pre-&gt;right = cur-&gt;right;   // 原右子树接到左子树最右节点后
+            cur-&gt;right = cur-&gt;left;    // 左子树搬到右边
+            cur-&gt;left = NULL;
+        }
+        cur = cur-&gt;right;
+    }
+}
+</code></pre>
+<pre><code class="language-cpp">struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+
+class Solution {
+public:
+    void flatten(TreeNode* root) {
+        TreeNode* cur = root;
+        while (cur != nullptr) {
+            if (cur-&gt;left != nullptr) {
+                TreeNode* pre = cur-&gt;left;
+                while (pre-&gt;right != nullptr) pre = pre-&gt;right;  // 左子树最右节点
+                pre-&gt;right = cur-&gt;right;   // 原右子树接到左子树最右节点后
+                cur-&gt;right = cur-&gt;left;    // 左子树搬到右边
+                cur-&gt;left = nullptr;
+            }
+            cur = cur-&gt;right;
+        }
+    }
+};
+</code></pre>
+<pre><code class="language-java">class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode(int x) { val = x; }
+}
+
+class Solution {
+    public void flatten(TreeNode root) {
+        TreeNode cur = root;
+        while (cur != null) {
+            if (cur.left != null) {
+                TreeNode pre = cur.left;
+                while (pre.right != null) pre = pre.right;  // 左子树最右节点
+                pre.right = cur.right;   // 原右子树接到左子树最右节点后
+                cur.right = cur.left;    // 左子树搬到右边
+                cur.left = null;
+            }
+            cur = cur.right;
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-python">class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def flatten(self, root):
+        cur = root
+        while cur is not None:
+            if cur.left is not None:
+                pre = cur.left
+                while pre.right is not None:  # 左子树最右节点
+                    pre = pre.right
+                pre.right = cur.right         # 原右子树接到左子树最右节点后
+                cur.right = cur.left          # 左子树搬到右边
+                cur.left = None
+            cur = cur.right
+</code></pre>
+<pre><code class="language-javascript">var flatten = function(root) {
+    let cur = root;
+    while (cur !== null) {
+        if (cur.left !== null) {
+            let pre = cur.left;
+            while (pre.right !== null) pre = pre.right;  // 左子树最右节点
+            pre.right = cur.right;   // 原右子树接到左子树最右节点后
+            cur.right = cur.left;    // 左子树搬到右边
+            cur.left = null;
+        }
+        cur = cur.right;
+    }
+};
+</code></pre>
+<h3>4.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。每个节点被访问常数次（找前驱的总代价均摊线性）。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。原地修改，无递归栈。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>反向后序递归</td>
+<td>逆先序拼接到 prev</td>
+<td><code>O(n)</code></td>
+<td><code>O(h)</code></td>
+<td>思路简洁</td>
+<td>依赖递归栈</td>
+</tr>
+<tr>
+<td>迭代找前驱</td>
+<td>左子树最右接原右</td>
+<td><code>O(n)</code></td>
+<td><code>O(1)</code></td>
+<td>空间常数级</td>
+<td>逻辑略绕</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 追求 <code>O(1)</code> 空间用迭代找前驱；教学用反向后序递归更直观。</p>
+<p><strong>题型识别信号：</strong> 树的「原地结构变换」，关键在理解遍历顺序与指针重接；「反向后序」与「找前驱」是两种典型套路。</p>

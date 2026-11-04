@@ -1,0 +1,45 @@
+{
+  "slug": "leetcode-73",
+  "title": "LeetCode 73｜矩阵置零：行列标记与 O(1) 空间状态压缩",
+  "description": "从行标记数组和列标记数组的直观方案出发，解释为什么不能边扫描边立即清零，再推导复用矩阵第一行、第一列保存标记的常数空间解法。重点分析首行首列原始状态、执行顺序与矩形矩阵边界。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 10073,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-0e67d4",
+      "name": "数组"
+    },
+    {
+      "slug": "tag-0144e4",
+      "name": "二维矩阵"
+    },
+    {
+      "slug": "tag-c6b0a8",
+      "name": "矩阵置零"
+    },
+    {
+      "slug": "tag-d103e4",
+      "name": "原地标记"
+    },
+    {
+      "slug": "tag-c428b3",
+      "name": "空间优化"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-73/"
+}

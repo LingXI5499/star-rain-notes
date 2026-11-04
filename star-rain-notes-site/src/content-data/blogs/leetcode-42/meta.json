@@ -1,0 +1,49 @@
+{
+  "slug": "leetcode-42",
+  "title": "LeetCode 42｜接雨水：从左右最高墙到双指针空间优化",
+  "description": "从单个位置的积水公式出发，推导左右最高墙预处理，再通过状态不变量将两个辅助数组压缩为双指针。文章比较动态规划与双指针两种主流解法，重点证明为什么当前已知最高墙较低的一侧可以安全结算，并补充单调栈作为后续学习方向。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 10300,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-0e67d4",
+      "name": "数组"
+    },
+    {
+      "slug": "tag-aa824d",
+      "name": "双指针"
+    },
+    {
+      "slug": "tag-8c0589",
+      "name": "动态规划"
+    },
+    {
+      "slug": "tag-085870",
+      "name": "接雨水"
+    },
+    {
+      "slug": "tag-c428b3",
+      "name": "空间优化"
+    },
+    {
+      "slug": "tag-b4434e",
+      "name": "正确性证明"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-42/"
+}

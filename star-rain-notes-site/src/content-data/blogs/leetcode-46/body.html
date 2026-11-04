@@ -1,0 +1,344 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 全排列（Permutations）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/permutations/description/">LeetCode 46. 全排列</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 回溯 / 数组</p>
+<p>给定一个不含重复数字的数组 <code>nums</code>，返回其所有可能的全排列。可以按任意顺序返回答案。</p>
+<p><strong>输入：</strong> 整数数组 <code>nums</code>。<code>1 &lt;= nums.length &lt;= 6</code>，元素互不相同。</p>
+<p><strong>输出：</strong> 所有全排列组成的列表。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：nums = [1,2,3]
+输出：[[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]]
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>排列有顺序，<code>[1,2]</code> 与 <code>[2,1]</code> 是不同排列。</li><li>每个元素必须恰好使用一次，不能重复使用同一元素。</li><li>数组元素互不相同，因此排列总数是 <code>n!</code>。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入</th>
+<th>期望输出（数量）</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[1,2,3]</code></td>
+<td>6 种排列</td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[1]</code></td>
+<td>1 种 <code>[[1]]</code></td>
+<td>单元素</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[0,1]</code></td>
+<td>2 种</td>
+<td>两元素</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>递归出口</td>
+<td>路径长度 == n</td>
+<td>收集一个排列并返回</td>
+</tr>
+<tr>
+<td>标记已用</td>
+<td>选择元素</td>
+<td>标记 used，避免重复</td>
+</tr>
+<tr>
+<td>回溯撤销</td>
+<td>递归返回</td>
+<td>撤销选择与 used 标记</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：回溯 + 标记数组</h2>
+<h3>3.1 核心思想</h3>
+<p>用回溯枚举每一位的选择：维护当前路径 <code>path</code> 和标记数组 <code>used</code>，每次从未使用的元素中选一个加入路径，递归下一位；递归返回后撤销选择（回溯），尝试其它元素。当路径长度等于 <code>n</code> 时收集一个排列。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>定义 <code>backtrack()</code>。</li><li>若 <code>path</code> 长度等于 <code>n</code>，把 <code>path</code> 副本加入结果，返回。</li><li>遍历每个元素，若未使用则标记、加入 <code>path</code>、递归、再撤销。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;stdbool.h&gt;
+
+static int* path;
+static bool* used;
+static int** ans;
+static int ansSize, pathSize;
+
+static void backtrack(int* nums, int n) {
+    if (pathSize == n) {
+        int* copy = (int*)malloc(n * sizeof(int));
+        for (int i = 0; i &lt; n; i++) copy[i] = path[i];
+        ans[ansSize++] = copy;
+        return;
+    }
+    for (int i = 0; i &lt; n; i++) {
+        if (used[i]) continue;
+        used[i] = true; path[pathSize++] = nums[i];  // 选择
+        backtrack(nums, n);
+        pathSize--; used[i] = false;                 // 撤销
+    }
+}
+
+int** permute(int* nums, int numsSize, int* returnSize, int** returnColumnSizes) {
+    int total = 1; for (int i = 2; i &lt;= numsSize; i++) total *= i;
+    ans = (int**)malloc(total * sizeof(int*));
+    path = (int*)malloc(numsSize * sizeof(int));
+    used = (bool*)calloc(numsSize, sizeof(bool));
+    ansSize = pathSize = 0;
+    backtrack(nums, numsSize);
+    int* col = (int*)malloc(total * sizeof(int));
+    for (int i = 0; i &lt; total; i++) col[i] = numsSize;
+    *returnColumnSizes = col;
+    *returnSize = total;
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+
+class Solution {
+public:
+    std::vector&lt;std::vector&lt;int&gt;&gt; permute(std::vector&lt;int&gt;&amp; nums) {
+        std::vector&lt;std::vector&lt;int&gt;&gt; ans;
+        std::vector&lt;int&gt; path;
+        std::vector&lt;bool&gt; used(nums.size(), false);
+        backtrack(nums, used, path, ans);
+        return ans;
+    }
+
+private:
+    void backtrack(std::vector&lt;int&gt;&amp; nums, std::vector&lt;bool&gt;&amp; used, std::vector&lt;int&gt;&amp; path, std::vector&lt;std::vector&lt;int&gt;&gt;&amp; ans) {
+        if (path.size() == nums.size()) { ans.push_back(path); return; }
+        for (int i = 0; i &lt; (int)nums.size(); ++i) {
+            if (used[i]) continue;
+            used[i] = true; path.push_back(nums[i]);   // 选择
+            backtrack(nums, used, path, ans);
+            path.pop_back(); used[i] = false;          // 撤销
+        }
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+
+class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; permute(int[] nums) {
+        List&lt;List&lt;Integer&gt;&gt; ans = new ArrayList&lt;&gt;();
+        backtrack(nums, new boolean[nums.length], new ArrayList&lt;&gt;(), ans);
+        return ans;
+    }
+
+    private void backtrack(int[] nums, boolean[] used, List&lt;Integer&gt; path, List&lt;List&lt;Integer&gt;&gt; ans) {
+        if (path.size() == nums.length) { ans.add(new ArrayList&lt;&gt;(path)); return; }
+        for (int i = 0; i &lt; nums.length; i++) {
+            if (used[i]) continue;
+            used[i] = true; path.add(nums[i]);   // 选择
+            backtrack(nums, used, path, ans);
+            path.remove(path.size() - 1); used[i] = false;   // 撤销
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def permute(self, nums):
+        ans = []
+        path = []
+        used = [False] * len(nums)
+
+        def backtrack():
+            if len(path) == len(nums):
+                ans.append(path[:])
+                return
+            for i in range(len(nums)):
+                if used[i]:
+                    continue
+                used[i] = True
+                path.append(nums[i])   # 选择
+                backtrack()
+                path.pop()             # 撤销
+                used[i] = False
+
+        backtrack()
+        return ans
+</code></pre>
+<pre><code class="language-javascript">var permute = function(nums) {
+    const ans = [];
+    const path = [];
+    const used = new Array(nums.length).fill(false);
+
+    const backtrack = () =&gt; {
+        if (path.length === nums.length) { ans.push([...path]); return; }
+        for (let i = 0; i &lt; nums.length; i++) {
+            if (used[i]) continue;
+            used[i] = true; path.push(nums[i]);   // 选择
+            backtrack();
+            path.pop(); used[i] = false;          // 撤销
+        }
+    };
+    backtrack();
+    return ans;
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n * n!)</code>。共 <code>n!</code> 个排列，每个复制成本 <code>O(n)</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。递归栈与路径数组（结果计入输出）。</li></ul>
+<h2>四、解法二：回溯 + 原地交换</h2>
+<h3>4.1 核心思想</h3>
+<p>不额外用 <code>used</code> 数组：维护一个前缀 <code>[0, start)</code> 已固定。每次从 <code>[start, n)</code> 选一个元素交换到 <code>start</code> 位置，递归处理 <code>start + 1</code>；递归返回再交换回来。当 <code>start == n</code> 时，当前数组就是一个完整排列。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>定义 <code>backtrack(start)</code>。</li><li>若 <code>start == n</code>，把 <code>nums</code> 副本加入结果。</li><li>遍历 <code>i</code> 从 <code>start</code> 到 <code>n-1</code>：交换 <code>nums[start]</code> 与 <code>nums[i]</code>，递归 <code>backtrack(start+1)</code>，再交换回来。</li></ol>
+<h3>4.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdlib.h&gt;
+
+static int** ans; static int ansSize; static int n;
+
+static void swap(int* a, int* b) { int t = *a; *a = *b; *b = t; }
+
+static void backtrack(int* nums, int start) {
+    if (start == n) {
+        int* copy = (int*)malloc(n * sizeof(int));
+        for (int i = 0; i &lt; n; i++) copy[i] = nums[i];
+        ans[ansSize++] = copy;
+        return;
+    }
+    for (int i = start; i &lt; n; i++) {
+        swap(&amp;nums[start], &amp;nums[i]);   // 固定到 start 位置
+        backtrack(nums, start + 1);
+        swap(&amp;nums[start], &amp;nums[i]);   // 撤销交换
+    }
+}
+
+int** permute(int* nums, int numsSize, int* returnSize, int** returnColumnSizes) {
+    int total = 1; for (int i = 2; i &lt;= numsSize; i++) total *= i;
+    ans = (int**)malloc(total * sizeof(int*));
+    n = numsSize; ansSize = 0;
+    backtrack(nums, 0);
+    int* col = (int*)malloc(total * sizeof(int));
+    for (int i = 0; i &lt; total; i++) col[i] = numsSize;
+    *returnColumnSizes = col; *returnSize = total;
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+
+class Solution {
+public:
+    std::vector&lt;std::vector&lt;int&gt;&gt; permute(std::vector&lt;int&gt;&amp; nums) {
+        std::vector&lt;std::vector&lt;int&gt;&gt; ans;
+        backtrack(nums, 0, ans);
+        return ans;
+    }
+
+private:
+    void backtrack(std::vector&lt;int&gt;&amp; nums, int start, std::vector&lt;std::vector&lt;int&gt;&gt;&amp; ans) {
+        if (start == (int)nums.size()) { ans.push_back(nums); return; }
+        for (int i = start; i &lt; (int)nums.size(); ++i) {
+            std::swap(nums[start], nums[i]);   // 固定到 start 位置
+            backtrack(nums, start + 1, ans);
+            std::swap(nums[start], nums[i]);   // 撤销交换
+        }
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+
+class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; permute(int[] nums) {
+        List&lt;List&lt;Integer&gt;&gt; ans = new ArrayList&lt;&gt;();
+        backtrack(nums, 0, ans);
+        return ans;
+    }
+
+    private void backtrack(int[] nums, int start, List&lt;List&lt;Integer&gt;&gt; ans) {
+        if (start == nums.length) {
+            List&lt;Integer&gt; list = new ArrayList&lt;&gt;();
+            for (int v : nums) list.add(v);
+            ans.add(list);
+            return;
+        }
+        for (int i = start; i &lt; nums.length; i++) {
+            swap(nums, start, i);   // 固定到 start 位置
+            backtrack(nums, start + 1, ans);
+            swap(nums, start, i);   // 撤销交换
+        }
+    }
+
+    private void swap(int[] nums, int a, int b) { int t = nums[a]; nums[a] = nums[b]; nums[b] = t; }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def permute(self, nums):
+        ans = []
+
+        def backtrack(start):
+            if start == len(nums):
+                ans.append(nums[:])
+                return
+            for i in range(start, len(nums)):
+                nums[start], nums[i] = nums[i], nums[start]  # 固定到 start 位置
+                backtrack(start + 1)
+                nums[start], nums[i] = nums[i], nums[start]  # 撤销交换
+
+        backtrack(0)
+        return ans
+</code></pre>
+<pre><code class="language-javascript">var permute = function(nums) {
+    const ans = [];
+    const backtrack = (start) =&gt; {
+        if (start === nums.length) { ans.push([...nums]); return; }
+        for (let i = start; i &lt; nums.length; i++) {
+            [nums[start], nums[i]] = [nums[i], nums[start]];  // 固定到 start 位置
+            backtrack(start + 1);
+            [nums[start], nums[i]] = [nums[i], nums[start]];  // 撤销交换
+        }
+    };
+    backtrack(0);
+    return ans;
+};
+</code></pre>
+<h3>4.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n * n!)</code>。共 <code>n!</code> 个排列，每个复制 <code>O(n)</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。递归栈深度（原地交换省去 used 数组）。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>回溯 + 标记</td>
+<td>used 数组标记选择</td>
+<td><code>O(n*n!)</code></td>
+<td><code>O(n)</code></td>
+<td>直观</td>
+<td>需额外标记数组</td>
+</tr>
+<tr>
+<td>回溯 + 交换</td>
+<td>原地交换固定前缀</td>
+<td><code>O(n*n!)</code></td>
+<td><code>O(n)</code></td>
+<td>省标记数组</td>
+<td>改变原数组顺序</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 两者等价；标记法更直观，交换法更省空间。</p>
+<p><strong>题型识别信号：</strong> 「枚举所有排列」→ 回溯；核心是「每位选一个 + 递归 + 撤销」，用标记数组或原地交换实现。</p>

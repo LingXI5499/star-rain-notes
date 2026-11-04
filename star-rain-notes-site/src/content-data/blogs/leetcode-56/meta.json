@@ -1,0 +1,49 @@
+{
+  "slug": "leetcode-56",
+  "title": "LeetCode 56｜合并区间：排序 + 线性扫描 + 原地写指针",
+  "description": "通过区间起点排序建立可判断的扫描顺序，再维护当前已合并区间的右边界，在线性遍历中完成重叠区间合并。进一步介绍原地写指针压缩，解释端点相接、包含关系、比较器安全和输入修改约束。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 11309,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-0e67d4",
+      "name": "数组"
+    },
+    {
+      "slug": "tag-c360e9",
+      "name": "排序"
+    },
+    {
+      "slug": "tag-8f0d59",
+      "name": "区间合并"
+    },
+    {
+      "slug": "tag-1c74ae",
+      "name": "贪心"
+    },
+    {
+      "slug": "tag-aa824d",
+      "name": "双指针"
+    },
+    {
+      "slug": "tag-973bc0",
+      "name": "原地算法"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-56/"
+}

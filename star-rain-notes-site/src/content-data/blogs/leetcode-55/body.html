@@ -1,0 +1,169 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 跳跃游戏（Jump Game）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/jump-game/description/">LeetCode 55. 跳跃游戏</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 数组 / 贪心</p>
+<p>给定一个非负整数数组 <code>nums</code>，你最初位于数组的第一个下标。数组中的每个元素代表你在该位置可以跳跃的<strong>最大</strong>长度。判断你是否能够到达最后一个下标。</p>
+<p><strong>输入：</strong> 数组 <code>nums</code>。<code>1 &lt;= nums.length &lt;= 10^4</code>，<code>0 &lt;= nums[i] &lt;= 10^5</code>。</p>
+<p><strong>输出：</strong> 能到达返回 <code>true</code>，否则 <code>false</code>。</p>
+<p><strong>官方示例一：</strong></p>
+<pre><code class="language-text">输入：nums = [2,3,1,1,4]
+输出：true
+</code></pre>
+<p><strong>官方示例二：</strong></p>
+<pre><code class="language-text">输入：nums = [3,2,1,0,4]
+输出：false
+解释：无论如何都会停在位置 3（值为 0）。
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li><code>nums[i]</code> 是「最多能跳」的长度，不是必须跳这么多。</li><li>只要「能到达的最远位置」覆盖最后一个下标即可。</li><li>维护当前能到达的最远下标 <code>maxReach</code>，若某位置 <code>i &gt; maxReach</code> 说明到不了。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[2,3,1,1,4]</code></td>
+<td><code>true</code></td>
+<td>官方示例一</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[3,2,1,0,4]</code></td>
+<td><code>false</code></td>
+<td>官方示例二</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[0]</code></td>
+<td><code>true</code></td>
+<td>单元素已在终点</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[2,0,0]</code></td>
+<td><code>true</code></td>
+<td>可跳到最后</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>更新最远可达</td>
+<td>每个位置</td>
+<td><code>maxReach = max(maxReach, i + nums[i])</code></td>
+</tr>
+<tr>
+<td>无法到达</td>
+<td><code>i &gt; maxReach</code></td>
+<td>返回 false</td>
+</tr>
+<tr>
+<td>到达终点</td>
+<td><code>maxReach &gt;= n-1</code></td>
+<td>返回 true</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：贪心（维护最远可达）</h2>
+<h3>3.1 核心思想</h3>
+<p>遍历数组，维护「当前能到达的最远下标 <code>maxReach</code>」。对每个位置 <code>i</code>，若 <code>i &gt; maxReach</code> 说明到不了这里，返回 false；否则用 <code>i + nums[i]</code> 更新 <code>maxReach</code>。若 <code>maxReach</code> 覆盖最后一个下标，返回 true。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li><code>maxReach = 0</code>。</li><li>遍历 <code>i</code> 从 0 到 n-1。</li><li>若 <code>i &gt; maxReach</code>，返回 false。</li><li><code>maxReach = max(maxReach, i + nums[i])</code>。</li><li>若 <code>maxReach &gt;= n-1</code>，返回 true。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdbool.h&gt;
+
+static int max(int a, int b) { return a &gt; b ? a : b; }
+
+bool canJump(int* nums, int numsSize) {
+    int maxReach = 0;
+    for (int i = 0; i &lt; numsSize; i++) {
+        if (i &gt; maxReach) return false;   // 到不了当前位置
+        maxReach = max(maxReach, i + nums[i]);   // 更新最远可达
+        if (maxReach &gt;= numsSize - 1) return true;
+    }
+    return true;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+
+class Solution {
+public:
+    bool canJump(std::vector&lt;int&gt;&amp; nums) {
+        int maxReach = 0;
+        for (int i = 0; i &lt; (int)nums.size(); ++i) {
+            if (i &gt; maxReach) return false;   // 到不了当前位置
+            maxReach = std::max(maxReach, i + nums[i]);   // 更新最远可达
+            if (maxReach &gt;= (int)nums.size() - 1) return true;
+        }
+        return true;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public boolean canJump(int[] nums) {
+        int maxReach = 0;
+        for (int i = 0; i &lt; nums.length; i++) {
+            if (i &gt; maxReach) return false;   // 到不了当前位置
+            maxReach = Math.max(maxReach, i + nums[i]);   // 更新最远可达
+            if (maxReach &gt;= nums.length - 1) return true;
+        }
+        return true;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def canJump(self, nums):
+        max_reach = 0
+        for i in range(len(nums)):
+            if i &gt; max_reach:
+                return False          # 到不了当前位置
+            max_reach = max(max_reach, i + nums[i])  # 更新最远可达
+            if max_reach &gt;= len(nums) - 1:
+                return True
+        return True
+</code></pre>
+<pre><code class="language-javascript">var canJump = function(nums) {
+    let maxReach = 0;
+    for (let i = 0; i &lt; nums.length; i++) {
+        if (i &gt; maxReach) return false;   // 到不了当前位置
+        maxReach = Math.max(maxReach, i + nums[i]);   // 更新最远可达
+        if (maxReach &gt;= nums.length - 1) return true;
+    }
+    return true;
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。一次遍历。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。</li></ul>
+<h2>四、总结：设计要点</h2>
+<table>
+<thead><tr>
+<th>要点</th>
+<th>说明</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>最远可达</td>
+<td>维护 maxReach = max(maxReach, i+nums[i])</td>
+</tr>
+<tr>
+<td>无法到达</td>
+<td>i &gt; maxReach 即 false</td>
+</tr>
+<tr>
+<td>到达判定</td>
+<td>maxReach &gt;= n-1</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 跳跃游戏用贪心维护最远可达，一次遍历即可。</p>
+<p><strong>题型识别信号：</strong> 「能否到达终点 / 跳跃覆盖」→ 贪心维护最远可达位置；本质是「可达区间」的扩展。</p>

@@ -15,7 +15,7 @@ import { listCards, createCard, updateCard, deleteCard, reorderCards, listQuesti
 import { errorMessage } from '../../../shared/http'
 import { operationNotice } from '../support/operationResult'
 import MarkdownEditor from '../../../shared/editor/MarkdownEditor.vue'
-import { useEditorContexts } from '../../../shared/editor/recovery/useEditorContexts'
+import { useEditorContexts } from '../../../shared/editor/useEditorContexts'
 const editorContext = useEditorContexts('tutorial-exercise')
 
 /**

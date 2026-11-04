@@ -12,7 +12,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import MarkdownEditor from '../../../../shared/editor/MarkdownEditor.vue'
-import { useEditorContexts } from '../../../../shared/editor/recovery/useEditorContexts'
+import { useEditorContexts } from '../../../../shared/editor/useEditorContexts'
 const editorContext = useEditorContexts('english-grammar-lesson')
 
 import MediaPicker from '../../../media/components/MediaPicker.vue'

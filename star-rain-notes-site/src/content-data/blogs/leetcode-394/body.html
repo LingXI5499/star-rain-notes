@@ -1,0 +1,233 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 字符串解码（Decode String）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/decode-string/description/">LeetCode 394. 字符串解码</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 栈 / 递归 / 字符串</p>
+<p>给定一个编码字符串，返回它解码后的字符串。编码规则是：<code>k[encoded_string]</code> 表示 <code>encoded_string</code> 重复 <code>k</code> 次，方括号可以嵌套。输入总是有效的，没有多余的括号。</p>
+<p><strong>输入：</strong> 字符串 <code>s</code>。<code>1 &lt;= s.length &lt;= 30</code>，只含小写字母、数字和方括号。</p>
+<p><strong>输出：</strong> 解码后的字符串。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：s = &quot;3[a2[c]]&quot;
+输出：&quot;accaccacc&quot;
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>数字可能不止一位（如 <code>12[a]</code>），要完整解析数字。</li><li>方括号可嵌套，遇到 <code>]</code> 时要弹出栈中直到匹配的 <code>[</code>。</li><li>嵌套时，内层的解码结果要拼到外层。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>&quot;3[a2[c]]&quot;</code></td>
+<td><code>&quot;accaccacc&quot;</code></td>
+<td>官方示例（嵌套）</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>&quot;3[a]2[bc]&quot;</code></td>
+<td><code>&quot;aaabcbc&quot;</code></td>
+<td>多段</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>&quot;2[abc]3[cd]ef&quot;</code></td>
+<td><code>&quot;abcabccdcdcdef&quot;</code></td>
+<td>末尾无括号</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>&quot;abc&quot;</code></td>
+<td><code>&quot;abc&quot;</code></td>
+<td>纯字母</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>数字解析</td>
+<td>连续数字</td>
+<td>累加成多位数</td>
+</tr>
+<tr>
+<td>遇 <code>[</code></td>
+<td>压栈</td>
+<td>把当前串与数字压栈</td>
+</tr>
+<tr>
+<td>遇 <code>]</code></td>
+<td>弹栈</td>
+<td>弹出数字与前一串，重复拼接</td>
+</tr>
+<tr>
+<td>字母</td>
+<td>普通字符</td>
+<td>追加到当前串</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：栈</h2>
+<h3>3.1 核心思想</h3>
+<p>遍历字符串，维护当前字符串 <code>cur</code> 和一个数字栈、字符串栈。遇到数字就解析；遇到 <code>[</code> 把当前 <code>cur</code> 和数字压栈并重置；遇到 <code>]</code> 弹出数字和之前的字符串，把 <code>cur</code> 重复 <code>k</code> 次拼到之前字符串后；遇到字母追加到 <code>cur</code>。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>遍历字符。</li><li>数字：解析完整数字 <code>k</code>。</li><li><code>[</code>：把 <code>cur</code> 压入字符串栈、<code>k</code> 压入数字栈，重置 <code>cur</code> 和 <code>k</code>。</li><li><code>]</code>：弹出数字 <code>k</code> 和前一串 <code>prev</code>，令 <code>cur = prev + cur 重复 k 次</code>。</li><li>字母：<code>cur += c</code>。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;ctype.h&gt;
+
+char* decodeString(char* s) {
+    int n = strlen(s);
+    char* cur = (char*)calloc(n * 20 + 1, 1);
+    int* numStack = (int*)malloc(n * sizeof(int));
+    char** strStack = (char**)malloc(n * sizeof(char*));
+    int numTop = 0, strTop = 0, curLen = 0, k = 0;
+
+    for (int i = 0; s[i]; i++) {
+        char c = s[i];
+        if (isdigit(c)) { k = k * 10 + (c - '0'); }
+        else if (c == '[') {
+            numStack[numTop++] = k; k = 0;
+            strStack[strTop] = (char*)malloc((curLen + 1));
+            memcpy(strStack[strTop], cur, curLen); strStack[strTop][curLen] = '\0';
+            strTop++;
+            curLen = 0;
+        } else if (c == ']') {
+            int times = numStack[--numTop];
+            char* prev = strStack[--strTop];
+            int prevLen = strlen(prev);
+            int newLen = prevLen + curLen * times;
+            char* tmp = (char*)malloc(newLen + 1);
+            memcpy(tmp, prev, prevLen);
+            for (int t = 0; t &lt; times; t++) memcpy(tmp + prevLen + t * curLen, cur, curLen);
+            tmp[newLen] = '\0';
+            memcpy(cur, tmp, newLen + 1); curLen = newLen;
+            free(prev); free(tmp);
+        } else { cur[curLen++] = c; }
+    }
+    cur[curLen] = '\0';
+    return cur;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;string&gt;
+#include &lt;stack&gt;
+
+class Solution {
+public:
+    std::string decodeString(std::string s) {
+        std::string cur;
+        std::stack&lt;int&gt; numStack;
+        std::stack&lt;std::string&gt; strStack;
+        int k = 0;
+
+        for (char c : s) {
+            if (isdigit(c)) { k = k * 10 + (c - '0'); }
+            else if (c == '[') { numStack.push(k); k = 0; strStack.push(cur); cur.clear(); }
+            else if (c == ']') {
+                int times = numStack.top(); numStack.pop();
+                std::string prev = strStack.top(); strStack.pop();
+                for (int t = 0; t &lt; times; ++t) prev += cur;   // 重复拼接
+                cur = prev;
+            } else { cur += c; }
+        }
+        return cur;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayDeque;
+import java.util.Deque;
+
+class Solution {
+    public String decodeString(String s) {
+        StringBuilder cur = new StringBuilder();
+        Deque&lt;Integer&gt; numStack = new ArrayDeque&lt;&gt;();
+        Deque&lt;String&gt; strStack = new ArrayDeque&lt;&gt;();
+        int k = 0;
+
+        for (char c : s.toCharArray()) {
+            if (Character.isDigit(c)) { k = k * 10 + (c - '0'); }
+            else if (c == '[') { numStack.push(k); k = 0; strStack.push(cur.toString()); cur.setLength(0); }
+            else if (c == ']') {
+                int times = numStack.pop();
+                String prev = strStack.pop();
+                StringBuilder tmp = new StringBuilder(prev);
+                for (int t = 0; t &lt; times; t++) tmp.append(cur);   // 重复拼接
+                cur = tmp;
+            } else { cur.append(c); }
+        }
+        return cur.toString();
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def decodeString(self, s):
+        stack = []
+        cur = []
+        k = 0
+
+        for c in s:
+            if c.isdigit():
+                k = k * 10 + int(c)
+            elif c == '[':
+                stack.append((k, cur))   # 压入数字与前一串
+                k = 0
+                cur = []
+            elif c == ']':
+                times, prev = stack.pop()
+                cur = prev + cur * times   # 重复拼接
+            else:
+                cur.append(c)
+
+        return &quot;&quot;.join(cur)
+</code></pre>
+<pre><code class="language-javascript">var decodeString = function(s) {
+    const numStack = [];
+    const strStack = [];
+    let cur = [];
+    let k = 0;
+
+    for (const c of s) {
+        if (c &gt;= '0' &amp;&amp; c &lt;= '9') { k = k * 10 + Number(c); }
+        else if (c === '[') { numStack.push(k); k = 0; strStack.push(cur.join(&quot;&quot;)); cur = []; }
+        else if (c === ']') {
+            const times = numStack.pop();
+            const prev = strStack.pop();
+            const seg = cur.join(&quot;&quot;).repeat(times);   // 重复拼接
+            cur = (prev + seg).split(&quot;&quot;);
+        } else { cur.push(c); }
+    }
+    return cur.join(&quot;&quot;);
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(L)</code>，<code>L</code> 为解码后字符串长度（重复拼接的总代价）。</li><li><strong>额外空间复杂度：</strong> <code>O(L)</code>。栈与结果字符串。</li></ul>
+<h2>四、总结：设计要点</h2>
+<table>
+<thead><tr>
+<th>要点</th>
+<th>说明</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>双栈</td>
+<td>数字栈 + 字符串栈</td>
+</tr>
+<tr>
+<td>遇 [ 压栈</td>
+<td>保存当前串与数字</td>
+</tr>
+<tr>
+<td>遇 ] 弹栈</td>
+<td>重复拼接再并入前串</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 字符串解码用栈处理嵌套，清晰且通用；也可用递归。</p>
+<p><strong>题型识别信号：</strong> 「嵌套括号 + 重复」→ 栈，遇 <code>[</code> 压入当前上下文、遇 <code>]</code> 弹出并展开；本质是递归结构的栈模拟。</p>

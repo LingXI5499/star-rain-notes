@@ -1,3 +1,5 @@
+> 当前实现已于 2026-10-30 移除浏览器草稿备份与恢复；本文保留为历史实施记录。当前流程见 [编辑器与管理交互调整](../development/editor-and-admin-interactions.md)。
+
 # Markdown 编辑器 V3 验收记录
 
 日期：2026-10-14。执行环境：Windows、Edge headless、Node 24，锁定 Vditor 3.11.3。自动化接口采用隔离假服务，不请求生产环境；这些结果不代替真实服务器和人工验收。

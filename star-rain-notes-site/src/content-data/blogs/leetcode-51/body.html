@@ -1,0 +1,244 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> N 皇后（N-Queens）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/n-queens/description/">LeetCode 51. N 皇后</a> <strong>题目难度：</strong> 困难 <strong>所属专题：</strong> 回溯 / 数组</p>
+<p>按照国际象棋的规则，皇后可以攻击与之处在同一行、同一列或同一斜线上的棋子。给定整数 <code>n</code>，返回所有不同的 <code>n</code> 皇后问题的解决方案。每一种解法包含一个不同的 <code>n</code> 皇后问题的棋子放置方案，该方案中 <code>'Q'</code> 和 <code>'.'</code> 分别代表皇后和空位。</p>
+<p><strong>输入：</strong> 整数 <code>n</code>。<code>1 &lt;= n &lt;= 9</code>。</p>
+<p><strong>输出：</strong> 所有合法摆放方案（每个方案是一个字符串列表）。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：n = 4
+输出：[[&quot;.Q..&quot;,&quot;...Q&quot;,&quot;Q...&quot;,&quot;..Q.&quot;],[&quot;..Q.&quot;,&quot;Q...&quot;,&quot;...Q&quot;,&quot;.Q..&quot;]]
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>每行、每列、每条斜线最多一个皇后。</li><li>逐行放置（每行恰好一个皇后），只需检查列与两条对角线的冲突。</li><li>两条对角线可用 <code>col + row</code>（主对角）与 <code>col - row</code>（副对角）的常数标识判断。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>n</th>
+<th>期望输出（方案数）</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td>4</td>
+<td>2 种</td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td>1</td>
+<td>1 种 <code>[[&quot;Q&quot;]]</code></td>
+<td>最小</td>
+</tr>
+<tr>
+<td>B03</td>
+<td>2</td>
+<td>0 种</td>
+<td>无解</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>递归出口</td>
+<td>行 == n</td>
+<td>收集一个方案</td>
+</tr>
+<tr>
+<td>列冲突</td>
+<td>同列</td>
+<td>跳过</td>
+</tr>
+<tr>
+<td>主对角冲突</td>
+<td><code>col+row</code> 相同</td>
+<td>跳过</td>
+</tr>
+<tr>
+<td>副对角冲突</td>
+<td><code>col-row</code> 相同</td>
+<td>跳过</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：回溯 + 列/对角线标记</h2>
+<h3>3.1 核心思想</h3>
+<p>逐行放置皇后，第 <code>row</code> 行尝试每一列 <code>col</code>。用三个布尔数组标记「列」「主对角线（col+row）」「副对角线（col-row+n-1）」是否被占用。若当前位置三个标记都空闲，则放置皇后、标记占用、递归下一行；递归返回撤销标记。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>用 <code>cols</code>、<code>diag1</code>（主对角，下标 col+row）、<code>diag2</code>（副对角，下标 col-row+n-1）三个布尔数组标记占用。</li><li><code>backtrack(row)</code>：若 <code>row == n</code>，把当前棋盘加入结果。</li><li>遍历 <code>col</code> 从 0 到 n-1：若三个标记都空闲，放置皇后、标记、递归 <code>row+1</code>、撤销。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;string.h&gt;
+
+static char*** ans; static int ansSize; static char** board;
+
+static void backtrack(int n, int row, bool* cols, bool* d1, bool* d2) {
+    if (row == n) {
+        char** copy = (char**)malloc(n * sizeof(char*));
+        for (int i = 0; i &lt; n; i++) copy[i] = strdup(board[i]);
+        ans[ansSize++] = copy;
+        return;
+    }
+    for (int col = 0; col &lt; n; col++) {
+        if (cols[col] || d1[row + col] || d2[row - col + n - 1]) continue;
+        board[row][col] = 'Q';
+        cols[col] = d1[row + col] = d2[row - col + n - 1] = true;   // 标记占用
+        backtrack(n, row + 1, cols, d1, d2);
+        board[row][col] = '.';
+        cols[col] = d1[row + col] = d2[row - col + n - 1] = false;  // 撤销
+    }
+}
+
+char*** solveNQueens(int n, int* returnSize, int** returnColumnSizes) {
+    ans = (char***)malloc(512 * sizeof(char**));
+    board = (char**)malloc(n * sizeof(char*));
+    for (int i = 0; i &lt; n; i++) { board[i] = (char*)malloc(n + 1); memset(board[i], '.', n); board[i][n] = '\0'; }
+    bool* cols = (bool*)calloc(n, sizeof(bool));
+    bool* d1 = (bool*)calloc(2 * n, sizeof(bool));
+    bool* d2 = (bool*)calloc(2 * n, sizeof(bool));
+    ansSize = 0;
+    backtrack(n, 0, cols, d1, d2);
+    int* col = (int*)malloc(ansSize * sizeof(int));
+    for (int i = 0; i &lt; ansSize; i++) col[i] = n;
+    *returnColumnSizes = col; *returnSize = ansSize;
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;string&gt;
+
+class Solution {
+public:
+    std::vector&lt;std::vector&lt;std::string&gt;&gt; solveNQueens(int n) {
+        std::vector&lt;std::vector&lt;std::string&gt;&gt; ans;
+        std::vector&lt;std::string&gt; board(n, std::string(n, '.'));
+        std::vector&lt;bool&gt; cols(n, false), d1(2 * n, false), d2(2 * n, false);
+        backtrack(n, 0, board, cols, d1, d2, ans);
+        return ans;
+    }
+
+private:
+    void backtrack(int n, int row, std::vector&lt;std::string&gt;&amp; board,
+                   std::vector&lt;bool&gt;&amp; cols, std::vector&lt;bool&gt;&amp; d1, std::vector&lt;bool&gt;&amp; d2,
+                   std::vector&lt;std::vector&lt;std::string&gt;&gt;&amp; ans) {
+        if (row == n) { ans.push_back(board); return; }
+        for (int col = 0; col &lt; n; ++col) {
+            if (cols[col] || d1[row + col] || d2[row - col + n - 1]) continue;
+            board[row][col] = 'Q';
+            cols[col] = d1[row + col] = d2[row - col + n - 1] = true;   // 标记占用
+            backtrack(n, row + 1, board, cols, d1, d2, ans);
+            board[row][col] = '.';
+            cols[col] = d1[row + col] = d2[row - col + n - 1] = false;  // 撤销
+        }
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+
+class Solution {
+    public List&lt;List&lt;String&gt;&gt; solveNQueens(int n) {
+        List&lt;List&lt;String&gt;&gt; ans = new ArrayList&lt;&gt;();
+        char[][] board = new char[n][n];
+        for (int i = 0; i &lt; n; i++) for (int j = 0; j &lt; n; j++) board[i][j] = '.';
+        backtrack(n, 0, board, new boolean[n], new boolean[2 * n], new boolean[2 * n], ans);
+        return ans;
+    }
+
+    private void backtrack(int n, int row, char[][] board, boolean[] cols, boolean[] d1, boolean[] d2, List&lt;List&lt;String&gt;&gt; ans) {
+        if (row == n) {
+            List&lt;String&gt; list = new ArrayList&lt;&gt;();
+            for (char[] r : board) list.add(new String(r));
+            ans.add(list);
+            return;
+        }
+        for (int col = 0; col &lt; n; col++) {
+            if (cols[col] || d1[row + col] || d2[row - col + n - 1]) continue;
+            board[row][col] = 'Q';
+            cols[col] = d1[row + col] = d2[row - col + n - 1] = true;   // 标记占用
+            backtrack(n, row + 1, board, cols, d1, d2, ans);
+            board[row][col] = '.';
+            cols[col] = d1[row + col] = d2[row - col + n - 1] = false;  // 撤销
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def solveNQueens(self, n):
+        ans = []
+        board = [['.'] * n for _ in range(n)]
+        cols = [False] * n
+        d1 = [False] * (2 * n)
+        d2 = [False] * (2 * n)
+
+        def backtrack(row):
+            if row == n:
+                ans.append([&quot;&quot;.join(r) for r in board])
+                return
+            for col in range(n):
+                if cols[col] or d1[row + col] or d2[row - col + n - 1]:
+                    continue
+                board[row][col] = 'Q'
+                cols[col] = d1[row + col] = d2[row - col + n - 1] = True  # 标记占用
+                backtrack(row + 1)
+                board[row][col] = '.'
+                cols[col] = d1[row + col] = d2[row - col + n - 1] = False  # 撤销
+
+        backtrack(0)
+        return ans
+</code></pre>
+<pre><code class="language-javascript">var solveNQueens = function(n) {
+    const ans = [];
+    const board = Array.from({ length: n }, () =&gt; Array(n).fill('.'));
+    const cols = new Array(n).fill(false);
+    const d1 = new Array(2 * n).fill(false);
+    const d2 = new Array(2 * n).fill(false);
+
+    const backtrack = (row) =&gt; {
+        if (row === n) { ans.push(board.map(r =&gt; r.join(''))); return; }
+        for (let col = 0; col &lt; n; col++) {
+            if (cols[col] || d1[row + col] || d2[row - col + n - 1]) continue;
+            board[row][col] = 'Q';
+            cols[col] = d1[row + col] = d2[row - col + n - 1] = true;   // 标记占用
+            backtrack(row + 1);
+            board[row][col] = '.';
+            cols[col] = d1[row + col] = d2[row - col + n - 1] = false;  // 撤销
+        }
+    };
+    backtrack(0);
+    return ans;
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n!)</code>。逐行放置，每行可选列数递减。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。三个标记数组 + 棋盘（棋盘计入输出）。</li></ul>
+<h2>四、总结：设计要点</h2>
+<table>
+<thead><tr>
+<th>要点</th>
+<th>说明</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>逐行放置</td>
+<td>每行恰好一个皇后</td>
+</tr>
+<tr>
+<td>冲突标记</td>
+<td>列、主对角、副对角三数组</td>
+</tr>
+<tr>
+<td>对角线下标</td>
+<td><code>col+row</code> 与 <code>col-row+n-1</code> 常数判定</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> N 皇后是回溯经典题，用三个标记数组判断冲突即可，代码清晰。</p>
+<p><strong>题型识别信号：</strong> 「棋盘逐行放置、行列斜线不冲突」→ 回溯 + 列/对角线标记；对角线冲突用 <code>col±row</code> 的常数下标判断。</p>

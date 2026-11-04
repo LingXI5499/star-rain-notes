@@ -1,0 +1,210 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 将有序数组转换为二叉搜索树（Convert Sorted Array to Binary Search Tree）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/convert-sorted-array-to-binary-search-tree/description/">LeetCode 108. 将有序数组转换为二叉搜索树</a> <strong>题目难度：</strong> 简单 <strong>所属专题：</strong> 二叉树 / 二叉搜索树 / 分治</p>
+<p>给定一个按<strong>升序</strong>排列的整数数组 <code>nums</code>，将其转换为一棵<strong>高度平衡</strong>的二叉搜索树（每个节点的左右子树高度差绝对值不超过 1）。返回其中任意一棵即可。</p>
+<p><strong>输入：</strong> 升序数组 <code>nums</code>。<code>1 &lt;= nums.length &lt;= 10^4</code>，<code>-10^4 &lt;= nums[i] &lt;= 10^4</code>，元素互不相同。</p>
+<p><strong>输出：</strong> 高度平衡的二叉搜索树根节点。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：nums = [-10,-3,0,5,9]
+输出：[0,-3,9,-10,null,5] 或 [0,-10,5,null,-3,null,9]
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>结果不唯一，只要高度平衡且满足 BST 性质即可。</li><li>因为数组升序，中序遍历结果应等于原数组。</li><li>「高度平衡」要求左右子树高度差不超过 1，不能随便选根。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入数组</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[-10,-3,0,5,9]</code></td>
+<td><code>[-10,-3,0,5,9]</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[1]</code></td>
+<td><code>[1]</code></td>
+<td>单元素</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[1,2]</code></td>
+<td><code>[1,2]</code></td>
+<td>两元素</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[1,2,3,4]</code></td>
+<td><code>[1,2,3,4]</code></td>
+<td>偶数长度</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>区间为空</td>
+<td><code>left &gt; right</code></td>
+<td>返回 null</td>
+</tr>
+<tr>
+<td>选中间元素为根</td>
+<td>非空区间</td>
+<td>根 = 中间下标元素</td>
+</tr>
+<tr>
+<td>递归左半</td>
+<td>根左</td>
+<td>用左半区间建左子树</td>
+</tr>
+<tr>
+<td>递归右半</td>
+<td>根右</td>
+<td>用右半区间建右子树</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：二分递归取中点</h2>
+<h3>3.1 核心思想</h3>
+<p>要保证高度平衡，根应该选「中间元素」，这样左右元素个数相差最多 1。选好根后，左半区间递归构建左子树、右半区间递归构建右子树。因为数组升序，中序遍历天然有序，BST 性质自动满足。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>定义 <code>build(left, right)</code> 处理闭区间 <code>[left, right]</code>。</li><li>若 <code>left &gt; right</code>，返回 <code>null</code>。</li><li>令 <code>mid = (left + right) / 2</code>，用 <code>nums[mid]</code> 创建根节点。</li><li>根左子树 = <code>build(left, mid - 1)</code>。</li><li>根右子树 = <code>build(mid + 1, right)</code>。</li><li>返回根节点。</li></ol>
+<h3>3.3 正确性依据</h3>
+<p>每次选中间元素为根，左右子数组长度差不超过 1，递归构造出的左右子树也各自平衡，因此整棵树高度平衡。由于左子树元素都小于根、右子树元素都大于根，BST 性质成立；中序遍历恰好还原升序数组。</p>
+<h3>3.4 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdlib.h&gt;
+
+struct TreeNode {
+    int val;
+    struct TreeNode* left;
+    struct TreeNode* right;
+};
+
+static struct TreeNode* build(int* nums, int left, int right) {
+    if (left &gt; right) return NULL;
+    int mid = (left + right) / 2;   // 中间元素作根
+    struct TreeNode* node = (struct TreeNode*)malloc(sizeof(struct TreeNode));
+    node-&gt;val = nums[mid];
+    node-&gt;left = build(nums, left, mid - 1);
+    node-&gt;right = build(nums, mid + 1, right);
+    return node;
+}
+
+struct TreeNode* sortedArrayToBST(int* nums, int numsSize) {
+    return build(nums, 0, numsSize - 1);
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+
+class Solution {
+public:
+    TreeNode* sortedArrayToBST(std::vector&lt;int&gt;&amp; nums) {
+        return build(nums, 0, nums.size() - 1);
+    }
+
+private:
+    TreeNode* build(std::vector&lt;int&gt;&amp; nums, int left, int right) {
+        if (left &gt; right) return nullptr;
+        int mid = (left + right) / 2;   // 中间元素作根
+        TreeNode* node = new TreeNode(nums[mid]);
+        node-&gt;left = build(nums, left, mid - 1);
+        node-&gt;right = build(nums, mid + 1, right);
+        return node;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode(int x) { val = x; }
+}
+
+class Solution {
+    public TreeNode sortedArrayToBST(int[] nums) {
+        return build(nums, 0, nums.length - 1);
+    }
+
+    private TreeNode build(int[] nums, int left, int right) {
+        if (left &gt; right) return null;
+        int mid = (left + right) / 2;   // 中间元素作根
+        TreeNode node = new TreeNode(nums[mid]);
+        node.left = build(nums, left, mid - 1);
+        node.right = build(nums, mid + 1, right);
+        return node;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def sortedArrayToBST(self, nums):
+        def build(left, right):
+            if left &gt; right:
+                return None
+            mid = (left + right) // 2  # 中间元素作根
+            node = TreeNode(nums[mid])
+            node.left = build(left, mid - 1)
+            node.right = build(mid + 1, right)
+            return node
+
+        return build(0, len(nums) - 1)
+</code></pre>
+<pre><code class="language-javascript">var sortedArrayToBST = function(nums) {
+    const build = (left, right) =&gt; {
+        if (left &gt; right) return null;
+        const mid = Math.floor((left + right) / 2);  // 中间元素作根
+        const node = { val: nums[mid], left: null, right: null };
+        node.left = build(left, mid - 1);
+        node.right = build(mid + 1, right);
+        return node;
+    };
+    return build(0, nums.length - 1);
+};
+</code></pre>
+<h3>3.5 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。每个元素恰好创建一个节点。</li><li><strong>额外空间复杂度：</strong> <code>O(log n)</code>。递归栈深度为树高，即 <code>log n</code>（结果树计入输出）。</li></ul>
+<h2>四、总结：设计要点</h2>
+<table>
+<thead><tr>
+<th>要点</th>
+<th>说明</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>根的选择</td>
+<td>中间元素保证左右子树高度差 ≤ 1</td>
+</tr>
+<tr>
+<td>分治</td>
+<td>左右半区间各自递归构建</td>
+</tr>
+<tr>
+<td>正确性</td>
+<td>升序数组 → 中序有序 → BST 性质</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 有序数组转平衡 BST 的标准做法就是「二分取中点 + 递归构建」，唯一且最优。</p>
+<p><strong>题型识别信号：</strong> 「有序序列 → 平衡 BST」用分治，每次取中点作根；这也是「数组/链表 + 二叉搜索树」类构造题的核心套路。</p>

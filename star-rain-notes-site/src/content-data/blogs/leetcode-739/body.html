@@ -1,0 +1,190 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 每日温度（Daily Temperatures）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/daily-temperatures/description/">LeetCode 739. 每日温度</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 栈 / 单调栈</p>
+<p>给定一个整数数组 <code>temperatures</code>，表示每天的温度，返回一个数组 <code>answer</code>，其中 <code>answer[i]</code> 是指对于第 <code>i</code> 天，下一个更高温度出现在几天后。如果之后都不会升高，<code>answer[i] = 0</code>。</p>
+<p><strong>输入：</strong> 温度数组 <code>temperatures</code>。<code>1 &lt;= n &lt;= 10^5</code>，<code>30 &lt;= temperatures[i] &lt;= 100</code>。</p>
+<p><strong>输出：</strong> 等待天数数组。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：temperatures = [73,74,75,71,69,72,76,73]
+输出：[1,1,4,2,1,1,0,0]
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>要找「下一个更高温度」的索引差（天数），不是温度差。</li><li>若后面没有更高温度，答案是 0。</li><li>用单调递减栈，遇到更高的温度时弹栈计算差值。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[73,74,75,71,69,72,76,73]</code></td>
+<td><code>[1,1,4,2,1,1,0,0]</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[30,40,50,60]</code></td>
+<td><code>[1,1,1,0]</code></td>
+<td>单调递增</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[30,60,90]</code></td>
+<td><code>[1,1,0]</code></td>
+<td>三个递增</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[30]</code></td>
+<td><code>[0]</code></td>
+<td>单元素</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>栈顶温度更低</td>
+<td>当前更高</td>
+<td>弹栈并计算天数差</td>
+</tr>
+<tr>
+<td>栈空/温度更低</td>
+<td>当前不更高</td>
+<td>当前下标入栈</td>
+</tr>
+<tr>
+<td>结束</td>
+<td>遍历完</td>
+<td>剩余栈中元素答案为 0</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：单调递减栈</h2>
+<h3>3.1 核心思想</h3>
+<p>维护一个「单调递减」的栈，栈中存下标（对应温度从底到顶递减）。遍历每一天，当当前温度高于栈顶下标对应温度时，说明栈顶那一天的下一个更高温度就是今天，弹出并记录 <code>answer[栈顶] = 当前下标 - 栈顶下标</code>。否则把当前下标入栈。最终仍留在栈中的下标后面没有更高温度，答案保持 0。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>初始化答案数组全 0，空栈。</li><li>遍历 <code>i</code> 从 0 到 n-1。</li><li>当栈非空且 <code>temperatures[i] &gt; temperatures[栈顶]</code>：弹出 <code>prev = 栈顶</code>，<code>answer[prev] = i - prev</code>。</li><li>把 <code>i</code> 入栈。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+
+int* dailyTemperatures(int* temperatures, int temperaturesSize, int* returnSize) {
+    int* ans = (int*)calloc(temperaturesSize, sizeof(int));
+    int* stack = (int*)malloc(temperaturesSize * sizeof(int));
+    int top = 0;
+    *returnSize = temperaturesSize;
+
+    for (int i = 0; i &lt; temperaturesSize; i++) {
+        while (top &gt; 0 &amp;&amp; temperatures[i] &gt; temperatures[stack[top - 1]]) {
+            int prev = stack[--top];
+            ans[prev] = i - prev;   // 距离下一个更高温度的天数
+        }
+        stack[top++] = i;
+    }
+    free(stack);
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;stack&gt;
+
+class Solution {
+public:
+    std::vector&lt;int&gt; dailyTemperatures(std::vector&lt;int&gt;&amp; temperatures) {
+        int n = temperatures.size();
+        std::vector&lt;int&gt; ans(n, 0);
+        std::stack&lt;int&gt; st;
+
+        for (int i = 0; i &lt; n; ++i) {
+            while (!st.empty() &amp;&amp; temperatures[i] &gt; temperatures[st.top()]) {
+                int prev = st.top(); st.pop();
+                ans[prev] = i - prev;   // 距离下一个更高温度的天数
+            }
+            st.push(i);
+        }
+        return ans;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayDeque;
+import java.util.Deque;
+
+class Solution {
+    public int[] dailyTemperatures(int[] temperatures) {
+        int n = temperatures.length;
+        int[] ans = new int[n];
+        Deque&lt;Integer&gt; st = new ArrayDeque&lt;&gt;();
+
+        for (int i = 0; i &lt; n; i++) {
+            while (!st.isEmpty() &amp;&amp; temperatures[i] &gt; temperatures[st.peek()]) {
+                int prev = st.pop();
+                ans[prev] = i - prev;   // 距离下一个更高温度的天数
+            }
+            st.push(i);
+        }
+        return ans;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def dailyTemperatures(self, temperatures):
+        n = len(temperatures)
+        ans = [0] * n
+        stack = []
+
+        for i in range(n):
+            while stack and temperatures[i] &gt; temperatures[stack[-1]]:
+                prev = stack.pop()
+                ans[prev] = i - prev   # 距离下一个更高温度的天数
+            stack.append(i)
+
+        return ans
+</code></pre>
+<pre><code class="language-javascript">var dailyTemperatures = function(temperatures) {
+    const n = temperatures.length;
+    const ans = new Array(n).fill(0);
+    const stack = [];
+
+    for (let i = 0; i &lt; n; i++) {
+        while (stack.length &gt; 0 &amp;&amp; temperatures[i] &gt; temperatures[stack[stack.length - 1]]) {
+            const prev = stack.pop();
+            ans[prev] = i - prev;   // 距离下一个更高温度的天数
+        }
+        stack.push(i);
+    }
+    return ans;
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。每个下标入栈、出栈各一次。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。栈的空间。</li></ul>
+<h2>四、总结：设计要点</h2>
+<table>
+<thead><tr>
+<th>要点</th>
+<th>说明</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>单调递减栈</td>
+<td>栈中温度递减</td>
+</tr>
+<tr>
+<td>弹栈计算</td>
+<td>遇更高温度弹栈算天数差</td>
+</tr>
+<tr>
+<td>剩余为 0</td>
+<td>后面无更高温度</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 每日温度是单调栈的标准题。</p>
+<p><strong>题型识别信号：</strong> 「下一个更大/更小元素、距离、跨度」→ 单调栈；核心是遇到破坏单调性的元素时弹栈并结算。</p>

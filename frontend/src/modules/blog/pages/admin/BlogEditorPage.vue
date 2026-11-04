@@ -23,7 +23,7 @@ import AdminConfirmDialog from '../../components/admin/AdminConfirmDialog.vue'
 import BlogStatusPill from '../../components/admin/BlogStatusPill.vue'
 import BlogTagPicker from '../../components/admin/BlogTagPicker.vue'
 import MarkdownEditor from '../../../../shared/editor/MarkdownEditor.vue'
-import { useEditorContexts } from '../../../../shared/editor/recovery/useEditorContexts'
+import { useEditorContexts } from '../../../../shared/editor/useEditorContexts'
 const editorContext = useEditorContexts('blog')
 
 import { createTaxonomy } from '../../components/admin/tagSlug'
@@ -74,7 +74,7 @@ bindEditingVersion('blog/posts', postId, editVersion)
  * form；通过 reactive 建立。
  * 用于驱动组件或组合式函数的状态变化；修改后由 Vue 更新相关视图。
  */
-const form = reactive({ title: '', summary: '', tagValues: [] })
+const form = reactive({ title: '', summary: '', tagValues: [], pinned: false })
 /**
  * 正文；通过 ref 建立。
  * 用于驱动组件或组合式函数的状态变化；修改后由 Vue 更新相关视图。
@@ -155,6 +155,7 @@ function snapshot() {
     title: form.title,
     summary: form.summary,
     tagValues: [...form.tagValues],
+    pinned: form.pinned,
     body: body.value,
   }
 }
@@ -162,7 +163,7 @@ function snapshot() {
  * dirty；通过 computed 建立。
  * 该值由依赖自动重新计算，不作为独立可写状态维护。
  */
-const metaOf = value => JSON.stringify({ title: value.title, summary: value.summary, tagValues: value.tagValues })
+const metaOf = value => JSON.stringify({ title: value.title, summary: value.summary, tagValues: value.tagValues, pinned: value.pinned })
 const dirty = computed(() => savedMeta.value !== null
   && (savedMeta.value !== metaOf(snapshot()) || savedBody.value !== body.value))
 /**
@@ -234,6 +235,7 @@ async function loadPost() {
     form.title = ''
     form.summary = ''
     form.tagValues = []
+    form.pinned = false
     body.value = ''
     markSaved()
     return
@@ -248,6 +250,7 @@ async function loadPost() {
     form.title = post.title
     form.summary = post.summary || ''
     form.tagValues = (post.tags || []).map((tag) => tag.id)
+    form.pinned = post.pinned ?? false
     body.value = post.bodyMarkdown || ''
     markSaved()
   } catch (cause) {
@@ -357,8 +360,11 @@ async function persistMeta(context) {
   if (!submitted.title.trim()) throw { response: { status: 400, data: { message: '请先填写文章标题。' } } }
   const tagIds = await resolveTagIds(submitted.tagValues)
   if (!validContext(context)) return false
-  const payload = { title: submitted.title, summary: submitted.summary, tagIds }
   const created = context.id === null
+  // 创建接口（BlogPostCreateDTO）不接受 pinned，且新草稿恒为不置顶；置顶仅在更新时提交。
+  const payload = created
+    ? { title: submitted.title, summary: submitted.summary, tagIds }
+    : { title: submitted.title, summary: submitted.summary, tagIds, pinned: submitted.pinned }
   const updated = await (created ? createPost(payload) : updatePost(context.id, payload))
   if (!validContext(context)) return false
   detail.value = created ? { ...updated, bodyMarkdown: '' } : { ...detail.value, ...updated }
@@ -368,9 +374,10 @@ async function persistMeta(context) {
   if (JSON.stringify(form.tagValues) === JSON.stringify(submitted.tagValues)) form.tagValues = tags
   if (form.title === submitted.title) form.title = updated.title ?? submitted.title
   if (form.summary === submitted.summary) form.summary = updated.summary || ''
-  savedMeta.value = metaOf({ title: updated.title ?? submitted.title, summary: updated.summary || '', tagValues: tags })
+  savedMeta.value = metaOf({ title: updated.title ?? submitted.title, summary: updated.summary || '', tagValues: tags, pinned: created ? false : submitted.pinned })
   notice.value = created ? `草稿已创建（地址 ${updated.slug}），正文尚未保存。` : '文章信息已保存，正文需单独保存。'
   if (created) {
+    form.pinned = false
     savedBody.value = ''
     context.id = updated.id
     draftTransition = { from: route.fullPath, to: `/blog/editor/${updated.id}` }
@@ -413,7 +420,8 @@ async function verifySavedContent() {
     detail.value = persisted
     editVersion.value = persisted.rowVersion || 0
     serverComparison.value = persisted
-    savedMeta.value = metaOf({ title: persisted.title, summary: persisted.summary || '', tagValues: (persisted.tags || []).map(tag => tag.id) })
+    form.pinned = persisted.pinned ?? false
+    savedMeta.value = metaOf({ title: persisted.title, summary: persisted.summary || '', tagValues: (persisted.tags || []).map(tag => tag.id), pinned: persisted.pinned ?? false })
     savedBody.value = persisted.bodyMarkdown || ''
     uncertainSave.value = false
     versionConflict.value = false
@@ -602,6 +610,11 @@ watch(() => route.params.postId, () => {
             />
           </label>
         </div>
+
+        <label class="blog-edit__pinned">
+          <input type="checkbox" v-model="form.pinned" :disabled="saving" />
+          置顶文章（在公开列表与专题页排在前面）
+        </label>
 
         <p v-if="detail?.contentMediaAssetIds?.length" class="muted">
           正文媒体引用：<span v-for="assetId in detail.contentMediaAssetIds" :key="assetId" class="blog-ref-chip">#{{ assetId }}</span>

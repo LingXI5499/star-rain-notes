@@ -1,0 +1,41 @@
+{
+  "slug": "leetcode-46",
+  "title": "LeetCode 46｜全排列：从标记数组到原地交换的回溯",
+  "description": "围绕「枚举所有全排列」的任务，先建立 used 标记数组的回溯做法，再推导原地交换固定前缀、省去标记数组的方案。通过单元素、两元素、三元素等用例说明排列顺序语义，比较两种实现的额外空间，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 6640,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-d07969",
+      "name": "回溯"
+    },
+    {
+      "slug": "tag-0e67d4",
+      "name": "数组"
+    },
+    {
+      "slug": "tag-c4428b",
+      "name": "排列"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-46/"
+}

@@ -1,0 +1,41 @@
+{
+  "slug": "leetcode-994",
+  "title": "LeetCode 994｜腐烂的橘子：多源广度优先搜索",
+  "description": "围绕「橘子每分钟扩散腐烂、求最少分钟数」的任务，建立把所有初始腐烂橘子同时入队的多源 BFS 模型，按层计数分钟，并用新鲜计数器判断是否能全部腐烂。通过无新鲜橘子、无腐烂源、无法全烂等用例说明边界，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 4502,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-d08f42",
+      "name": "图论"
+    },
+    {
+      "slug": "tag-e0407c",
+      "name": "广度优先搜索"
+    },
+    {
+      "slug": "tag-0796f7",
+      "name": "队列"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-994/"
+}

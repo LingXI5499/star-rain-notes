@@ -1,0 +1,45 @@
+{
+  "slug": "leetcode-48",
+  "title": "LeetCode 48｜旋转图像：坐标变换、矩阵转置与原地四元素交换",
+  "description": "从顺时针旋转 90 度的坐标映射 `(i,j) → (j,n-1-i)` 出发，比较辅助矩阵、转置后逐行反转、分层四元素循环交换三种方案。明确区分辅助矩阵基准方案与题目要求的原地解法。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 11492,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-0e67d4",
+      "name": "数组"
+    },
+    {
+      "slug": "tag-0144e4",
+      "name": "二维矩阵"
+    },
+    {
+      "slug": "tag-fa6805",
+      "name": "矩阵转置"
+    },
+    {
+      "slug": "tag-ff7980",
+      "name": "坐标变换"
+    },
+    {
+      "slug": "tag-858134",
+      "name": "原地操作"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-48/"
+}

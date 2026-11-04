@@ -1,0 +1,45 @@
+{
+  "slug": "leetcode-208",
+  "title": "LeetCode 208｜实现 Trie 前缀树：逐字符插入与结尾标记",
+  "description": "围绕「实现支持插入、精确查询、前缀查询的前缀树」的设计任务，说明节点用子节点数组/哈希与 isEnd 结尾标记，逐字符下走，区分 search 需校验结尾而 startsWith 只需路径完整。通过单词边界、前缀判断、空树查询等用例说明语义，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 5356,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-b08890",
+      "name": "设计"
+    },
+    {
+      "slug": "tag-e3fce5",
+      "name": "字典树"
+    },
+    {
+      "slug": "tag-6d8b32",
+      "name": "前缀树"
+    },
+    {
+      "slug": "tag-cc4dd1",
+      "name": "字符串"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-208/"
+}

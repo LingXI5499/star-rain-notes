@@ -1,0 +1,41 @@
+{
+  "slug": "leetcode-416",
+  "title": "LeetCode 416｜分割等和子集：0-1 背包动态规划",
+  "description": "围绕「能否把数组分割成两个和相等的子集」的任务，先说明总和奇数必不能分割，再把问题转化为能否凑出 sum/2 的 0-1 背包，用倒序布尔 dp 更新。通过官方示例、总和奇数、可分割等用例说明判定，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 2821,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-8c0589",
+      "name": "动态规划"
+    },
+    {
+      "slug": "tag-78b709",
+      "name": "0-1背包"
+    },
+    {
+      "slug": "tag-0e67d4",
+      "name": "数组"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-416/"
+}

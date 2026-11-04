@@ -1,0 +1,575 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 缺失的第一个正数（First Missing Positive）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/first-missing-positive/">LeetCode 41. 缺失的第一个正数</a> <strong>题目难度：</strong> 困难 <strong>所属专题：</strong> 数组 / 原地哈希 / 索引映射 / 循环置换</p>
+<p>给你一个未排序的整数数组 <code>nums</code>，请你找出其中没有出现的最小正整数。</p>
+<p><strong>输入：</strong></p>
+<ul><li><code>nums</code>：未排序整数数组。</li><li><code>1 &lt;= nums.length &lt;= 10^5</code>。</li><li><code>-2^31 &lt;= nums[i] &lt;= 2^31 - 1</code>。</li></ul>
+<p><strong>输出：</strong> 返回数组中缺失的最小正整数。</p>
+<p><strong>要求：</strong></p>
+<ul><li>时间复杂度为 <code>O(n)</code>。</li><li>额外空间复杂度为 <code>O(1)</code>。</li></ul>
+<p><strong>示例：</strong></p>
+<pre><code class="language-text">输入：nums = [1,2,0]
+输出：3
+解释：正整数 1 和 2 都出现了，因此最小缺失正整数是 3。
+</code></pre>
+<pre><code class="language-text">输入：nums = [3,4,-1,1]
+输出：2
+解释：1 出现了，但 2 没有出现。
+</code></pre>
+<pre><code class="language-text">输入：nums = [7,8,9,11,12]
+输出：1
+解释：从 1 开始就缺失，因此答案是 1。
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>题目寻找的是最小的正整数，不是数组中缺失的任意整数。</li><li>负数、0 和大于 <code>n</code> 的数都不可能成为 <code>[1,n]</code> 范围内的答案候选。</li><li>长度为 <code>n</code> 的数组，其最小缺失正整数一定在 <code>[1,n+1]</code>。</li><li>排序虽然能解决问题，但 <code>O(n log n)</code> 不满足题目要求的线性时间。</li><li>原地哈希不是建立真正的 <code>HashMap</code>，而是利用数组下标与数值之间的对应关系存储存在性。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入 <code>nums</code></th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[1,2,0]</code></td>
+<td><code>3</code></td>
+<td>官方样例一</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[3,4,-1,1]</code></td>
+<td><code>2</code></td>
+<td>官方样例二</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[7,8,9,11,12]</code></td>
+<td><code>1</code></td>
+<td>官方样例三</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[1]</code></td>
+<td><code>2</code></td>
+<td>单元素且包含 1</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>[2]</code></td>
+<td><code>1</code></td>
+<td>单元素且缺少 1</td>
+</tr>
+<tr>
+<td>B06</td>
+<td><code>[1,1]</code></td>
+<td><code>2</code></td>
+<td>重复元素</td>
+</tr>
+<tr>
+<td>B07</td>
+<td><code>[2,2,2,2]</code></td>
+<td><code>1</code></td>
+<td>多个重复值</td>
+</tr>
+<tr>
+<td>B08</td>
+<td><code>[-1,-2,0]</code></td>
+<td><code>1</code></td>
+<td>全部非正数</td>
+</tr>
+<tr>
+<td>B09</td>
+<td><code>[1,2,3,4]</code></td>
+<td><code>5</code></td>
+<td>连续正整数全部存在</td>
+</tr>
+<tr>
+<td>B10</td>
+<td><code>[2,3,4,5,6]</code></td>
+<td><code>1</code></td>
+<td>缺失值位于最小端</td>
+</tr>
+<tr>
+<td>B11</td>
+<td><code>[3,1,2,5]</code></td>
+<td><code>4</code></td>
+<td>中间位置缺失</td>
+</tr>
+<tr>
+<td>B12</td>
+<td><code>[100000,-100000,1,2]</code></td>
+<td><code>3</code></td>
+<td>超出有效范围的数</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支或状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>数值位于有效范围</td>
+<td><code>[3,1,2]</code></td>
+<td>数值 <code>x</code> 应尝试放到下标 <code>x-1</code></td>
+</tr>
+<tr>
+<td>数值小于等于 0</td>
+<td><code>[-1,0,2]</code></td>
+<td>负数和 0 不参与位置映射</td>
+</tr>
+<tr>
+<td>数值大于 n</td>
+<td><code>[1,2,9]</code></td>
+<td>超出范围的数直接忽略</td>
+</tr>
+<tr>
+<td>存在重复元素</td>
+<td><code>[1,1,2]</code></td>
+<td>目标位置已经存有相同值时停止交换</td>
+</tr>
+<tr>
+<td>所有 1 到 n 都存在</td>
+<td><code>[3,1,2]</code></td>
+<td>最终返回 <code>n+1</code></td>
+</tr>
+<tr>
+<td>最小正数就是 1</td>
+<td><code>[2,3,4]</code></td>
+<td>下标 0 不匹配，返回 1</td>
+</tr>
+<tr>
+<td>中间某个数缺失</td>
+<td><code>[3,4,-1,1]</code></td>
+<td>首个位置不匹配处就是答案</td>
+</tr>
+</tbody></table>
+<h3>2.3 数值与下标的对应关系</h3>
+<p>对于长度为 <code>n</code> 的数组，我们只关心：</p>
+<p>1 \le x \le n</p>
+<p>因为：</p>
+<ul><li>负数和 0 不是正整数答案；</li><li>大于 <code>n</code> 的数不可能影响 <code>[1,n]</code> 中最小缺失正整数；</li><li>如果 <code>1</code> 到 <code>n</code> 全部出现，答案必然是 <code>n+1</code>。</li></ul>
+<p>因此可以建立映射：</p>
+<p>数字\ x \longleftrightarrow 下标\ x-1</p>
+<p>理想状态：</p>
+<pre><code class="language-text">下标：  0  1  2  3
+数值：  1  2  3  4
+</code></pre>
+<p>遍历结束后，第一个满足 <code>nums[i] != i + 1</code> 的位置，其对应的正整数 <code>i+1</code> 就是缺失值。</p>
+<h2>三、解法一：辅助标记数组（空间换时间）</h2>
+<h3>3.1 核心思想</h3>
+<p>先不考虑 <code>O(1)</code> 额外空间的要求。</p>
+<p>由于长度为 <code>n</code> 的数组，答案一定在 <code>[1,n+1]</code>，我们可以创建一个长度为 <code>n+2</code> 的布尔标记数组：</p>
+<ul><li><code>present[x] = true</code> 表示正整数 <code>x</code> 在原数组中出现过；</li><li>只记录 <code>1 &lt;= x &lt;= n+1</code> 的数；</li><li>从 1 开始寻找第一个没有被标记的正整数。</li></ul>
+<p>这相当于用一个额外数组充当简化版哈希表。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>计算数组长度 <code>n</code>。</li><li>创建长度为 <code>n+2</code> 的标记数组 <code>present</code>。</li><li>遍历原数组，只记录 <code>[1,n+1]</code> 范围内的正整数。</li><li>从 1 开始检查 <code>present</code>。</li><li>遇到第一个未标记的数字就返回。</li><li>如果 1 到 n 全部存在，则返回 <code>n+1</code>。</li></ol>
+<h3>3.3 手工推演</h3>
+<p>输入：<code>nums = [3,4,-1,1]</code>，<code>n=4</code>。</p>
+<p>创建标记数组，关注数字 1 到 5：</p>
+<table>
+<thead><tr>
+<th>原数组元素</th>
+<th>是否在 <code>[1,5]</code></th>
+<th>标记操作</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>是</td>
+<td><code>present[3] = true</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>是</td>
+<td><code>present[4] = true</code></td>
+</tr>
+<tr>
+<td>-1</td>
+<td>否</td>
+<td>忽略</td>
+</tr>
+<tr>
+<td>1</td>
+<td>是</td>
+<td><code>present[1] = true</code></td>
+</tr>
+</tbody></table>
+<p>此时：</p>
+<pre><code class="language-text">数字：     1      2      3      4      5
+present： true   false  true   true   false
+</code></pre>
+<p>从 1 开始检查：</p>
+<ul><li>1 已存在；</li><li>2 不存在。</li></ul>
+<p>因此返回 2。</p>
+<h3>3.4 正确性依据</h3>
+<p>长度为 <code>n</code> 的数组最多包含 <code>n</code> 个不同元素，因此 <code>[1,n+1]</code> 中至少有一个正整数没有出现。</p>
+<p>标记数组准确记录了每个候选正整数是否在原数组中出现。按从小到大的顺序检查时，第一个未标记的数字就是最小缺失正整数。</p>
+<p>因此算法结果正确。</p>
+<h3>3.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+int firstMissingPositive(int* nums, int numsSize) {
+    int n = numsSize;
+    int* present = (int*)calloc(n + 2, sizeof(int));
+
+    // 只记录可能成为答案候选的正整数
+    for (int i = 0; i &lt; n; i++) {
+        if (nums[i] &gt;= 1 &amp;&amp; nums[i] &lt;= n + 1) {
+            present[nums[i]] = 1;
+        }
+    }
+
+    // 从 1 开始寻找第一个没有出现的正整数
+    for (int x = 1; x &lt;= n + 1; x++) {
+        if (!present[x]) {
+            free(present);
+            return x;
+        }
+    }
+
+    free(present);
+    return n + 1;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+using namespace std;
+
+class Solution {
+public:
+    int firstMissingPositive(vector&lt;int&gt;&amp; nums) {
+        int n = (int)nums.size();
+        vector&lt;bool&gt; present(n + 2, false);
+
+        // 将范围内的正整数映射到标记数组
+        for (int x : nums) {
+            if (x &gt;= 1 &amp;&amp; x &lt;= n + 1) {
+                present[x] = true;
+            }
+        }
+
+        // 第一个未标记的正整数就是答案
+        for (int x = 1; x &lt;= n + 1; x++) {
+            if (!present[x]) {
+                return x;
+            }
+        }
+
+        return n + 1;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public int firstMissingPositive(int[] nums) {
+        int n = nums.length;
+        boolean[] present = new boolean[n + 2];
+
+        // 只记录 1 到 n+1 范围内的正整数
+        for (int x : nums) {
+            if (x &gt;= 1 &amp;&amp; x &lt;= n + 1) {
+                present[x] = true;
+            }
+        }
+
+        // 从小到大检查，首个未标记的数就是答案
+        for (int x = 1; x &lt;= n + 1; x++) {
+            if (!present[x]) {
+                return x;
+            }
+        }
+
+        return n + 1;
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def firstMissingPositive(self, nums: List[int]) -&gt; int:
+        n = len(nums)
+        present = [False] * (n + 2)
+
+        # 将有效范围内的正整数记录到标记数组
+        for x in nums:
+            if 1 &lt;= x &lt;= n + 1:
+                present[x] = True
+
+        # 按照从小到大的顺序寻找第一个缺失值
+        for x in range(1, n + 2):
+            if not present[x]:
+                return x
+
+        return n + 1
+</code></pre>
+<pre><code class="language-javascript">var firstMissingPositive = function(nums) {
+    const n = nums.length;
+    const present = new Uint8Array(n + 2);
+
+    // 只标记可能影响答案的正整数
+    for (const x of nums) {
+        if (x &gt;= 1 &amp;&amp; x &lt;= n + 1) {
+            present[x] = 1;
+        }
+    }
+
+    // 第一个未被标记的正整数就是最小缺失值
+    for (let x = 1; x &lt;= n + 1; x++) {
+        if (present[x] === 0) {
+            return x;
+        }
+    }
+
+    return n + 1;
+};
+</code></pre>
+<h3>3.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。标记数组最多遍历一次，最后寻找答案最多再遍历一次。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。需要长度为 <code>n+2</code> 的标记数组。</li><li><strong>优点：</strong> 逻辑简单，容易验证正确性。</li><li><strong>局限：</strong> 不满足题目要求的 <code>O(1)</code> 额外空间。</li></ul>
+<h2>四、解法二：原地哈希 + 循环交换（In-place Hashing）</h2>
+<h3>4.1 核心思想</h3>
+<p>辅助标记数组的本质是：为数字 <code>x</code> 找一个固定位置，记录它是否存在。</p>
+<p>但原数组本身就有 <code>n</code> 个位置，可以直接用它存储这些信息。</p>
+<p>建立映射：</p>
+<p>x \rightarrow nums[x-1]</p>
+<p>我们的目标是尽可能让：</p>
+<pre><code class="language-text">nums[0] = 1
+nums[1] = 2
+nums[2] = 3
+...
+nums[n-1] = n
+</code></pre>
+<p>遍历每个位置 <code>i</code>：</p>
+<ul><li>如果 <code>nums[i]</code> 在 <code>[1,n]</code> 范围内；</li><li>并且它还没有出现在自己的正确位置；</li><li>就把它交换到下标 <code>nums[i]-1</code>。</li></ul>
+<p>交换后继续检查当前位置，因为换过来的新元素也可能放错了位置。</p>
+<p>注意重复值：如果目标位置已经保存了相同的数字，就不能继续交换，否则会在两个相同值之间无限循环。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>计算数组长度 <code>n</code>。</li><li>从下标 0 开始遍历。</li><li>对当前元素 <code>x = nums[i]</code>，判断：</li></ol>
+<ul><li><code>1 &lt;= x &lt;= n</code>；</li><li><code>nums[x-1] != x</code>。</li></ul>
+<ol><li>两个条件同时满足时，将 <code>nums[i]</code> 与 <code>nums[x-1]</code> 交换。</li><li>交换后不立即增加 <code>i</code>，继续检查当前位置的新元素。</li><li>当前元素无法继续归位时，才移动到下一个下标。</li><li>第二次遍历数组，寻找第一个 <code>nums[i] != i+1</code> 的位置。</li><li>返回 <code>i+1</code>；如果所有位置都匹配，返回 <code>n+1</code>。</li></ol>
+<h3>4.3 手工推演</h3>
+<p>输入：<code>nums = [3,4,-1,1]</code>。</p>
+<p>初始数组：</p>
+<pre><code class="language-text">下标：  0   1   2   3
+数值：  3   4  -1   1
+</code></pre>
+<p><strong>第一步：处理下标 0，当前值为 3。</strong></p>
+<p>数字 3 应该放到下标 2，因此交换：</p>
+<pre><code class="language-text">[3,4,-1,1]
+    ↓
+[-1,4,3,1]
+</code></pre>
+<p>当前位置变成 -1，超出有效范围，结束当前下标处理。</p>
+<p><strong>第二步：处理下标 1，当前值为 4。</strong></p>
+<p>数字 4 应该放到下标 3，交换：</p>
+<pre><code class="language-text">[-1,4,3,1]
+       ↓
+[-1,1,3,4]
+</code></pre>
+<p>当前位置变成 1，数字 1 应该放到下标 0，再交换：</p>
+<pre><code class="language-text">[-1,1,3,4]
+    ↓
+[1,-1,3,4]
+</code></pre>
+<p>此时下标 1 的值为 -1，结束当前下标处理。</p>
+<p>最终数组：</p>
+<pre><code class="language-text">[1,-1,3,4]
+</code></pre>
+<p><strong>第二遍：检查位置与数字是否匹配。</strong></p>
+<table>
+<thead><tr>
+<th>下标 i</th>
+<th>期望值 i+1</th>
+<th>实际 nums[i]</th>
+<th>是否匹配</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>是</td>
+</tr>
+<tr>
+<td>1</td>
+<td>2</td>
+<td>-1</td>
+<td>否</td>
+</tr>
+</tbody></table>
+<p>第一个不匹配的位置是下标 1，因此答案为 2。</p>
+<h3>4.4 正确性依据</h3>
+<p>交换过程始终保持一个不变量：如果某个数字 <code>x</code> 满足 <code>1 &lt;= x &lt;= n</code> 且它被成功放入下标 <code>x-1</code>，那么该位置就保存了正确值 <code>x</code>。</p>
+<p>每次交换都会让当前待处理数字进入它的目标位置，或者把目标位置已有的数字换到当前位置继续处理。由于目标位置已经等于 <code>x</code> 时会停止，因此重复值不会造成无限交换。</p>
+<p>每个有效数字最多被放入自己的目标位置一次，整体交换次数为线性级别。完成归位后：</p>
+<ul><li>若下标 <code>i</code> 的值不是 <code>i+1</code>，则正整数 <code>i+1</code> 一定缺失；</li><li>若所有位置都匹配，则 <code>1</code> 到 <code>n</code> 全部存在，答案为 <code>n+1</code>。</li></ul>
+<p>因此，第一次出现不匹配的位置所对应的正整数，就是最小缺失正整数。</p>
+<h3>4.5 代码实现</h3>
+<pre><code class="language-c">int firstMissingPositive(int* nums, int numsSize) {
+    int n = numsSize;
+
+    // 将每个有效数字 x 尽量放到下标 x-1
+    for (int i = 0; i &lt; n; i++) {
+        while (nums[i] &gt;= 1 &amp;&amp; nums[i] &lt;= n &amp;&amp;
+               nums[nums[i] - 1] != nums[i]) {
+            int target = nums[i] - 1;
+            int temp = nums[target];
+
+            // 交换当前数字与它应该占据的位置上的数字
+            nums[target] = nums[i];
+            nums[i] = temp;
+        }
+    }
+
+    // 第一个位置不匹配的下标对应最小缺失正整数
+    for (int i = 0; i &lt; n; i++) {
+        if (nums[i] != i + 1) {
+            return i + 1;
+        }
+    }
+
+    return n + 1;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+class Solution {
+public:
+    int firstMissingPositive(vector&lt;int&gt;&amp; nums) {
+        int n = (int)nums.size();
+
+        // 将数字 x 放到它对应的下标 x-1
+        for (int i = 0; i &lt; n; i++) {
+            while (nums[i] &gt;= 1 &amp;&amp; nums[i] &lt;= n &amp;&amp;
+                   nums[nums[i] - 1] != nums[i]) {
+                int target = nums[i] - 1;
+
+                // 交换当前元素与目标位置的元素
+                swap(nums[i], nums[target]);
+            }
+        }
+
+        // 找到第一个没有放入正确数字的位置
+        for (int i = 0; i &lt; n; i++) {
+            if (nums[i] != i + 1) {
+                return i + 1;
+            }
+        }
+
+        return n + 1;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public int firstMissingPositive(int[] nums) {
+        int n = nums.length;
+
+        // 将有效数字 x 放到数组下标 x-1
+        for (int i = 0; i &lt; n; i++) {
+            while (nums[i] &gt;= 1 &amp;&amp; nums[i] &lt;= n &amp;&amp;
+                   nums[nums[i] - 1] != nums[i]) {
+                int target = nums[i] - 1;
+                int temp = nums[target];
+
+                // 交换当前数字与它对应的目标位置
+                nums[target] = nums[i];
+                nums[i] = temp;
+            }
+        }
+
+        // 第一个不满足 nums[i] == i+1 的位置就是答案
+        for (int i = 0; i &lt; n; i++) {
+            if (nums[i] != i + 1) {
+                return i + 1;
+            }
+        }
+
+        return n + 1;
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def firstMissingPositive(self, nums: List[int]) -&gt; int:
+        n = len(nums)
+
+        # 将有效数字 x 放到它应该对应的下标 x-1
+        for i in range(n):
+            while 1 &lt;= nums[i] &lt;= n and nums[nums[i] - 1] != nums[i]:
+                target = nums[i] - 1
+
+                # 交换当前数字与目标位置上的数字
+                nums[i], nums[target] = nums[target], nums[i]
+
+        # 第一个位置与期望值不一致时，返回对应正整数
+        for i in range(n):
+            if nums[i] != i + 1:
+                return i + 1
+
+        return n + 1
+</code></pre>
+<pre><code class="language-javascript">var firstMissingPositive = function(nums) {
+    const n = nums.length;
+
+    // 将有效数字 x 放到下标 x-1 对应的位置
+    for (let i = 0; i &lt; n; i++) {
+        while (nums[i] &gt;= 1 &amp;&amp; nums[i] &lt;= n &amp;&amp;
+               nums[nums[i] - 1] !== nums[i]) {
+            const target = nums[i] - 1;
+
+            // 交换当前数字与目标位置上的数字
+            [nums[i], nums[target]] = [nums[target], nums[i]];
+        }
+    }
+
+    // 第一个不匹配的位置对应最小缺失正整数
+    for (let i = 0; i &lt; n; i++) {
+        if (nums[i] !== i + 1) {
+            return i + 1;
+        }
+    }
+
+    return n + 1;
+};
+</code></pre>
+<h3>4.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。虽然存在嵌套 <code>while</code>，但每次有效交换都会把一个数字放入正确位置，每个位置最多被正确填充一次，因此总交换次数为 <code>O(n)</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。只使用下标、目标位置和临时变量。</li><li><strong>优点：</strong> 同时满足线性时间与常数额外空间要求。</li><li><strong>注意：</strong> <code>nums[nums[i]-1] != nums[i]</code> 是防止重复值导致死循环的关键条件；交换后必须继续检查当前位置。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>辅助标记数组</td>
+<td>用额外空间记录每个正整数是否出现</td>
+<td><code>O(n)</code></td>
+<td><code>O(n)</code></td>
+<td>逻辑直观，易验证</td>
+<td>不满足空间要求</td>
+</tr>
+<tr>
+<td>原地哈希 + 循环交换</td>
+<td>数字 x 放到下标 x-1</td>
+<td><code>O(n)</code></td>
+<td><code>O(1)</code></td>
+<td>满足题目全部要求</td>
+<td>需要仔细处理重复值和循环交换</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 先通过标记数组理解“只需要关心 1 到 n+1”，再把标记数组的索引映射思想转移到原数组，理解为什么可以原地交换。</p>
+<p><strong>题型识别信号：</strong></p>
+<blockquote><p>数组长度为 n，要求在 O(n) 时间、O(1) 额外空间内处理数值范围与下标有关的问题——考虑原地哈希、循环排序或索引映射。</p></blockquote>
+<p>这道题真正训练的是：<strong>把数组下标当作隐式哈希表，用原数组空间保存元素的存在性信息。</strong></p>

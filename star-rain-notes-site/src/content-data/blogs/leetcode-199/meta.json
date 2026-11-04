@@ -1,0 +1,41 @@
+{
+  "slug": "leetcode-199",
+  "title": "LeetCode 199｜二叉树的右视图：从 BFS 层序到 DFS 右先",
+  "description": "围绕「从右侧看树的节点值」的任务，先建立层序遍历取每层最后一个节点的做法，再推导根-右-左深度优先、每层首个节点即最右的方案。通过空树、单节点、斜链等用例说明右视图语义，比较两种实现的队列与栈空间，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 5878,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-8178ad",
+      "name": "二叉树"
+    },
+    {
+      "slug": "tag-e0407c",
+      "name": "广度优先搜索"
+    },
+    {
+      "slug": "tag-75d2ec",
+      "name": "深度优先搜索"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-199/"
+}

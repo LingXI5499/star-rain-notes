@@ -1,0 +1,169 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 零钱兑换（Coin Change）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/coin-change/description/">LeetCode 322. 零钱兑换</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 动态规划 / 完全背包</p>
+<p>给定不同面额的硬币 <code>coins</code> 和一个总金额 <code>amount</code>，计算凑出该金额所需的<strong>最少</strong>硬币个数。如果没有任何一种硬币组合能组成该金额，返回 <code>-1</code>。每种硬币可以无限使用。</p>
+<p><strong>输入：</strong> <code>coins</code> 与 <code>amount</code>。<code>1 &lt;= coins.length &lt;= 12</code>，<code>1 &lt;= coins[i] &lt;= 2^31-1</code>，<code>0 &lt;= amount &lt;= 10^4</code>。</p>
+<p><strong>输出：</strong> 最少硬币数或 <code>-1</code>。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：coins = [1,2,5], amount = 11
+输出：3
+解释：11 = 5 + 5 + 1。
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>每种硬币可无限使用（完全背包）。</li><li><code>dp[i] = min(dp[i - coin] + 1)</code>，初始 <code>dp[0] = 0</code>、其余为极大值。</li><li>无法凑出时 <code>dp[amount]</code> 仍为极大值，返回 <code>-1</code>。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>coins</th>
+<th>amount</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[1,2,5]</code></td>
+<td>11</td>
+<td><code>3</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[2]</code></td>
+<td>3</td>
+<td><code>-1</code></td>
+<td>无法凑出</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[1]</code></td>
+<td>0</td>
+<td><code>0</code></td>
+<td>金额 0</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>遍历硬币</td>
+<td>每个 i</td>
+<td>枚举所有面额</td>
+</tr>
+<tr>
+<td>状态转移</td>
+<td>dp</td>
+<td>dp[i] = min(dp[i], dp[i-coin]+1)</td>
+</tr>
+<tr>
+<td>无法凑出</td>
+<td>结束</td>
+<td>dp[amount] 仍为极大值则返回 -1</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：动态规划（完全背包）</h2>
+<h3>3.1 核心思想</h3>
+<p><code>dp[i]</code> 表示凑出金额 <code>i</code> 的最少硬币数。对每个金额 <code>i</code>，枚举每种硬币 <code>coin</code>，若 <code>i &gt;= coin</code>，<code>dp[i] = min(dp[i], dp[i - coin] + 1)</code>。硬币可无限使用，所以内层按金额正序更新。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>初始化 <code>dp[0..amount]</code> 为极大值，<code>dp[0] = 0</code>。</li><li>对 <code>i</code> 从 1 到 amount：对每个 <code>coin</code>，若 <code>i &gt;= coin</code>，<code>dp[i] = min(dp[i], dp[i - coin] + 1)</code>。</li><li>返回 <code>dp[amount]</code>（若仍为极大值返回 <code>-1</code>）。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+
+static int min(int a, int b) { return a &lt; b ? a : b; }
+
+int coinChange(int* coins, int coinsSize, int amount) {
+    int INF = amount + 1;
+    int* dp = (int*)malloc((amount + 1) * sizeof(int));
+    dp[0] = 0;
+    for (int i = 1; i &lt;= amount; i++) dp[i] = INF;
+    for (int i = 1; i &lt;= amount; i++)
+        for (int j = 0; j &lt; coinsSize; j++)
+            if (i &gt;= coins[j]) dp[i] = min(dp[i], dp[i - coins[j]] + 1);   // 选一枚硬币
+    int ans = (dp[amount] == INF) ? -1 : dp[amount];
+    free(dp);
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+
+class Solution {
+public:
+    int coinChange(std::vector&lt;int&gt;&amp; coins, int amount) {
+        int INF = amount + 1;
+        std::vector&lt;int&gt; dp(amount + 1, INF);
+        dp[0] = 0;
+        for (int i = 1; i &lt;= amount; ++i)
+            for (int c : coins)
+                if (i &gt;= c) dp[i] = std::min(dp[i], dp[i - c] + 1);   // 选一枚硬币
+        return dp[amount] == INF ? -1 : dp[amount];
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.Arrays;
+
+class Solution {
+    public int coinChange(int[] coins, int amount) {
+        int INF = amount + 1;
+        int[] dp = new int[amount + 1];
+        Arrays.fill(dp, INF);
+        dp[0] = 0;
+        for (int i = 1; i &lt;= amount; i++)
+            for (int c : coins)
+                if (i &gt;= c) dp[i] = Math.min(dp[i], dp[i - c] + 1);   // 选一枚硬币
+        return dp[amount] == INF ? -1 : dp[amount];
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def coinChange(self, coins, amount):
+        INF = amount + 1
+        dp = [INF] * (amount + 1)
+        dp[0] = 0
+        for i in range(1, amount + 1):
+            for c in coins:
+                if i &gt;= c:
+                    dp[i] = min(dp[i], dp[i - c] + 1)   # 选一枚硬币
+        return dp[amount] if dp[amount] != INF else -1
+</code></pre>
+<pre><code class="language-javascript">var coinChange = function(coins, amount) {
+    const INF = amount + 1;
+    const dp = new Array(amount + 1).fill(INF);
+    dp[0] = 0;
+    for (let i = 1; i &lt;= amount; i++)
+        for (const c of coins)
+            if (i &gt;= c) dp[i] = Math.min(dp[i], dp[i - c] + 1);   // 选一枚硬币
+    return dp[amount] === INF ? -1 : dp[amount];
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(amount * len(coins))</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(amount)</code>。dp 数组。</li></ul>
+<h2>四、总结：设计要点</h2>
+<table>
+<thead><tr>
+<th>要点</th>
+<th>说明</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>状态</td>
+<td>dp[i] = 凑金额 i 的最少硬币数</td>
+</tr>
+<tr>
+<td>转移</td>
+<td>min(dp[i-coin]+1)</td>
+</tr>
+<tr>
+<td>无法凑出</td>
+<td>dp[amount] 仍为极大值</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 零钱兑换是经典完全背包，DP 标准解法。</p>
+<p><strong>题型识别信号：</strong> 「凑金额、最少硬币、硬币无限用」→ 完全背包 DP，转移 <code>dp[i] = min(dp[i - c] + 1)</code>。</p>

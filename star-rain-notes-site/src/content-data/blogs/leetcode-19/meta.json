@@ -1,0 +1,21 @@
+{
+  "slug": "leetcode-19",
+  "title": "LeetCode 19. 删除链表的倒数第 N 个结点：长度计算与快慢指针",
+  "description": "单链表不能从尾部反向查找，删除倒数第 N 个节点的关键是定位它的前驱。本文先通过链表长度建立位置换算基准，再推导 dummy + fast/slow 固定间距的一趟扫描方案，重点解释为什么先走 `n+1` 条边后必须以 `fast == null` 作为同步移动的终止条件。文章还覆盖删除头节点、删除尾节点、节点身份、连接重建与 C/C++ 输入节点内存所有权。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 10819,
+  "tags": [
+    {
+      "slug": "tag-482de2",
+      "name": "LeetCode、Hot 100、数据结构、链表、虚拟头节点、快慢指针、双指针、Java、算法题解"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-19/"
+}

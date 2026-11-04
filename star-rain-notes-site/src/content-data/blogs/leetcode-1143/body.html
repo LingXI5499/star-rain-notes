@@ -1,0 +1,172 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 最长公共子序列（Longest Common Subsequence）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/longest-common-subsequence/description/">LeetCode 1143. 最长公共子序列</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 字符串 / 动态规划</p>
+<p>给定两个字符串 <code>text1</code> 和 <code>text2</code>，返回这两个字符串的最长公共子序列的长度。子序列是从原字符串中删除一些（或不删除）字符后得到的序列，不要求连续。</p>
+<p><strong>输入：</strong> 字符串 <code>text1</code>、<code>text2</code>。<code>1 &lt;= 长度 &lt;= 1000</code>。</p>
+<p><strong>输出：</strong> 最长公共子序列长度。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：text1 = &quot;abcde&quot;, text2 = &quot;ace&quot;
+输出：3
+解释：最长公共子序列是 &quot;ace&quot;。
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>子序列不要求连续。</li><li><code>dp[i][j]</code> 表示 <code>text1[0..i-1]</code> 与 <code>text2[0..j-1]</code> 的 LCS 长度。</li><li>转移：字符相等 <code>dp[i][j] = dp[i-1][j-1] + 1</code>；不相等 <code>dp[i][j] = max(dp[i-1][j], dp[i][j-1])</code>。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>text1</th>
+<th>text2</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>&quot;abcde&quot;</code></td>
+<td><code>&quot;ace&quot;</code></td>
+<td><code>3</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>&quot;abc&quot;</code></td>
+<td><code>&quot;abc&quot;</code></td>
+<td><code>3</code></td>
+<td>完全相同</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>&quot;abc&quot;</code></td>
+<td><code>&quot;def&quot;</code></td>
+<td><code>0</code></td>
+<td>无公共</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>字符相等</td>
+<td>相同字符</td>
+<td>dp[i-1][j-1] + 1</td>
+</tr>
+<tr>
+<td>字符不等</td>
+<td>不同字符</td>
+<td>max(dp[i-1][j], dp[i][j-1])</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：动态规划</h2>
+<h3>3.1 核心思想</h3>
+<p><code>dp[i][j]</code> 是 <code>text1[0..i-1]</code> 与 <code>text2[0..j-1]</code> 的 LCS 长度。若末尾字符相等，则两者都取，<code>dp[i][j] = dp[i-1][j-1] + 1</code>；否则至少舍弃一个末尾，取 <code>max(dp[i-1][j], dp[i][j-1])</code>。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>建 <code>(m+1) x (n+1)</code> 的 <code>dp</code>，首行首列 0。</li><li>双重循环：若 <code>text1[i-1] == text2[j-1]</code>，<code>dp[i][j] = dp[i-1][j-1] + 1</code>；否则 <code>dp[i][j] = max(dp[i-1][j], dp[i][j-1])</code>。</li><li>返回 <code>dp[m][n]</code>。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+static int max(int a, int b) { return a &gt; b ? a : b; }
+
+int longestCommonSubsequence(char* text1, char* text2) {
+    int m = strlen(text1), n = strlen(text2);
+    int** dp = (int**)malloc((m + 1) * sizeof(int*));
+    for (int i = 0; i &lt;= m; i++) { dp[i] = (int*)calloc(n + 1, sizeof(int)); }
+
+    for (int i = 1; i &lt;= m; i++)
+        for (int j = 1; j &lt;= n; j++)
+            if (text1[i - 1] == text2[j - 1]) dp[i][j] = dp[i - 1][j - 1] + 1;
+            else dp[i][j] = max(dp[i - 1][j], dp[i][j - 1]);   // 舍弃一个末尾
+
+    int ans = dp[m][n];
+    for (int i = 0; i &lt;= m; i++) free(dp[i]);
+    free(dp);
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;string&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+
+class Solution {
+public:
+    int longestCommonSubsequence(std::string text1, std::string text2) {
+        int m = text1.size(), n = text2.size();
+        std::vector&lt;std::vector&lt;int&gt;&gt; dp(m + 1, std::vector&lt;int&gt;(n + 1, 0));
+
+        for (int i = 1; i &lt;= m; ++i)
+            for (int j = 1; j &lt;= n; ++j)
+                if (text1[i - 1] == text2[j - 1]) dp[i][j] = dp[i - 1][j - 1] + 1;
+                else dp[i][j] = std::max(dp[i - 1][j], dp[i][j - 1]);   // 舍弃一个末尾
+        return dp[m][n];
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public int longestCommonSubsequence(String text1, String text2) {
+        int m = text1.length(), n = text2.length();
+        int[][] dp = new int[m + 1][n + 1];
+
+        for (int i = 1; i &lt;= m; i++)
+            for (int j = 1; j &lt;= n; j++)
+                if (text1.charAt(i - 1) == text2.charAt(j - 1)) dp[i][j] = dp[i - 1][j - 1] + 1;
+                else dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);   // 舍弃一个末尾
+        return dp[m][n];
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def longestCommonSubsequence(self, text1, text2):
+        m, n = len(text1), len(text2)
+        dp = [[0] * (n + 1) for _ in range(m + 1)]
+
+        for i in range(1, m + 1):
+            for j in range(1, n + 1):
+                if text1[i - 1] == text2[j - 1]:
+                    dp[i][j] = dp[i - 1][j - 1] + 1
+                else:
+                    dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])   # 舍弃一个末尾
+
+        return dp[m][n]
+</code></pre>
+<pre><code class="language-javascript">var longestCommonSubsequence = function(text1, text2) {
+    const m = text1.length, n = text2.length;
+    const dp = Array.from({ length: m + 1 }, () =&gt; new Array(n + 1).fill(0));
+
+    for (let i = 1; i &lt;= m; i++)
+        for (let j = 1; j &lt;= n; j++)
+            if (text1[i - 1] === text2[j - 1]) dp[i][j] = dp[i - 1][j - 1] + 1;
+            else dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);   // 舍弃一个末尾
+    return dp[m][n];
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(m*n)</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(m*n)</code>（可滚动优化到 <code>O(n)</code>）。</li></ul>
+<h2>四、总结：设计要点</h2>
+<table>
+<thead><tr>
+<th>要点</th>
+<th>说明</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>状态</td>
+<td>dp[i][j] = 前 i、前 j 的 LCS</td>
+</tr>
+<tr>
+<td>相等</td>
+<td>dp[i-1][j-1] + 1</td>
+</tr>
+<tr>
+<td>不等</td>
+<td>max(dp[i-1][j], dp[i][j-1])</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> LCS 是二维 DP 经典题。</p>
+<p><strong>题型识别信号：</strong> 「两字符串的最长公共子序列/相似度」→ 二维 DP，字符相等与不等的两种转移。</p>

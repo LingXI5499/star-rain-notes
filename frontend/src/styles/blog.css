@@ -62,6 +62,24 @@
   resize: vertical;
 }
 
+/* 置顶开关：与标签/摘要同面板，整行显示 */
+.blog-edit__pinned {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.blog-edit__pinned input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
 /* 危险操作（删除文章 / 移出专题）：只染文字，避免整页都是红按钮 */
 .blog-danger { color: var(--danger); }
 

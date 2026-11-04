@@ -1,0 +1,21 @@
+{
+  "slug": "leetcode-160",
+  "title": "LeetCode 160. 相交链表：长度差对齐与双指针切换",
+  "description": "两条链表“相交”并不是节点值相等，而是它们引用了同一个节点对象。本文从双重遍历基准方案出发，推导长度差对齐与双指针切换两种线性时间、常量空间解法，并重点解释 Java 对象引用比较、公共后缀结构和输入链表保持不变的原因。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 11557,
+  "tags": [
+    {
+      "slug": "tag-3b629c",
+      "name": "LeetCode、Hot 100、数据结构、链表、双指针、节点引用、Java、算法题解"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-160/"
+}

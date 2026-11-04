@@ -1,0 +1,41 @@
+{
+  "slug": "leetcode-763",
+  "title": "LeetCode 763｜划分字母区间：贪心记录最后位置",
+  "description": "围绕「把字符串划分成尽可能多、同字母不跨区间的片段」的任务，建立先记录每个字母最后出现位置、再扫描扩展边界、i==end 时结算片段的贪心做法。通过官方示例、单字符、每个字母独立等用例说明划分语义，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 3021,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-cc4dd1",
+      "name": "字符串"
+    },
+    {
+      "slug": "tag-1c74ae",
+      "name": "贪心"
+    },
+    {
+      "slug": "tag-0d5506",
+      "name": "哈希表"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-763/"
+}

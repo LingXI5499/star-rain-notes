@@ -1,0 +1,141 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 爬楼梯（Climbing Stairs）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/climbing-stairs/description/">LeetCode 70. 爬楼梯</a> <strong>题目难度：</strong> 简单 <strong>所属专题：</strong> 动态规划 / 数学</p>
+<p>假设你正在爬楼梯，需要 <code>n</code> 阶才能到达楼顶。每次你可以爬 1 或 2 个台阶，求有多少种不同的方法可以爬到楼顶。</p>
+<p><strong>输入：</strong> 整数 <code>n</code>。<code>1 &lt;= n &lt;= 45</code>。</p>
+<p><strong>输出：</strong> 不同方法的总数。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：n = 3
+输出：3
+解释：有三种方法：1+1+1、1+2、2+1。
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>每次只能走 1 或 2 阶。</li><li>到第 <code>i</code> 阶的方法数 = 到第 <code>i-1</code> 阶的方法数 + 到第 <code>i-2</code> 阶的方法数（斐波那契）。</li><li><code>f(1)=1</code>、<code>f(2)=2</code>。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>n</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td>3</td>
+<td><code>3</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td>1</td>
+<td><code>1</code></td>
+<td>最小</td>
+</tr>
+<tr>
+<td>B03</td>
+<td>2</td>
+<td><code>2</code></td>
+<td>两阶</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>基例</td>
+<td>n=1, n=2</td>
+<td>返回 1、2</td>
+</tr>
+<tr>
+<td>状态转移</td>
+<td>n&gt;=3</td>
+<td>f[i] = f[i-1] + f[i-2]</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：动态规划（斐波那契）</h2>
+<h3>3.1 核心思想</h3>
+<p>到第 <code>i</code> 阶的方法，最后一步要么从 <code>i-1</code> 阶走 1 阶、要么从 <code>i-2</code> 阶走 2 阶，所以 <code>f[i] = f[i-1] + f[i-2]</code>。这是斐波那契数列。用滚动变量即可，无需数组。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>若 <code>n &lt;= 2</code>，返回 <code>n</code>。</li><li>令 <code>a = 1</code>（f(1)）、<code>b = 2</code>（f(2)）。</li><li>从 3 到 n：<code>c = a + b</code>，<code>a = b</code>，<code>b = c</code>。</li><li>返回 <code>b</code>。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">int climbStairs(int n) {
+    if (n &lt;= 2) return n;
+    int a = 1, b = 2;
+    for (int i = 3; i &lt;= n; i++) {
+        int c = a + b;   // f[i] = f[i-1] + f[i-2]
+        a = b; b = c;
+    }
+    return b;
+}
+</code></pre>
+<pre><code class="language-cpp">class Solution {
+public:
+    int climbStairs(int n) {
+        if (n &lt;= 2) return n;
+        int a = 1, b = 2;
+        for (int i = 3; i &lt;= n; ++i) {
+            int c = a + b;   // f[i] = f[i-1] + f[i-2]
+            a = b; b = c;
+        }
+        return b;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public int climbStairs(int n) {
+        if (n &lt;= 2) return n;
+        int a = 1, b = 2;
+        for (int i = 3; i &lt;= n; i++) {
+            int c = a + b;   // f[i] = f[i-1] + f[i-2]
+            a = b; b = c;
+        }
+        return b;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def climbStairs(self, n):
+        if n &lt;= 2:
+            return n
+        a, b = 1, 2
+        for _ in range(3, n + 1):
+            a, b = b, a + b   # f[i] = f[i-1] + f[i-2]
+        return b
+</code></pre>
+<pre><code class="language-javascript">var climbStairs = function(n) {
+    if (n &lt;= 2) return n;
+    let a = 1, b = 2;
+    for (let i = 3; i &lt;= n; i++) {
+        const c = a + b;   // f[i] = f[i-1] + f[i-2]
+        a = b; b = c;
+    }
+    return b;
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。一次循环。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。滚动变量。</li></ul>
+<h2>四、总结：设计要点</h2>
+<table>
+<thead><tr>
+<th>要点</th>
+<th>说明</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>状态转移</td>
+<td>f[i] = f[i-1] + f[i-2]</td>
+</tr>
+<tr>
+<td>滚动变量</td>
+<td>只需两个变量</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 爬楼梯是 DP 入门题，本质是斐波那契，滚动变量最优。</p>
+<p><strong>题型识别信号：</strong> 「每次走 1 或 k 步求方法数」→ 斐波那契/DP，状态转移 f[i] = 前若干项之和。</p>

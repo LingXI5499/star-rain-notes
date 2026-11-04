@@ -1,0 +1,37 @@
+{
+  "slug": "leetcode-34",
+  "title": "LeetCode 34｜查找元素首末位置：二分下界与独立边界",
+  "description": "围绕「在非递减数组中找 target 的起始与结束位置」的任务，先建立复用 lowerBound（第一个 >= target）与 target+1 下界的做法，再推导分别写左右边界的两段二分。通过不存在、单元素、空数组、重复元素等用例说明区间语义，比较两种实现，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 6300,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-0e67d4",
+      "name": "数组"
+    },
+    {
+      "slug": "tag-0ac6e5",
+      "name": "二分查找"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-34/"
+}

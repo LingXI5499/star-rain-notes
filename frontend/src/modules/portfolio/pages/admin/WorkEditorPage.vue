@@ -9,9 +9,8 @@ import {
 import { errorMessage, bindEditingVersion } from '../../../../shared/http'
 import { accountPath } from '../../../../shared/viewMode'
 import MarkdownEditor from '../../../../shared/editor/MarkdownEditor.vue'
-import EditorRecovery from '../../../../shared/editor/EditorRecovery.vue'
 import ContentHistoryPanel from '../../../../shared/editor/ContentHistoryPanel.vue'
-import { useEditorContexts } from '../../../../shared/editor/recovery/useEditorContexts'
+import { useEditorContexts } from '../../../../shared/editor/useEditorContexts'
 import WorkSectionEditor from '../../components/admin/WorkSectionEditor.vue'
 import { stageLabels, linkTypes, safeWorkUrl } from '../../support/workBlocks'
 import AppConfirmDialog from '../../../../shared/ui/AppConfirmDialog.vue'
@@ -26,7 +25,7 @@ const editVersion = ref(0)
 bindEditingVersion('portfolio/works', workId, editVersion)
 const current = ref(null), editor = ref(null), editorKey = ref(0), sectionEditor = ref(null), confirm = ref(null)
 const loading = ref(true), saving = ref(false), error = ref(''), notice = ref('')
-const versionConflict = ref(false), serverComparison = ref(null), savedForm = ref(''), savedEditorState = ref('')
+const versionConflict = ref(false), serverComparison = ref(null), savedForm = ref('')
 const taxonomy = ref({ categories: [], formats: [], tags: [] }), templates = ref([]), templateId = ref('')
 const emptyForm = () => ({ workType: 'SOFTWARE', title: '', subtitle: '', slug: '', summary: '', bodyMarkdown: '', categoryId: '', formatId: '', role: '', techStack: '', projectStatus: 'COMPLETED', startedOn: '', endedOn: '', featured: false, sortOrder: 0, seoTitle: '', seoDescription: '', tagIds: [] })
 const form = reactive(emptyForm())
@@ -51,11 +50,6 @@ const linkInputDirty = computed(() => {
 const dirty = computed(() => Boolean(savedForm.value && (JSON.stringify(form) !== savedForm.value
  || coverChoice.value !== undefined || linkInputDirty.value || templateId.value || prototypeEntryDirty.value
  || linkSignature(draftLinks.value) !== linkSignature(current.value?.links || []))))
-// Reuse the account-scoped recovery store for metadata, pending cover and links as well as Markdown.
-const recoverySource = computed(() => {
- const { bodyMarkdown, ...metadata } = form
- return JSON.stringify({ metadata, cover: coverChoice.value, links: draftLinks.value, link: { ...link }, templateId: templateId.value, prototypeEntry: prototypeEntry.value })
-})
 const publicPath = computed(() => current.value?.status === 'PUBLISHED' ? `/portfolio/${encodeURIComponent(current.value.slug)}` : '')
 function acceptWork(work) {
  current.value = work
@@ -82,7 +76,7 @@ async function load() {
   }
   coverChoice.value = undefined; templateId.value = ''; advancedBlocks.value = false; clearLink(); initializeLinks()
   prototypeEntry.value = current.value?.prototypeEntry || 'index.html'
-  savedForm.value = JSON.stringify(form); savedEditorState.value = recoverySource.value; editorKey.value++
+  savedForm.value = JSON.stringify(form); editorKey.value++
  } catch (cause) { if (generation === loadGeneration) error.value = editorError(cause) }
  finally { if (generation === loadGeneration) loading.value = false }
 }
@@ -153,8 +147,6 @@ async function save() {
    acceptWork(await getAdminWork(workId.value))
   }
   savedForm.value = JSON.stringify(submitted)
-  const { bodyMarkdown, ...metadata } = submitted
-  savedEditorState.value = JSON.stringify({ metadata, links: JSON.parse(JSON.stringify(draftLinks.value)), link: { ...link }, templateId: '', prototypeEntry: current.value.prototypeEntry || 'index.html' })
   notice.value = prototypeEntryDirty.value && !current.value.prototypeAssetId
    ? '作品已保存；原型入口尚未绑定，请选择原型 ZIP 或将入口恢复为 index.html。'
    : dirty.value ? '提交的作品已保存；保存期间的新输入仍待保存。' : '作品已保存。'
@@ -259,16 +251,6 @@ async function restoreRevision(snapshot) {
  for (const key of Object.keys(form)) if (key !== 'tagIds' && key !== 'workType' && Object.hasOwn(snapshot, key)) form[key] = snapshot[key] ?? ''
  editorKey.value++; notice.value = hasSections.value ? '历史信息已载入。此作品仍以区块正文为准，旧 Markdown 不会替换区块。' : '历史内容已载入，确认后保存到当前版本。'
 }
-function restoreEditorState(source) {
- try {
-  const recovered = JSON.parse(source)
-  for (const key of Object.keys(form)) if (key !== 'bodyMarkdown' && !(key === 'workType' && workId.value) && Object.hasOwn(recovered.metadata || {}, key)) form[key] = recovered.metadata[key]
-  coverChoice.value = recovered.cover; draftLinks.value = recovered.links || []
-  Object.assign(link, recovered.link || {}); templateId.value = recovered.templateId || ''
-  prototypeEntry.value = recovered.prototypeEntry || 'index.html'
-  notice.value = '本地基本信息、封面和链接已载入，请核对后保存。正文可在 Markdown 编辑器中单独恢复。'
- } catch { error.value = '本地恢复点格式无效，当前输入已保留。' }
-}
 async function canLeave(to) {
  if (saving.value && createdId.value && route.params.workId === 'new' && to?.path === accountPath(`/portfolio/editor/${createdId.value}`)) return true
  syncBody()
@@ -307,7 +289,7 @@ onBeforeUnmount(() => { loadGeneration++; window.removeEventListener('beforeunlo
     <label class="wide">技术栈<input v-model="form.techStack" maxlength="1000" placeholder="Java, Vue, MySQL（可选，逗号分隔）" /></label>
     <fieldset class="wide work-editor__cover" :disabled="saving"><legend>封面（可选）</legend><p>选择媒体库中的公开图片；没有封面也可以发布。</p><div class="work-editor__tools"><button type="button" @click="addMedia">{{ mediaItems.length ? '更换封面' : '选择封面' }}</button></div><div class="work-editor__rows"><div v-for="(item,index) in mediaItems" :key="item.id || index"><img v-if="item.url" :src="item.url" :alt="item.caption || '作品封面'" /><span>{{ coverChoice !== undefined ? '待保存封面' : '当前封面' }}</span><button type="button" @click="removeMedia">移除</button></div></div></fieldset>
    </section>
-   <section v-if="!hasSections" class="work-editor__section" aria-label="作品正文"><h2>作品正文</h2><p>自由记录作品、截图和创作过程。支持 Markdown 即时预览、媒体库图片与本地恢复。</p><p v-if="templateId">已选择旧版区块模板。<button type="button" :disabled="saving" @click="templateId = ''">取消模板，使用 Markdown</button></p><MarkdownEditor :editor-context="editorContext(workId, 'bodyMarkdown', editVersion, savedForm ? JSON.parse(savedForm).bodyMarkdown : '')" :key="editorKey" ref="editor" v-model="form.bodyMarkdown" :pick-image="pickBodyImage" /></section>
+   <section v-if="!hasSections" class="work-editor__section" aria-label="作品正文"><h2>作品正文</h2><p>自由记录作品、截图和创作过程。支持 Markdown 即时预览、媒体库图片和服务器历史版本。</p><p v-if="templateId">已选择旧版区块模板。<button type="button" :disabled="saving" @click="templateId = ''">取消模板，使用 Markdown</button></p><MarkdownEditor :editor-context="editorContext(workId, 'bodyMarkdown', editVersion, savedForm ? JSON.parse(savedForm).bodyMarkdown : '')" :key="editorKey" ref="editor" v-model="form.bodyMarkdown" :pick-image="pickBodyImage" /></section>
    <section v-else class="work-editor__section"><h2>旧版区块正文</h2><p>此作品使用内容区块，公开详情将优先展示区块。原有 Markdown 保留，不会自动转换。请在下方工作区编辑正文。</p></section>
    <fieldset v-if="hasSections || (advancedBlocks && current)" :disabled="saving" class="work-content-panel"><WorkSectionEditor ref="sectionEditor" :work="current" @updated="acceptWork" @conflict="versionConflict = true" /></fieldset>
    <section class="work-editor__section" aria-label="相关链接"><h2>相关链接</h2><p>添加源码、在线体验、下载或演示，与作品一起保存。</p>
@@ -330,7 +312,6 @@ onBeforeUnmount(() => { loadGeneration++; window.removeEventListener('beforeunlo
     <section v-if="current && !hasSections" class="work-editor__section"><label class="work-check"><input :checked="advancedBlocks" type="checkbox" @change="toggleAdvancedBlocks" />打开原有区块编辑工作区（高级）</label><p>保存任何区块后，公开详情会优先展示区块；原 Markdown 仍保留。</p></section>
     <ContentHistoryPanel v-if="workId" :base-path="`/admin/portfolio/works/${workId}`" @restore="restoreRevision" />
    </details>
-   <EditorRecovery :context="editorContext(workId, 'editorForm', editVersion, savedEditorState)" :source="recoverySource" :read-only="saving" @restore="restoreEditorState" />
    <section class="work-editor__section" aria-label="发布作品"><h2>预览与发布</h2><p>当前状态：{{ { DRAFT: '草稿', PUBLISHED: '已发布', WITHDRAWN: '已撤回' }[current?.status] || '尚未创建' }}。发布需要标题、简介、分类、形态和正文，封面可选。</p><div class="work-editor__tools"><RouterLink v-if="current" :to="accountPath(`/portfolio/preview/${current.id}`)">预览作品 →</RouterLink><button :disabled="saving" @click="setStatus">{{ current?.status === 'PUBLISHED' ? '撤回发布' : current?.status === 'WITHDRAWN' ? '恢复发布' : '保存并发布' }}</button></div><p v-if="publicPath" class="work-editor__public">公开地址：<RouterLink :to="publicPath">{{ publicPath }}</RouterLink></p></section>
    <footer><span role="status">{{ dirty || sectionEditor?.dirty ? '有未保存的修改' : '当前输入已保存' }}</span><button type="button" :disabled="saving" @click="save">{{ saving ? '保存中…' : '保存作品' }}</button></footer>
   </div>

@@ -1,0 +1,331 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 二叉树的最大深度（Maximum Depth of Binary Tree）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/maximum-depth-of-binary-tree/description/">LeetCode 104. 二叉树的最大深度</a> <strong>题目难度：</strong> 简单 <strong>所属专题：</strong> 二叉树 / 递归 / 广度优先搜索</p>
+<p>给定二叉树的根节点 <code>root</code>，返回其最大深度。最大深度是从根节点到最远叶子节点的最长路径上的节点数。</p>
+<p><strong>输入：</strong> 二叉树根节点 <code>root</code>。节点数 <code>0 &lt;= n &lt;= 10^4</code>。</p>
+<p><strong>输出：</strong> 最大深度（整数）。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：root = [3,9,20,null,null,15,7]
+输出：3
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>深度按「节点数」计，不是边数：单节点树的深度是 1，不是 0。</li><li>空树深度是 0。</li><li>叶子节点是没有左右孩子的节点，最远叶子决定了最大深度。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入树</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[3,9,20,null,null,15,7]</code></td>
+<td><code>3</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[]</code></td>
+<td><code>0</code></td>
+<td>空树</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[1]</code></td>
+<td><code>1</code></td>
+<td>单节点</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[1,2,null,3]</code></td>
+<td><code>3</code></td>
+<td>左斜链</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>[1,null,2,null,3]</code></td>
+<td><code>3</code></td>
+<td>右斜链</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>递归出口</td>
+<td>空节点</td>
+<td>返回 0</td>
+</tr>
+<tr>
+<td>递归左右子树</td>
+<td>非空节点</td>
+<td>取左右子树深度较大者</td>
+</tr>
+<tr>
+<td>深度累加</td>
+<td>每层</td>
+<td>结果 = max(左, 右) + 1</td>
+</tr>
+<tr>
+<td>BFS 层数</td>
+<td>迭代版</td>
+<td>每处理一层，深度 +1</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：深度优先递归</h2>
+<h3>3.1 核心思想</h3>
+<p>树的深度等于「左右子树深度的较大值再加 1」。这是递归定义，直接翻译：空节点深度为 0；非空节点的深度为 <code>max(左子树深度, 右子树深度) + 1</code>。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>若 <code>root == null</code>，返回 0。</li><li>递归计算左子树深度 <code>left = maxDepth(root.left)</code>。</li><li>递归计算右子树深度 <code>right = maxDepth(root.right)</code>。</li><li>返回 <code>max(left, right) + 1</code>。</li></ol>
+<h3>3.3 正确性依据</h3>
+<p>归纳地，空树深度 0 正确；对非空节点，最长路径必然经过根，等于左右子树最长路径的较大者再加根这一层，递归定义与最大深度定义一致。</p>
+<h3>3.4 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+
+struct TreeNode {
+    int val;
+    struct TreeNode* left;
+    struct TreeNode* right;
+};
+
+static int max(int a, int b) { return a &gt; b ? a : b; }
+
+int maxDepth(struct TreeNode* root) {
+    if (root == NULL) return 0;
+    // 取左右子树深度的较大者，再加当前这一层。
+    return max(maxDepth(root-&gt;left), maxDepth(root-&gt;right)) + 1;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+
+class Solution {
+public:
+    int maxDepth(TreeNode* root) {
+        if (root == nullptr) return 0;
+        // 取左右子树深度的较大者再加一。
+        return std::max(maxDepth(root-&gt;left), maxDepth(root-&gt;right)) + 1;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode(int x) { val = x; }
+}
+
+class Solution {
+    public int maxDepth(TreeNode root) {
+        if (root == null) return 0;
+        // 取左右子树深度的较大者再加一。
+        return Math.max(maxDepth(root.left), maxDepth(root.right)) + 1;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def maxDepth(self, root):
+        if root is None:
+            return 0
+        # 取左右子树深度的较大者再加一。
+        return max(self.maxDepth(root.left), self.maxDepth(root.right)) + 1
+</code></pre>
+<pre><code class="language-javascript">var maxDepth = function(root) {
+    if (root === null) return 0;
+    // 取左右子树深度的较大者再加一。
+    return Math.max(maxDepth(root.left), maxDepth(root.right)) + 1;
+};
+</code></pre>
+<h3>3.5 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。每个节点访问一次。</li><li><strong>额外空间复杂度：</strong> <code>O(h)</code>。递归栈深度为树高 <code>h</code>，最坏退化成链时 <code>O(n)</code>。</li></ul>
+<h2>四、解法二：广度优先（层序遍历）</h2>
+<h3>4.1 核心思想</h3>
+<p>用队列做层序遍历：每处理完一层，深度就加 1。当队列为空时，累积的层数就是最大深度。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>若 <code>root == null</code>，返回 0。</li><li>初始化队列，把根节点入队，令 <code>depth = 0</code>。</li><li>当队列非空时：记录当前层大小 <code>size = 队列长度</code>，把本层所有节点依次出队并把它们的非空孩子入队。</li><li>每处理完一层，<code>depth += 1</code>。</li><li>返回 <code>depth</code>。</li></ol>
+<h3>4.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdlib.h&gt;
+
+struct TreeNode {
+    int val;
+    struct TreeNode* left;
+    struct TreeNode* right;
+};
+
+int maxDepth(struct TreeNode* root) {
+    if (root == NULL) return 0;
+    struct TreeNode** q = (struct TreeNode**)malloc(10001 * sizeof(struct TreeNode*));
+    int head = 0, tail = 0;
+    q[tail++] = root;
+    int depth = 0;
+
+    while (head &lt; tail) {
+        int size = tail - head;      // 当前层的节点数
+        depth++;
+        for (int i = 0; i &lt; size; i++) {
+            struct TreeNode* n = q[head++];
+            if (n-&gt;left != NULL) q[tail++] = n-&gt;left;
+            if (n-&gt;right != NULL) q[tail++] = n-&gt;right;
+        }
+    }
+    free(q);
+    return depth;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;queue&gt;
+
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+
+class Solution {
+public:
+    int maxDepth(TreeNode* root) {
+        if (root == nullptr) return 0;
+        std::queue&lt;TreeNode*&gt; q;
+        q.push(root);
+        int depth = 0;
+
+        while (!q.empty()) {
+            int size = q.size();   // 当前层节点数
+            depth++;
+            for (int i = 0; i &lt; size; ++i) {
+                TreeNode* n = q.front(); q.pop();
+                if (n-&gt;left != nullptr) q.push(n-&gt;left);
+                if (n-&gt;right != nullptr) q.push(n-&gt;right);
+            }
+        }
+        return depth;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.LinkedList;
+import java.util.Queue;
+
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode(int x) { val = x; }
+}
+
+class Solution {
+    public int maxDepth(TreeNode root) {
+        if (root == null) return 0;
+        Queue&lt;TreeNode&gt; q = new LinkedList&lt;&gt;();
+        q.offer(root);
+        int depth = 0;
+
+        while (!q.isEmpty()) {
+            int size = q.size();   // 当前层节点数
+            depth++;
+            for (int i = 0; i &lt; size; i++) {
+                TreeNode n = q.poll();
+                if (n.left != null) q.offer(n.left);
+                if (n.right != null) q.offer(n.right);
+            }
+        }
+        return depth;
+    }
+}
+</code></pre>
+<pre><code class="language-python">from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def maxDepth(self, root):
+        if root is None:
+            return 0
+        q = deque([root])
+        depth = 0
+
+        while q:
+            size = len(q)          # 当前层节点数
+            depth += 1
+            for _ in range(size):
+                node = q.popleft()
+                if node.left is not None:
+                    q.append(node.left)
+                if node.right is not None:
+                    q.append(node.right)
+
+        return depth
+</code></pre>
+<pre><code class="language-javascript">var maxDepth = function(root) {
+    if (root === null) return 0;
+    const q = [root];
+    let depth = 0;
+
+    while (q.length &gt; 0) {
+        const size = q.length;     // 当前层节点数
+        depth++;
+        for (let i = 0; i &lt; size; i++) {
+            const node = q.shift();
+            if (node.left !== null) q.push(node.left);
+            if (node.right !== null) q.push(node.right);
+        }
+    }
+    return depth;
+};
+</code></pre>
+<h3>4.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。每个节点进出队一次。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。队列最坏存一整层节点，接近 <code>n/2</code>。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>深度优先递归</td>
+<td>深度 = max(左右) + 1</td>
+<td><code>O(n)</code></td>
+<td><code>O(h)</code></td>
+<td>代码极简</td>
+<td>深链可能栈溢出</td>
+</tr>
+<tr>
+<td>广度优先层序</td>
+<td>按层计数</td>
+<td><code>O(n)</code></td>
+<td><code>O(n)</code></td>
+<td>无递归栈、顺带得到层序</td>
+<td>队列空间较大</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 日常用递归；担心栈深或需要层序遍历信息时用 BFS。</p>
+<p><strong>题型识别信号：</strong> 树的深度、层级、路径等「自底向上汇总」的问题，常用「递归 + max/加和」的模式；「按层处理」则用 BFS 队列。</p>

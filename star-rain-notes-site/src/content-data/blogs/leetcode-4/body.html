@@ -1,0 +1,256 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 寻找两个正序数组的中位数（Median of Two Sorted Arrays）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/median-of-two-sorted-arrays/description/">LeetCode 4. 寻找两个正序数组的中位数</a> <strong>题目难度：</strong> 困难 <strong>所属专题：</strong> 数组 / 二分查找</p>
+<p>给定两个大小分别为 <code>m</code> 和 <code>n</code> 的正序（升序）数组 <code>nums1</code> 和 <code>nums2</code>，请找出并返回这两个正序数组的中位数。要求时间复杂度 <code>O(log(m+n))</code>。</p>
+<p><strong>输入：</strong> 升序数组 <code>nums1</code>、<code>nums2</code>。<code>0 &lt;= m, n &lt;= 1000</code>，<code>m + n &gt;= 1</code>。</p>
+<p><strong>输出：</strong> 合并后序列的中位数（浮点数）。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：nums1 = [1,3], nums2 = [2]
+输出：2.0
+解释：合并数组 [1,2,3]，中位数是 2。
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>中位数：若总数为奇数，是中间那个数；若为偶数，是中间两个数的平均值。</li><li>要求 <code>O(log(m+n))</code>，不能直接合并排序（那会是 <code>O(m+n)</code>）。</li><li>核心是「划分」思想：把两个数组各自分成左右两部分，使左半部分元素都 &lt;= 右半部分。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>nums1</th>
+<th>nums2</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[1,3]</code></td>
+<td><code>[2]</code></td>
+<td><code>2.0</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[1,2]</code></td>
+<td><code>[3,4]</code></td>
+<td><code>2.5</code></td>
+<td>偶数总数</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[0,0]</code></td>
+<td><code>[0,0]</code></td>
+<td><code>0.0</code></td>
+<td>全零</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[]</code></td>
+<td><code>[1]</code></td>
+<td><code>1.0</code></td>
+<td>一个数组为空</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>划分点二分</td>
+<td>较短数组</td>
+<td>在较短数组上二分划分</td>
+</tr>
+<tr>
+<td>边界取值</td>
+<td>划分到端点</td>
+<td>端点取 ±∞</td>
+</tr>
+<tr>
+<td>交叉比较</td>
+<td>每轮</td>
+<td>左最大 &lt;= 右最小则命中</td>
+</tr>
+<tr>
+<td>调整划分</td>
+<td>不满足</td>
+<td>移动划分点</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：划分二分（O(log(min(m,n)))）</h2>
+<h3>3.1 核心思想</h3>
+<p>设 <code>m &lt;= n</code>，在较短的 <code>nums1</code> 上二分一个划分点 <code>i</code>（把 nums1 分成左 <code>i</code> 个、右 <code>m-i</code> 个），对应 <code>nums2</code> 的划分点 <code>j = (m+n+1)/2 - i</code>。若划分正确，则左半部分的所有元素都 &lt;= 右半部分的所有元素，此时中位数由「左半最大值」和「右半最小值」决定。通过比较 <code>nums1[i-1]</code>、<code>nums1[i]</code>、<code>nums2[j-1]</code>、<code>nums2[j]</code> 调整 <code>i</code>。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>确保 <code>nums1</code> 是较短数组（否则交换）。</li><li>在 <code>[0, m]</code> 上二分 <code>i</code>，令 <code>j = (m+n+1)/2 - i</code>。</li><li>定义 <code>left1 = (i==0 ? -∞ : nums1[i-1])</code>，<code>right1 = (i==m ? +∞ : nums1[i])</code>，<code>left2</code>、<code>right2</code> 同理。</li><li>若 <code>left1 &lt;= right2</code> 且 <code>left2 &lt;= right1</code>，命中：奇数返回 <code>max(left1,left2)</code>，偶数返回 <code>(max(left1,left2) + min(right1,right2)) / 2</code>。</li><li>若 <code>left1 &gt; right2</code>，<code>i</code> 太大，<code>right = i - 1</code>；否则 <code>left = i + 1</code>。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;limits.h&gt;
+#include &lt;stddef.h&gt;
+
+static double median(int* a, int* b, int m, int n) {
+    if (m &gt; n) return median(b, a, n, m);   // 保证 a 较短
+    int totalLeft = (m + n + 1) / 2;
+    int left = 0, right = m;
+    while (left &lt;= right) {
+        int i = left + (right - left) / 2;
+        int j = totalLeft - i;
+        int left1 = (i == 0) ? INT_MIN : a[i - 1];
+        int right1 = (i == m) ? INT_MAX : a[i];
+        int left2 = (j == 0) ? INT_MIN : b[j - 1];
+        int right2 = (j == n) ? INT_MAX : b[j];
+        if (left1 &lt;= right2 &amp;&amp; left2 &lt;= right1) {
+            int lo = left1 &gt; left2 ? left1 : left2;
+            int hi = right1 &lt; right2 ? right1 : right2;
+            if ((m + n) % 2 == 1) return lo;
+            return (lo + hi) / 2.0;
+        }
+        if (left1 &gt; right2) right = i - 1;   // i 太大
+        else left = i + 1;                   // i 太小
+    }
+    return 0.0;
+}
+
+double findMedianSortedArrays(int* nums1, int nums1Size, int* nums2, int nums2Size) {
+    return median(nums1, nums2, nums1Size, nums2Size);
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;climits&gt;
+
+class Solution {
+public:
+    double findMedianSortedArrays(std::vector&lt;int&gt;&amp; nums1, std::vector&lt;int&gt;&amp; nums2) {
+        int m = nums1.size(), n = nums2.size();
+        if (m &gt; n) return findMedianSortedArrays(nums2, nums1);   // 保证 nums1 较短
+        int totalLeft = (m + n + 1) / 2;
+        int left = 0, right = m;
+
+        while (left &lt;= right) {
+            int i = left + (right - left) / 2;
+            int j = totalLeft - i;
+            int left1 = (i == 0) ? INT_MIN : nums1[i - 1];
+            int right1 = (i == m) ? INT_MAX : nums1[i];
+            int left2 = (j == 0) ? INT_MIN : nums2[j - 1];
+            int right2 = (j == n) ? INT_MAX : nums2[j];
+            if (left1 &lt;= right2 &amp;&amp; left2 &lt;= right1) {
+                int lo = std::max(left1, left2);
+                int hi = std::min(right1, right2);
+                if ((m + n) % 2 == 1) return lo;
+                return (lo + hi) / 2.0;
+            }
+            if (left1 &gt; right2) right = i - 1;   // i 太大
+            else left = i + 1;                   // i 太小
+        }
+        return 0.0;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public double findMedianSortedArrays(int[] nums1, int[] nums2) {
+        int m = nums1.length, n = nums2.length;
+        if (m &gt; n) return findMedianSortedArrays(nums2, nums1);   // 保证 nums1 较短
+        int totalLeft = (m + n + 1) / 2;
+        int left = 0, right = m;
+
+        while (left &lt;= right) {
+            int i = left + (right - left) / 2;
+            int j = totalLeft - i;
+            int left1 = (i == 0) ? Integer.MIN_VALUE : nums1[i - 1];
+            int right1 = (i == m) ? Integer.MAX_VALUE : nums1[i];
+            int left2 = (j == 0) ? Integer.MIN_VALUE : nums2[j - 1];
+            int right2 = (j == n) ? Integer.MAX_VALUE : nums2[j];
+            if (left1 &lt;= right2 &amp;&amp; left2 &lt;= right1) {
+                int lo = Math.max(left1, left2);
+                int hi = Math.min(right1, right2);
+                if ((m + n) % 2 == 1) return lo;
+                return (lo + hi) / 2.0;
+            }
+            if (left1 &gt; right2) right = i - 1;   // i 太大
+            else left = i + 1;                   // i 太小
+        }
+        return 0.0;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def findMedianSortedArrays(self, nums1, nums2):
+        if len(nums1) &gt; len(nums2):
+            nums1, nums2 = nums2, nums1      # 保证 nums1 较短
+        m, n = len(nums1), len(nums2)
+        total_left = (m + n + 1) // 2
+        left, right = 0, m
+
+        while left &lt;= right:
+            i = left + (right - left) // 2
+            j = total_left - i
+            left1 = nums1[i - 1] if i &gt; 0 else float('-inf')
+            right1 = nums1[i] if i &lt; m else float('inf')
+            left2 = nums2[j - 1] if j &gt; 0 else float('-inf')
+            right2 = nums2[j] if j &lt; n else float('inf')
+            if left1 &lt;= right2 and left2 &lt;= right1:
+                lo = max(left1, left2)
+                hi = min(right1, right2)
+                if (m + n) % 2 == 1:
+                    return lo
+                return (lo + hi) / 2
+            if left1 &gt; right2:
+                right = i - 1                # i 太大
+            else:
+                left = i + 1                 # i 太小
+        return 0.0
+</code></pre>
+<pre><code class="language-javascript">var findMedianSortedArrays = function(nums1, nums2) {
+    if (nums1.length &gt; nums2.length) [nums1, nums2] = [nums2, nums1];   // 保证 nums1 较短
+    const m = nums1.length, n = nums2.length;
+    const totalLeft = Math.floor((m + n + 1) / 2);
+    let left = 0, right = m;
+
+    while (left &lt;= right) {
+        const i = left + ((right - left) &gt;&gt; 1);
+        const j = totalLeft - i;
+        const left1 = (i === 0) ? -Infinity : nums1[i - 1];
+        const right1 = (i === m) ? Infinity : nums1[i];
+        const left2 = (j === 0) ? -Infinity : nums2[j - 1];
+        const right2 = (j === n) ? Infinity : nums2[j];
+        if (left1 &lt;= right2 &amp;&amp; left2 &lt;= right1) {
+            const lo = Math.max(left1, left2);
+            const hi = Math.min(right1, right2);
+            if ((m + n) % 2 === 1) return lo;
+            return (lo + hi) / 2;
+        }
+        if (left1 &gt; right2) right = i - 1;   // i 太大
+        else left = i + 1;                   // i 太小
+    }
+    return 0;
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(log(min(m,n)))</code>。在较短数组上二分。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。</li></ul>
+<h2>四、总结：设计要点</h2>
+<table>
+<thead><tr>
+<th>要点</th>
+<th>说明</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>较短数组二分</td>
+<td>保证 O(log(min))</td>
+</tr>
+<tr>
+<td>划分平衡</td>
+<td>j = (m+n+1)/2 - i 使左半多 1</td>
+</tr>
+<tr>
+<td>边界 ±∞</td>
+<td>端点用 ±∞ 处理空半</td>
+</tr>
+<tr>
+<td>命中判定</td>
+<td>左半最大 &lt;= 右半最小</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 中位数的标准 <code>O(log(m+n))</code> 解法就是划分二分，核心是「交叉比较 + 边界 ±∞」。</p>
+<p><strong>题型识别信号：</strong> 「两个有序数组求中位数/第 k 小」→ 划分二分（或第 k 小二分），关键是左半最大 &lt;= 右半最小的判定。</p>

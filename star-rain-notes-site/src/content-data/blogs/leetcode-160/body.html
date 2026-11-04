@@ -1,0 +1,709 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 相交链表（Intersection of Two Linked Lists）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/intersection-of-two-linked-lists/">LeetCode 160. 相交链表</a> <strong>题目难度：</strong> 简单 <strong>所属专题：</strong> 链表 / 双指针 / 节点身份 / 路径对齐</p>
+<p>给定两个单链表的头节点 <code>headA</code> 和 <code>headB</code>，找出并返回两个链表相交的起始节点。如果两个链表没有相交节点，返回 <code>null</code>。</p>
+<p>这里的“相交”不是两个节点的数值相等，而是两个链表从某个位置开始<strong>引用同一个节点对象</strong>。一旦两个单链表共享某个节点，之后的 <code>next</code> 链路也必然完全相同，因此相交部分是公共后缀。</p>
+<p><strong>输入：</strong> 两个单链表头节点 <code>headA</code>、<code>headB</code>。设两条链表的节点数分别为 <code>m</code>、<code>n</code>，满足 <code>1 &lt;= m, n &lt;= 3 * 10^4</code>；节点值范围为 <code>1 &lt;= Node.val &lt;= 10^5</code>。</p>
+<p><strong>输出：</strong> 第一个公共节点的引用；若不存在公共节点，返回 <code>null</code>。</p>
+<p><strong>官方示例一：</strong></p>
+<pre><code class="language-text">输入：
+intersectVal = 8
+listA = [4,1,8,4,5]
+listB = [5,6,1,8,4,5]
+skipA = 2
+skipB = 3
+
+输出：Intersected at '8'
+解释：A 从头节点到交点前有 2 个节点，B 有 3 个节点。
+A 与 B 中值为 1 的节点不是同一个对象；值为 8 的节点才是共享节点。
+</code></pre>
+<p><strong>官方示例二：</strong></p>
+<pre><code class="language-text">输入：
+intersectVal = 2
+listA = [1,9,1,2,4]
+listB = [3,2,4]
+skipA = 3
+skipB = 1
+
+输出：Intersected at '2'
+解释：两条链表从节点 2 开始共享后缀 2 → 4。
+</code></pre>
+<p><strong>官方示例三：</strong></p>
+<pre><code class="language-text">输入：
+intersectVal = 0
+listA = [2,6,4]
+listB = [1,5]
+skipA = 3
+skipB = 2
+
+输出：No intersection
+解释：两条链表没有共享节点，函数返回 null。
+</code></pre>
+<p><strong>自定义评测参数：</strong> <code>intersectVal</code>、<code>listA</code>、<code>listB</code>、<code>skipA</code>、<code>skipB</code> 只用于评测系统构造链表，不会传入 <code>getIntersectionNode</code>。题目保证整个链式结构不存在环，并要求函数返回后保持原始链表结构。</p>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li><code>A</code> 中值为 <code>1</code> 的节点与 <code>B</code> 中值为 <code>1</code> 的节点可能是两个不同对象；不能用 <code>a.val == b.val</code> 判断相交。</li><li>真正的交点是节点引用相同，即 Java 中 <code>a == b</code>、Python 中 <code>a is b</code>、JavaScript 中 <code>a === b</code>。</li><li>如果两个链表相交，它们从交点开始共享整个后缀，不可能在后面再次分叉。</li><li>题目要求保持原链表结构，不能通过改写 <code>next</code> 来临时拼接两条链表。</li><li>空链表不属于本题给定的官方长度约束，但下面实现对 <code>null</code> 头节点也能正确处理。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入结构</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>A: 4→1→8→4→5</code>，<code>B: 5→6→1→8→4→5</code>，共享节点 8</td>
+<td>原节点 8</td>
+<td>官方示例一</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>A: 1→9→1→2→4</code>，<code>B: 3→2→4</code>，共享节点 2</td>
+<td>原节点 2</td>
+<td>官方示例二，长度不同</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>A: 2→6→4</code>，<code>B: 1→5</code></td>
+<td><code>null</code></td>
+<td>官方无交点示例</td>
+</tr>
+<tr>
+<td>B04</td>
+<td>两个头指针直接指向同一节点</td>
+<td><code>headA</code></td>
+<td>交点就是两个头节点</td>
+</tr>
+<tr>
+<td>B05</td>
+<td>两条链表各只有一个节点，节点值相同但对象不同</td>
+<td><code>null</code></td>
+<td>不能按值判断</td>
+</tr>
+<tr>
+<td>B06</td>
+<td>A 长、B 短，二者共享尾部</td>
+<td>第一个公共节点</td>
+<td>A 前缀较长</td>
+</tr>
+<tr>
+<td>B07</td>
+<td>B 长、A 短，二者共享尾部</td>
+<td>第一个公共节点</td>
+<td>B 前缀较长</td>
+</tr>
+<tr>
+<td>B08</td>
+<td>两条链表长度相同但不相交</td>
+<td><code>null</code></td>
+<td>等长无交点</td>
+</tr>
+<tr>
+<td>B09</td>
+<td>两条链表共享最后一个节点</td>
+<td>该最后节点</td>
+<td>公共后缀长度为 1</td>
+</tr>
+<tr>
+<td>B10</td>
+<td><code>A: 1A→2A</code>，<code>B: 1B→2B</code>；对应节点值相同但对象完全独立</td>
+<td><code>null</code></td>
+<td>多节点情况下仍不能按值判断相交</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键状态 / 分支</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>长度相等</td>
+<td>两条链表长度相同</td>
+<td>长度对齐阶段不移动任何一方</td>
+</tr>
+<tr>
+<td>A 更长</td>
+<td><code>m &gt; n</code></td>
+<td>A 指针先走 <code>m-n</code> 步</td>
+</tr>
+<tr>
+<td>B 更长</td>
+<td><code>n &gt; m</code></td>
+<td>B 指针先走 <code>n-m</code> 步</td>
+</tr>
+<tr>
+<td>对齐后相遇</td>
+<td>存在公共后缀</td>
+<td>两指针在同一个节点对象处停止</td>
+</tr>
+<tr>
+<td>对齐后不相交</td>
+<td>无公共节点</td>
+<td>两指针同步到 <code>null</code></td>
+</tr>
+<tr>
+<td>路径切换</td>
+<td>使用双指针切换法</td>
+<td>A 指针走完 A 后切换到 B，B 指针反之</td>
+</tr>
+<tr>
+<td>身份比较</td>
+<td>不同节点具有相同 <code>val</code></td>
+<td>不能提前返回该节点</td>
+</tr>
+<tr>
+<td>结构保持</td>
+<td>任意输入</td>
+<td>算法前后所有原节点的 <code>next</code> 引用不变</td>
+</tr>
+</tbody></table>
+<h3>2.3 链表结构模型</h3>
+<p>设两条链表分别由独立前缀和公共后缀组成：</p>
+<pre><code class="language-text">headA → A1 → A2 ─┐
+                 ├→ C1 → C2 → C3 → null
+headB → B1 ──────┘
+</code></pre>
+<p>如果存在交点，公共部分一定是一个后缀。记：</p>
+<ul><li><code>a</code>：A 的独立前缀长度；</li><li><code>b</code>：B 的独立前缀长度；</li><li><code>c</code>：公共后缀长度。</li></ul>
+<p>则：</p>
+<p>m=a+c,\qquad n=b+c</p>
+<p>交点是公共后缀的第一个节点，而不是“两个节点值相等的第一个位置”。</p>
+<h2>三、解法一：双重遍历（Brute Force）</h2>
+<h3>3.1 核心思想</h3>
+<p>最直接的方法是：先固定链表 A 中的一个节点，再从链表 B 的头节点开始遍历，检查 B 中是否存在与它<strong>完全相同的节点对象</strong>。</p>
+<p>如果找到了，就说明这个节点是公共节点。A 按顺序从头开始枚举，所以第一个被找到的公共节点就是相交起始节点。如果 A 的所有节点都没有在 B 中找到相同对象，则两条链表不相交。</p>
+<p>这是最自然的基准解法，逻辑简单，适合帮助我们明确“节点身份”的含义，但重复遍历会产生较高时间开销。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>使用指针 <code>a</code> 从 <code>headA</code> 开始，逐个枚举 A 的节点。</li><li>对当前 <code>a</code>，使用指针 <code>b</code> 从 <code>headB</code> 开始重新遍历 B。</li><li>每次比较 <code>a</code> 和 <code>b</code> 是否为同一个节点对象。</li><li>若相同，立即返回 <code>a</code>，因为 A 是按从头到尾的顺序枚举的。</li><li>若 B 遍历结束仍未找到，则让 <code>a = a.next</code>，继续检查 A 的下一个节点。</li><li>如果 A 也遍历结束，返回 <code>null</code>。</li></ol>
+<h3>3.3 手工推演</h3>
+<p>以官方示例一为例：</p>
+<pre><code class="language-text">A：4 → 1 → 8 → 4 → 5
+B：5 → 6 → 1 → 8 → 4 → 5
+</code></pre>
+<table>
+<thead><tr>
+<th>外层当前节点</th>
+<th>B 内层扫描过程</th>
+<th>是否找到同一对象</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>A 的 4</td>
+<td>B 的 5、6、1、8、4、5</td>
+<td>否</td>
+</tr>
+<tr>
+<td>A 的 1</td>
+<td>B 的 5、6、1、8、4、5</td>
+<td>否（两个值为 1 的节点不是同一对象）</td>
+</tr>
+<tr>
+<td>A 的 8</td>
+<td>B 的 5、6、1、8</td>
+<td>是</td>
+</tr>
+</tbody></table>
+<p>返回 A 中的原节点 8。注意：在比较到值为 1 的节点时，虽然数值相等，但对象地址不同，所以不能返回。</p>
+<h3>3.4 正确性依据</h3>
+<p>A 的外层遍历按节点顺序覆盖 A 的全部节点。对于每个 A 节点，内层遍历又覆盖 B 的全部节点，因此不会漏掉任何可能的公共节点。</p>
+<p>如果两条链表存在交点，那么公共后缀的第一个节点必然是 A 中第一个同时出现在 B 中的节点，算法会在枚举到它时返回。若不存在交点，所有节点对都比较完成仍不会出现引用相等，算法返回 <code>null</code>。</p>
+<p>因此，该方法能返回正确的相交起始节点。</p>
+<h3>3.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+
+struct ListNode {
+    int val;
+    struct ListNode* next;
+};
+
+struct ListNode* getIntersectionNode(struct ListNode* headA, struct ListNode* headB) {
+    for (struct ListNode* a = headA; a != NULL; a = a-&gt;next) {
+        // 外层固定 A 的一个节点，内层从 B 头部重新扫描。
+        for (struct ListNode* b = headB; b != NULL; b = b-&gt;next) {
+            // 比较地址而不是 val，只有同一个节点对象才算相交。
+            if (a == b) return a;
+        }
+    }
+    return NULL;
+}
+</code></pre>
+<pre><code class="language-cpp">struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+
+class Solution {
+public:
+    ListNode* getIntersectionNode(ListNode* headA, ListNode* headB) {
+        for (ListNode* a = headA; a != nullptr; a = a-&gt;next) {
+            // 对 A 的每个节点，都完整扫描一次 B。
+            for (ListNode* b = headB; b != nullptr; b = b-&gt;next) {
+                // 相交由对象地址决定，不能用节点值相等代替。
+                if (a == b) return a;
+            }
+        }
+        return nullptr;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int val) { this.val = val; }
+}
+
+class Solution {
+    public ListNode getIntersectionNode(ListNode headA, ListNode headB) {
+        for (ListNode a = headA; a != null; a = a.next) {
+            // 每固定一个 A 节点，就从 B 的头节点重新开始。
+            for (ListNode b = headB; b != null; b = b.next) {
+                // Java 的 == 比较引用身份，符合“同一节点”的定义。
+                if (a == b) return a;
+            }
+        }
+        return null;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+class Solution:
+    def getIntersectionNode(self, headA, headB):
+        a = headA
+        while a is not None:
+            # 对 A 的每个节点，从 B 头部重新遍历。
+            b = headB
+            while b is not None:
+                # 使用 is 比较对象身份，不比较节点值。
+                if a is b:
+                    return a
+                b = b.next
+            a = a.next
+        return None
+</code></pre>
+<pre><code class="language-javascript">class ListNode {
+    constructor(val = 0, next = null) {
+        this.val = val;
+        this.next = next;
+    }
+}
+
+var getIntersectionNode = function(headA, headB) {
+    for (let a = headA; a !== null; a = a.next) {
+        // 每次固定 A 的一个对象，再遍历 B 的全部节点。
+        for (let b = headB; b !== null; b = b.next) {
+            // JavaScript 对象用 === 比较引用身份。
+            if (a === b) return a;
+        }
+    }
+    return null;
+};
+</code></pre>
+<h3>3.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(m * n)</code>。A 的每个节点最多触发一次完整的 B 遍历。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。只使用两个遍历指针，没有创建集合或新链表。</li><li><strong>适用场景：</strong> 适合作为最直观的基准解法和小规模验证参考，不适合 <code>m</code>、<code>n</code> 都达到 30000 的正式提交。</li></ul>
+<h2>四、解法二：长度差对齐（Length Alignment）</h2>
+<h3>4.1 核心思想</h3>
+<p>双重遍历重复扫描 B 的问题在于：A、B 两条链表的前缀长度可能不同，但如果它们相交，那么从各自头节点到公共后缀的距离差，恰好就是两条链表总长度的差。</p>
+<p>先分别计算两条链表的长度，再让较长链表的指针提前走过长度差。此时两个指针到尾部的剩余节点数量相同。</p>
+<p>随后让它们同步向后移动，第一次引用相等的位置就是交点；如果没有交点，它们会同时到达 <code>null</code>。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>从 <code>headA</code> 遍历到 <code>null</code>，得到长度 <code>lenA</code>。</li><li>从 <code>headB</code> 遍历到 <code>null</code>，得到长度 <code>lenB</code>。</li><li>若 <code>lenA &gt; lenB</code>，让 A 指针先前进 <code>lenA - lenB</code> 步。</li><li>若 <code>lenB &gt; lenA</code>，让 B 指针先前进 <code>lenB - lenA</code> 步。</li><li>现在两个指针到各自尾部的剩余距离相同。</li><li>同时执行 <code>headA = headA.next</code>、<code>headB = headB.next</code>。</li><li>当两个引用相等时停止，返回其中任意一个；若无交点，两个引用会同时变为 <code>null</code>。</li></ol>
+<h3>4.3 手工推演</h3>
+<p>以 <code>A: 4→1→8→4→5</code>、<code>B: 5→6→1→8→4→5</code> 为例：</p>
+<ul><li><code>lenA = 5</code>，<code>lenB = 6</code>。</li><li>B 比 A 长 1 个节点，因此 B 先跳过节点 5。</li><li>对齐后，A 指向 4，B 指向 6；两者到公共尾部的距离相同。</li></ul>
+<table>
+<thead><tr>
+<th>轮次</th>
+<th>A 指针</th>
+<th>B 指针</th>
+<th>是否同一节点</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>对齐后</td>
+<td>4（A 前缀）</td>
+<td>6（B 前缀）</td>
+<td>否</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1（A 前缀）</td>
+<td>1（B 前缀）</td>
+<td>否，数值相同但对象不同</td>
+</tr>
+<tr>
+<td>2</td>
+<td>8（公共后缀）</td>
+<td>8（公共后缀）</td>
+<td>是，返回该节点</td>
+</tr>
+</tbody></table>
+<h3>4.4 正确性依据</h3>
+<p>设公共后缀长度为 <code>c</code>，A、B 的独立前缀长度分别为 <code>a</code>、<code>b</code>。两条链表总长度分别为 <code>m=a+c</code>、<code>n=b+c</code>。</p>
+<p>较长链表先走长度差后，两个指针都位于距离公共尾部相同的位置。如果两条链表相交，那么它们之后会经过完全相同的公共后缀，因此会在公共后缀起点相遇。</p>
+<p>如果两条链表不相交，则两个指针各自沿剩余链路到达 <code>null</code>。由于剩余长度已经对齐，它们会同时到达 <code>null</code>，循环终止并返回 <code>null</code>。</p>
+<p>整个过程只移动局部指针，没有修改任何节点的 <code>next</code>，所以输入结构保持不变。</p>
+<h3>4.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+
+struct ListNode {
+    int val;
+    struct ListNode* next;
+};
+
+static size_t listLength(struct ListNode* node) {
+    size_t length = 0;
+    while (node != NULL) {
+        length++;
+        node = node-&gt;next;
+    }
+    return length;
+}
+
+struct ListNode* getIntersectionNode(struct ListNode* headA, struct ListNode* headB) {
+    size_t lenA = listLength(headA);
+    size_t lenB = listLength(headB);
+
+    // 先让较长链表前进长度差，使两个指针到尾部的距离相同。
+    while (lenA &gt; lenB) {
+        headA = headA-&gt;next;
+        lenA--;
+    }
+    while (lenB &gt; lenA) {
+        headB = headB-&gt;next;
+        lenB--;
+    }
+
+    // 对齐后同步前进，首次地址相同的位置就是交点；无交点则同时到 NULL。
+    while (headA != headB) {
+        headA = headA-&gt;next;
+        headB = headB-&gt;next;
+    }
+    return headA;
+}
+</code></pre>
+<pre><code class="language-cpp">struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+
+class Solution {
+    int listLength(ListNode* node) {
+        int length = 0;
+        while (node != nullptr) {
+            length++;
+            node = node-&gt;next;
+        }
+        return length;
+    }
+
+public:
+    ListNode* getIntersectionNode(ListNode* headA, ListNode* headB) {
+        int lenA = listLength(headA);
+        int lenB = listLength(headB);
+
+        // 长链表先走长度差，消除两个前缀长度不同造成的偏移。
+        while (lenA &gt; lenB) {
+            headA = headA-&gt;next;
+            lenA--;
+        }
+        while (lenB &gt; lenA) {
+            headB = headB-&gt;next;
+            lenB--;
+        }
+
+        // 此后两个指针到尾部的距离一致，按节点身份同步比较。
+        while (headA != headB) {
+            headA = headA-&gt;next;
+            headB = headB-&gt;next;
+        }
+        return headA;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int val) { this.val = val; }
+}
+
+class Solution {
+    private int listLength(ListNode node) {
+        int length = 0;
+        while (node != null) {
+            length++;
+            node = node.next;
+        }
+        return length;
+    }
+
+    public ListNode getIntersectionNode(ListNode headA, ListNode headB) {
+        int lenA = listLength(headA);
+        int lenB = listLength(headB);
+
+        // 较长链表先跳过多出的前缀节点。
+        while (lenA &gt; lenB) {
+            headA = headA.next;
+            lenA--;
+        }
+        while (lenB &gt; lenA) {
+            headB = headB.next;
+            lenB--;
+        }
+
+        // 对齐后同时移动；== 比较的是同一个节点引用。
+        while (headA != headB) {
+            headA = headA.next;
+            headB = headB.next;
+        }
+        return headA;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+class Solution:
+    def _length(self, node):
+        length = 0
+        while node is not None:
+            length += 1
+            node = node.next
+        return length
+
+    def getIntersectionNode(self, headA, headB):
+        len_a = self._length(headA)
+        len_b = self._length(headB)
+
+        # 较长链表先跳过长度差，令两个指针处于相同剩余距离。
+        while len_a &gt; len_b:
+            headA = headA.next
+            len_a -= 1
+        while len_b &gt; len_a:
+            headB = headB.next
+            len_b -= 1
+
+        # is 比较节点对象身份；不相交时两个指针会同时变为 None。
+        while headA is not headB:
+            headA = headA.next
+            headB = headB.next
+        return headA
+</code></pre>
+<pre><code class="language-javascript">class ListNode {
+    constructor(val = 0, next = null) {
+        this.val = val;
+        this.next = next;
+    }
+}
+
+var getIntersectionNode = function(headA, headB) {
+    const length = (node) =&gt; {
+        let count = 0;
+        while (node !== null) {
+            count++;
+            node = node.next;
+        }
+        return count;
+    };
+
+    let lenA = length(headA);
+    let lenB = length(headB);
+
+    // 较长链表先移动长度差，消除两条前缀的长度偏移。
+    while (lenA &gt; lenB) {
+        headA = headA.next;
+        lenA--;
+    }
+    while (lenB &gt; lenA) {
+        headB = headB.next;
+        lenB--;
+    }
+
+    // === 比较对象引用；无交点时两个指针同步到 null。
+    while (headA !== headB) {
+        headA = headA.next;
+        headB = headB.next;
+    }
+    return headA;
+};
+</code></pre>
+<h3>4.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(m+n)</code>。计算两个长度分别需要 <code>O(m)</code>、<code>O(n)</code>；对齐和同步扫描最多再走 <code>O(m+n)</code> 步。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。只使用两个指针和两个长度变量。</li><li><strong>优点：</strong> 推导直观，能清楚展示“消除前缀长度差”的思想。</li><li><strong>注意：</strong> 必须比较节点引用，不能在对齐后改成比较 <code>val</code>。</li></ul>
+<h2>五、解法三：双指针切换（Two Pointers Switching）</h2>
+<h3>5.1 核心思想</h3>
+<p>长度对齐法需要先遍历两条链表统计长度。还有一种更简洁的做法：让两个指针分别遍历两条链表，走到末尾后切换到另一条链表的头节点。</p>
+<ul><li>指针 A 的路径：<code>A → B</code>。</li><li>指针 B 的路径：<code>B → A</code>。</li></ul>
+<p>如果两条链表相交，那么两指针各自走过的总路径长度相同，并且都会进入公共后缀，最终在交点相遇。</p>
+<p>如果两条链表不相交，它们各自走完两条链表的总长度后，都会变成 <code>null</code>，此时引用相等，循环结束。</p>
+<h3>5.2 执行步骤</h3>
+<ol><li>初始化 <code>pA = headA</code>、<code>pB = headB</code>。</li><li>当 <code>pA != pB</code> 时继续循环。</li><li>如果 <code>pA</code> 不为空，就让它走向 <code>pA.next</code>；否则将它切换到 <code>headB</code>。</li><li>如果 <code>pB</code> 不为空，就让它走向 <code>pB.next</code>；否则将它切换到 <code>headA</code>。</li><li>两个指针每轮各前进一步。</li><li>当 <code>pA == pB</code> 时结束并返回 <code>pA</code>。该值可能是公共节点，也可能是 <code>null</code>。</li></ol>
+<h3>5.3 手工推演</h3>
+<p>设 A 有 5 个节点，B 有 6 个节点，公共后缀从节点 8 开始：</p>
+<pre><code class="language-text">A：A1 → A2 ─┐
+            ├→ 8 → 4 → 5 → null
+B：B1 → B2 → B3 ┘
+</code></pre>
+<p>两个指针切换后的路径长度：</p>
+<pre><code class="language-text">pA：A1 → A2 → 8 → 4 → 5 → B1 → B2 → B3 → 8
+pB：B1 → B2 → B3 → 8 → 4 → 5 → A1 → A2 → 8
+</code></pre>
+<p>两条路径都先走过 <code>A + B</code> 的完整长度，公共后缀部分会在相同的相对位置对齐，因此在同一个节点 8 相遇。</p>
+<h3>5.4 正确性依据</h3>
+<p>若存在公共后缀，设两条链表的独立前缀长度分别为 <code>a</code>、<code>b</code>，公共后缀长度为 <code>c</code>。指针 A 走完 A 再走 B，指针 B 走完 B 再走 A。它们各自经历的独立前缀总长度都是 <code>a+b</code>，随后都会经过相同的公共后缀，因此会在公共后缀起点相遇。</p>
+<p>若不存在公共节点，则两条路径都完整经过 A 和 B 的全部节点。走完总长度 <code>m+n</code> 后，两指针同时到达 <code>null</code>，循环结束。</p>
+<p>所以该方法既能返回公共后缀起点，也能正确识别无交点情况。算法只修改局部指针，不修改链表节点连接。</p>
+<h3>5.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+
+struct ListNode {
+    int val;
+    struct ListNode* next;
+};
+
+struct ListNode* getIntersectionNode(struct ListNode* headA, struct ListNode* headB) {
+    struct ListNode* pA = headA;
+    struct ListNode* pB = headB;
+
+    // 两个指针分别走完 A+B 与 B+A，抵消长度差。
+    while (pA != pB) {
+        pA = (pA == NULL) ? headB : pA-&gt;next;
+        pB = (pB == NULL) ? headA : pB-&gt;next;
+    }
+    // 相交时返回公共节点；不相交时二者同时为 NULL。
+    return pA;
+}
+</code></pre>
+<pre><code class="language-cpp">struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+
+class Solution {
+public:
+    ListNode* getIntersectionNode(ListNode* headA, ListNode* headB) {
+        ListNode* pA = headA;
+        ListNode* pB = headB;
+
+        // A 指针走完 A 后切换到 B，B 指针反过来切换。
+        while (pA != pB) {
+            pA = (pA == nullptr) ? headB : pA-&gt;next;
+            pB = (pB == nullptr) ? headA : pB-&gt;next;
+        }
+        // 两条路径总长度相同，首次相等即为交点或共同的 nullptr。
+        return pA;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int val) { this.val = val; }
+}
+
+class Solution {
+    public ListNode getIntersectionNode(ListNode headA, ListNode headB) {
+        ListNode pA = headA;
+        ListNode pB = headB;
+
+        // 各走一遍对方链表，令两者累计经过的路径长度相同。
+        while (pA != pB) {
+            pA = (pA == null) ? headB : pA.next;
+            pB = (pB == null) ? headA : pB.next;
+        }
+        // == 比较引用；无交点时两个引用最终同时为 null。
+        return pA;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+class Solution:
+    def getIntersectionNode(self, headA, headB):
+        p_a = headA
+        p_b = headB
+
+        # p_a 走完 A 后改走 B，p_b 走完 B 后改走 A。
+        while p_a is not p_b:
+            p_a = headB if p_a is None else p_a.next
+            p_b = headA if p_b is None else p_b.next
+        # 两条路径长度被补齐；相遇对象就是交点，或都是 None。
+        return p_a
+</code></pre>
+<pre><code class="language-javascript">class ListNode {
+    constructor(val = 0, next = null) {
+        this.val = val;
+        this.next = next;
+    }
+}
+
+var getIntersectionNode = function(headA, headB) {
+    let pA = headA;
+    let pB = headB;
+
+    // pA 走完 A 后切到 B，pB 走完 B 后切到 A。
+    while (pA !== pB) {
+        pA = pA === null ? headB : pA.next;
+        pB = pB === null ? headA : pB.next;
+    }
+    // 对象的 === 比较引用身份；无交点时返回 null。
+    return pA;
+};
+</code></pre>
+<h3>5.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(m+n)</code>。每个指针最多遍历两条链表各一次。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。只使用两个指针。</li><li><strong>优点：</strong> 不需要显式计算长度，代码短，面试中非常常见。</li><li><strong>注意：</strong> 必须在指针到达 <code>null</code> 时切换头节点，而不是在访问 <code>next</code> 之前切换。</li></ul>
+<h2>六、总结：三种解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 推荐场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>双重遍历</td>
+<td>每个 A 节点都扫描 B</td>
+<td><code>O(mn)</code></td>
+<td><code>O(1)</code></td>
+<td>最直观，适合作为基准</td>
+<td>大规模输入不适用</td>
+</tr>
+<tr>
+<td>长度差对齐</td>
+<td>统计长度，先消除前缀差</td>
+<td><code>O(m+n)</code></td>
+<td><code>O(1)</code></td>
+<td>推导清晰，容易手工验证</td>
+<td>需要先遍历两次统计长度</td>
+</tr>
+<tr>
+<td>双指针切换</td>
+<td>两指针分别走 A+B、B+A</td>
+<td><code>O(m+n)</code></td>
+<td><code>O(1)</code></td>
+<td>不用计算长度，代码简洁</td>
+<td>需要理解切换后路径长度为何相同</td>
+</tr>
+</tbody></table>
+<p><strong>面试首选：</strong> 长度差对齐和双指针切换都满足题目的最优复杂度要求。若需要向面试官解释清楚“为什么一定能在交点相遇”，长度差对齐更容易画图；若追求实现简洁，双指针切换更常用。</p>
+<p><strong>题型识别信号：</strong> 两条单链表可能共享尾部，要求寻找第一个公共节点，并且强调节点身份时，优先考虑“长度差对齐”或“双指针切换”。</p>
+<p><strong>必须记住：</strong></p>
+<ol><li>链表相交判断的是节点身份，不是节点值。</li><li>单链表一旦相交，后续必然共享同一个后缀。</li><li>长度差对齐把两个指针放到相同剩余距离的位置。</li><li>双指针切换通过遍历 <code>A+B</code> 与 <code>B+A</code> 自动抵消长度差。</li><li>最优解均为 <code>O(m+n)</code> 时间、<code>O(1)</code> 额外空间，且不改变输入链表结构。</li></ol>

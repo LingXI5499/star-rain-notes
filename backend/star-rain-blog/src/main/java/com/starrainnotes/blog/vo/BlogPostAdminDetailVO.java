@@ -80,6 +80,10 @@ public class BlogPostAdminDetailVO {
      */
     private LocalDateTime withdrawnAt;
     /**
+     * 是否置顶。
+     */
+    private Boolean pinned;
+    /**
      * 创建时间。
      */
     private LocalDateTime createdAt;

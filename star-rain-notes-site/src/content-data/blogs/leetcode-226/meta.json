@@ -1,0 +1,45 @@
+{
+  "slug": "leetcode-226",
+  "title": "LeetCode 226｜翻转二叉树：从递归到迭代队列",
+  "description": "围绕「交换每个节点左右子树」的翻转任务，先建立交换左右孩子并递归翻转子树的解法，再针对递归栈推导层序遍历逐节点交换的迭代做法。通过空树、单节点、只有左子、只有右子等用例说明翻转语义，比较两种实现的栈与队列空间，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 5029,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-8178ad",
+      "name": "二叉树"
+    },
+    {
+      "slug": "tag-099427",
+      "name": "递归"
+    },
+    {
+      "slug": "tag-e0407c",
+      "name": "广度优先搜索"
+    },
+    {
+      "slug": "tag-0796f7",
+      "name": "队列"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-226/"
+}

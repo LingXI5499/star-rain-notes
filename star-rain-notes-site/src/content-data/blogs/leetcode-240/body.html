@@ -1,0 +1,846 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 搜索二维矩阵 II（Search a 2D Matrix II）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/search-a-2d-matrix-ii/">LeetCode 240. 搜索二维矩阵 II</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 数组 / 二维矩阵 / 二分查找 / 单调性搜索</p>
+<p>编写一个高效算法，在一个 <code>m x n</code> 矩阵 <code>matrix</code> 中搜索目标值 <code>target</code>。</p>
+<p>矩阵具有以下性质：</p>
+<ul><li>每行的元素从左到右升序排列；</li><li>每列的元素从上到下升序排列。</li></ul>
+<p>如果目标值存在于矩阵中，返回 <code>true</code>；否则返回 <code>false</code>。</p>
+<p><strong>输入：</strong></p>
+<ul><li><code>matrix</code>：一个 <code>m x n</code> 的整数矩阵。</li><li><code>target</code>：需要查找的目标值。</li><li><code>1 &lt;= m,n &lt;= 300</code>。</li><li><code>-10^9 &lt;= matrix[i][j] &lt;= 10^9</code>。</li><li><code>-10^9 &lt;= target &lt;= 10^9</code>。</li></ul>
+<p><strong>输出：</strong> 布尔值，表示目标值是否存在。</p>
+<p><strong>示例一：</strong></p>
+<pre><code class="language-text">输入：
+matrix = [
+  [1,4,7,11,15],
+  [2,5,8,12,19],
+  [3,6,9,16,22],
+  [10,13,14,17,24],
+  [18,21,23,26,30]
+]
+target = 5
+
+输出：true
+</code></pre>
+<p><strong>示例二：</strong></p>
+<pre><code class="language-text">输入：
+matrix = [
+  [1,4,7,11,15],
+  [2,5,8,12,19],
+  [3,6,9,16,22],
+  [10,13,14,17,24],
+  [18,21,23,26,30]
+]
+target = 20
+
+输出：false
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>每一行有序、每一列有序，但不代表把矩阵按行展开后仍然整体有序。</li><li>不能直接把二维矩阵当作一个完整升序的一维数组做一次二分。</li><li>从左上角开始搜索时，右边和下边都更大，无法只排除一个方向。</li><li>从右上角开始时，向左变小、向下变大，可以根据比较结果排除一整行或一整列。</li><li>矩阵中的值可能达到 <code>10^9</code>，Java <code>int</code> 可以安全保存，但不要把矩阵元素相加来判断大小。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入矩阵</th>
+<th>target</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td>官方 5×5 矩阵</td>
+<td>5</td>
+<td><code>true</code></td>
+<td>官方存在样例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td>官方 5×5 矩阵</td>
+<td>20</td>
+<td><code>false</code></td>
+<td>官方不存在样例</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[[1]]</code></td>
+<td>1</td>
+<td><code>true</code></td>
+<td>单元素命中</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[[1]]</code></td>
+<td>2</td>
+<td><code>false</code></td>
+<td>单元素未命中</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>[[1,2,3,4]]</code></td>
+<td>3</td>
+<td><code>true</code></td>
+<td>单行命中</td>
+</tr>
+<tr>
+<td>B06</td>
+<td><code>[[1,2,3,4]]</code></td>
+<td>5</td>
+<td><code>false</code></td>
+<td>单行未命中</td>
+</tr>
+<tr>
+<td>B07</td>
+<td><code>[[1],[2],[3],[4]]</code></td>
+<td>3</td>
+<td><code>true</code></td>
+<td>单列命中</td>
+</tr>
+<tr>
+<td>B08</td>
+<td><code>[[1],[2],[3],[4]]</code></td>
+<td>5</td>
+<td><code>false</code></td>
+<td>单列未命中</td>
+</tr>
+<tr>
+<td>B09</td>
+<td><code>[[1,4,7],[2,5,8],[3,6,9]]</code></td>
+<td>6</td>
+<td><code>true</code></td>
+<td>右下区域命中</td>
+</tr>
+<tr>
+<td>B10</td>
+<td><code>[[1,4,7],[2,5,8],[3,6,9]]</code></td>
+<td>0</td>
+<td><code>false</code></td>
+<td>小于矩阵最小值</td>
+</tr>
+<tr>
+<td>B11</td>
+<td><code>[[1,4,7],[2,5,8],[3,6,9]]</code></td>
+<td>10</td>
+<td><code>false</code></td>
+<td>大于矩阵最大值</td>
+</tr>
+<tr>
+<td>B12</td>
+<td><code>[[-5,-2,0],[ -3,1,4],[2,3,8]]</code></td>
+<td>-3</td>
+<td><code>true</code></td>
+<td>负数与零</td>
+</tr>
+<tr>
+<td>B13</td>
+<td><code>[[1,2,4],[2,3,5],[3,5,8]]</code></td>
+<td>2</td>
+<td><code>true</code></td>
+<td>存在重复值</td>
+</tr>
+<tr>
+<td>B14</td>
+<td><code>[[-1000000000,0],[1,1000000000]]</code></td>
+<td>1000000000</td>
+<td><code>true</code></td>
+<td>整数范围边界</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支或状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>当前值等于目标值</td>
+<td><code>[[1,3],[2,4]]</code>, target=3</td>
+<td>立即返回 true</td>
+</tr>
+<tr>
+<td>当前值大于目标值</td>
+<td>从右上角开始</td>
+<td>当前列及其下方均不可能更小，排除当前列</td>
+</tr>
+<tr>
+<td>当前值小于目标值</td>
+<td>从右上角开始</td>
+<td>当前行左侧均不可能更大，排除当前行</td>
+</tr>
+<tr>
+<td>目标小于矩阵最小值</td>
+<td>target 小于左上角</td>
+<td>最终返回 false</td>
+</tr>
+<tr>
+<td>目标大于矩阵最大值</td>
+<td>target 大于右下角</td>
+<td>最终返回 false</td>
+</tr>
+<tr>
+<td>只有一行</td>
+<td>1×n 矩阵</td>
+<td>退化为有序数组搜索</td>
+</tr>
+<tr>
+<td>只有一列</td>
+<td>m×1 矩阵</td>
+<td>退化为有序数组搜索</td>
+</tr>
+<tr>
+<td>行列均有序但整体不连续</td>
+<td><code>[[1,4],[2,5]]</code></td>
+<td>不能按普通一维有序数组处理</td>
+</tr>
+<tr>
+<td>多个位置含相同值</td>
+<td>行列非严格递增矩阵</td>
+<td>只需找到任意一个即可返回 true</td>
+</tr>
+</tbody></table>
+<h3>2.3 为什么不能直接对整个矩阵做一次二分？</h3>
+<p>普通二分查找要求整个搜索区间具有全局有序性。</p>
+<p>例如：</p>
+<pre><code class="language-text">1   4   7
+2   5   8
+3   6   9
+</code></pre>
+<p>每一行、每一列都升序，但是按行展开：</p>
+<pre><code class="language-text">1,4,7,2,5,8,3,6,9
+</code></pre>
+<p>并不是整体升序。</p>
+<p>因此不能直接把二维矩阵映射成一个有序的一维数组进行普通二分。</p>
+<p>不过，行内有序意味着可以对每一行分别二分；同时，行列同时有序还提供了更强的单调性，可以设计从右上角开始的阶梯搜索。</p>
+<h2>三、解法一：暴力遍历（Brute Force）</h2>
+<h3>3.1 核心思想</h3>
+<p>最直接的方法是检查矩阵中的每一个元素：</p>
+<ul><li>如果当前元素等于 <code>target</code>，立即返回 <code>true</code>；</li><li>如果遍历完整个矩阵仍然没有找到，返回 <code>false</code>。</li></ul>
+<p>该方法不利用矩阵有序的性质，但它是最简单的正确性基准。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>获取矩阵行数 <code>m</code> 和列数 <code>n</code>。</li><li>使用两层循环遍历所有单元格。</li><li>比较 <code>matrix[i][j]</code> 与 <code>target</code>。</li><li>相等时立即返回 <code>true</code>。</li><li>遍历结束仍未命中，返回 <code>false</code>。</li></ol>
+<h3>3.3 手工推演</h3>
+<p>输入：</p>
+<pre><code class="language-text">1 4 7
+2 5 8
+3 6 9
+
+target = 6
+</code></pre>
+<p>按照行优先顺序检查：</p>
+<table>
+<thead><tr>
+<th>访问顺序</th>
+<th>坐标</th>
+<th>当前值</th>
+<th>与 target 比较</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>(0,0)</code></td>
+<td>1</td>
+<td>小于 6</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>(0,1)</code></td>
+<td>4</td>
+<td>小于 6</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>(0,2)</code></td>
+<td>7</td>
+<td>大于 6</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>(1,0)</code></td>
+<td>2</td>
+<td>小于 6</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>(1,1)</code></td>
+<td>5</td>
+<td>小于 6</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>(1,2)</code></td>
+<td>8</td>
+<td>大于 6</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>(2,0)</code></td>
+<td>3</td>
+<td>小于 6</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>(2,1)</code></td>
+<td>6</td>
+<td>命中</td>
+</tr>
+</tbody></table>
+<p>最终返回 <code>true</code>。</p>
+<h3>3.4 正确性依据</h3>
+<p>算法逐一检查矩阵中的每一个元素，没有跳过任何位置。</p>
+<p>如果返回 <code>true</code>，则一定存在某个位置的值等于 <code>target</code>；如果完整遍历后仍未返回，则矩阵中不存在目标值。因此算法结果正确。</p>
+<h3>3.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdbool.h&gt;
+
+bool searchMatrix(int** matrix, int matrixSize, int* matrixColSize, int target) {
+    int m = matrixSize;
+    int n = matrixColSize[0];
+
+    // 逐行逐列检查矩阵中的每一个元素
+    for (int i = 0; i &lt; m; i++) {
+        for (int j = 0; j &lt; n; j++) {
+            // 找到目标值后立即结束搜索
+            if (matrix[i][j] == target) return true;
+        }
+    }
+
+    return false;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+using namespace std;
+
+class Solution {
+public:
+    bool searchMatrix(vector&lt;vector&lt;int&gt;&gt;&amp; matrix, int target) {
+        int m = (int)matrix.size();
+        int n = (int)matrix[0].size();
+
+        // 逐行扫描，检查当前行中的每个元素
+        for (int i = 0; i &lt; m; i++) {
+            for (int j = 0; j &lt; n; j++) {
+                // 当前元素等于目标值时即可返回
+                if (matrix[i][j] == target) return true;
+            }
+        }
+
+        return false;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public boolean searchMatrix(int[][] matrix, int target) {
+        int m = matrix.length;
+        int n = matrix[0].length;
+
+        // 两层循环完整检查矩阵中的所有位置
+        for (int i = 0; i &lt; m; i++) {
+            for (int j = 0; j &lt; n; j++) {
+                // 找到目标值后不需要继续遍历
+                if (matrix[i][j] == target) return true;
+            }
+        }
+
+        return false;
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def searchMatrix(self, matrix: List[List[int]], target: int) -&gt; bool:
+        m, n = len(matrix), len(matrix[0])
+
+        # 逐行逐列检查矩阵中的每一个元素
+        for i in range(m):
+            for j in range(n):
+                # 当前元素命中目标值时立即返回
+                if matrix[i][j] == target:
+                    return True
+
+        return False
+</code></pre>
+<pre><code class="language-javascript">var searchMatrix = function(matrix, target) {
+    const m = matrix.length;
+    const n = matrix[0].length;
+
+    // 使用两层循环完整扫描二维矩阵
+    for (let i = 0; i &lt; m; i++) {
+        for (let j = 0; j &lt; n; j++) {
+            // 找到目标值后立即结束搜索
+            if (matrix[i][j] === target) return true;
+        }
+    }
+
+    return false;
+};
+</code></pre>
+<h3>3.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(mn)</code>。最坏情况下需要检查全部 <code>m*n</code> 个元素。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。只使用循环变量。</li><li><strong>优点：</strong> 最简单，容易实现，适合作为正确性基准。</li><li><strong>局限：</strong> 完全没有利用行列有序的性质，搜索效率不高。</li></ul>
+<h2>四、解法二：逐行二分查找（Binary Search per Row）</h2>
+<h3>4.1 核心思想</h3>
+<p>虽然整个矩阵按行展开后不一定有序，但每一行单独来看都是升序数组。</p>
+<p>因此可以：</p>
+<ol><li>固定一行；</li><li>在这一行中执行标准二分查找；</li><li>没找到就进入下一行；</li><li>所有行都没有找到时返回 <code>false</code>。</li></ol>
+<p>这相当于把一个二维搜索问题拆成 <code>m</code> 个一维二分查找问题。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>获取矩阵行数 <code>m</code> 和列数 <code>n</code>。</li><li>遍历每一行 <code>i</code>。</li><li>对当前行初始化 <code>left=0</code>、<code>right=n-1</code>。</li><li>当 <code>left &lt;= right</code> 时，计算中点 <code>mid</code>。</li><li>如果 <code>matrix[i][mid] == target</code>，返回 <code>true</code>。</li><li>如果中点值小于目标值，搜索右半部分。</li><li>如果中点值大于目标值，搜索左半部分。</li><li>当前行没有找到时，继续下一行。</li><li>所有行结束后返回 <code>false</code>。</li></ol>
+<h3>4.3 手工推演</h3>
+<p>输入：</p>
+<pre><code class="language-text">1 4 7 11 15
+2 5 8 12 19
+3 6 9 16 22
+
+target = 6
+</code></pre>
+<p>第一行 <code>[1,4,7,11,15]</code>：</p>
+<pre><code class="language-text">left=0, right=4
+mid=2, value=7
+7 &gt; 6，搜索左半部分
+
+left=0, right=1
+mid=0, value=1
+1 &lt; 6，搜索右半部分
+
+left=1, right=1
+mid=1, value=4
+4 &lt; 6，left=2
+
+left &gt; right，第一行未找到
+</code></pre>
+<p>第二行 <code>[2,5,8,12,19]</code>：</p>
+<pre><code class="language-text">left=0, right=4
+mid=2, value=8
+8 &gt; 6，搜索左半部分
+
+left=0, right=1
+mid=0, value=2
+2 &lt; 6，搜索右半部分
+
+left=1, right=1
+mid=1, value=5
+5 &lt; 6，搜索右半部分
+
+left &gt; right，第二行未找到
+</code></pre>
+<p>第三行 <code>[3,6,9,16,22]</code>：</p>
+<pre><code class="language-text">left=0, right=4
+mid=2, value=9
+9 &gt; 6，搜索左半部分
+
+left=0, right=1
+mid=0, value=3
+3 &lt; 6，搜索右半部分
+
+left=1, right=1
+mid=1, value=6
+命中
+</code></pre>
+<p>返回 <code>true</code>。</p>
+<h3>4.4 正确性依据</h3>
+<p>每一行都按照从左到右升序排列，因此标准二分查找能够正确判断目标值是否存在于当前行。</p>
+<p>算法依次检查所有行，没有跳过任何一行。如果目标值存在于矩阵中，它必然位于某一行，而该行的二分查找一定能够找到它。</p>
+<p>如果所有行的二分查找都失败，则目标值不在矩阵中。因此算法正确。</p>
+<h3>4.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdbool.h&gt;
+
+bool searchMatrix(int** matrix, int matrixSize, int* matrixColSize, int target) {
+    int m = matrixSize;
+    int n = matrixColSize[0];
+
+    // 每一行单独执行一次二分查找
+    for (int i = 0; i &lt; m; i++) {
+        int left = 0, right = n - 1;
+
+        while (left &lt;= right) {
+            int mid = left + (right - left) / 2;
+            int value = matrix[i][mid];
+
+            // 当前行命中目标值时立即返回
+            if (value == target) return true;
+
+            // 根据当前行的升序性质缩小搜索区间
+            if (value &lt; target) left = mid + 1;
+            else right = mid - 1;
+        }
+    }
+
+    return false;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+using namespace std;
+
+class Solution {
+public:
+    bool searchMatrix(vector&lt;vector&lt;int&gt;&gt;&amp; matrix, int target) {
+        int m = (int)matrix.size();
+        int n = (int)matrix[0].size();
+
+        // 逐行处理，每一行都是独立的有序数组
+        for (int i = 0; i &lt; m; i++) {
+            int left = 0, right = n - 1;
+
+            while (left &lt;= right) {
+                int mid = left + (right - left) / 2;
+                int value = matrix[i][mid];
+
+                // 当前行找到目标值即可结束
+                if (value == target) return true;
+
+                // 利用当前行升序性质排除一半区间
+                if (value &lt; target) left = mid + 1;
+                else right = mid - 1;
+            }
+        }
+
+        return false;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public boolean searchMatrix(int[][] matrix, int target) {
+        int m = matrix.length;
+        int n = matrix[0].length;
+
+        // 每一行单独执行标准二分查找
+        for (int i = 0; i &lt; m; i++) {
+            int left = 0, right = n - 1;
+
+            while (left &lt;= right) {
+                int mid = left + (right - left) / 2;
+                int value = matrix[i][mid];
+
+                // 当前行命中目标值时立即返回
+                if (value == target) return true;
+
+                // 根据比较结果保留可能包含目标值的一半
+                if (value &lt; target) {
+                    left = mid + 1;
+                } else {
+                    right = mid - 1;
+                }
+            }
+        }
+
+        return false;
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def searchMatrix(self, matrix: List[List[int]], target: int) -&gt; bool:
+        m, n = len(matrix), len(matrix[0])
+
+        # 每一行都是有序数组，可以单独进行二分查找
+        for i in range(m):
+            left, right = 0, n - 1
+
+            while left &lt;= right:
+                mid = left + (right - left) // 2
+                value = matrix[i][mid]
+
+                # 当前行找到目标值后立即返回
+                if value == target:
+                    return True
+
+                # 利用升序性质排除不可能的半边区间
+                if value &lt; target:
+                    left = mid + 1
+                else:
+                    right = mid - 1
+
+        return False
+</code></pre>
+<pre><code class="language-javascript">var searchMatrix = function(matrix, target) {
+    const m = matrix.length;
+    const n = matrix[0].length;
+
+    // 逐行执行二分查找，行与行之间互不影响
+    for (let i = 0; i &lt; m; i++) {
+        let left = 0, right = n - 1;
+
+        while (left &lt;= right) {
+            const mid = left + Math.floor((right - left) / 2);
+            const value = matrix[i][mid];
+
+            // 当前行命中目标值时立即返回
+            if (value === target) return true;
+
+            // 根据行内升序关系缩小搜索范围
+            if (value &lt; target) left = mid + 1;
+            else right = mid - 1;
+        }
+    }
+
+    return false;
+};
+</code></pre>
+<h3>4.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(m log n)</code>。最多对 <code>m</code> 行分别进行一次 <code>O(log n)</code> 的二分查找。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。只使用二分查找的边界变量。</li><li><strong>优点：</strong> 直接复用标准二分查找模板，容易理解和编码。</li><li><strong>局限：</strong> 只利用每行有序，没有充分利用列也有序这一信息。</li></ul>
+<h2>五、解法三：右上角阶梯搜索（Staircase Search）</h2>
+<h3>5.1 核心思想</h3>
+<p>题目不仅告诉我们每一行升序，还告诉我们每一列升序。</p>
+<p>因此可以选择一个特殊起点：<strong>右上角</strong>。</p>
+<p>对于当前位置 <code>(row,col)</code>：</p>
+<ul><li>它是当前行最大的元素；</li><li>它是当前列最小的元素。</li></ul>
+<p>于是比较当前值与 <code>target</code>：</p>
+<p><strong>情况一：当前值大于目标值。</strong></p>
+<pre><code class="language-text">matrix[row][col] &gt; target
+</code></pre>
+<p>因为当前值是这一列从上到下的最小值，下面的元素只会更大，所以当前列全部不可能等于目标值。</p>
+<p>因此可以排除当前列：</p>
+<pre><code class="language-text">col--
+</code></pre>
+<p><strong>情况二：当前值小于目标值。</strong></p>
+<pre><code class="language-text">matrix[row][col] &lt; target
+</code></pre>
+<p>因为当前值是这一行从左到右的最大值，左边的元素只会更小，所以当前行全部不可能等于目标值。</p>
+<p>因此可以排除当前行：</p>
+<pre><code class="language-text">row++
+</code></pre>
+<p><strong>情况三：当前值等于目标值。</strong></p>
+<p>直接返回 <code>true</code>。</p>
+<p>每一步都能排除一整行或一整列，因此最多走 <code>m+n</code> 步。</p>
+<h3>5.2 执行步骤</h3>
+<ol><li>获取矩阵行数 <code>m</code> 和列数 <code>n</code>。</li><li>从右上角开始：<code>row=0</code>、<code>col=n-1</code>。</li><li>当 <code>row &lt; m</code> 且 <code>col &gt;= 0</code> 时循环。</li><li>读取 <code>value = matrix[row][col]</code>。</li><li>如果 <code>value == target</code>，返回 <code>true</code>。</li><li>如果 <code>value &gt; target</code>，左移一列：<code>col--</code>。</li><li>如果 <code>value &lt; target</code>，下移一行：<code>row++</code>。</li><li>如果搜索区域被排除完毕，返回 <code>false</code>。</li></ol>
+<h3>5.3 手工推演</h3>
+<p>输入：</p>
+<pre><code class="language-text">1   4   7  11  15
+2   5   8  12  19
+3   6   9  16  22
+10 13  14  17  24
+18 21  23  26  30
+
+target = 5
+</code></pre>
+<p>从右上角 <code>(0,4)</code> 开始：</p>
+<table>
+<thead><tr>
+<th>步骤</th>
+<th>坐标</th>
+<th>当前值</th>
+<th>与目标比较</th>
+<th>下一步</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>(0,4)</code></td>
+<td>15</td>
+<td>15 &gt; 5</td>
+<td>排除第 4 列，左移</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>(0,3)</code></td>
+<td>11</td>
+<td>11 &gt; 5</td>
+<td>排除第 3 列，左移</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>(0,2)</code></td>
+<td>7</td>
+<td>7 &gt; 5</td>
+<td>排除第 2 列，左移</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>(0,1)</code></td>
+<td>4</td>
+<td>4 &lt; 5</td>
+<td>排除第 0 行，下移</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>(1,1)</code></td>
+<td>5</td>
+<td>5 = 5</td>
+<td>命中</td>
+</tr>
+</tbody></table>
+<p>返回 <code>true</code>。</p>
+<p>再看不存在的目标值 <code>20</code>：</p>
+<pre><code class="language-text">从右上角开始：
+15 &lt; 20 → 下移
+19 &lt; 20 → 下移
+22 &gt; 20 → 左移
+16 &lt; 20 → 下移
+17 &lt; 20 → 下移
+26 &gt; 20 → 左移
+23 &gt; 20 → 左移
+21 &gt; 20 → 左移
+18 &lt; 20 → 下移越界
+</code></pre>
+<p>最终搜索区域被排除完毕，返回 <code>false</code>。</p>
+<h3>5.4 正确性依据</h3>
+<p>在每一步中，当前位置都位于当前未排除子矩阵的右上角。</p>
+<p>若当前值大于目标值，因为它是当前列最小值，所以该列所有元素都大于目标值，可以安全排除整列。</p>
+<p>若当前值小于目标值，因为它是当前行最大值，所以该行所有元素都小于目标值，可以安全排除整行。</p>
+<p>因此，每一步删除的行或列都不可能包含目标值。若目标值存在，它不会被排除，最终必然会被访问并命中；若所有行列均被排除仍未命中，则目标值不存在。</p>
+<p>所以算法正确。</p>
+<h3>5.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdbool.h&gt;
+
+bool searchMatrix(int** matrix, int matrixSize, int* matrixColSize, int target) {
+    int m = matrixSize;
+    int n = matrixColSize[0];
+    int row = 0;
+    int col = n - 1;
+
+    // 从右上角开始，该位置同时是当前行最大值和当前列最小值
+    while (row &lt; m &amp;&amp; col &gt;= 0) {
+        int value = matrix[row][col];
+
+        // 当前值命中目标时，搜索成功
+        if (value == target) return true;
+
+        // 当前值过大时，整列都不可能包含目标值
+        if (value &gt; target) col--;
+        else row++;
+    }
+
+    return false;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+using namespace std;
+
+class Solution {
+public:
+    bool searchMatrix(vector&lt;vector&lt;int&gt;&gt;&amp; matrix, int target) {
+        int m = (int)matrix.size();
+        int n = (int)matrix[0].size();
+        int row = 0, col = n - 1;
+
+        // 从右上角出发，利用行列双向有序的性质
+        while (row &lt; m &amp;&amp; col &gt;= 0) {
+            int value = matrix[row][col];
+
+            // 找到目标值后立即结束
+            if (value == target) return true;
+
+            // 大于目标值排除当前列，小于目标值排除当前行
+            if (value &gt; target) col--;
+            else row++;
+        }
+
+        return false;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public boolean searchMatrix(int[][] matrix, int target) {
+        int m = matrix.length;
+        int n = matrix[0].length;
+        int row = 0, col = n - 1;
+
+        // 右上角同时具有当前行最大、当前列最小的性质
+        while (row &lt; m &amp;&amp; col &gt;= 0) {
+            int value = matrix[row][col];
+
+            // 当前元素等于目标值时，搜索成功
+            if (value == target) {
+                return true;
+            }
+
+            // 当前值过大就排除整列，过小就排除整行
+            if (value &gt; target) {
+                col--;
+            } else {
+                row++;
+            }
+        }
+
+        return false;
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def searchMatrix(self, matrix: List[List[int]], target: int) -&gt; bool:
+        m, n = len(matrix), len(matrix[0])
+        row, col = 0, n - 1
+
+        # 从右上角开始，当前值可以帮助排除一整行或一整列
+        while row &lt; m and col &gt;= 0:
+            value = matrix[row][col]
+
+            # 当前元素等于目标值时，直接返回成功
+            if value == target:
+                return True
+
+            # 大于目标值排除当前列，小于目标值排除当前行
+            if value &gt; target:
+                col -= 1
+            else:
+                row += 1
+
+        return False
+</code></pre>
+<pre><code class="language-javascript">var searchMatrix = function(matrix, target) {
+    const m = matrix.length;
+    const n = matrix[0].length;
+    let row = 0, col = n - 1;
+
+    // 从右上角开始，利用行列同时升序的性质
+    while (row &lt; m &amp;&amp; col &gt;= 0) {
+        const value = matrix[row][col];
+
+        // 当前值命中目标时立即返回
+        if (value === target) return true;
+
+        // 当前值过大排除整列，过小排除整行
+        if (value &gt; target) col--;
+        else row++;
+    }
+
+    return false;
+};
+</code></pre>
+<h3>5.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(m+n)</code>。每次循环只会让 <code>row</code> 增加或 <code>col</code> 减少，最多向下移动 <code>m</code> 次、向左移动 <code>n</code> 次。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。只使用两个坐标变量和一个当前值变量。</li><li><strong>优点：</strong> 同时利用行和列的有序性，线性时间、常数空间。</li><li><strong>推荐程度：</strong> 本题最推荐的面试解法。</li></ul>
+<h2>六、总结：三种解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>利用的性质</th>
+<th>推荐程度</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>暴力遍历</td>
+<td>检查所有元素</td>
+<td><code>O(mn)</code></td>
+<td><code>O(1)</code></td>
+<td>不利用有序性</td>
+<td>正确性基准</td>
+</tr>
+<tr>
+<td>逐行二分</td>
+<td>每一行独立二分</td>
+<td><code>O(m log n)</code></td>
+<td><code>O(1)</code></td>
+<td>每行升序</td>
+<td>次优方案</td>
+</tr>
+<tr>
+<td>右上角阶梯搜索</td>
+<td>大则左移，小则下移</td>
+<td><code>O(m+n)</code></td>
+<td><code>O(1)</code></td>
+<td>行、列同时升序</td>
+<td>面试首选</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 先理解逐行二分为什么成立，再重点掌握右上角阶梯搜索。它不是普通二分，但本质仍然是利用有序性不断排除不可能区域。</p>
+<p><strong>题型识别信号：</strong></p>
+<blockquote><p>二维矩阵的每一行、每一列都具有单调性——考虑从右上角或左下角出发的阶梯搜索。</p></blockquote>
+<p>这道题真正训练的是：<strong>寻找一个能够同时利用两个维度单调性的起点，每一步排除一整行或一整列。</strong></p>

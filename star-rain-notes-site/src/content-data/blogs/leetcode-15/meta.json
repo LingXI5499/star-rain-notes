@@ -1,0 +1,49 @@
+{
+  "slug": "leetcode-15",
+  "title": "LeetCode 15｜三数之和：排序、双指针与重复元素去重",
+  "description": "从三重枚举建立基线，将三数之和转化为固定一个数后的两数之和，再利用排序单调性推导对撞双指针。文章系统分析外层固定值去重、左右指针移动、命中后跳过重复值和正数剪枝，提供五种语言实现及 O(n²) 复杂度证明。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 12275,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-0e67d4",
+      "name": "数组"
+    },
+    {
+      "slug": "tag-aa824d",
+      "name": "双指针"
+    },
+    {
+      "slug": "tag-c360e9",
+      "name": "排序"
+    },
+    {
+      "slug": "tag-42593e",
+      "name": "三数之和"
+    },
+    {
+      "slug": "tag-27bc6f",
+      "name": "去重"
+    },
+    {
+      "slug": "tag-5eca93",
+      "name": "剪枝"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-15/"
+}

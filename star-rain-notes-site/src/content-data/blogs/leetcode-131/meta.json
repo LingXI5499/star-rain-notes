@@ -1,0 +1,41 @@
+{
+  "slug": "leetcode-131",
+  "title": "LeetCode 131｜分割回文串：枚举分割点 + 回文剪枝的回溯",
+  "description": "围绕「把字符串切成若干回文子串的所有方案」的任务，建立枚举每个分割点、是回文才继续的回溯做法，配合双指针回文判定剪枝。通过单字符、全回文、官方示例等用例说明分割语义，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 4271,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-d07969",
+      "name": "回溯"
+    },
+    {
+      "slug": "tag-cc4dd1",
+      "name": "字符串"
+    },
+    {
+      "slug": "tag-1bad81",
+      "name": "回文"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-131/"
+}

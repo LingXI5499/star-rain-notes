@@ -1,0 +1,353 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 组合总和（Combination Sum）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/combination-sum/description/">LeetCode 39. 组合总和</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 回溯 / 数组</p>
+<p>给定一个<strong>无重复元素</strong>的整数数组 <code>candidates</code> 和一个目标整数 <code>target</code>，找出 <code>candidates</code> 中所有可以使数字和为 <code>target</code> 的组合。<code>candidates</code> 中的同一个数字可以<strong>无限制重复被选取</strong>。若至少一个数字的选取数量不同，则视为不同组合。返回所有不重复的组合。</p>
+<p><strong>输入：</strong> <code>candidates</code> 与 <code>target</code>。<code>1 &lt;= candidates.length &lt;= 30</code>，<code>1 &lt;= candidates[i] &lt;= 200</code>，<code>1 &lt;= target &lt;= 500</code>。</p>
+<p><strong>输出：</strong> 所有和为目标值的组合列表。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：candidates = [2,3,6,7], target = 7
+输出：[[2,2,3],[7]]
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>同一数字可重复选取，但组合去重（<code>[2,2,3]</code> 与 <code>[2,3,2]</code> 是同一个组合）。</li><li>去重靠「从 start 开始枚举、不允许回退选更靠前的数字」实现。</li><li>数组无重复元素，所以不会因元素相同产生重复组合。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>candidates</th>
+<th>target</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[2,3,6,7]</code></td>
+<td>7</td>
+<td><code>[[2,2,3],[7]]</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[2,3,5]</code></td>
+<td>8</td>
+<td><code>[[2,2,2,2],[2,3,3],[3,5]]</code></td>
+<td>多组合</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[2]</code></td>
+<td>1</td>
+<td><code>[]</code></td>
+<td>无解</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>递归出口</td>
+<td>和为 target</td>
+<td>收集当前组合</td>
+</tr>
+<tr>
+<td>超界剪枝</td>
+<td>和 &gt; target</td>
+<td>返回不继续</td>
+</tr>
+<tr>
+<td>可重复选</td>
+<td>每个元素</td>
+<td>从 start 开始，允许选同一下标</td>
+</tr>
+<tr>
+<td>去重</td>
+<td>枚举顺序</td>
+<td>不向更小下标回退</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：回溯（可重复选）</h2>
+<h3>3.1 核心思想</h3>
+<p>用回溯枚举组合：维护当前和 <code>sum</code> 与路径 <code>path</code>，从 <code>start</code> 开始枚举元素（<code>start</code> 保证只向后选，实现去重）。每次选一个元素加入路径、更新和，递归时<strong>仍从当前 <code>i</code> 开始</strong>（允许重复选同一元素）；和超过 <code>target</code> 就剪枝返回。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>定义 <code>backtrack(start, sum)</code>。</li><li>若 <code>sum == target</code>，收集 <code>path</code> 副本。</li><li>若 <code>sum &gt; target</code>，返回。</li><li>从 <code>start</code> 到末尾遍历，选 <code>candidates[i]</code> 加入路径，递归 <code>backtrack(i, sum + val)</code>，再撤销。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdlib.h&gt;
+
+static int** ans; static int* col; static int ansSize; static int ansCap;
+static int* path; static int pathSize;
+
+static void backtrack(int* nums, int n, int target, int start, int sum) {
+    if (sum == target) {
+        int* copy = (int*)malloc(pathSize * sizeof(int));
+        for (int i = 0; i &lt; pathSize; i++) copy[i] = path[i];
+        ans[ansSize] = copy; col[ansSize] = pathSize; ansSize++;
+        return;
+    }
+    if (sum &gt; target) return;   // 剪枝
+    for (int i = start; i &lt; n; i++) {
+        path[pathSize++] = nums[i];   // 选择
+        backtrack(nums, n, target, i, sum + nums[i]);   // 仍从 i 开始，允许重复选
+        pathSize--;                   // 撤销
+    }
+}
+
+int** combinationSum(int* candidates, int candidatesSize, int target, int* returnSize, int** returnColumnSizes) {
+    ansCap = 512;
+    ans = (int**)malloc(ansCap * sizeof(int*));
+    col = (int*)malloc(ansCap * sizeof(int));
+    path = (int*)malloc(target * sizeof(int));   // 最坏全选 1
+    ansSize = pathSize = 0;
+    backtrack(candidates, candidatesSize, target, 0, 0);
+    *returnColumnSizes = col; *returnSize = ansSize;
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+
+class Solution {
+public:
+    std::vector&lt;std::vector&lt;int&gt;&gt; combinationSum(std::vector&lt;int&gt;&amp; candidates, int target) {
+        std::vector&lt;std::vector&lt;int&gt;&gt; ans;
+        std::vector&lt;int&gt; path;
+        backtrack(candidates, target, 0, 0, path, ans);
+        return ans;
+    }
+
+private:
+    void backtrack(std::vector&lt;int&gt;&amp; nums, int target, int start, int sum, std::vector&lt;int&gt;&amp; path, std::vector&lt;std::vector&lt;int&gt;&gt;&amp; ans) {
+        if (sum == target) { ans.push_back(path); return; }
+        if (sum &gt; target) return;   // 剪枝
+        for (int i = start; i &lt; (int)nums.size(); ++i) {
+            path.push_back(nums[i]);   // 选择
+            backtrack(nums, target, i, sum + nums[i], path, ans);   // 仍从 i 开始
+            path.pop_back();           // 撤销
+        }
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+
+class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; combinationSum(int[] candidates, int target) {
+        List&lt;List&lt;Integer&gt;&gt; ans = new ArrayList&lt;&gt;();
+        backtrack(candidates, target, 0, 0, new ArrayList&lt;&gt;(), ans);
+        return ans;
+    }
+
+    private void backtrack(int[] nums, int target, int start, int sum, List&lt;Integer&gt; path, List&lt;List&lt;Integer&gt;&gt; ans) {
+        if (sum == target) { ans.add(new ArrayList&lt;&gt;(path)); return; }
+        if (sum &gt; target) return;   // 剪枝
+        for (int i = start; i &lt; nums.length; i++) {
+            path.add(nums[i]);   // 选择
+            backtrack(nums, target, i, sum + nums[i], path, ans);   // 仍从 i 开始
+            path.remove(path.size() - 1);   // 撤销
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def combinationSum(self, candidates, target):
+        ans = []
+        path = []
+
+        def backtrack(start, total):
+            if total == target:
+                ans.append(path[:])
+                return
+            if total &gt; target:
+                return                    # 剪枝
+            for i in range(start, len(candidates)):
+                path.append(candidates[i])   # 选择
+                backtrack(i, total + candidates[i])  # 仍从 i 开始，允许重复选
+                path.pop()                    # 撤销
+
+        backtrack(0, 0)
+        return ans
+</code></pre>
+<pre><code class="language-javascript">var combinationSum = function(candidates, target) {
+    const ans = [];
+    const path = [];
+
+    const backtrack = (start, sum) =&gt; {
+        if (sum === target) { ans.push([...path]); return; }
+        if (sum &gt; target) return;   // 剪枝
+        for (let i = start; i &lt; candidates.length; i++) {
+            path.push(candidates[i]);   // 选择
+            backtrack(i, sum + candidates[i]);   // 仍从 i 开始
+            path.pop();                       // 撤销
+        }
+    };
+    backtrack(0, 0);
+    return ans;
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> 最坏 <code>O(n^t)</code>，<code>t = target / min(candidate)</code>，即组合数规模。</li><li><strong>额外空间复杂度：</strong> <code>O(t)</code>。递归栈与路径数组深度。</li></ul>
+<h2>四、解法二：回溯 + 排序剪枝</h2>
+<h3>4.1 核心思想</h3>
+<p>先对 <code>candidates</code> 排序，这样一旦 <code>sum + candidates[i] &gt; target</code>，后续更大的元素也必然超界，可以直接跳出循环，避免继续枚举无效分支。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>对 <code>candidates</code> 升序排序。</li><li>回溯与解法一相同，只是循环中一旦 <code>sum + candidates[i] &gt; target</code> 就 <code>break</code>。</li></ol>
+<h3>4.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdlib.h&gt;
+
+static int** ans; static int* col; static int ansSize;
+static int* path; static int pathSize;
+
+static int cmp(const void* a, const void* b) { return *(int*)a - *(int*)b; }
+
+static void backtrack(int* nums, int n, int target, int start, int sum) {
+    if (sum == target) {
+        int* copy = (int*)malloc(pathSize * sizeof(int));
+        for (int i = 0; i &lt; pathSize; i++) copy[i] = path[i];
+        ans[ansSize] = copy; col[ansSize] = pathSize; ansSize++;
+        return;
+    }
+    for (int i = start; i &lt; n; i++) {
+        if (sum + nums[i] &gt; target) break;   // 排序后剪枝
+        path[pathSize++] = nums[i];
+        backtrack(nums, n, target, i, sum + nums[i]);
+        pathSize--;
+    }
+}
+
+int** combinationSum(int* candidates, int candidatesSize, int target, int* returnSize, int** returnColumnSizes) {
+    qsort(candidates, candidatesSize, sizeof(int), cmp);
+    int cap = 512;
+    ans = (int**)malloc(cap * sizeof(int*));
+    col = (int*)malloc(cap * sizeof(int));
+    path = (int*)malloc(target * sizeof(int));
+    ansSize = pathSize = 0;
+    backtrack(candidates, candidatesSize, target, 0, 0);
+    *returnColumnSizes = col; *returnSize = ansSize;
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+
+class Solution {
+public:
+    std::vector&lt;std::vector&lt;int&gt;&gt; combinationSum(std::vector&lt;int&gt;&amp; candidates, int target) {
+        std::sort(candidates.begin(), candidates.end());
+        std::vector&lt;std::vector&lt;int&gt;&gt; ans;
+        std::vector&lt;int&gt; path;
+        backtrack(candidates, target, 0, 0, path, ans);
+        return ans;
+    }
+
+private:
+    void backtrack(std::vector&lt;int&gt;&amp; nums, int target, int start, int sum, std::vector&lt;int&gt;&amp; path, std::vector&lt;std::vector&lt;int&gt;&gt;&amp; ans) {
+        if (sum == target) { ans.push_back(path); return; }
+        for (int i = start; i &lt; (int)nums.size(); ++i) {
+            if (sum + nums[i] &gt; target) break;   // 排序后剪枝
+            path.push_back(nums[i]);
+            backtrack(nums, target, i, sum + nums[i], path, ans);
+            path.pop_back();
+        }
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; combinationSum(int[] candidates, int target) {
+        Arrays.sort(candidates);
+        List&lt;List&lt;Integer&gt;&gt; ans = new ArrayList&lt;&gt;();
+        backtrack(candidates, target, 0, 0, new ArrayList&lt;&gt;(), ans);
+        return ans;
+    }
+
+    private void backtrack(int[] nums, int target, int start, int sum, List&lt;Integer&gt; path, List&lt;List&lt;Integer&gt;&gt; ans) {
+        if (sum == target) { ans.add(new ArrayList&lt;&gt;(path)); return; }
+        for (int i = start; i &lt; nums.length; i++) {
+            if (sum + nums[i] &gt; target) break;   // 排序后剪枝
+            path.add(nums[i]);
+            backtrack(nums, target, i, sum + nums[i], path, ans);
+            path.remove(path.size() - 1);
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def combinationSum(self, candidates, target):
+        candidates.sort()
+        ans = []
+        path = []
+
+        def backtrack(start, total):
+            if total == target:
+                ans.append(path[:])
+                return
+            for i in range(start, len(candidates)):
+                if total + candidates[i] &gt; target:
+                    break                    # 排序后剪枝
+                path.append(candidates[i])
+                backtrack(i, total + candidates[i])
+                path.pop()
+
+        backtrack(0, 0)
+        return ans
+</code></pre>
+<pre><code class="language-javascript">var combinationSum = function(candidates, target) {
+    candidates.sort((a, b) =&gt; a - b);
+    const ans = [];
+    const path = [];
+
+    const backtrack = (start, sum) =&gt; {
+        if (sum === target) { ans.push([...path]); return; }
+        for (let i = start; i &lt; candidates.length; i++) {
+            if (sum + candidates[i] &gt; target) break;   // 排序后剪枝
+            path.push(candidates[i]);
+            backtrack(i, sum + candidates[i]);
+            path.pop();
+        }
+    };
+    backtrack(0, 0);
+    return ans;
+};
+</code></pre>
+<h3>4.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> 组合数规模，排序后剪枝显著减少无效分支。</li><li><strong>额外空间复杂度：</strong> <code>O(t)</code>。递归栈与路径数组。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>回溯（可重复选）</td>
+<td>从 start 枚举允许重复</td>
+<td>组合数</td>
+<td><code>O(t)</code></td>
+<td>通用</td>
+<td>无排序剪枝</td>
+</tr>
+<tr>
+<td>回溯 + 排序剪枝</td>
+<td>排序后提前 break</td>
+<td>组合数（更少）</td>
+<td><code>O(t)</code></td>
+<td>更快</td>
+<td>需先排序</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 排序 + 剪枝能显著减少无效分支，推荐使用。</p>
+<p><strong>题型识别信号：</strong> 「组合总和、可重复选、去重」→ 回溯，用 <code>start</code> 参数控制不向更小下标回退来实现去重；排序后可提前剪枝。</p>

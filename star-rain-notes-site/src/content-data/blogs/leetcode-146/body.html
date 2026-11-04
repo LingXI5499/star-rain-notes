@@ -1,0 +1,366 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> LRU 缓存（LRU Cache）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/lru-cache/description/">LeetCode 146. LRU 缓存</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 设计 / 哈希表 / 双向链表</p>
+<p>设计并实现一个满足 LRU（最近最少使用）缓存约束的数据结构，支持 <code>get</code> 与 <code>put</code> 操作，要求两者的平均时间复杂度均为 <code>O(1)</code>：</p>
+<ul><li><code>get(key)</code>：若 <code>key</code> 存在返回其值，否则返回 <code>-1</code>。</li><li><code>put(key, value)</code>：若 <code>key</code> 已存在则更新其值；否则插入新键值对。插入后若键数量超过容量，则逐出最久未使用的键。</li></ul>
+<p><strong>输入：</strong> 容量 <code>capacity</code> 及一系列 <code>get</code> / <code>put</code> 操作。<code>1 &lt;= capacity &lt;= 3000</code>，<code>0 &lt;= key, value &lt;= 10^4</code>。</p>
+<p><strong>输出：</strong> <code>get</code> 返回对应值或 <code>-1</code>。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：
+[&quot;LRUCache&quot;,&quot;put&quot;,&quot;put&quot;,&quot;get&quot;,&quot;put&quot;,&quot;get&quot;,&quot;put&quot;,&quot;get&quot;,&quot;get&quot;,&quot;get&quot;]
+[[2],[1,1],[2,2],[1],[3,3],[2],[4,4],[1],[3],[4]]
+输出：[null,null,null,1,null,-1,null,-1,3,4]
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>「最近最少使用」是「最久没被访问」，不是「访问次数最少」；每次 <code>get</code> 命中或 <code>put</code> 更新都算一次「使用」，会把该键提到最近使用的位置。</li><li>逐出的是「最久未使用」的那一个键，而不是任意键。</li><li><code>get</code> 未命中要返回 <code>-1</code>，<code>put</code> 覆盖已有键不算新增、不触发逐出。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>操作序列</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td>官方示例序列</td>
+<td><code>1,-1,-1,3,4</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td>容量 1：<code>put(1,1), put(2,2), get(1)</code></td>
+<td><code>-1</code></td>
+<td>插入超容量逐出最久未用</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>put(1,1), get(1), put(2,2), get(1)</code></td>
+<td><code>1</code></td>
+<td>get 命中后更新使用顺序</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>put(1,1), put(1,2), get(1)</code></td>
+<td><code>2</code></td>
+<td>覆盖已存在键的值</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>get(不存在)</code></td>
+<td><code>-1</code></td>
+<td>空缓存 / 未命中</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>命中已有键</td>
+<td><code>get</code> / <code>put</code> 已存在</td>
+<td>更新值并移到链表头部</td>
+</tr>
+<tr>
+<td>未命中且未满</td>
+<td><code>put</code> 新键</td>
+<td>新建节点插到头部</td>
+</tr>
+<tr>
+<td>未命中且已满</td>
+<td><code>put</code> 新键</td>
+<td>先删除尾节点，再插入头部</td>
+</tr>
+<tr>
+<td>哈希定位</td>
+<td>任意键</td>
+<td>通过哈希表 O(1) 找到链表节点</td>
+</tr>
+<tr>
+<td>空缓存</td>
+<td><code>get</code> 任意</td>
+<td>返回 -1</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：哈希表 + 双向链表</h2>
+<h3>3.1 核心思想</h3>
+<p>需要同时满足三个 <code>O(1)</code>：快速按 <code>key</code> 定位（哈希表）、快速移动「最近使用」到最前（链表头部插入/删除）、快速逐出「最久未使用」（链表尾部删除）。</p>
+<p>用哈希表保存 <code>key → 节点引用</code>，用双向链表维护访问顺序：链表头部是最近使用的，尾部是最久未使用的。每个链表节点同时保存 <code>key</code> 和 <code>value</code>，这样删除尾节点时能通过节点的 <code>key</code> 反查哈希表并把对应条目删掉。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>用哑头节点 <code>head</code>、哑尾节点 <code>tail</code> 连接一个空双向链表，并用哈希表 <code>map</code> 存 <code>key → 节点</code>。</li><li><code>get(key)</code>：在 <code>map</code> 中查 <code>key</code>；不存在返回 <code>-1</code>；存在则把该节点移到链表头部（<code>remove</code> + <code>addToHead</code>），返回其 <code>value</code>。</li><li><code>put(key, value)</code>：若 <code>key</code> 已存在，更新值并移到头部；否则新建节点插到头部，并写入 <code>map</code>。</li><li>若 <code>map</code> 大小超过容量，取链表尾节点（最久未使用），从链表中删除，并按节点 <code>key</code> 删除 <code>map</code> 条目。</li></ol>
+<h3>3.3 正确性依据</h3>
+<p>双向链表从头到尾按「最近使用 → 最久未使用」排列。每次 <code>get</code> 命中或 <code>put</code> 都会把对应键移到头部，保持顺序正确；插入新键时若超容量，链表尾节点必然是当前最久未使用的键，逐出它正确。哈希表保证按 <code>key</code> 的定位、删除、更新都是 <code>O(1)</code>。</p>
+<h3>3.4 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+#include &lt;stddef.h&gt;
+
+typedef struct Node {
+    int key, value;
+    struct Node* prev;
+    struct Node* next;
+} Node;
+
+#define MAX_KEY 10000  /* 题目约束 key &lt;= 10^4，用直接寻址表，避免手写哈希 */
+
+typedef struct {
+    int capacity;
+    int size;
+    Node* head;   /* 哑头：next 指向最近使用 */
+    Node* tail;   /* 哑尾：prev 指向最久未使用 */
+    Node** table; /* table[key] = 节点 或 NULL */
+} LRUCache;
+
+static void addToHead(LRUCache* c, Node* n) {
+    n-&gt;next = c-&gt;head-&gt;next;
+    n-&gt;prev = c-&gt;head;
+    c-&gt;head-&gt;next-&gt;prev = n;
+    c-&gt;head-&gt;next = n;
+}
+
+static void removeNode(Node* n) {
+    n-&gt;prev-&gt;next = n-&gt;next;
+    n-&gt;next-&gt;prev = n-&gt;prev;
+}
+
+static void moveToHead(LRUCache* c, Node* n) { removeNode(n); addToHead(c, n); }
+
+LRUCache* lRUCacheCreate(int capacity) {
+    LRUCache* c = (LRUCache*)calloc(1, sizeof(LRUCache));
+    c-&gt;capacity = capacity;
+    c-&gt;table = (Node**)calloc(MAX_KEY + 1, sizeof(Node*));
+    c-&gt;head = (Node*)calloc(1, sizeof(Node));
+    c-&gt;tail = (Node*)calloc(1, sizeof(Node));
+    c-&gt;head-&gt;next = c-&gt;tail;
+    c-&gt;tail-&gt;prev = c-&gt;head;
+    return c;
+}
+
+int lRUCacheGet(LRUCache* c, int key) {
+    Node* n = c-&gt;table[key];
+    if (n == NULL) return -1;
+    moveToHead(c, n);   /* 命中视为最近使用 */
+    return n-&gt;value;
+}
+
+void lRUCachePut(LRUCache* c, int key, int value) {
+    if (c-&gt;table[key] != NULL) {
+        c-&gt;table[key]-&gt;value = value;
+        moveToHead(c, c-&gt;table[key]);  /* 更新并提到最近使用 */
+        return;
+    }
+    Node* n = (Node*)calloc(1, sizeof(Node));
+    n-&gt;key = key;
+    n-&gt;value = value;
+    addToHead(c, n);
+    c-&gt;table[key] = n;
+    c-&gt;size++;
+    if (c-&gt;size &gt; c-&gt;capacity) {
+        Node* evict = c-&gt;tail-&gt;prev;  /* 最久未使用 */
+        removeNode(evict);
+        c-&gt;table[evict-&gt;key] = NULL;
+        free(evict);
+        c-&gt;size--;
+    }
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;unordered_map&gt;
+
+class LRUCache {
+    struct Node { int key, value; Node* prev; Node* next; Node(int k, int v) : key(k), value(v), prev(nullptr), next(nullptr) {} };
+    int cap;
+    std::unordered_map&lt;int, Node*&gt; map;
+    Node* head;
+    Node* tail;
+
+    void addToHead(Node* n) { n-&gt;next = head-&gt;next; n-&gt;prev = head; head-&gt;next-&gt;prev = n; head-&gt;next = n; }
+    void removeNode(Node* n) { n-&gt;prev-&gt;next = n-&gt;next; n-&gt;next-&gt;prev = n-&gt;prev; }
+    void moveToHead(Node* n) { removeNode(n); addToHead(n); }
+
+public:
+    LRUCache(int capacity) : cap(capacity) {
+        head = new Node(0, 0); tail = new Node(0, 0);
+        head-&gt;next = tail; tail-&gt;prev = head;
+    }
+
+    int get(int key) {
+        auto it = map.find(key);
+        if (it == map.end()) return -1;
+        moveToHead(it-&gt;second);   // 命中即最近使用
+        return it-&gt;second-&gt;value;
+    }
+
+    void put(int key, int value) {
+        if (map.count(key)) {
+            map[key]-&gt;value = value;
+            moveToHead(map[key]);
+            return;
+        }
+        Node* n = new Node(key, value);
+        addToHead(n); map[key] = n;
+        if ((int)map.size() &gt; cap) {
+            Node* evict = tail-&gt;prev;  // 最久未使用
+            removeNode(evict); map.erase(evict-&gt;key); delete evict;
+        }
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.HashMap;
+import java.util.Map;
+
+class LRUCache {
+    private class Node { int key, value; Node prev, next; Node(int k, int v) { key = k; value = v; } }
+    private final int cap;
+    private final Map&lt;Integer, Node&gt; map = new HashMap&lt;&gt;();
+    private final Node head = new Node(0, 0);
+    private final Node tail = new Node(0, 0);
+
+    public LRUCache(int capacity) {
+        cap = capacity; head.next = tail; tail.prev = head;
+    }
+
+    private void addToHead(Node n) { n.next = head.next; n.prev = head; head.next.prev = n; head.next = n; }
+    private void removeNode(Node n) { n.prev.next = n.next; n.next.prev = n.prev; }
+    private void moveToHead(Node n) { removeNode(n); addToHead(n); }
+
+    public int get(int key) {
+        Node n = map.get(key);
+        if (n == null) return -1;
+        moveToHead(n);            // 命中即最近使用
+        return n.value;
+    }
+
+    public void put(int key, int value) {
+        if (map.containsKey(key)) {
+            map.get(key).value = value;
+            moveToHead(map.get(key));
+            return;
+        }
+        Node n = new Node(key, value);
+        addToHead(n); map.put(key, n);
+        if (map.size() &gt; cap) {
+            Node evict = tail.prev;  // 最久未使用
+            removeNode(evict); map.remove(evict.key);
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Node:
+    def __init__(self, key=0, value=0):
+        self.key = key
+        self.value = value
+        self.prev = None
+        self.next = None
+
+class LRUCache:
+    def __init__(self, capacity):
+        self.cap = capacity
+        self.map = {}
+        self.head = Node()  # 哑头
+        self.tail = Node()  # 哑尾
+        self.head.next = self.tail
+        self.tail.prev = self.head
+
+    def _add_to_head(self, node):
+        node.next = self.head.next
+        node.prev = self.head
+        self.head.next.prev = node
+        self.head.next = node
+
+    def _remove(self, node):
+        node.prev.next = node.next
+        node.next.prev = node.prev
+
+    def _move_to_head(self, node):
+        self._remove(node)
+        self._add_to_head(node)
+
+    def get(self, key):
+        if key not in self.map:
+            return -1
+        node = self.map[key]
+        self._move_to_head(node)  # 命中即最近使用
+        return node.value
+
+    def put(self, key, value):
+        if key in self.map:
+            self.map[key].value = value
+            self._move_to_head(self.map[key])
+            return
+        node = Node(key, value)
+        self._add_to_head(node)
+        self.map[key] = node
+        if len(self.map) &gt; self.cap:
+            evict = self.tail.prev  # 最久未使用
+            self._remove(evict)
+            del self.map[evict.key]
+</code></pre>
+<pre><code class="language-javascript">class Node {
+    constructor(key = 0, value = 0) { this.key = key; this.value = value; this.prev = null; this.next = null; }
+}
+
+class LRUCache {
+    constructor(capacity) {
+        this.cap = capacity;
+        this.map = new Map();
+        this.head = new Node();
+        this.tail = new Node();
+        this.head.next = this.tail;
+        this.tail.prev = this.head;
+    }
+    _addToHead(node) { node.next = this.head.next; node.prev = this.head; this.head.next.prev = node; this.head.next = node; }
+    _remove(node) { node.prev.next = node.next; node.next.prev = node.prev; }
+    _moveToHead(node) { this._remove(node); this._addToHead(node); }
+
+    get(key) {
+        if (!this.map.has(key)) return -1;
+        const node = this.map.get(key);
+        this._moveToHead(node);   // 命中即最近使用
+        return node.value;
+    }
+
+    put(key, value) {
+        if (this.map.has(key)) {
+            this.map.get(key).value = value;
+            this._moveToHead(this.map.get(key));
+            return;
+        }
+        const node = new Node(key, value);
+        this._addToHead(node);
+        this.map.set(key, node);
+        if (this.map.size &gt; this.cap) {
+            const evict = this.tail.prev;  // 最久未使用
+            this._remove(evict);
+            this.map.delete(evict.key);
+        }
+    }
+}
+</code></pre>
+<h3>3.5 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>get</code> 与 <code>put</code> 均 <code>O(1)</code>。哈希表按 <code>key</code> 定位、链表头部插入与尾部删除都是常数时间。</li><li><strong>额外空间复杂度：</strong> <code>O(capacity)</code>。哈希表与链表节点数不超过容量。</li></ul>
+<h2>四、总结：设计要点与选型</h2>
+<table>
+<thead><tr>
+<th>组成部分</th>
+<th>作用</th>
+<th>关键性质</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>哈希表</td>
+<td>按 key 快速定位节点</td>
+<td>O(1) 查找/删除</td>
+</tr>
+<tr>
+<td>双向链表</td>
+<td>维护使用顺序</td>
+<td>头部最近、尾部最久，两端操作 O(1)</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> LRU 的标准实现就是「哈希表 + 双向链表」组合，两者缺一不可：单用哈希表无法维护顺序，单用链表无法 O(1) 定位。</p>
+<p><strong>题型识别信号：</strong> 需要「按 key 快速访问」又「按时间顺序淘汰」的数据结构——用哈希表定位 + 双向链表维护顺序；每次访问都把节点移到头部，超容量时删尾部。</p>

@@ -1,0 +1,45 @@
+{
+  "slug": "leetcode-54",
+  "title": "LeetCode 54｜螺旋矩阵：四边界模拟与方向状态机",
+  "description": "从顺时针逐层遍历的直觉出发，使用 top、bottom、left、right 四个边界收缩未访问区域；再比较方向数组与 visited 标记方案。重点处理单行、单列、中心层和边界交错，证明每个元素恰好访问一次。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 11101,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-0e67d4",
+      "name": "数组"
+    },
+    {
+      "slug": "tag-0144e4",
+      "name": "二维矩阵"
+    },
+    {
+      "slug": "tag-8134ed",
+      "name": "螺旋矩阵"
+    },
+    {
+      "slug": "tag-29e634",
+      "name": "边界模拟"
+    },
+    {
+      "slug": "tag-130ce7",
+      "name": "方向数组"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-54/"
+}

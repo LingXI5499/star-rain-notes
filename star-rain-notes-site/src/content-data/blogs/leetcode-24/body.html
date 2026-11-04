@@ -1,0 +1,552 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 两两交换链表中的节点（Swap Nodes in Pairs） <strong>题目来源：</strong> <a href="https://leetcode.cn/problems/swap-nodes-in-pairs/">LeetCode 24. 两两交换链表中的节点</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 链表 / 虚拟头节点 / 局部指针重连 / 递归</p>
+<p>给定一个链表，两两交换其中相邻的节点，并返回交换后链表的头节点。题目明确要求：<strong>不能修改节点内部的值，只能进行节点交换。</strong></p>
+<p><strong>输入：</strong> 单链表头节点 <code>head</code>。 <strong>输出：</strong> 每两个相邻节点交换位置后的链表头节点。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">示例 1：
+head = [1,2,3,4]
+输出：[2,1,4,3]
+
+示例 2：
+head = []
+输出：[]
+
+示例 3：
+head = [1]
+输出：[1]
+</code></pre>
+<p><strong>数据约束：</strong></p>
+<ul><li>链表节点数范围为 <code>0～100</code>。</li><li><code>0 &lt;= Node.val &lt;= 100</code>。</li><li>必须交换节点连接关系，不能只交换 <code>val</code>。</li><li>如果节点数量为奇数，最后一个没有配对的节点保持原位。</li></ul>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li><code>[1,2,3,4]</code> 变成 <code>[2,1,4,3]</code>，表示节点对象的顺序改变，不是把四个节点的 <code>val</code> 两两交换后假装完成。</li><li>每次交换两个节点时，需要保存当前 pair 后面的链表入口，否则改写 <code>next</code> 后可能丢失未处理部分。</li><li>第一对节点交换后，原头节点会变成新头节点的后继；因此需要 dummy 统一管理头节点变化。</li><li>奇数长度链表最后会剩下一个节点，它没有第二个节点与之交换，必须原样接回。</li><li>JavaScript 和 Java 中判断两个节点是不是同一个节点，要比较对象引用（<code>===</code> / <code>==</code>），不能只比较 <code>val</code>。</li><li>迭代方案只使用固定数量引用；递归方案每次处理一对节点，调用栈深度约为 <code>ceil(n/2)</code>。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入链表</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[1,2,3,4]</code></td>
+<td><code>[2,1,4,3]</code></td>
+<td>官方典型偶数长度</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[]</code></td>
+<td><code>[]</code></td>
+<td>空链表</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[1]</code></td>
+<td><code>[1]</code></td>
+<td>单节点</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[1,2]</code></td>
+<td><code>[2,1]</code></td>
+<td>只有一对</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>[1,2,3]</code></td>
+<td><code>[2,1,3]</code></td>
+<td>奇数长度，尾节点保留</td>
+</tr>
+<tr>
+<td>B06</td>
+<td><code>[1,2,3,4,5,6]</code></td>
+<td><code>[2,1,4,3,6,5]</code></td>
+<td>多组连续交换</td>
+</tr>
+<tr>
+<td>B07</td>
+<td><code>[7,7,7,7,7]</code></td>
+<td><code>[7,7,7,7,7]</code></td>
+<td>值相同，必须检查对象身份</td>
+</tr>
+<tr>
+<td>B08</td>
+<td>100 个节点 <code>[1..100]</code></td>
+<td><code>[2,1,4,3,...,100,99]</code></td>
+<td>最大规模压力</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>空链表</td>
+<td><code>head == null</code></td>
+<td>直接返回 <code>null</code></td>
+</tr>
+<tr>
+<td>单节点</td>
+<td><code>head.next == null</code></td>
+<td>不交换，返回原节点</td>
+</tr>
+<tr>
+<td>完整 pair</td>
+<td>至少两个节点</td>
+<td>保存 first、second、nextPair 后再重连</td>
+</tr>
+<tr>
+<td>pair 入口</td>
+<td>第一对节点</td>
+<td>dummy.next 更新为 second，头节点随之改变</td>
+</tr>
+<tr>
+<td>pair 内部连接</td>
+<td><code>[1,2]</code></td>
+<td><code>second.next = first</code></td>
+</tr>
+<tr>
+<td>pair 与后缀连接</td>
+<td><code>[1,2,3,4]</code></td>
+<td><code>first.next</code> 指向下一对的入口</td>
+</tr>
+<tr>
+<td>奇数尾节点</td>
+<td><code>[1,2,3]</code></td>
+<td>最后的 3 不被丢弃或错误交换</td>
+</tr>
+<tr>
+<td>节点身份</td>
+<td>重复值节点</td>
+<td>输出引用顺序必须按原节点成对交换</td>
+</tr>
+</tbody></table>
+<h3>2.3 一次局部交换需要修改哪三条边？</h3>
+<p>原结构：</p>
+<pre><code class="language-text">prev → first → second → nextPair
+</code></pre>
+<p>交换后：</p>
+<pre><code class="language-text">prev → second → first → nextPair
+</code></pre>
+<p>对应三条连接操作：</p>
+<pre><code class="language-text">prev.next   = second
+second.next = first
+first.next  = nextPair
+</code></pre>
+<p><code>nextPair</code> 必须在修改前保存。否则，当 <code>second.next</code> 被改成 <code>first</code> 后，原本通往后续链表的连接就可能丢失。</p>
+<h2>三、解法一：虚拟头节点 + 迭代局部重连（Dummy + Iteration）</h2>
+<h3>3.1 核心思想</h3>
+<p>从链表头部开始，每次只处理两个相邻节点。使用 <code>dummy</code> 指向原头节点，并让 <code>prev</code> 指向当前待交换 pair 的前驱。</p>
+<p>每轮先保存三个引用：</p>
+<ul><li><code>first = prev.next</code>：当前 pair 的第一个节点；</li><li><code>second = first.next</code>：当前 pair 的第二个节点；</li><li><code>nextPair = second.next</code>：下一对节点的入口。</li></ul>
+<p>然后按顺序修改三条连接，把 <code>second</code> 放到 <code>first</code> 前面。交换完成后，原来的 <code>first</code> 已经变成这一对的尾节点，因此让 <code>prev = first</code>，继续处理下一对。</p>
+<p>循环条件是 <code>prev.next != null &amp;&amp; prev.next.next != null</code>，保证每次进入循环时一定有两个节点。若最后只剩一个节点，循环自然结束，它保持原位置。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>创建 <code>dummy</code>，令 <code>dummy.next = head</code>，初始化 <code>prev = dummy</code>。</li><li>当 <code>prev.next</code> 和 <code>prev.next.next</code> 都存在时，说明当前至少有两个节点。</li><li>保存 <code>first</code>、<code>second</code> 和 <code>nextPair</code>。</li><li>令 <code>prev.next = second</code>，让前驱先指向第二个节点。</li><li>令 <code>second.next = first</code>，完成 pair 内部反向连接。</li><li>令 <code>first.next = nextPair</code>，把交换后的 pair 接回未处理后缀。</li><li>令 <code>prev = first</code>，它现在是当前 pair 的尾节点。</li><li>循环结束后返回 <code>dummy.next</code>。</li></ol>
+<h3>3.3 手工推演</h3>
+<p>输入：<code>1 → 2 → 3 → 4 → 5</code>。</p>
+<table>
+<thead><tr>
+<th>轮次</th>
+<th><code>prev</code></th>
+<th><code>first</code></th>
+<th><code>second</code></th>
+<th><code>nextPair</code></th>
+<th>本轮结果</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>初始</td>
+<td>dummy</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td><code>dummy→1→2→3→4→5</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td>dummy</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td><code>dummy→2→1→3→4→5</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>1</td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td><code>dummy→2→1→4→3→5</code></td>
+</tr>
+<tr>
+<td>结束</td>
+<td>3</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>剩余节点 5 不足一对，保留原位</td>
+</tr>
+</tbody></table>
+<p>最终：<code>2 → 1 → 4 → 3 → 5</code>。</p>
+<p>注意第二轮开始时，<code>prev</code> 指向的是第一轮交换后的节点 1，而不是节点 2。因为节点 1 已经成为第一对的尾节点，下一对必须接在它后面。</p>
+<h3>3.4 正确性依据</h3>
+<p>在每轮开始时，链表可分为三部分：dummy 后已经完成交换的前缀、由 <code>prev</code> 指向的前驱、以及尚未处理的后缀。前缀已经满足两两交换要求，后缀保持原始顺序。</p>
+<p>当前后缀至少有两个节点时，算法先保存 <code>nextPair</code>，因此未处理部分不会丢失。随后把第二个节点接到前驱后面，把第一个节点接到第二个节点后面，再把第一个节点接到 <code>nextPair</code>。这恰好完成当前 pair 的交换，且不改变 pair 之外节点的相对顺序。</p>
+<p>每轮处理两个节点，<code>prev</code> 随后移动到当前 pair 的尾部，因此未处理节点数量严格减少。循环结束时，后缀最多剩余一个节点，该节点无需交换。故所有完整 pair 均被交换一次，奇数尾节点保持原位，算法正确。</p>
+<h3>3.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+
+struct ListNode {
+    int val;
+    struct ListNode* next;
+};
+
+struct ListNode* swapPairs(struct ListNode* head) {
+    struct ListNode dummy = {0, head};
+    struct ListNode* prev = &amp;dummy;
+
+    // A complete pair exists only when both first and second are non-null.
+    while (prev-&gt;next != NULL &amp;&amp; prev-&gt;next-&gt;next != NULL) {
+        struct ListNode* first = prev-&gt;next;
+        struct ListNode* second = first-&gt;next;
+        struct ListNode* nextPair = second-&gt;next;
+
+        // Reconnect the three edges so second becomes the head of this pair.
+        prev-&gt;next = second;
+        second-&gt;next = first;
+        first-&gt;next = nextPair;
+
+        // The old first node is now the pair tail and precedes the next pair.
+        prev = first;
+    }
+    return dummy.next;
+}
+</code></pre>
+<pre><code class="language-cpp">struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+
+class Solution {
+public:
+    ListNode* swapPairs(ListNode* head) {
+        ListNode dummy(0);
+        dummy.next = head;
+        ListNode* prev = &amp;dummy;
+
+        // Do not start a swap unless two adjacent nodes are available.
+        while (prev-&gt;next != nullptr &amp;&amp; prev-&gt;next-&gt;next != nullptr) {
+            ListNode* first = prev-&gt;next;
+            ListNode* second = first-&gt;next;
+            ListNode* nextPair = second-&gt;next;
+
+            // Rewire links; swapping only the val fields would violate the problem.
+            prev-&gt;next = second;
+            second-&gt;next = first;
+            first-&gt;next = nextPair;
+
+            // Continue from the tail of the pair that was just swapped.
+            prev = first;
+        }
+        return dummy.next;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int val) { this.val = val; }
+}
+
+class Solution {
+    public ListNode swapPairs(ListNode head) {
+        ListNode dummy = new ListNode(0);
+        dummy.next = head;
+        ListNode prev = dummy;
+
+        // A pair can be swapped only if first and second both exist.
+        while (prev.next != null &amp;&amp; prev.next.next != null) {
+            ListNode first = prev.next;
+            ListNode second = first.next;
+            ListNode nextPair = second.next;
+
+            // Change node references, not the values stored inside the nodes.
+            prev.next = second;
+            second.next = first;
+            first.next = nextPair;
+
+            // first is now the tail of this pair and the predecessor of the next pair.
+            prev = first;
+        }
+        return dummy.next;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+class Solution:
+    def swapPairs(self, head):
+        dummy = ListNode(0, head)
+        prev = dummy
+
+        # Stop when fewer than two nodes remain; a final single node stays in place.
+        while prev.next is not None and prev.next.next is not None:
+            first = prev.next
+            second = first.next
+            next_pair = second.next
+
+            # Reverse the two links inside this pair without changing either value.
+            prev.next = second
+            second.next = first
+            first.next = next_pair
+
+            # The first node moved to the pair tail, so it becomes the next predecessor.
+            prev = first
+        return dummy.next
+</code></pre>
+<pre><code class="language-javascript">class ListNode {
+    constructor(val = 0, next = null) {
+        this.val = val;
+        this.next = next;
+    }
+}
+
+var swapPairs = function(head) {
+    const dummy = new ListNode(0, head);
+    let prev = dummy;
+
+    // Require two nodes before touching the current pair.
+    while (prev.next !== null &amp;&amp; prev.next.next !== null) {
+        const first = prev.next;
+        const second = first.next;
+        const nextPair = second.next;
+
+        // Reconnect references so the second node becomes the pair's first node.
+        prev.next = second;
+        second.next = first;
+        first.next = nextPair;
+
+        // The old first node is now the tail and anchors the next iteration.
+        prev = first;
+    }
+    return dummy.next;
+};
+</code></pre>
+<h3>3.6 复杂度分析</h3>
+<p>设链表长度为 <code>n</code>。</p>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。每轮处理两个节点，每个节点只参与一次交换或一次尾部保留。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。只使用 dummy、prev、first、second、nextPair 等固定数量引用，不创建新链表节点。</li><li><strong>节点空间：</strong> 输入节点全部复用，C/C++ 不需要为交换过程分配或释放节点内存；节点仍由原调用方持有。</li></ul>
+<h2>四、解法二：递归交换（Recursive Pair Swap）</h2>
+<h3>4.1 核心思想</h3>
+<p>把链表拆成“当前两个节点”和“剩余后缀”两部分。若当前不足两个节点，直接返回；否则交换当前 pair，并递归处理后缀。</p>
+<p>设当前头节点为 <code>first</code>，它的后继为 <code>second</code>，再保存 <code>nextPair = second.next</code>。当前 pair 交换后，<code>second</code> 成为这一段的新头节点，<code>first</code> 成为这一段的尾节点。尾节点应该连接到后面已经递归交换好的链表：</p>
+<pre><code class="language-text">second.next = first
+first.next = swapPairs(nextPair)
+return second
+</code></pre>
+<p>递归函数返回的是“当前后缀两两交换后的新头节点”，因此不需要额外 dummy。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>如果 <code>head == null</code> 或 <code>head.next == null</code>，当前后缀不足两个节点，直接返回 <code>head</code>。</li><li>保存 <code>first = head</code>、<code>second = head.next</code>。</li><li>保存 <code>nextPair = second.next</code>，保护尚未处理的后缀。</li><li>令 <code>second.next = first</code>，交换当前两个节点。</li><li>递归调用 <code>swapPairs(nextPair)</code>，得到后缀交换后的新头节点。</li><li>令 <code>first.next</code> 指向递归结果。</li><li>返回 <code>second</code>，因为它是当前后缀交换后的新头节点。</li></ol>
+<h3>4.3 手工推演</h3>
+<p>输入：<code>1 → 2 → 3 → 4 → 5</code>。</p>
+<p>递归深入：</p>
+<pre><code class="language-text">swapPairs(1→2→3→4→5)
+  当前交换 1、2，递归处理 3→4→5
+    当前交换 3、4，递归处理 5
+      只有节点 5，直接返回 5
+</code></pre>
+<p>递归回溯：</p>
+<table>
+<thead><tr>
+<th>回溯层</th>
+<th>当前 pair</th>
+<th>递归返回的后缀</th>
+<th>当前返回头节点</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>3、4</code></td>
+<td><code>5</code></td>
+<td><code>4→3→5</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>1、2</code></td>
+<td><code>4→3→5</code></td>
+<td><code>2→1→4→3→5</code></td>
+</tr>
+</tbody></table>
+<p>最终：<code>2 → 1 → 4 → 3 → 5</code>。</p>
+<h3>4.4 正确性依据</h3>
+<p>递归出口中，剩余节点数为 0 或 1，不存在可交换的完整 pair，直接返回原后缀就是正确结果。</p>
+<p>对于至少有两个节点的情况，<code>second.next = first</code> 明确交换了当前 pair 的顺序。递归调用根据归纳假设返回后缀的正确交换结果，再由 <code>first.next</code> 把当前 pair 与后缀连接起来。当前返回头节点 <code>second</code>，所以当前整个后缀也满足两两交换要求。</p>
+<p>每次递归都跳过当前两个节点，问题规模至少减少 2，最终必然到达 0 或 1 个节点的出口。因此整个链表的每一对节点恰好交换一次，最后的奇数节点保持原位，算法正确。</p>
+<h3>4.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+
+struct ListNode {
+    int val;
+    struct ListNode* next;
+};
+
+struct ListNode* swapPairs(struct ListNode* head) {
+    // Empty and single-node suffixes cannot form a complete pair.
+    if (head == NULL || head-&gt;next == NULL) return head;
+
+    struct ListNode* first = head;
+    struct ListNode* second = head-&gt;next;
+    struct ListNode* nextPair = second-&gt;next;
+
+    // Put the second node first, then recursively connect the remaining suffix.
+    second-&gt;next = first;
+    first-&gt;next = swapPairs(nextPair);
+    return second;
+}
+</code></pre>
+<pre><code class="language-cpp">struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+
+class Solution {
+public:
+    ListNode* swapPairs(ListNode* head) {
+        // Base case: zero or one remaining node is already in the required order.
+        if (head == nullptr || head-&gt;next == nullptr) return head;
+
+        ListNode* first = head;
+        ListNode* second = head-&gt;next;
+        ListNode* nextPair = second-&gt;next;
+
+        // Reverse this pair, then attach the recursively swapped suffix.
+        second-&gt;next = first;
+        first-&gt;next = swapPairs(nextPair);
+        return second;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int val) { this.val = val; }
+}
+
+class Solution {
+    public ListNode swapPairs(ListNode head) {
+        // No complete pair remains when the suffix has zero or one node.
+        if (head == null || head.next == null) return head;
+
+        ListNode first = head;
+        ListNode second = head.next;
+        ListNode nextPair = second.next;
+
+        // Reverse the current pair and connect its tail to the recursive result.
+        second.next = first;
+        first.next = swapPairs(nextPair);
+        return second;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+class Solution:
+    def swapPairs(self, head):
+        # A zero-node or one-node suffix is the recursion base case.
+        if head is None or head.next is None:
+            return head
+
+        first = head
+        second = head.next
+        next_pair = second.next
+
+        # Put second before first, then connect first to the swapped remainder.
+        second.next = first
+        first.next = self.swapPairs(next_pair)
+        return second
+</code></pre>
+<pre><code class="language-javascript">class ListNode {
+    constructor(val = 0, next = null) {
+        this.val = val;
+        this.next = next;
+    }
+}
+
+var swapPairs = function(head) {
+    // Stop when fewer than two nodes remain to form a pair.
+    if (head === null || head.next === null) return head;
+
+    const first = head;
+    const second = head.next;
+    const nextPair = second.next;
+
+    // Reverse the current pair and let recursion process all later pairs.
+    second.next = first;
+    first.next = swapPairs(nextPair);
+    return second;
+};
+</code></pre>
+<h3>4.6 复杂度分析</h3>
+<p>设链表长度为 <code>n</code>。</p>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。每层处理两个节点，总共约 <code>ceil(n/2)</code> 层。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。递归调用栈深度为 <code>O(ceil(n/2))</code>，渐近仍为 <code>O(n)</code>；算法本身不创建新链表节点。</li><li><strong>递归深度风险：</strong> 官方最多 100 个节点，递归深度最多 50 层，风险很低。若链表规模扩大到数万或更高，优先使用迭代方案。</li></ul>
+<h2>五、总结：两种解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>比较维度</th>
+<th>迭代局部重连</th>
+<th>递归交换</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>核心思想</td>
+<td>用 dummy 与 prev 逐对重连</td>
+<td>交换当前 pair，再递归处理后缀</td>
+</tr>
+<tr>
+<td>时间复杂度</td>
+<td><code>O(n)</code></td>
+<td><code>O(n)</code></td>
+</tr>
+<tr>
+<td>额外空间</td>
+<td><code>O(1)</code></td>
+<td><code>O(n)</code> 调用栈</td>
+</tr>
+<tr>
+<td>是否创建新节点</td>
+<td>否</td>
+<td>否</td>
+</tr>
+<tr>
+<td>是否修改节点值</td>
+<td>否</td>
+<td>否</td>
+</tr>
+<tr>
+<td>主要难点</td>
+<td>三条连接的修改顺序</td>
+<td>保存后缀并理解递归返回头节点</td>
+</tr>
+<tr>
+<td>面试推荐</td>
+<td>首选，指针变化可控</td>
+<td>作为递归建模补充</td>
+</tr>
+</tbody></table>
+<p><strong>题型识别信号：</strong> 题目要求“相邻节点按固定大小分组交换”，并明确禁止修改节点值时，应优先考虑局部指针重连。若每次只需处理固定数量的节点，再把剩余后缀交给相同函数处理，也可以考虑递归。</p>
+<p><strong>面试表达：</strong> “我使用 dummy 统一处理头节点变化。每轮先保存 first、second 和 nextPair，再修改 prev.next、second.next、first.next 三条边。交换后 first 成为当前 pair 的尾节点，所以 prev 移动到 first。每个节点只处理常数次，时间 <code>O(n)</code>、额外空间 <code>O(1)</code>。”</p>
+<p><strong>必须记住：</strong> 这道题考的是链表连接关系，而不是数值交换。每次交换前先保存下一对入口，重连时保证前驱、当前 pair、未处理后缀三部分始终连通。</p>

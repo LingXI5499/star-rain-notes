@@ -1,0 +1,45 @@
+{
+  "slug": "leetcode-114",
+  "title": "LeetCode 114｜二叉树展开为链表：从反向后序到迭代找前驱",
+  "description": "围绕「按先序把二叉树原地展开为右斜链表」的任务，先建立逆先序递归、把当前节点接到已处理链表前的做法，再推导左子树最右节点接原右子树的迭代找前驱方案。通过空树、单节点、斜链等用例说明展开顺序与指针重接，比较两种实现的栈与空间，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 5364,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-8178ad",
+      "name": "二叉树"
+    },
+    {
+      "slug": "tag-75d2ec",
+      "name": "深度优先搜索"
+    },
+    {
+      "slug": "tag-777cc6",
+      "name": "链表"
+    },
+    {
+      "slug": "tag-6adc52",
+      "name": "原地修改"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-114/"
+}

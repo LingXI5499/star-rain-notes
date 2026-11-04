@@ -1,0 +1,867 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 轮转数组（Rotate Array）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/rotate-array/">LeetCode 189. 轮转数组</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 数组 / 双指针 / 原地操作</p>
+<p>给定一个整数数组 <code>nums</code>，将数组中的元素向右轮转 <code>k</code> 个位置，其中 <code>k</code> 是非负数。</p>
+<p><strong>输入：</strong></p>
+<ul><li><code>nums</code>：整数数组。</li><li><code>k</code>：向右轮转的步数。</li><li><code>1 &lt;= nums.length &lt;= 10^5</code>。</li><li><code>-2^31 &lt;= nums[i] &lt;= 2^31 - 1</code>。</li><li><code>0 &lt;= k &lt;= 10^5</code>。</li></ul>
+<p><strong>输出：</strong> 不需要返回新数组，而是直接修改原数组，使其完成向右轮转。</p>
+<p><strong>示例：</strong></p>
+<pre><code class="language-text">输入：nums = [1,2,3,4,5,6,7], k = 3
+输出：[5,6,7,1,2,3,4]
+解释：
+向右轮转 1 步：[7,1,2,3,4,5,6]
+向右轮转 2 步：[6,7,1,2,3,4,5]
+向右轮转 3 步：[5,6,7,1,2,3,4]
+</code></pre>
+<pre><code class="language-text">输入：nums = [-1,-100,3,99], k = 2
+输出：[3,99,-1,-100]
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>题目要求原地修改数组，不能只返回一个新数组。</li><li><code>k</code> 可能大于数组长度，因此必须先执行 <code>k %= n</code>。</li><li>向右轮转 <code>k</code> 位，意味着原数组最后 <code>k</code> 个元素移动到数组最前面。</li><li>当 <code>k = 0</code> 或 <code>k</code> 是数组长度的整数倍时，数组不需要变化。</li><li>轮转数组不等于逐个元素向右移动一次；如果每次移动都遍历整个数组，复杂度会达到 <code>O(nk)</code>。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入 <code>nums</code></th>
+<th><code>k</code></th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[1,2,3,4,5,6,7]</code></td>
+<td>3</td>
+<td><code>[5,6,7,1,2,3,4]</code></td>
+<td>官方典型样例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[-1,-100,3,99]</code></td>
+<td>2</td>
+<td><code>[3,99,-1,-100]</code></td>
+<td>负数与正数</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[1,2,3]</code></td>
+<td>0</td>
+<td><code>[1,2,3]</code></td>
+<td>不轮转</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[1,2,3]</code></td>
+<td>3</td>
+<td><code>[1,2,3]</code></td>
+<td>轮转长度的整数倍</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>[1,2,3]</code></td>
+<td>4</td>
+<td><code>[3,1,2]</code></td>
+<td><code>k</code> 大于数组长度</td>
+</tr>
+<tr>
+<td>B06</td>
+<td><code>[1]</code></td>
+<td>10</td>
+<td><code>[1]</code></td>
+<td>单元素</td>
+</tr>
+<tr>
+<td>B07</td>
+<td><code>[1,2]</code></td>
+<td>1</td>
+<td><code>[2,1]</code></td>
+<td>最小长度的交换</td>
+</tr>
+<tr>
+<td>B08</td>
+<td><code>[1,2,3,4,5,6]</code></td>
+<td>2</td>
+<td><code>[5,6,1,2,3,4]</code></td>
+<td><code>gcd(n,k) &gt; 1</code> 的循环置换</td>
+</tr>
+<tr>
+<td>B09</td>
+<td><code>[1,2,3,4,5,6]</code></td>
+<td>4</td>
+<td><code>[3,4,5,6,1,2]</code></td>
+<td>轮转步数大于一半</td>
+</tr>
+<tr>
+<td>B10</td>
+<td><code>[0,-1,2]</code></td>
+<td>5</td>
+<td><code>[-1,2,0]</code></td>
+<td>取模后轮转</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支或状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>k = 0</code></td>
+<td><code>[1,2,3]</code>, <code>k=0</code></td>
+<td>数组保持不变</td>
+</tr>
+<tr>
+<td><code>k = n</code></td>
+<td><code>[1,2,3]</code>, <code>k=3</code></td>
+<td>取模后 <code>k=0</code>，数组保持不变</td>
+</tr>
+<tr>
+<td><code>k &gt; n</code></td>
+<td><code>[1,2,3]</code>, <code>k=4</code></td>
+<td>先取模为 1</td>
+</tr>
+<tr>
+<td>轮转位置映射</td>
+<td><code>[1,2,3,4,5]</code>, <code>k=2</code></td>
+<td>原下标 <code>i</code> 移动到 <code>(i+k)%n</code></td>
+</tr>
+<tr>
+<td>循环置换分成多组</td>
+<td><code>[1,2,3,4,5,6]</code>, <code>k=2</code></td>
+<td>存在 <code>gcd(6,2)=2</code> 个循环</td>
+</tr>
+<tr>
+<td>反转边界</td>
+<td><code>[1,2,3,4,5,6,7]</code>, <code>k=3</code></td>
+<td>反转整个数组、前 3 个、剩余部分</td>
+</tr>
+<tr>
+<td>原地要求</td>
+<td>任意非空数组</td>
+<td>最终结果写回原数组，而不是只生成返回数组</td>
+</tr>
+</tbody></table>
+<h3>2.3 下标映射公式</h3>
+<p>数组长度为 <code>n</code>，向右轮转 <code>k</code> 位，原下标 <code>i</code> 的元素最终移动到：</p>
+<p>newIndex = (i+k)\bmod n</p>
+<p>因为轮转 <code>n</code> 次等于回到原位置，所以：</p>
+<p>k = k \bmod n</p>
+<h2>三、解法一：额外数组 + 下标映射</h2>
+<h3>3.1 核心思想</h3>
+<p>先不考虑原地修改的要求，最直接的做法是创建一个长度相同的新数组。</p>
+<p>原数组中的每个元素都能根据下标映射公式找到自己的新位置：</p>
+<p>new[(i+k)\bmod n] = nums[i]</p>
+<p>把所有元素放到新数组的正确位置后，再把新数组复制回原数组。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>计算数组长度 <code>n</code>。</li><li>将轮转次数缩小为 <code>k = k % n</code>。</li><li>创建一个长度为 <code>n</code> 的临时数组 <code>copy</code>。</li><li>遍历原数组下标 <code>i</code>。</li><li>将 <code>nums[i]</code> 放到 <code>copy[(i+k)%n]</code>。</li><li>将临时数组中的元素复制回原数组。</li><li>完成原地修改。</li></ol>
+<h3>3.3 手工推演</h3>
+<p>输入：<code>nums = [1,2,3,4,5,6,7]</code>，<code>k = 3</code>。</p>
+<table>
+<thead><tr>
+<th>原下标 i</th>
+<th>原元素</th>
+<th>新下标 <code>(i+3)%7</code></th>
+<th>写入位置</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>3</td>
+<td><code>copy[3] = 1</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td>2</td>
+<td>4</td>
+<td><code>copy[4] = 2</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>3</td>
+<td>5</td>
+<td><code>copy[5] = 3</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>4</td>
+<td>6</td>
+<td><code>copy[6] = 4</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>5</td>
+<td>0</td>
+<td><code>copy[0] = 5</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>6</td>
+<td>1</td>
+<td><code>copy[1] = 6</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>7</td>
+<td>2</td>
+<td><code>copy[2] = 7</code></td>
+</tr>
+</tbody></table>
+<p>临时数组：</p>
+<pre><code class="language-text">[5,6,7,1,2,3,4]
+</code></pre>
+<p>再将其复制回原数组即可。</p>
+<h3>3.4 正确性依据</h3>
+<p>轮转后的目标下标由公式 <code>(i+k)%n</code> 唯一确定。对于长度为 <code>n</code> 的数组，映射 <code>i → (i+k)%n</code> 是一个排列：每个原下标都映射到一个合法位置，且不会有两个不同原下标映射到同一个位置。</p>
+<p>因此，把每个元素写入该位置后，临时数组恰好包含所有原始元素，并且顺序就是向右轮转 <code>k</code> 位后的顺序。最后复制回原数组，满足题目要求。</p>
+<h3>3.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+void rotate(int* nums, int numsSize, int k) {
+    int n = numsSize;
+
+    // 数组长度为 1 时，任何轮转都不会改变数组
+    if (n &lt;= 1) {
+        return;
+    }
+
+    // 轮转 n 次等价于不轮转，先缩小实际轮转步数
+    k %= n;
+    if (k == 0) {
+        return;
+    }
+
+    int* copy = (int*)malloc(sizeof(int) * n);
+    if (copy == NULL) {
+        return;
+    }
+
+    // 按照原下标到新下标的映射关系放置每个元素
+    for (int i = 0; i &lt; n; i++) {
+        copy[(i + k) % n] = nums[i];
+    }
+
+    // 将轮转结果复制回原数组，满足原地修改接口要求
+    memcpy(nums, copy, sizeof(int) * n);
+    free(copy);
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+using namespace std;
+
+class Solution {
+public:
+    void rotate(vector&lt;int&gt;&amp; nums, int k) {
+        int n = (int)nums.size();
+
+        // 单元素数组不需要进行轮转
+        if (n &lt;= 1) return;
+
+        // 将轮转步数缩小到数组长度范围内
+        k %= n;
+        if (k == 0) return;
+
+        vector&lt;int&gt; copy(n);
+
+        // 根据下标映射公式将元素写入最终位置
+        for (int i = 0; i &lt; n; i++) {
+            copy[(i + k) % n] = nums[i];
+        }
+
+        // 将临时数组的结果复制回原数组
+        nums = copy;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public void rotate(int[] nums, int k) {
+        int n = nums.length;
+
+        // 单元素数组无论轮转多少次都保持不变
+        if (n &lt;= 1) {
+            return;
+        }
+
+        // 轮转 n 次等价于不轮转
+        k %= n;
+        if (k == 0) {
+            return;
+        }
+
+        int[] copy = new int[n];
+
+        // 按照下标映射关系把原元素放到新的位置
+        for (int i = 0; i &lt; n; i++) {
+            copy[(i + k) % n] = nums[i];
+        }
+
+        // 将新数组的内容写回原数组，完成原地修改
+        System.arraycopy(copy, 0, nums, 0, n);
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def rotate(self, nums: List[int], k: int) -&gt; None:
+        n = len(nums)
+
+        # 单元素数组不需要进行轮转
+        if n &lt;= 1:
+            return
+
+        # 轮转 n 次与不轮转等价
+        k %= n
+        if k == 0:
+            return
+
+        copy = [0] * n
+
+        # 根据原下标到新下标的映射关系填充临时数组
+        for i, value in enumerate(nums):
+            copy[(i + k) % n] = value
+
+        # 使用切片赋值修改原列表，而不是只改变局部变量
+        nums[:] = copy
+</code></pre>
+<pre><code class="language-javascript">var rotate = function(nums, k) {
+    const n = nums.length;
+
+    // 单元素数组不需要进行轮转
+    if (n &lt;= 1) {
+        return;
+    }
+
+    // 将轮转步数缩小到数组长度范围内
+    k %= n;
+    if (k === 0) {
+        return;
+    }
+
+    const copy = new Array(n);
+
+    // 根据下标映射公式将每个元素写入最终位置
+    for (let i = 0; i &lt; n; i++) {
+        copy[(i + k) % n] = nums[i];
+    }
+
+    // 将临时数组内容写回原数组
+    for (let i = 0; i &lt; n; i++) {
+        nums[i] = copy[i];
+    }
+};
+</code></pre>
+<h3>3.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。遍历原数组一次，再复制回原数组一次。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。需要创建一个长度为 <code>n</code> 的临时数组。</li><li><strong>优点：</strong> 下标映射非常直观，不容易出现覆盖原元素的问题。</li><li><strong>局限：</strong> 需要额外数组，不满足 <code>O(1)</code> 额外空间的进阶要求。</li></ul>
+<h2>四、解法二：循环替换（Cyclic Replacements）</h2>
+<h3>4.1 核心思想</h3>
+<p>解法一使用额外数组，是为了避免在原数组中写入新值时覆盖尚未移动的旧值。</p>
+<p>如果能够在覆盖之前暂存旧值，就可以直接在原数组中完成轮转。</p>
+<p>根据映射公式：</p>
+<p>i \rightarrow (i+k)\bmod n</p>
+<p>元素会形成若干个循环置换。例如 <code>n=6, k=2</code>：</p>
+<pre><code class="language-text">0 → 2 → 4 → 0
+1 → 3 → 5 → 1
+</code></pre>
+<p>这时存在两个独立循环。每个循环中，依次把当前元素放到下一个位置，并用临时变量保存被覆盖的元素，直到回到循环起点。</p>
+<p>循环数量与 <code>gcd(n,k)</code> 有关，但实现时不必显式计算最大公约数：只要记录已经移动的元素数量，直到恰好移动 <code>n</code> 个元素即可。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>计算 <code>n</code>，将 <code>k</code> 缩小为 <code>k % n</code>。</li><li>初始化已移动元素数量 <code>moved = 0</code>。</li><li>从起点 <code>start = 0</code> 开始寻找尚未处理的循环。</li><li>将起点元素暂存到 <code>prev</code>。</li><li>计算下一个位置 <code>next = (current+k)%n</code>。</li><li>暂存 <code>nums[next]</code>，再把 <code>prev</code> 写入 <code>nums[next]</code>。</li><li>将被覆盖的旧值放入 <code>prev</code>，继续沿循环移动。</li><li>当重新回到起点时，一个循环完成。</li><li>如果 <code>moved &lt; n</code>，从下一个起点开始处理下一组循环。</li><li>所有元素都移动一次后结束。</li></ol>
+<h3>4.3 手工推演</h3>
+<p>输入：<code>nums = [1,2,3,4,5,6]</code>，<code>k = 2</code>。</p>
+<p>循环一：</p>
+<pre><code class="language-text">下标：0 → 2 → 4 → 0
+元素：1 → 3 → 5 → 1
+</code></pre>
+<p>逐步移动：</p>
+<table>
+<thead><tr>
+<th>当前下标</th>
+<th>下一个下标</th>
+<th>写入值</th>
+<th>暂存的旧值</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>2</td>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>2</td>
+<td>4</td>
+<td>3</td>
+<td>5</td>
+</tr>
+<tr>
+<td>4</td>
+<td>0</td>
+<td>5</td>
+<td>1</td>
+</tr>
+</tbody></table>
+<p>循环一完成后，相关位置变成：</p>
+<pre><code class="language-text">[5,2,1,4,3,6]
+</code></pre>
+<p>循环二：</p>
+<pre><code class="language-text">下标：1 → 3 → 5 → 1
+元素：2 → 4 → 6 → 2
+</code></pre>
+<p>最终数组：</p>
+<pre><code class="language-text">[5,6,1,2,3,4]
+</code></pre>
+<h3>4.4 正确性依据</h3>
+<p>下标映射 <code>next=(current+k)%n</code> 是一个排列，因此每个下标都属于且只属于一个循环。</p>
+<p>在每次移动中，算法先保存目标位置原来的值，再用当前暂存值覆盖目标位置，随后把被覆盖的旧值作为下一轮待移动元素。这样不会丢失任何原始元素。</p>
+<p>当当前下标回到本轮起点时，该循环中的所有元素恰好完成一次映射。算法继续选择下一个尚未处理的起点，直到 <code>moved == n</code>。由于每个下标只属于一个循环，最终每个元素都恰好移动到 <code>(i+k)%n</code>，因此结果正确。</p>
+<h3>4.5 代码实现</h3>
+<pre><code class="language-c">void rotate(int* nums, int numsSize, int k) {
+    int n = numsSize;
+
+    // 单元素数组不需要进行轮转
+    if (n &lt;= 1) {
+        return;
+    }
+
+    // 将轮转步数缩小到数组长度范围内
+    k %= n;
+    if (k == 0) {
+        return;
+    }
+
+    int moved = 0;
+
+    // 每次从一个尚未处理的下标开始完成一个循环
+    for (int start = 0; moved &lt; n; start++) {
+        int current = start;
+        int prev = nums[start];
+
+        do {
+            int next = (current + k) % n;
+            int temp = nums[next];
+
+            // 当前暂存值移动到目标位置，旧值由 temp 保留
+            nums[next] = prev;
+            prev = temp;
+            current = next;
+            moved++;
+        } while (current != start);
+    }
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+using namespace std;
+
+class Solution {
+public:
+    void rotate(vector&lt;int&gt;&amp; nums, int k) {
+        int n = (int)nums.size();
+
+        // 单元素数组不需要进行轮转
+        if (n &lt;= 1) return;
+
+        // 将轮转步数缩小到数组长度范围内
+        k %= n;
+        if (k == 0) return;
+
+        int moved = 0;
+
+        // 每个循环从一个尚未处理的起点开始
+        for (int start = 0; moved &lt; n; start++) {
+            int current = start;
+            int prev = nums[start];
+
+            do {
+                int next = (current + k) % n;
+                int temp = nums[next];
+
+                // 把当前元素放到目标位置，并保存被覆盖的旧元素
+                nums[next] = prev;
+                prev = temp;
+                current = next;
+                moved++;
+            } while (current != start);
+        }
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public void rotate(int[] nums, int k) {
+        int n = nums.length;
+
+        // 单元素数组不需要进行轮转
+        if (n &lt;= 1) {
+            return;
+        }
+
+        // 轮转 n 次等价于不轮转
+        k %= n;
+        if (k == 0) {
+            return;
+        }
+
+        int moved = 0;
+
+        // 每个起点负责完成一个独立的循环置换
+        for (int start = 0; moved &lt; n; start++) {
+            int current = start;
+            int prev = nums[start];
+
+            do {
+                int next = (current + k) % n;
+                int temp = nums[next];
+
+                // 当前元素写入目标位置，被覆盖的旧值交给下一轮
+                nums[next] = prev;
+                prev = temp;
+                current = next;
+                moved++;
+            } while (current != start);
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def rotate(self, nums: List[int], k: int) -&gt; None:
+        n = len(nums)
+
+        # 单元素数组不需要进行轮转
+        if n &lt;= 1:
+            return
+
+        # 将轮转步数缩小到数组长度范围内
+        k %= n
+        if k == 0:
+            return
+
+        moved = 0
+
+        # 从不同起点出发，逐个完成所有循环置换
+        for start in range(n):
+            if moved == n:
+                break
+
+            current = start
+            prev = nums[start]
+
+            while True:
+                next_index = (current + k) % n
+                temp = nums[next_index]
+
+                # 把暂存元素放入目标位置，并保存被覆盖的元素
+                nums[next_index] = prev
+                prev = temp
+                current = next_index
+                moved += 1
+
+                if current == start:
+                    break
+</code></pre>
+<pre><code class="language-javascript">var rotate = function(nums, k) {
+    const n = nums.length;
+
+    // 单元素数组不需要进行轮转
+    if (n &lt;= 1) {
+        return;
+    }
+
+    // 将轮转步数缩小到数组长度范围内
+    k %= n;
+    if (k === 0) {
+        return;
+    }
+
+    let moved = 0;
+
+    // 每个起点负责完成一个独立的循环置换
+    for (let start = 0; moved &lt; n; start++) {
+        let current = start;
+        let prev = nums[start];
+
+        do {
+            const next = (current + k) % n;
+            const temp = nums[next];
+
+            // 当前元素移动到目标位置，被覆盖元素交给下一轮
+            nums[next] = prev;
+            prev = temp;
+            current = next;
+            moved++;
+        } while (current !== start);
+    }
+};
+</code></pre>
+<h3>4.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。每个元素恰好移动一次。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。只使用少量下标、计数器和临时变量。</li><li><strong>优点：</strong> 在原数组上完成轮转，不需要额外数组。</li><li><strong>局限：</strong> 循环置换的过程不如反转法直观，需要理解映射关系和多个独立循环。</li></ul>
+<h2>五、解法三：三次反转（Reverse Array）</h2>
+<h3>5.1 核心思想</h3>
+<p>向右轮转 <code>k</code> 位，可以把原数组看成两段：</p>
+<pre><code class="language-text">原数组：A + B
+
+A = 前 n-k 个元素
+B = 最后 k 个元素
+
+目标：B + A
+</code></pre>
+<p>例如：</p>
+<pre><code class="language-text">原数组：[1,2,3,4,5,6,7]
+
+A：[1,2,3,4]
+B：[5,6,7]
+
+目标：[5,6,7,1,2,3,4]
+</code></pre>
+<p>观察反转操作：</p>
+<ol><li>先反转整个数组：<code>reverse(A+B) = reverse(B) + reverse(A)</code>。</li><li>再反转前 <code>k</code> 个元素：得到 <code>B + reverse(A)</code>。</li><li>最后反转剩余 <code>n-k</code> 个元素：得到 <code>B + A</code>。</li></ol>
+<p>因此，只需要三次区间反转就能完成轮转。</p>
+<h3>5.2 执行步骤</h3>
+<ol><li>计算数组长度 <code>n</code>。</li><li>将 <code>k</code> 缩小为 <code>k % n</code>。</li><li>如果 <code>k == 0</code>，直接返回。</li><li>反转整个数组 <code>[0, n-1]</code>。</li><li>反转前 <code>k</code> 个元素 <code>[0, k-1]</code>。</li><li>反转剩余元素 <code>[k, n-1]</code>。</li><li>数组完成向右轮转。</li></ol>
+<h3>5.3 手工推演</h3>
+<p>输入：<code>nums = [1,2,3,4,5,6,7]</code>，<code>k = 3</code>。</p>
+<p><strong>第一步：反转整个数组</strong></p>
+<pre><code class="language-text">[1,2,3,4,5,6,7]
+          ↓
+[7,6,5,4,3,2,1]
+</code></pre>
+<p><strong>第二步：反转前 k=3 个元素</strong></p>
+<pre><code class="language-text">[7,6,5,4,3,2,1]
+ ↓─────↓
+[5,6,7,4,3,2,1]
+</code></pre>
+<p><strong>第三步：反转剩余元素</strong></p>
+<pre><code class="language-text">[5,6,7,4,3,2,1]
+       ↓───────↓
+[5,6,7,1,2,3,4]
+</code></pre>
+<p>最终得到：</p>
+<pre><code class="language-text">[5,6,7,1,2,3,4]
+</code></pre>
+<h3>5.4 正确性依据</h3>
+<p>将原数组拆分为前半段 <code>A</code> 和后半段 <code>B</code>，目标结果是 <code>B+A</code>。</p>
+<p>反转整个数组后，顺序变成 <code>reverse(B)+reverse(A)</code>。再分别反转前 <code>k</code> 个元素和后 <code>n-k</code> 个元素，就会分别恢复 <code>B</code> 与 <code>A</code> 内部的原始顺序，最终得到 <code>B+A</code>。</p>
+<p>因此，三次反转后的数组与向右轮转 <code>k</code> 位的定义完全一致。每次反转只交换对应区间内部的元素，不需要额外数组，算法正确。</p>
+<h3>5.5 代码实现</h3>
+<pre><code class="language-c">static void reverse(int* nums, int left, int right) {
+    // 双指针从区间两端向中间移动并交换元素
+    while (left &lt; right) {
+        int temp = nums[left];
+        nums[left] = nums[right];
+        nums[right] = temp;
+        left++;
+        right--;
+    }
+}
+
+void rotate(int* nums, int numsSize, int k) {
+    int n = numsSize;
+
+    // 单元素数组不需要进行轮转
+    if (n &lt;= 1) {
+        return;
+    }
+
+    // 轮转 n 次等价于不轮转
+    k %= n;
+    if (k == 0) {
+        return;
+    }
+
+    // 先反转整个数组，交换两段的相对位置
+    reverse(nums, 0, n - 1);
+
+    // 反转前 k 个元素，恢复原后半段内部顺序
+    reverse(nums, 0, k - 1);
+
+    // 反转剩余元素，恢复原前半段内部顺序
+    reverse(nums, k, n - 1);
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+class Solution {
+private:
+    void reverseRange(vector&lt;int&gt;&amp; nums, int left, int right) {
+        // 使用双指针交换区间两端元素，直到指针相遇
+        while (left &lt; right) {
+            swap(nums[left], nums[right]);
+            left++;
+            right--;
+        }
+    }
+
+public:
+    void rotate(vector&lt;int&gt;&amp; nums, int k) {
+        int n = (int)nums.size();
+
+        // 单元素数组不需要进行轮转
+        if (n &lt;= 1) return;
+
+        // 将轮转步数缩小到数组长度范围内
+        k %= n;
+        if (k == 0) return;
+
+        // 反转整个数组，先把原后半段移动到前面
+        reverseRange(nums, 0, n - 1);
+
+        // 反转前 k 个元素，恢复原后半段内部顺序
+        reverseRange(nums, 0, k - 1);
+
+        // 反转剩余元素，恢复原前半段内部顺序
+        reverseRange(nums, k, n - 1);
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    private void reverse(int[] nums, int left, int right) {
+        // 双指针从区间两端向中间交换元素
+        while (left &lt; right) {
+            int temp = nums[left];
+            nums[left] = nums[right];
+            nums[right] = temp;
+            left++;
+            right--;
+        }
+    }
+
+    public void rotate(int[] nums, int k) {
+        int n = nums.length;
+
+        // 单元素数组不需要进行轮转
+        if (n &lt;= 1) {
+            return;
+        }
+
+        // 将轮转步数缩小到数组长度范围内
+        k %= n;
+        if (k == 0) {
+            return;
+        }
+
+        // 反转整个数组，让原后半段先移动到数组前面
+        reverse(nums, 0, n - 1);
+
+        // 反转前 k 个元素，恢复它们原本的内部顺序
+        reverse(nums, 0, k - 1);
+
+        // 反转剩余元素，恢复原前半段的内部顺序
+        reverse(nums, k, n - 1);
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def rotate(self, nums: List[int], k: int) -&gt; None:
+        def reverse(left: int, right: int) -&gt; None:
+            # 双指针从区间两端向中间交换元素
+            while left &lt; right:
+                nums[left], nums[right] = nums[right], nums[left]
+                left += 1
+                right -= 1
+
+        n = len(nums)
+
+        # 单元素数组不需要进行轮转
+        if n &lt;= 1:
+            return
+
+        # 将轮转步数缩小到数组长度范围内
+        k %= n
+        if k == 0:
+            return
+
+        # 反转整个数组，先交换两段的相对位置
+        reverse(0, n - 1)
+
+        # 反转前 k 个元素，恢复原后半段内部顺序
+        reverse(0, k - 1)
+
+        # 反转剩余元素，恢复原前半段内部顺序
+        reverse(k, n - 1)
+</code></pre>
+<pre><code class="language-javascript">var rotate = function(nums, k) {
+    const reverse = (left, right) =&gt; {
+        // 双指针从区间两端向中间交换元素
+        while (left &lt; right) {
+            const temp = nums[left];
+            nums[left] = nums[right];
+            nums[right] = temp;
+            left++;
+            right--;
+        }
+    };
+
+    const n = nums.length;
+
+    // 单元素数组不需要进行轮转
+    if (n &lt;= 1) {
+        return;
+    }
+
+    // 将轮转步数缩小到数组长度范围内
+    k %= n;
+    if (k === 0) {
+        return;
+    }
+
+    // 反转整个数组，让原后半段移动到数组前面
+    reverse(0, n - 1);
+
+    // 反转前 k 个元素，恢复原后半段内部顺序
+    reverse(0, k - 1);
+
+    // 反转剩余元素，恢复原前半段内部顺序
+    reverse(k, n - 1);
+};
+</code></pre>
+<h3>5.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。整个数组、前 <code>k</code> 个元素、剩余 <code>n-k</code> 个元素分别反转，总交换次数为线性级别。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。只使用双指针和临时变量。</li><li><strong>优点：</strong> 思路简洁、容易手写，满足原地修改和常数额外空间要求。</li><li><strong>注意：</strong> 一定要先执行 <code>k %= n</code>，否则反转区间可能越界。</li></ul>
+<h2>六、总结：三种解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>额外数组 + 下标映射</td>
+<td><code>new[(i+k)%n] = nums[i]</code></td>
+<td><code>O(n)</code></td>
+<td><code>O(n)</code></td>
+<td>最直观，容易理解</td>
+<td>需要额外数组</td>
+</tr>
+<tr>
+<td>循环替换</td>
+<td>按下标映射的循环置换逐个移动元素</td>
+<td><code>O(n)</code></td>
+<td><code>O(1)</code></td>
+<td>原地移动，每个元素只移动一次</td>
+<td>循环结构不够直观</td>
+</tr>
+<tr>
+<td>三次反转</td>
+<td>整体反转，再分别反转两个部分</td>
+<td><code>O(n)</code></td>
+<td><code>O(1)</code></td>
+<td>实现简洁，适合面试手写</td>
+<td>需要理解区间反转的顺序</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 先通过额外数组理解下标映射，再了解循环置换为什么会形成多个独立环，最后重点掌握三次反转。面试中，三次反转通常是最容易解释和手写的 <code>O(1)</code> 额外空间方案。</p>
+<p><strong>题型识别信号：</strong></p>
+<blockquote><p>数组整体向左或向右移动固定步数，且要求原地修改——先考虑 <code>k % n</code>，再考虑循环置换或三次反转。</p></blockquote>
+<p>这道题真正训练的是：<strong>把数组位置变化抽象成数学映射，再利用置换循环或反转操作完成原地重排。</strong></p>

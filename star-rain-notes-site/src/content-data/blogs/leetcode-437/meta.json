@@ -1,0 +1,45 @@
+{
+  "slug": "leetcode-437",
+  "title": "LeetCode 437｜路径总和 III：从前缀和到哈希表优化",
+  "description": "围绕「树中向下且和为 targetSum 的路径条数」的任务，先建立枚举每个起点向下求和的双重递归，再针对 O(n²) 退化推导前缀和之差 + 哈希表计数 + 回溯撤销的线性做法。通过空树、单节点、负值节点等用例说明前缀和重复出现的计数语义，比较两种实现的时空，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 6693,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-8178ad",
+      "name": "二叉树"
+    },
+    {
+      "slug": "tag-75d2ec",
+      "name": "深度优先搜索"
+    },
+    {
+      "slug": "tag-1342ce",
+      "name": "前缀和"
+    },
+    {
+      "slug": "tag-0d5506",
+      "name": "哈希表"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-437/"
+}

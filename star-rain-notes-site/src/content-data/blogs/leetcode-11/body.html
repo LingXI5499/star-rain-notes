@@ -1,0 +1,490 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 盛最多水的容器（Container With Most Water）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/container-with-most-water/description/">LeetCode 11. 盛最多水的容器</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 双指针</p>
+<p>给定一个长度为 <code>n</code> 的整数数组 <code>height</code>。数组中第 <code>i</code> 个元素代表一条垂直线的高度，其横坐标为 <code>i</code>。从数组中选择两条线，它们与 x 轴共同构成一个容器，要求计算容器能够容纳的最大水量。</p>
+<p>容器不能倾斜，水量由两条线中较短的一条决定。</p>
+<p><strong>输入：</strong></p>
+<ul><li><code>height</code>：非负整数数组，长度满足 <code>2 &lt;= height.length &lt;= 10^5</code>。</li><li><code>height[i]</code> 的范围为 <code>[0, 10^4]</code>。</li></ul>
+<p><strong>输出：</strong> 任意选择两条不同位置的线，计算它们形成的容器面积，并返回最大值。</p>
+<p>两条线位于下标 <code>left</code> 和 <code>right</code> 时：</p>
+<p>Area = (right-left)\times \min(height[left],height[right])</p>
+<p><strong>示例：</strong></p>
+<pre><code class="language-text">输入：height = [1,8,6,2,5,4,8,3,7]
+输出：49
+解释：选择下标 1 和 8，高度分别为 8 和 7，宽度为 7，面积为 7 × 7 = 49。
+</code></pre>
+<pre><code class="language-text">输入：height = [1,1]
+输出：1
+解释：宽度为 1，容器高度为 1，面积为 1。
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>容器高度不是两条线高度的平均值，而是较短线的高度。</li><li>容器宽度是两个下标之差。</li><li>不能只寻找最高的两条线；两条线之间的距离同样影响面积。</li><li>双指针不是凭经验移动，而是基于“移动较高线不可能改善当前边界”的排除证明。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[1,8,6,2,5,4,8,3,7]</code></td>
+<td><code>49</code></td>
+<td>官方典型样例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[1,1]</code></td>
+<td><code>1</code></td>
+<td>最小长度</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[1,2,1]</code></td>
+<td><code>2</code></td>
+<td>最优解位于一端与中间</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[0,0,0,0]</code></td>
+<td><code>0</code></td>
+<td>所有高度为零</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>[4,3,2,1,4]</code></td>
+<td><code>16</code></td>
+<td>两端高度相同</td>
+</tr>
+<tr>
+<td>B06</td>
+<td><code>[1,2,4,3]</code></td>
+<td><code>4</code></td>
+<td>中间较高线并不一定构成最优宽度</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支或状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>左边界更短</td>
+<td><code>[1,8,6,2]</code>，初始左右端点</td>
+<td>计算面积后移动左指针</td>
+</tr>
+<tr>
+<td>右边界更短</td>
+<td><code>[8,1,6,2]</code>，初始左右端点</td>
+<td>计算面积后移动右指针</td>
+</tr>
+<tr>
+<td>两边高度相等</td>
+<td><code>[2,2]</code></td>
+<td>移动任意一侧都可以，本实现移动右侧</td>
+</tr>
+<tr>
+<td>更新最大面积</td>
+<td><code>[1,8,6,2,5,4,8,3,7]</code></td>
+<td>每轮比较当前面积与历史最大值</td>
+</tr>
+<tr>
+<td>指针相遇</td>
+<td>任意长度至少为 2 的数组</td>
+<td><code>left &lt; right</code> 不再成立，循环结束</td>
+</tr>
+</tbody></table>
+<h3>2.3 面积与数值检查</h3>
+<p>最大宽度不超过 <code>10^5-1</code>，最大高度不超过 <code>10^4</code>，因此最大面积小于 <code>10^9</code>，在 32 位有符号整数范围内。Java、C、C++ 使用 <code>int</code> 计算符合当前题目约束；若迁移到更大的宽度或高度范围，应考虑更宽的整数类型。</p>
+<h2>三、解法一：双重枚举（暴力基线）</h2>
+<h3>3.1 核心思想</h3>
+<p>任意两条不同的线都可以组成一个容器。最直接的方法是枚举所有可能的左右边界：</p>
+<ul><li>固定左边界 <code>i</code>。</li><li>枚举右边界 <code>j</code>，其中 <code>j &gt; i</code>。</li><li>根据两条线中较短的一条计算容器面积。</li><li>用变量 <code>best</code> 保存最大面积。</li></ul>
+<p>这是一个典型的“枚举所有候选解并取最优值”的基线方法。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>初始化最大面积 <code>best = 0</code>。</li><li>使用外层循环枚举左边界 <code>left</code>。</li><li>使用内层循环枚举右边界 <code>right = left + 1</code>。</li><li>计算宽度 <code>right - left</code>。</li><li>计算容器高度 <code>min(height[left], height[right])</code>。</li><li>两者相乘得到当前面积。</li><li>更新 <code>best = max(best, area)</code>。</li><li>所有数对枚举结束后返回 <code>best</code>。</li></ol>
+<h3>3.3 正确性依据</h3>
+<p>任意合法容器都由一对下标 <code>i &lt; j</code> 唯一确定。双重循环会枚举所有这样的下标对，因此不会遗漏任何候选容器。</p>
+<p>算法对每个候选容器都按照题目给定的面积公式计算，并取最大值，所以最终结果就是所有合法容器中的最大面积。</p>
+<h3>3.4 代码实现</h3>
+<pre><code class="language-c">int maxArea(int* height, int heightSize) {
+    int best = 0;
+
+    // 枚举每一个可能的左边界
+    for (int left = 0; left &lt; heightSize; left++) {
+        // 右边界必须位于左边界右侧，保证两条线不同
+        for (int right = left + 1; right &lt; heightSize; right++) {
+            int minHeight = height[left] &lt; height[right]
+                ? height[left] : height[right];
+
+            // 面积由较短线高度和两线间距共同决定
+            int area = (right - left) * minHeight;
+            if (area &gt; best) best = area;
+        }
+    }
+
+    return best;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+class Solution {
+public:
+    int maxArea(vector&lt;int&gt;&amp; height) {
+        int best = 0;
+
+        // 枚举所有 left &lt; right 的线段组合
+        for (int left = 0; left &lt; (int)height.size(); left++) {
+            for (int right = left + 1; right &lt; (int)height.size(); right++) {
+                int width = right - left;
+                int minHeight = min(height[left], height[right]);
+
+                // 更新所有候选容器中的最大面积
+                best = max(best, width * minHeight);
+            }
+        }
+
+        return best;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public int maxArea(int[] height) {
+        int best = 0;
+
+        // 外层固定左边界，内层枚举其右侧的所有边界
+        for (int left = 0; left &lt; height.length; left++) {
+            for (int right = left + 1; right &lt; height.length; right++) {
+                int width = right - left;
+                int minHeight = Math.min(height[left], height[right]);
+
+                // 计算当前容器面积并维护最大值
+                int area = width * minHeight;
+                best = Math.max(best, area);
+            }
+        }
+
+        return best;
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def maxArea(self, height: List[int]) -&gt; int:
+        best = 0
+
+        # 枚举所有不同的左右边界组合
+        for left in range(len(height)):
+            for right in range(left + 1, len(height)):
+                width = right - left
+                min_height = min(height[left], height[right])
+
+                # 计算当前容器面积并更新答案
+                best = max(best, width * min_height)
+
+        return best
+</code></pre>
+<pre><code class="language-javascript">var maxArea = function(height) {
+    let best = 0;
+
+    // 枚举所有 left &lt; right 的候选容器
+    for (let left = 0; left &lt; height.length; left++) {
+        for (let right = left + 1; right &lt; height.length; right++) {
+            const width = right - left;
+            const minHeight = Math.min(height[left], height[right]);
+
+            // 保存目前找到的最大容器面积
+            best = Math.max(best, width * minHeight);
+        }
+    }
+
+    return best;
+};
+</code></pre>
+<h3>3.5 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n²)</code>。需要枚举 <code>n(n-1)/2</code> 对边界。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。只使用固定数量的变量。</li><li><strong>局限：</strong> 当 <code>n</code> 达到 <code>10^5</code> 时，候选数对数量约为 50 亿，无法满足题目要求的效率。</li></ul>
+<h2>四、解法二：左右对撞双指针（推荐解法）</h2>
+<h3>4.1 核心思想</h3>
+<p>暴力法枚举所有左右边界，但其中存在大量可以提前排除的候选解。</p>
+<p>假设当前左右指针为 <code>left</code> 和 <code>right</code>，当前面积为：</p>
+<p>A=(right-left)\times\min(height[left],height[right])</p>
+<p>容器的高度由较短的一侧决定。</p>
+<p>假设左边更短，即：</p>
+<p>height[left] \le height[right]</p>
+<p>现在考虑是否应该移动右指针。</p>
+<p>如果保持左边界不变，把右边界从 <code>right</code> 向左移动到 <code>right'</code>：</p>
+<ul><li>新宽度一定更小：<code>right' - left &lt; right - left</code>。</li><li>新容器高度不可能超过当前左边界高度：<code>min(height[left], height[right']) &lt;= height[left]</code>。</li></ul>
+<p>因此：</p>
+<p>A' &lt; A</p>
+<p>也就是说，保留较短的左边界、移动较高的右边界，不可能得到比当前面积更大的结果。所有这些候选方案都可以排除。</p>
+<p>所以应该移动<strong>较短的那一侧</strong>，希望在宽度缩小的同时，找到更高的短板，从而有机会增大面积。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>初始化 <code>left = 0</code>、<code>right = n - 1</code>。</li><li>初始化最大面积 <code>best = 0</code>。</li><li>当 <code>left &lt; right</code> 时，计算当前宽度。</li><li>取左右高度的较小值，计算当前面积。</li><li>更新最大面积。</li><li>如果左边高度更小，<code>left++</code>。</li><li>否则，<code>right--</code>。两边高度相等时移动右指针也完全正确。</li><li>当左右指针相遇时，所有仍可能优于已知答案的候选边界都已处理，返回 <code>best</code>。</li></ol>
+<h3>4.3 手工推演</h3>
+<p>输入：<code>[1,8,6,2,5,4,8,3,7]</code></p>
+<table>
+<thead><tr>
+<th>left</th>
+<th>right</th>
+<th>左高度</th>
+<th>右高度</th>
+<th>当前面积</th>
+<th>移动方向</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>8</td>
+<td>1</td>
+<td>7</td>
+<td>8</td>
+<td>左侧较短，左移</td>
+</tr>
+<tr>
+<td>1</td>
+<td>8</td>
+<td>8</td>
+<td>7</td>
+<td>49</td>
+<td>右侧较短，右移</td>
+</tr>
+<tr>
+<td>1</td>
+<td>7</td>
+<td>8</td>
+<td>3</td>
+<td>18</td>
+<td>右侧较短，右移</td>
+</tr>
+<tr>
+<td>1</td>
+<td>6</td>
+<td>8</td>
+<td>8</td>
+<td>40</td>
+<td>相等，移动右侧</td>
+</tr>
+<tr>
+<td>1</td>
+<td>5</td>
+<td>8</td>
+<td>4</td>
+<td>16</td>
+<td>右侧较短，右移</td>
+</tr>
+<tr>
+<td>1</td>
+<td>4</td>
+<td>8</td>
+<td>5</td>
+<td>15</td>
+<td>右侧较短，右移</td>
+</tr>
+<tr>
+<td>1</td>
+<td>3</td>
+<td>8</td>
+<td>2</td>
+<td>4</td>
+<td>右侧较短，右移</td>
+</tr>
+<tr>
+<td>1</td>
+<td>2</td>
+<td>8</td>
+<td>6</td>
+<td>6</td>
+<td>右侧较短，右移</td>
+</tr>
+</tbody></table>
+<p>最大面积为 49。</p>
+<p>这里有一个重要观察：当指针位于 <code>[1,8]</code> 时，当前面积已经是 49。继续移动较短的右侧，虽然宽度越来越小，但仍有机会找到更高的右边界；移动较高的左侧则无法突破当前短板高度的限制。</p>
+<h3>4.4 正确性证明</h3>
+<p>设当前左右边界为 <code>L</code> 和 <code>R</code>。</p>
+<p>不妨假设 <code>height[L] &lt;= height[R]</code>。当前面积为：</p>
+<p>A=(R-L)\times height[L]</p>
+<p>对于任何尚未检查且仍然使用左边界 <code>L</code> 的候选右边界 <code>R'</code>，都有 <code>L &lt; R' &lt; R</code>。因此：</p>
+<p>R'-L &lt; R-L</p>
+<p>并且：</p>
+<p>\min(height[L],height[R']) \le height[L]</p>
+<p>所以：</p>
+<p>A' &lt; A</p>
+<p>这说明：在当前左边界不变的所有剩余候选中，没有一个能优于当前面积。我们可以安全地丢弃左边界 <code>L</code>，移动 <code>left</code>。</p>
+<p>当右边更短时，完全对称地可以证明应该移动右边界。</p>
+<p>每次移动都排除一个不可能产生更优答案的边界。初始时所有候选都包含在搜索区间内，最终指针相遇时搜索结束；由于每次只排除已被证明不可能更优的候选，因此算法不会遗漏全局最优解。</p>
+<h3>4.5 代码实现</h3>
+<pre><code class="language-c">int maxArea(int* height, int heightSize) {
+    int left = 0;
+    int right = heightSize - 1;
+    int best = 0;
+
+    // 两端向中间收缩，每一步都排除较短边界
+    while (left &lt; right) {
+        int width = right - left;
+        int minHeight = height[left] &lt; height[right]
+            ? height[left] : height[right];
+
+        // 先计算当前容器，再决定移动哪一侧
+        int area = width * minHeight;
+        if (area &gt; best) best = area;
+
+        // 较短的一侧限制水量，只有移动它才可能提高短板
+        if (height[left] &lt; height[right]) {
+            left++;
+        } else {
+            right--;
+        }
+    }
+
+    return best;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+class Solution {
+public:
+    int maxArea(vector&lt;int&gt;&amp; height) {
+        int left = 0;
+        int right = (int)height.size() - 1;
+        int best = 0;
+
+        // 对撞指针逐步缩小候选边界区间
+        while (left &lt; right) {
+            int width = right - left;
+            int minHeight = min(height[left], height[right]);
+
+            // 当前面积可能成为全局最优解
+            best = max(best, width * minHeight);
+
+            // 移动较短边界，尝试寻找更高的限制边
+            if (height[left] &lt; height[right]) {
+                left++;
+            } else {
+                right--;
+            }
+        }
+
+        return best;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public int maxArea(int[] height) {
+        int left = 0;
+        int right = height.length - 1;
+        int best = 0;
+
+        // 左右指针向中间收缩，直到没有合法边界对
+        while (left &lt; right) {
+            int width = right - left;
+            int minHeight = Math.min(height[left], height[right]);
+
+            // 先记录当前面积，不能只在移动后计算
+            int area = width * minHeight;
+            best = Math.max(best, area);
+
+            // 移动较短的一侧，才有机会改善容器高度上限
+            if (height[left] &lt; height[right]) {
+                left++;
+            } else {
+                right--;
+            }
+        }
+
+        return best;
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def maxArea(self, height: List[int]) -&gt; int:
+        left = 0
+        right = len(height) - 1
+        best = 0
+
+        # 左右边界不断向中间收缩
+        while left &lt; right:
+            width = right - left
+            min_height = min(height[left], height[right])
+
+            # 计算当前边界组成的容器面积
+            best = max(best, width * min_height)
+
+            # 较短边是当前容器的瓶颈，优先尝试替换它
+            if height[left] &lt; height[right]:
+                left += 1
+            else:
+                right -= 1
+
+        return best
+</code></pre>
+<pre><code class="language-javascript">var maxArea = function(height) {
+    let left = 0;
+    let right = height.length - 1;
+    let best = 0;
+
+    // 从数组两端开始，逐步排除不可能更优的边界
+    while (left &lt; right) {
+        const width = right - left;
+        const minHeight = Math.min(height[left], height[right]);
+
+        // 更新当前能够得到的最大面积
+        best = Math.max(best, width * minHeight);
+
+        // 移动较短边界，尝试找到更高的短板
+        if (height[left] &lt; height[right]) {
+            left++;
+        } else {
+            right--;
+        }
+    }
+
+    return best;
+};
+</code></pre>
+<h3>4.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。左右指针每轮至少移动一个位置，最多移动 <code>n-1</code> 次。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。只使用左右指针、面积和高度变量。</li><li><strong>算法策略：</strong> 贪心式排除搜索空间。它不是简单地“每次选一个看起来更好的方向”，而是通过短板性质证明另一种移动方式不可能得到更优解。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>双重枚举</td>
+<td>检查所有左右边界组合</td>
+<td><code>O(n²)</code></td>
+<td><code>O(1)</code></td>
+<td>最容易理解，可作为正确性基线</td>
+<td>大数据规模下不可用</td>
+</tr>
+<tr>
+<td>对撞双指针</td>
+<td>每次移动较短边界</td>
+<td><code>O(n)</code></td>
+<td><code>O(1)</code></td>
+<td>线性时间，空间常数</td>
+<td>必须理解并能证明移动策略</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 面试中直接使用左右对撞双指针，但必须能够解释为什么移动较短边界。只说“因为这样面积可能更大”是不充分的；关键论证是：固定较短边界、移动较高边界时，宽度变小且高度上限不变，面积不可能变大。</p>
+<p><strong>题型识别信号：</strong></p>
+<blockquote><p>数组表示一组位置或边界，需要在满足某种约束的两端之间寻找最优组合，并且能够证明某一侧的边界可以安全排除——考虑对撞双指针。</p></blockquote>
+<p>这道题训练的是：<strong>通过数学性质排除搜索空间，而不是把所有候选组合都计算一遍。</strong></p>

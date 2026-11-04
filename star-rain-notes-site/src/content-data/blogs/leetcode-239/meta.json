@@ -1,0 +1,49 @@
+{
+  "slug": "leetcode-239",
+  "title": "LeetCode 239｜滑动窗口最大值：单调递减双端队列",
+  "description": "从逐窗口暴力扫描出发，分析相邻窗口之间的重复工作，再通过单调递减双端队列只保留可能成为窗口最大值的下标。文章解释下标过期、队尾淘汰、队首取最大值三个关键操作，并给出 C、C++、Java、Python、JavaScript 实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 9066,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-0e67d4",
+      "name": "数组"
+    },
+    {
+      "slug": "tag-28cd8a",
+      "name": "滑动窗口"
+    },
+    {
+      "slug": "tag-b78c80",
+      "name": "单调队列"
+    },
+    {
+      "slug": "tag-e91ccb",
+      "name": "双端队列"
+    },
+    {
+      "slug": "tag-97feed",
+      "name": "Deque"
+    },
+    {
+      "slug": "tag-fe6b11",
+      "name": "区间最大值"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-239/"
+}

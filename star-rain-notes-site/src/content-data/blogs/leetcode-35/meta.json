@@ -1,0 +1,37 @@
+{
+  "slug": "leetcode-35",
+  "title": "LeetCode 35｜搜索插入位置：二分查找求下界",
+  "description": "围绕「有序数组中查找目标或求插入位置」的任务，建立标准二分查找、循环结束后 left 即插入位置的做法，说明防溢出取中点。通过目标存在、中间插入、头部/尾部插入等用例说明下界语义，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 2673,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-0e67d4",
+      "name": "数组"
+    },
+    {
+      "slug": "tag-0ac6e5",
+      "name": "二分查找"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-35/"
+}

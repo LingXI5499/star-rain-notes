@@ -1,0 +1,41 @@
+{
+  "slug": "leetcode-84",
+  "title": "LeetCode 84｜柱状图中最大的矩形：单调递增栈",
+  "description": "围绕「求柱状图最大矩形面积」的任务，建立枚举每根柱子为高度、用单调递增栈求左右第一个更矮位置、以边界差计算宽度的做法。通过官方示例、两柱、单柱、中间矮等用例说明边界计算，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 3150,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-58463b",
+      "name": "栈"
+    },
+    {
+      "slug": "tag-b06eb3",
+      "name": "单调栈"
+    },
+    {
+      "slug": "tag-0e67d4",
+      "name": "数组"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-84/"
+}

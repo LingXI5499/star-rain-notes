@@ -1,0 +1,424 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 二叉树的中序遍历（Binary Tree Inorder Traversal）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/binary-tree-inorder-traversal/description/">LeetCode 94. 二叉树的中序遍历</a> <strong>题目难度：</strong> 简单 <strong>所属专题：</strong> 二叉树 / 遍历 / 栈 / 递归</p>
+<p>给定一个二叉树的根节点 <code>root</code>，返回其节点值的<strong>中序遍历</strong>序列。中序遍历的顺序是：先访问左子树，再访问根节点，最后访问右子树。</p>
+<p><strong>输入：</strong> 二叉树根节点 <code>root</code>。节点数 <code>0 &lt;= n &lt;= 100</code>，<code>-100 &lt;= Node.val &lt;= 100</code>。</p>
+<p><strong>输出：</strong> 中序遍历得到的节点值列表。</p>
+<p><strong>官方示例一：</strong></p>
+<pre><code class="language-text">输入：root = [1,null,2,3]
+输出：[1,3,2]
+</code></pre>
+<p><strong>官方示例二：</strong></p>
+<pre><code class="language-text">输入：root = []
+输出：[]
+</code></pre>
+<p><strong>官方示例三：</strong></p>
+<pre><code class="language-text">输入：root = [1]
+输出：[1]
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>中序顺序是「左 → 根 → 右」，不是「根 → 左 → 右」（那是前序）。</li><li>对二叉搜索树做中序遍历，得到的是升序序列，这是中序遍历的重要性质。</li><li>空树返回空列表，不是返回 <code>null</code>。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入树</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[1,null,2,3]</code></td>
+<td><code>[1,3,2]</code></td>
+<td>官方示例一（右斜树）</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[]</code></td>
+<td><code>[]</code></td>
+<td>官方示例二（空树）</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[1]</code></td>
+<td><code>[1]</code></td>
+<td>官方示例三（单节点）</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[2,1,3]</code></td>
+<td><code>[1,2,3]</code></td>
+<td>完整二叉树</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>[3,1,null,null,2]</code></td>
+<td><code>[1,2,3]</code></td>
+<td>左斜树</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>递归出口</td>
+<td>空节点</td>
+<td>直接返回，不访问</td>
+</tr>
+<tr>
+<td>递归左子树</td>
+<td>有左子</td>
+<td>先递归访问左子树</td>
+</tr>
+<tr>
+<td>访问根</td>
+<td>左子树结束</td>
+<td>记录当前节点值</td>
+</tr>
+<tr>
+<td>递归右子树</td>
+<td>有右子</td>
+<td>最后递归访问右子树</td>
+</tr>
+<tr>
+<td>栈模拟压左链</td>
+<td>迭代版</td>
+<td>一路把左孩子入栈</td>
+</tr>
+<tr>
+<td>栈弹出并转向右</td>
+<td>迭代版</td>
+<td>弹出访问后转向右子树</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：递归</h2>
+<h3>3.1 核心思想</h3>
+<p>中序遍历的定义本身就是递归的：中序遍历左子树、访问根、中序遍历右子树。直接把定义翻译成递归函数即可，代码简洁，是理解遍历顺序的最佳起点。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>定义函数 <code>inorder(node)</code>，把结果追加到列表 <code>ans</code>。</li><li>若 <code>node == null</code>，直接返回。</li><li>递归调用 <code>inorder(node.left)</code>。</li><li>把 <code>node.val</code> 追加到 <code>ans</code>。</li><li>递归调用 <code>inorder(node.right)</code>。</li></ol>
+<h3>3.3 正确性依据</h3>
+<p>中序遍历的递归定义：<code>inorder(T) = inorder(T.left) + [root] + inorder(T.right)</code>。对每个节点严格按此顺序访问，左子树全部节点先于根、根先于右子树全部节点，符合中序定义。</p>
+<h3>3.4 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdlib.h&gt;
+
+struct TreeNode {
+    int val;
+    struct TreeNode* left;
+    struct TreeNode* right;
+};
+
+static void dfs(struct TreeNode* node, int* ans, int* idx) {
+    if (node == NULL) return;
+    dfs(node-&gt;left, ans, idx);      // 先左子树
+    ans[(*idx)++] = node-&gt;val;      // 再根
+    dfs(node-&gt;right, ans, idx);     // 最后右子树
+}
+
+int* inorderTraversal(struct TreeNode* root, int* returnSize) {
+    int* ans = (int*)malloc(100 * sizeof(int));
+    int idx = 0;
+    dfs(root, ans, &amp;idx);
+    *returnSize = idx;
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+
+class Solution {
+public:
+    std::vector&lt;int&gt; inorderTraversal(TreeNode* root) {
+        std::vector&lt;int&gt; ans;
+        dfs(root, ans);
+        return ans;
+    }
+
+private:
+    void dfs(TreeNode* node, std::vector&lt;int&gt;&amp; ans) {
+        if (node == nullptr) return;
+        dfs(node-&gt;left, ans);    // 左
+        ans.push_back(node-&gt;val); // 根
+        dfs(node-&gt;right, ans);    // 右
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode(int x) { val = x; }
+}
+
+class Solution {
+    public List&lt;Integer&gt; inorderTraversal(TreeNode root) {
+        List&lt;Integer&gt; ans = new ArrayList&lt;&gt;();
+        dfs(root, ans);
+        return ans;
+    }
+
+    private void dfs(TreeNode node, List&lt;Integer&gt; ans) {
+        if (node == null) return;
+        dfs(node.left, ans);     // 左
+        ans.add(node.val);       // 根
+        dfs(node.right, ans);    // 右
+    }
+}
+</code></pre>
+<pre><code class="language-python">class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def inorderTraversal(self, root):
+        ans = []
+
+        def dfs(node):
+            if node is None:
+                return
+            dfs(node.left)        # 左
+            ans.append(node.val)  # 根
+            dfs(node.right)       # 右
+
+        dfs(root)
+        return ans
+</code></pre>
+<pre><code class="language-javascript">var inorderTraversal = function(root) {
+    const ans = [];
+    const dfs = (node) =&gt; {
+        if (node === null) return;
+        dfs(node.left);       // 左
+        ans.push(node.val);   // 根
+        dfs(node.right);      // 右
+    };
+    dfs(root);
+    return ans;
+};
+</code></pre>
+<h3>3.5 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。每个节点访问一次。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。递归调用栈最深为树高，最坏退化成链时达 <code>O(n)</code>。</li></ul>
+<h2>四、解法二：迭代 + 显式栈</h2>
+<h3>4.1 核心思想</h3>
+<p>递归本质是系统调用栈。为避免递归栈，可以用显式栈模拟「左 → 根 → 右」的访问过程：先沿左子树一路入栈，直到最左；弹出栈顶（此时它就是当前要访问的根）记录值；然后转向它的右子树，重复同样的「一路入左」过程。这样就能在没有递归的情况下完成中序遍历。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>初始化空栈 <code>stack</code>，令 <code>cur = root</code>。</li><li>当 <code>cur != null</code> 或栈非空时循环：</li></ol>
+<p>a. 若 <code>cur != null</code>，把 <code>cur</code> 入栈，令 <code>cur = cur.left</code>（一路向左）。 b. 否则弹出栈顶 <code>node = stack.pop()</code>，记录 <code>node.val</code>，令 <code>cur = node.right</code>。</p>
+<ol><li>返回结果列表。</li></ol>
+<h3>4.3 手工推演</h3>
+<p>输入：<code>[1,null,2,3]</code>（根 1，右子 2，2 的左子 3）。</p>
+<table>
+<thead><tr>
+<th>步骤</th>
+<th>栈</th>
+<th>输出</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>压入 1</td>
+<td>[1]</td>
+<td>—</td>
+</tr>
+<tr>
+<td>弹出 1，转向右 2</td>
+<td>[]</td>
+<td>1</td>
+</tr>
+<tr>
+<td>压入 2、3</td>
+<td>[2,3]</td>
+<td>1</td>
+</tr>
+<tr>
+<td>弹出 3，转向空</td>
+<td>[2]</td>
+<td>1,3</td>
+</tr>
+<tr>
+<td>弹出 2，转向空</td>
+<td>[]</td>
+<td>1,3,2</td>
+</tr>
+</tbody></table>
+<h3>4.4 正确性依据</h3>
+<p>每次弹出栈顶时，其左子树已全部访问完（因为我们是沿左链压栈、先弹出最左节点），随后记录根、转向右子树，恰好复现「左→根→右」的顺序。所有节点恰好入栈、弹出一次，遍历完整。</p>
+<h3>4.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdlib.h&gt;
+
+struct TreeNode {
+    int val;
+    struct TreeNode* left;
+    struct TreeNode* right;
+};
+
+int* inorderTraversal(struct TreeNode* root, int* returnSize) {
+    int* ans = (int*)malloc(100 * sizeof(int));
+    int idx = 0;
+    struct TreeNode** stack = (struct TreeNode**)malloc(101 * sizeof(struct TreeNode*));
+    int top = 0;
+    struct TreeNode* cur = root;
+
+    while (cur != NULL || top &gt; 0) {
+        while (cur != NULL) {          // 一路向左入栈
+            stack[top++] = cur;
+            cur = cur-&gt;left;
+        }
+        cur = stack[--top];            // 弹出访问根
+        ans[idx++] = cur-&gt;val;
+        cur = cur-&gt;right;              // 转向右子树
+    }
+    free(stack);
+    *returnSize = idx;
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;stack&gt;
+
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+
+class Solution {
+public:
+    std::vector&lt;int&gt; inorderTraversal(TreeNode* root) {
+        std::vector&lt;int&gt; ans;
+        std::stack&lt;TreeNode*&gt; st;
+        TreeNode* cur = root;
+
+        while (cur != nullptr || !st.empty()) {
+            while (cur != nullptr) {   // 一路向左入栈
+                st.push(cur);
+                cur = cur-&gt;left;
+            }
+            cur = st.top(); st.pop();  // 弹出访问根
+            ans.push_back(cur-&gt;val);
+            cur = cur-&gt;right;          // 转向右子树
+        }
+        return ans;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.Deque;
+import java.util.ArrayDeque;
+import java.util.List;
+
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode(int x) { val = x; }
+}
+
+class Solution {
+    public List&lt;Integer&gt; inorderTraversal(TreeNode root) {
+        List&lt;Integer&gt; ans = new ArrayList&lt;&gt;();
+        Deque&lt;TreeNode&gt; st = new ArrayDeque&lt;&gt;();
+        TreeNode cur = root;
+
+        while (cur != null || !st.isEmpty()) {
+            while (cur != null) {       // 一路向左入栈
+                st.push(cur);
+                cur = cur.left;
+            }
+            cur = st.pop();             // 弹出访问根
+            ans.add(cur.val);
+            cur = cur.right;            // 转向右子树
+        }
+        return ans;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def inorderTraversal(self, root):
+        ans = []
+        stack = []
+        cur = root
+
+        while cur is not None or stack:
+            while cur is not None:      # 一路向左入栈
+                stack.append(cur)
+                cur = cur.left
+            cur = stack.pop()           # 弹出访问根
+            ans.append(cur.val)
+            cur = cur.right             # 转向右子树
+
+        return ans
+</code></pre>
+<pre><code class="language-javascript">var inorderTraversal = function(root) {
+    const ans = [];
+    const stack = [];
+    let cur = root;
+
+    while (cur !== null || stack.length &gt; 0) {
+        while (cur !== null) {          // 一路向左入栈
+            stack.push(cur);
+            cur = cur.left;
+        }
+        cur = stack.pop();              // 弹出访问根
+        ans.push(cur.val);
+        cur = cur.right;                // 转向右子树
+    }
+    return ans;
+};
+</code></pre>
+<h3>4.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。每个节点恰好入栈、出栈各一次。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。显式栈最坏存树高个节点，退化成链时 <code>O(n)</code>。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>递归</td>
+<td>直接翻译遍历定义</td>
+<td><code>O(n)</code></td>
+<td><code>O(n)</code></td>
+<td>代码最短、最直观</td>
+<td>依赖系统栈</td>
+</tr>
+<tr>
+<td>迭代 + 栈</td>
+<td>显式栈模拟左链入栈</td>
+<td><code>O(n)</code></td>
+<td><code>O(n)</code></td>
+<td>不依赖递归栈</td>
+<td>代码略长</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 教学与日常首选递归；对树高很大、担心栈溢出的场景用迭代 + 显式栈。</p>
+<p><strong>题型识别信号：</strong> 二叉树遍历是绝大多数树题的基础；中序遍历对 BST 天然得到有序序列，这一性质常用于「第 K 小」「验证 BST」等后续题目。</p>

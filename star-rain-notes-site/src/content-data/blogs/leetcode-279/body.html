@@ -1,0 +1,153 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 完全平方数（Perfect Squares）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/perfect-squares/description/">LeetCode 279. 完全平方数</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 动态规划 / 数学 / 广度优先搜索</p>
+<p>给定一个整数 <code>n</code>，返回和为 <code>n</code> 的完全平方数（如 <code>1, 4, 9, 16, ...</code>）的<strong>最少个数</strong>。</p>
+<p><strong>输入：</strong> 整数 <code>n</code>。<code>1 &lt;= n &lt;= 10^4</code>。</p>
+<p><strong>输出：</strong> 最少完全平方数个数。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：n = 12
+输出：3
+解释：12 = 4 + 4 + 4。
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>完全平方数是 <code>1, 4, 9, 16, ...</code>（<code>1², 2², 3², ...</code>）。</li><li>求「最少个数」，可以用 DP：<code>dp[i] = min(dp[i - j²] + 1)</code>。</li><li>每个完全平方数可以重复使用。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>n</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td>12</td>
+<td><code>3</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td>13</td>
+<td><code>2</code></td>
+<td>4 + 9</td>
+</tr>
+<tr>
+<td>B03</td>
+<td>1</td>
+<td><code>1</code></td>
+<td>本身就是平方数</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>遍历平方数</td>
+<td>每个 i</td>
+<td>枚举所有小于等于 i 的平方数</td>
+</tr>
+<tr>
+<td>状态转移</td>
+<td>dp</td>
+<td>dp[i] = min(dp[i], dp[i-j²]+1)</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：动态规划</h2>
+<h3>3.1 核心思想</h3>
+<p><code>dp[i]</code> 表示和为 <code>i</code> 的最少完全平方数个数。转移：枚举每个平方数 <code>j² &lt;= i</code>，<code>dp[i] = min(dp[i], dp[i - j²] + 1)</code>。初始 <code>dp[0] = 0</code>，其余为极大值。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>初始化 <code>dp[0..n]</code> 为极大值，<code>dp[0] = 0</code>。</li><li>对 <code>i</code> 从 1 到 n：对每个 <code>j</code> 满足 <code>j*j &lt;= i</code>，<code>dp[i] = min(dp[i], dp[i - j*j] + 1)</code>。</li><li>返回 <code>dp[n]</code>。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+
+static int min(int a, int b) { return a &lt; b ? a : b; }
+
+int numSquares(int n) {
+    int* dp = (int*)malloc((n + 1) * sizeof(int));
+    dp[0] = 0;
+    for (int i = 1; i &lt;= n; i++) {
+        dp[i] = i;   // 最坏全用 1
+        for (int j = 1; j * j &lt;= i; j++)
+            dp[i] = min(dp[i], dp[i - j * j] + 1);   // 减去一个平方数
+    }
+    int ans = dp[n];
+    free(dp);
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+
+class Solution {
+public:
+    int numSquares(int n) {
+        std::vector&lt;int&gt; dp(n + 1, n);
+        dp[0] = 0;
+        for (int i = 1; i &lt;= n; ++i)
+            for (int j = 1; j * j &lt;= i; ++j)
+                dp[i] = std::min(dp[i], dp[i - j * j] + 1);   // 减去一个平方数
+        return dp[n];
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.Arrays;
+
+class Solution {
+    public int numSquares(int n) {
+        int[] dp = new int[n + 1];
+        Arrays.fill(dp, n);
+        dp[0] = 0;
+        for (int i = 1; i &lt;= n; i++)
+            for (int j = 1; j * j &lt;= i; j++)
+                dp[i] = Math.min(dp[i], dp[i - j * j] + 1);   // 减去一个平方数
+        return dp[n];
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def numSquares(self, n):
+        dp = [n] * (n + 1)
+        dp[0] = 0
+        for i in range(1, n + 1):
+            j = 1
+            while j * j &lt;= i:
+                dp[i] = min(dp[i], dp[i - j * j] + 1)   # 减去一个平方数
+                j += 1
+        return dp[n]
+</code></pre>
+<pre><code class="language-javascript">var numSquares = function(n) {
+    const dp = new Array(n + 1).fill(n);
+    dp[0] = 0;
+    for (let i = 1; i &lt;= n; i++)
+        for (let j = 1; j * j &lt;= i; j++)
+            dp[i] = Math.min(dp[i], dp[i - j * j] + 1);   // 减去一个平方数
+    return dp[n];
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n * √n)</code>。每个 i 枚举 <code>√i</code> 个平方数。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。dp 数组。</li></ul>
+<h2>四、总结：设计要点</h2>
+<table>
+<thead><tr>
+<th>要点</th>
+<th>说明</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>状态</td>
+<td>dp[i] = 和为 i 的最少平方数个数</td>
+</tr>
+<tr>
+<td>转移</td>
+<td>dp[i] = min(dp[i-j²] + 1)</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 完全平方数用 DP 即可；也可用 BFS 或四平方和定理进一步优化。</p>
+<p><strong>题型识别信号：</strong> 「凑成目标和、最少个数」→ 完全背包型 DP，转移 <code>dp[i] = min(dp[i - w] + 1)</code>。</p>

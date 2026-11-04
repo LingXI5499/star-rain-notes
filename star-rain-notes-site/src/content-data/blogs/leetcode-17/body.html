@@ -1,0 +1,327 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 电话号码的字母组合（Letter Combinations of a Phone Number）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/letter-combinations-of-a-phone-number/description/">LeetCode 17. 电话号码的字母组合</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 回溯 / 哈希表 / 字符串</p>
+<p>给定一个仅包含数字 <code>2</code>–<code>9</code> 的字符串 <code>digits</code>，返回它能表示的所有字母组合。答案可以按任意顺序返回。数字到字母的映射与电话九宫格相同：<code>2→abc</code>、<code>3→def</code>、<code>4→ghi</code>、<code>5→jkl</code>、<code>6→mno</code>、<code>7→pqrs</code>、<code>8→tuv</code>、<code>9→wxyz</code>。</p>
+<p><strong>输入：</strong> 数字字符串 <code>digits</code>。<code>0 &lt;= digits.length &lt;= 4</code>。</p>
+<p><strong>输出：</strong> 所有字母组合列表。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：digits = &quot;23&quot;
+输出：[&quot;ad&quot;,&quot;ae&quot;,&quot;af&quot;,&quot;bd&quot;,&quot;be&quot;,&quot;bf&quot;,&quot;cd&quot;,&quot;ce&quot;,&quot;cf&quot;]
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>每个数字对应 3–4 个字母，组合长度等于数字个数。</li><li><code>digits</code> 为空时返回空列表 <code>[]</code>（不是 <code>[&quot;&quot;]</code>）。</li><li>数字 <code>0</code>、<code>1</code> 不参与映射。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入</th>
+<th>期望输出（数量）</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>&quot;23&quot;</code></td>
+<td>9 种组合</td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>&quot;&quot;</code></td>
+<td>0 种（空列表）</td>
+<td>空输入</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>&quot;2&quot;</code></td>
+<td><code>[&quot;a&quot;,&quot;b&quot;,&quot;c&quot;]</code></td>
+<td>单数字</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>空输入</td>
+<td><code>&quot;&quot;</code></td>
+<td>返回空列表</td>
+</tr>
+<tr>
+<td>递归出口</td>
+<td>索引到末尾</td>
+<td>收集一个组合</td>
+</tr>
+<tr>
+<td>逐位扩展</td>
+<td>每个数字</td>
+<td>对每个候选字母递归下一位</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：回溯</h2>
+<h3>3.1 核心思想</h3>
+<p>用回溯逐位确定：维护当前组合 <code>path</code>，处理第 <code>index</code> 个数字时，枚举它对应的每个字母加入 <code>path</code>，递归处理下一个数字；处理完所有数字后收集一个组合。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>建立数字到字母的映射表。</li><li>若 <code>digits</code> 为空返回空列表。</li><li>定义 <code>backtrack(index)</code>：若 <code>index == 长度</code>，收集 <code>path</code> 副本；否则枚举当前数字的字母，加入并递归。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+static const char* map[10] = {&quot;&quot;, &quot;&quot;, &quot;abc&quot;, &quot;def&quot;, &quot;ghi&quot;, &quot;jkl&quot;, &quot;mno&quot;, &quot;pqrs&quot;, &quot;tuv&quot;, &quot;wxyz&quot;};
+
+static char** ans; static int ansSize; static char* path;
+
+static void backtrack(char* digits, int index, int len) {
+    if (index == len) {
+        char* copy = (char*)malloc(len + 1);
+        memcpy(copy, path, len); copy[len] = '\0';
+        ans[ansSize++] = copy;
+        return;
+    }
+    const char* letters = map[digits[index] - '0'];
+    for (int i = 0; letters[i]; i++) {
+        path[index] = letters[i];   // 选择当前字母
+        backtrack(digits, index + 1, len);
+    }
+}
+
+char** letterCombinations(char* digits, int* returnSize) {
+    int len = strlen(digits);
+    if (len == 0) { *returnSize = 0; return NULL; }
+    int total = 1;
+    for (int i = 0; i &lt; len; i++) total *= (digits[i] == '7' || digits[i] == '9') ? 4 : 3;
+    ans = (char**)malloc(total * sizeof(char*));
+    path = (char*)malloc(len + 1);
+    ansSize = 0;
+    backtrack(digits, 0, len);
+    *returnSize = ansSize;
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;string&gt;
+
+class Solution {
+    const std::vector&lt;std::string&gt; map = {&quot;&quot;, &quot;&quot;, &quot;abc&quot;, &quot;def&quot;, &quot;ghi&quot;, &quot;jkl&quot;, &quot;mno&quot;, &quot;pqrs&quot;, &quot;tuv&quot;, &quot;wxyz&quot;};
+
+public:
+    std::vector&lt;std::string&gt; letterCombinations(std::string digits) {
+        std::vector&lt;std::string&gt; ans;
+        if (digits.empty()) return ans;
+        std::string path;
+        backtrack(digits, 0, path, ans);
+        return ans;
+    }
+
+private:
+    void backtrack(const std::string&amp; digits, int index, std::string&amp; path, std::vector&lt;std::string&gt;&amp; ans) {
+        if (index == (int)digits.size()) { ans.push_back(path); return; }
+        for (char c : map[digits[index] - '0']) {
+            path.push_back(c);   // 选择当前字母
+            backtrack(digits, index + 1, path, ans);
+            path.pop_back();     // 撤销
+        }
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+
+class Solution {
+    private static final String[] MAP = {&quot;&quot;, &quot;&quot;, &quot;abc&quot;, &quot;def&quot;, &quot;ghi&quot;, &quot;jkl&quot;, &quot;mno&quot;, &quot;pqrs&quot;, &quot;tuv&quot;, &quot;wxyz&quot;};
+
+    public List&lt;String&gt; letterCombinations(String digits) {
+        List&lt;String&gt; ans = new ArrayList&lt;&gt;();
+        if (digits.isEmpty()) return ans;
+        backtrack(digits, 0, new StringBuilder(), ans);
+        return ans;
+    }
+
+    private void backtrack(String digits, int index, StringBuilder path, List&lt;String&gt; ans) {
+        if (index == digits.length()) { ans.add(path.toString()); return; }
+        for (char c : MAP[digits.charAt(index) - '0'].toCharArray()) {
+            path.append(c);   // 选择当前字母
+            backtrack(digits, index + 1, path, ans);
+            path.deleteCharAt(path.length() - 1);   // 撤销
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def letterCombinations(self, digits):
+        if not digits:
+            return []
+        mapping = [&quot;&quot;, &quot;&quot;, &quot;abc&quot;, &quot;def&quot;, &quot;ghi&quot;, &quot;jkl&quot;, &quot;mno&quot;, &quot;pqrs&quot;, &quot;tuv&quot;, &quot;wxyz&quot;]
+        ans = []
+        path = []
+
+        def backtrack(index):
+            if index == len(digits):
+                ans.append(&quot;&quot;.join(path))
+                return
+            for ch in mapping[int(digits[index])]:
+                path.append(ch)          # 选择当前字母
+                backtrack(index + 1)
+                path.pop()               # 撤销
+
+        backtrack(0)
+        return ans
+</code></pre>
+<pre><code class="language-javascript">var letterCombinations = function(digits) {
+    if (digits.length === 0) return [];
+    const map = [&quot;&quot;, &quot;&quot;, &quot;abc&quot;, &quot;def&quot;, &quot;ghi&quot;, &quot;jkl&quot;, &quot;mno&quot;, &quot;pqrs&quot;, &quot;tuv&quot;, &quot;wxyz&quot;];
+    const ans = [];
+    const path = [];
+
+    const backtrack = (index) =&gt; {
+        if (index === digits.length) { ans.push(path.join(&quot;&quot;)); return; }
+        for (const ch of map[Number(digits[index])]) {
+            path.push(ch);              // 选择当前字母
+            backtrack(index + 1);
+            path.pop();                 // 撤销
+        }
+    };
+    backtrack(0);
+    return ans;
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(3^m * 4^n)</code>，其中 <code>m</code>、<code>n</code> 分别是映射 3 个、4 个字母的数字个数。</li><li><strong>额外空间复杂度：</strong> <code>O(L)</code>，<code>L</code> 为组合长度（递归栈 + 路径）。</li></ul>
+<h2>四、解法二：迭代扩展</h2>
+<h3>4.1 核心思想</h3>
+<p>不用递归：维护结果列表 <code>ans</code> 初始为 <code>[&quot;&quot;]</code>，每处理一个数字，就把 <code>ans</code> 中每个已有组合与当前数字的每个字母拼接，得到新的列表。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>若 <code>digits</code> 为空返回空列表。</li><li><code>ans = [&quot;&quot;]</code>。</li><li>对每个数字 <code>d</code>，<code>newAns = [s + c for s in ans for c in map[d]]</code>，令 <code>ans = newAns</code>。</li><li>返回 <code>ans</code>。</li></ol>
+<h3>4.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+static const char* map[10] = {&quot;&quot;, &quot;&quot;, &quot;abc&quot;, &quot;def&quot;, &quot;ghi&quot;, &quot;jkl&quot;, &quot;mno&quot;, &quot;pqrs&quot;, &quot;tuv&quot;, &quot;wxyz&quot;};
+
+char** letterCombinations(char* digits, int* returnSize) {
+    int len = strlen(digits);
+    if (len == 0) { *returnSize = 0; return NULL; }
+    int cap = 1; for (int i = 0; i &lt; len; i++) cap *= (digits[i] == '7' || digits[i] == '9') ? 4 : 3;
+    char** ans = (char**)malloc(cap * sizeof(char*));
+    int size = 1;
+    ans[0] = (char*)calloc(1, 1);   // 空串起点
+
+    for (int i = 0; i &lt; len; i++) {
+        const char* letters = map[digits[i] - '0'];
+        int newSize = 0;
+        char** tmp = (char**)malloc(cap * sizeof(char*));
+        for (int j = 0; j &lt; size; j++)
+            for (int k = 0; letters[k]; k++) {
+                int oldLen = strlen(ans[j]);
+                char* s = (char*)malloc(oldLen + 2);
+                strcpy(s, ans[j]); s[oldLen] = letters[k]; s[oldLen + 1] = '\0';
+                tmp[newSize++] = s;
+            }
+        for (int j = 0; j &lt; size; j++) free(ans[j]);
+        free(ans); ans = tmp; size = newSize;
+    }
+    *returnSize = size;
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;string&gt;
+
+class Solution {
+public:
+    std::vector&lt;std::string&gt; letterCombinations(std::string digits) {
+        if (digits.empty()) return {};
+        std::vector&lt;std::string&gt; map = {&quot;&quot;, &quot;&quot;, &quot;abc&quot;, &quot;def&quot;, &quot;ghi&quot;, &quot;jkl&quot;, &quot;mno&quot;, &quot;pqrs&quot;, &quot;tuv&quot;, &quot;wxyz&quot;};
+        std::vector&lt;std::string&gt; ans{&quot;&quot;};
+
+        for (char d : digits) {
+            std::vector&lt;std::string&gt; next;
+            for (const std::string&amp; s : ans)
+                for (char c : map[d - '0']) next.push_back(s + c);
+            ans = std::move(next);
+        }
+        return ans;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+
+class Solution {
+    public List&lt;String&gt; letterCombinations(String digits) {
+        if (digits.isEmpty()) return new ArrayList&lt;&gt;();
+        String[] map = {&quot;&quot;, &quot;&quot;, &quot;abc&quot;, &quot;def&quot;, &quot;ghi&quot;, &quot;jkl&quot;, &quot;mno&quot;, &quot;pqrs&quot;, &quot;tuv&quot;, &quot;wxyz&quot;};
+        List&lt;String&gt; ans = new ArrayList&lt;&gt;();
+        ans.add(&quot;&quot;);
+
+        for (char d : digits.toCharArray()) {
+            List&lt;String&gt; next = new ArrayList&lt;&gt;();
+            for (String s : ans)
+                for (char c : map[d - '0'].toCharArray()) next.add(s + c);
+            ans = next;
+        }
+        return ans;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def letterCombinations(self, digits):
+        if not digits:
+            return []
+        mapping = [&quot;&quot;, &quot;&quot;, &quot;abc&quot;, &quot;def&quot;, &quot;ghi&quot;, &quot;jkl&quot;, &quot;mno&quot;, &quot;pqrs&quot;, &quot;tuv&quot;, &quot;wxyz&quot;]
+        ans = [&quot;&quot;]
+        for d in digits:
+            ans = [s + c for s in ans for c in mapping[int(d)]]
+        return ans
+</code></pre>
+<pre><code class="language-javascript">var letterCombinations = function(digits) {
+    if (digits.length === 0) return [];
+    const map = [&quot;&quot;, &quot;&quot;, &quot;abc&quot;, &quot;def&quot;, &quot;ghi&quot;, &quot;jkl&quot;, &quot;mno&quot;, &quot;pqrs&quot;, &quot;tuv&quot;, &quot;wxyz&quot;];
+    let ans = [&quot;&quot;];
+    for (const d of digits) {
+        const next = [];
+        for (const s of ans) for (const c of map[Number(d)]) next.push(s + c);
+        ans = next;
+    }
+    return ans;
+};
+</code></pre>
+<h3>4.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(3^m * 4^n)</code>。每个组合构造一次。</li><li><strong>额外空间复杂度：</strong> <code>O(3^m * 4^n)</code>。结果列表大小。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>回溯</td>
+<td>逐位枚举递归</td>
+<td><code>O(3^m4^n)</code></td>
+<td><code>O(L)</code></td>
+<td>通用、可剪枝</td>
+<td>递归栈</td>
+</tr>
+<tr>
+<td>迭代扩展</td>
+<td>逐位拼接展开</td>
+<td><code>O(3^m4^n)</code></td>
+<td><code>O(结果)</code></td>
+<td>无递归</td>
+<td>额外临时空间</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 两者等价；回溯更通用，迭代扩展更简洁直观。</p>
+<p><strong>题型识别信号：</strong> 「多组候选的笛卡尔积组合」→ 回溯逐位枚举，或用迭代逐位展开。</p>

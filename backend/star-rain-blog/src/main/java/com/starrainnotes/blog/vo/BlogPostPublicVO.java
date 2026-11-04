@@ -60,6 +60,10 @@ public class BlogPostPublicVO {
      */
     private LocalDateTime publishedAt;
     /**
+     * 是否置顶。
+     */
+    private Boolean pinned;
+    /**
      * 更新时间。
      */
     private LocalDateTime updatedAt;

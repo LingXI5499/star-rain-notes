@@ -1,0 +1,159 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 寻找旋转排序数组中的最小值（Find Minimum in Rotated Sorted Array）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/find-minimum-in-rotated-sorted-array/description/">LeetCode 153. 寻找旋转排序数组中的最小值</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 数组 / 二分查找</p>
+<p>给定一个在某个未知下标处旋转过的升序数组（元素互不相同），例如 <code>[0,1,2,4,5,6,7]</code> 可能变成 <code>[4,5,6,7,0,1,2]</code>。请找出其中的最小元素。要求 <code>O(log n)</code>。</p>
+<p><strong>输入：</strong> 旋转数组 <code>nums</code>。<code>1 &lt;= n &lt;= 5000</code>，元素互不相同。</p>
+<p><strong>输出：</strong> 最小元素值。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：nums = [3,4,5,1,2]
+输出：1
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>旋转后数组被分成两段升序子数组，最小值是「第二段」的起点。</li><li>用二分判断中点落在哪一段：比较 <code>nums[mid]</code> 与 <code>nums[right]</code>，若 <code>nums[mid] &gt; nums[right]</code>，最小值在右半；否则在左半（含 mid）。</li><li>未旋转（或旋转 n 次）的数组最小值就是 <code>nums[0]</code>。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[3,4,5,1,2]</code></td>
+<td><code>1</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[4,5,6,7,0,1,2]</code></td>
+<td><code>0</code></td>
+<td>另一旋转</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[11,13,15,17]</code></td>
+<td><code>11</code></td>
+<td>未旋转</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[2,1]</code></td>
+<td><code>1</code></td>
+<td>两元素旋转</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>中点在右半</td>
+<td><code>nums[mid] &gt; nums[right]</code></td>
+<td>left = mid + 1</td>
+</tr>
+<tr>
+<td>中点在左半</td>
+<td>否则</td>
+<td>right = mid</td>
+</tr>
+<tr>
+<td>循环结束</td>
+<td>left == right</td>
+<td>返回 nums[left]</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：二分</h2>
+<h3>3.1 核心思想</h3>
+<p>每次取中点，比较 <code>nums[mid]</code> 与 <code>nums[right]</code>：若 <code>nums[mid] &gt; nums[right]</code>，说明最小值在 <code>[mid+1, right]</code>；否则最小值在 <code>[left, mid]</code>（<code>nums[mid]</code> 可能就是最小值）。不断缩小区间直到 <code>left == right</code>。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li><code>left = 0</code>、<code>right = n - 1</code>。</li><li>当 <code>left &lt; right</code>：<code>mid = (left + right) / 2</code>。</li><li>若 <code>nums[mid] &gt; nums[right]</code>，<code>left = mid + 1</code>；否则 <code>right = mid</code>。</li><li>返回 <code>nums[left]</code>。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">int findMin(int* nums, int numsSize) {
+    int left = 0, right = numsSize - 1;
+    while (left &lt; right) {
+        int mid = left + (right - left) / 2;
+        if (nums[mid] &gt; nums[right]) left = mid + 1;   // 最小值在右半
+        else right = mid;                              // 最小值在左半（含 mid）
+    }
+    return nums[left];
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+
+class Solution {
+public:
+    int findMin(std::vector&lt;int&gt;&amp; nums) {
+        int left = 0, right = nums.size() - 1;
+        while (left &lt; right) {
+            int mid = left + (right - left) / 2;
+            if (nums[mid] &gt; nums[right]) left = mid + 1;   // 最小值在右半
+            else right = mid;                              // 最小值在左半
+        }
+        return nums[left];
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public int findMin(int[] nums) {
+        int left = 0, right = nums.length - 1;
+        while (left &lt; right) {
+            int mid = left + (right - left) / 2;
+            if (nums[mid] &gt; nums[right]) left = mid + 1;   // 最小值在右半
+            else right = mid;                              // 最小值在左半
+        }
+        return nums[left];
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def findMin(self, nums):
+        left, right = 0, len(nums) - 1
+        while left &lt; right:
+            mid = left + (right - left) // 2
+            if nums[mid] &gt; nums[right]:
+                left = mid + 1          # 最小值在右半
+            else:
+                right = mid             # 最小值在左半
+        return nums[left]
+</code></pre>
+<pre><code class="language-javascript">var findMin = function(nums) {
+    let left = 0, right = nums.length - 1;
+    while (left &lt; right) {
+        const mid = left + ((right - left) &gt;&gt; 1);
+        if (nums[mid] &gt; nums[right]) left = mid + 1;   // 最小值在右半
+        else right = mid;                              // 最小值在左半
+    }
+    return nums[left];
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(log n)</code>。每次折半。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。</li></ul>
+<h2>四、总结：设计要点</h2>
+<table>
+<thead><tr>
+<th>要点</th>
+<th>说明</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>与右端比较</td>
+<td>nums[mid] 与 nums[right] 决定落段</td>
+</tr>
+<tr>
+<td>缩区间</td>
+<td>右半则 left=mid+1，左半则 right=mid</td>
+</tr>
+<tr>
+<td>结束条件</td>
+<td>left == right 即最小值</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 旋转数组找最小值用「与右端比较」的二分，简洁且最优。</p>
+<p><strong>题型识别信号：</strong> 「旋转有序数组求最小值」→ 二分，与 <code>nums[right]</code> 比较判断中点所在段；这是旋转数组类题的核心套路。</p>

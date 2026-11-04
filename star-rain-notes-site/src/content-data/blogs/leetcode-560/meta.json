@@ -1,0 +1,49 @@
+{
+  "slug": "leetcode-560",
+  "title": "LeetCode 560｜和为 K 的子数组：前缀和 + HashMap",
+  "description": "从连续子数组的暴力枚举出发，利用前缀和差值公式将区间和转化为历史前缀状态查询，再用 HashMap 记录前缀和出现次数，实现一次遍历统计所有目标和子数组。重点解释负数场景、初始前缀和 0、重复前缀和，以及先查询后更新的原因。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 8745,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-0e67d4",
+      "name": "数组"
+    },
+    {
+      "slug": "tag-881dd5",
+      "name": "子数组"
+    },
+    {
+      "slug": "tag-1342ce",
+      "name": "前缀和"
+    },
+    {
+      "slug": "tag-063a5b",
+      "name": "HashMap"
+    },
+    {
+      "slug": "tag-0d5506",
+      "name": "哈希表"
+    },
+    {
+      "slug": "tag-4dadaf",
+      "name": "区间和"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-560/"
+}

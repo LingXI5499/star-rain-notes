@@ -1,0 +1,367 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 二叉树的右视图（Binary Tree Right Side View）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/binary-tree-right-side-view/description/">LeetCode 199. 二叉树的右视图</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 二叉树 / 广度优先搜索 / 深度优先搜索</p>
+<p>给定二叉树的根节点 <code>root</code>，想象自己站在树的<strong>右侧</strong>，按从顶部到底部的顺序，返回从右侧所能看到的节点值。</p>
+<p><strong>输入：</strong> 二叉树根节点 <code>root</code>。节点数 <code>0 &lt;= n &lt;= 100</code>。</p>
+<p><strong>输出：</strong> 右视图节点值列表（自上而下）。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：root = [1,2,3,null,5,null,4]
+输出：[1,3,4]
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>右视图是「每一层最靠右的节点」，不是「一直走右孩子」。</li><li>某层若右孩子缺失，则看到的是该层最右的非空节点。</li><li>空树返回空列表。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入树</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[1,2,3,null,5,null,4]</code></td>
+<td><code>[1,3,4]</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[]</code></td>
+<td><code>[]</code></td>
+<td>空树</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[1]</code></td>
+<td><code>[1]</code></td>
+<td>单节点</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[1,null,2]</code></td>
+<td><code>[1,2]</code></td>
+<td>右斜链</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>[1,2,null]</code></td>
+<td><code>[1,2]</code></td>
+<td>左斜链（右侧只能看到最左的节点）</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>BFS 每层最后一个</td>
+<td>任意</td>
+<td>记录每层最后访问的节点值</td>
+</tr>
+<tr>
+<td>DFS 首次到达某层</td>
+<td>任意</td>
+<td>记录该层第一个访问到的节点值</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：广度优先层序</h2>
+<h3>3.1 核心思想</h3>
+<p>右视图就是「每一层的最后一个节点」。用层序遍历，每层处理完时把该层最后一个节点的值加入结果。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>若 <code>root == null</code>，返回空列表。</li><li>队列把根入队。</li><li>当队列非空：记录 <code>size</code>；循环 <code>size</code> 次出队，若当前是本层最后一个（<code>i == size - 1</code>）则记录其值；非空孩子入队。</li><li>返回结果。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdlib.h&gt;
+
+struct TreeNode {
+    int val;
+    struct TreeNode* left;
+    struct TreeNode* right;
+};
+
+int* rightSideView(struct TreeNode* root, int* returnSize) {
+    *returnSize = 0;
+    if (root == NULL) return NULL;
+    int* ans = (int*)malloc(101 * sizeof(int));
+    struct TreeNode** q = (struct TreeNode**)malloc(101 * sizeof(struct TreeNode*));
+    int head = 0, tail = 0;
+    q[tail++] = root;
+
+    while (head &lt; tail) {
+        int size = tail - head;
+        for (int i = 0; i &lt; size; i++) {
+            struct TreeNode* n = q[head++];
+            if (i == size - 1) ans[(*returnSize)++] = n-&gt;val;  // 本层最右节点
+            if (n-&gt;left != NULL) q[tail++] = n-&gt;left;
+            if (n-&gt;right != NULL) q[tail++] = n-&gt;right;
+        }
+    }
+    free(q);
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;queue&gt;
+
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+
+class Solution {
+public:
+    std::vector&lt;int&gt; rightSideView(TreeNode* root) {
+        std::vector&lt;int&gt; ans;
+        if (root == nullptr) return ans;
+        std::queue&lt;TreeNode*&gt; q;
+        q.push(root);
+
+        while (!q.empty()) {
+            int size = q.size();
+            for (int i = 0; i &lt; size; ++i) {
+                TreeNode* n = q.front(); q.pop();
+                if (i == size - 1) ans.push_back(n-&gt;val);  // 本层最右节点
+                if (n-&gt;left != nullptr) q.push(n-&gt;left);
+                if (n-&gt;right != nullptr) q.push(n-&gt;right);
+            }
+        }
+        return ans;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Queue;
+
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode(int x) { val = x; }
+}
+
+class Solution {
+    public List&lt;Integer&gt; rightSideView(TreeNode root) {
+        List&lt;Integer&gt; ans = new ArrayList&lt;&gt;();
+        if (root == null) return ans;
+        Queue&lt;TreeNode&gt; q = new LinkedList&lt;&gt;();
+        q.offer(root);
+
+        while (!q.isEmpty()) {
+            int size = q.size();
+            for (int i = 0; i &lt; size; i++) {
+                TreeNode n = q.poll();
+                if (i == size - 1) ans.add(n.val);   // 本层最右节点
+                if (n.left != null) q.offer(n.left);
+                if (n.right != null) q.offer(n.right);
+            }
+        }
+        return ans;
+    }
+}
+</code></pre>
+<pre><code class="language-python">from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def rightSideView(self, root):
+        ans = []
+        if root is None:
+            return ans
+        q = deque([root])
+
+        while q:
+            size = len(q)
+            for i in range(size):
+                node = q.popleft()
+                if i == size - 1:         # 本层最右节点
+                    ans.append(node.val)
+                if node.left is not None:
+                    q.append(node.left)
+                if node.right is not None:
+                    q.append(node.right)
+
+        return ans
+</code></pre>
+<pre><code class="language-javascript">var rightSideView = function(root) {
+    const ans = [];
+    if (root === null) return ans;
+    const q = [root];
+
+    while (q.length &gt; 0) {
+        const size = q.length;
+        for (let i = 0; i &lt; size; i++) {
+            const node = q.shift();
+            if (i === size - 1) ans.push(node.val);  // 本层最右节点
+            if (node.left !== null) q.push(node.left);
+            if (node.right !== null) q.push(node.right);
+        }
+    }
+    return ans;
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。每个节点访问一次。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。队列最坏存一层节点。</li></ul>
+<h2>四、解法二：深度优先（右先）</h2>
+<h3>4.1 核心思想</h3>
+<p>按「根 → 右 → 左」的顺序深度优先遍历，携带当前层号。因为右子树先访问，所以<strong>每层第一个访问到的节点</strong>就是从右侧看到的节点。当 <code>level == 结果长度</code> 时，说明第一次到达这一层，记录该节点值。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>定义 <code>dfs(node, level)</code>。</li><li>若 <code>node == null</code>，返回。</li><li>若 <code>level == 结果长度</code>，把 <code>node.val</code> 加入结果（本层首个，即最右）。</li><li>先递归 <code>dfs(node.right, level + 1)</code>，再 <code>dfs(node.left, level + 1)</code>。</li></ol>
+<h3>4.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdlib.h&gt;
+
+struct TreeNode {
+    int val;
+    struct TreeNode* left;
+    struct TreeNode* right;
+};
+
+static int* ans;
+static int size;
+
+static void dfs(struct TreeNode* node, int level) {
+    if (node == NULL) return;
+    if (level == size) ans[size++] = node-&gt;val;   // 本层首个即最右
+    dfs(node-&gt;right, level + 1);
+    dfs(node-&gt;left, level + 1);
+}
+
+int* rightSideView(struct TreeNode* root, int* returnSize) {
+    ans = (int*)malloc(101 * sizeof(int));
+    size = 0;
+    dfs(root, 0);
+    *returnSize = size;
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+
+class Solution {
+public:
+    std::vector&lt;int&gt; rightSideView(TreeNode* root) {
+        std::vector&lt;int&gt; ans;
+        dfs(root, 0, ans);
+        return ans;
+    }
+
+private:
+    void dfs(TreeNode* node, int level, std::vector&lt;int&gt;&amp; ans) {
+        if (node == nullptr) return;
+        if (level == (int)ans.size()) ans.push_back(node-&gt;val);   // 本层首个即最右
+        dfs(node-&gt;right, level + 1, ans);
+        dfs(node-&gt;left, level + 1, ans);
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode(int x) { val = x; }
+}
+
+class Solution {
+    public List&lt;Integer&gt; rightSideView(TreeNode root) {
+        List&lt;Integer&gt; ans = new ArrayList&lt;&gt;();
+        dfs(root, 0, ans);
+        return ans;
+    }
+
+    private void dfs(TreeNode node, int level, List&lt;Integer&gt; ans) {
+        if (node == null) return;
+        if (level == ans.size()) ans.add(node.val);   // 本层首个即最右
+        dfs(node.right, level + 1, ans);
+        dfs(node.left, level + 1, ans);
+    }
+}
+</code></pre>
+<pre><code class="language-python">class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def rightSideView(self, root):
+        ans = []
+
+        def dfs(node, level):
+            if node is None:
+                return
+            if level == len(ans):       # 本层首个即最右
+                ans.append(node.val)
+            dfs(node.right, level + 1)
+            dfs(node.left, level + 1)
+
+        dfs(root, 0)
+        return ans
+</code></pre>
+<pre><code class="language-javascript">var rightSideView = function(root) {
+    const ans = [];
+    const dfs = (node, level) =&gt; {
+        if (node === null) return;
+        if (level === ans.length) ans.push(node.val);   // 本层首个即最右
+        dfs(node.right, level + 1);
+        dfs(node.left, level + 1);
+    };
+    dfs(root, 0);
+    return ans;
+};
+</code></pre>
+<h3>4.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。每个节点访问一次。</li><li><strong>额外空间复杂度：</strong> <code>O(h)</code>。递归栈深度为树高。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>BFS 层序</td>
+<td>每层最后一个</td>
+<td><code>O(n)</code></td>
+<td><code>O(n)</code></td>
+<td>直观</td>
+<td>队列空间较大</td>
+</tr>
+<tr>
+<td>DFS 右先</td>
+<td>每层首个即最右</td>
+<td><code>O(n)</code></td>
+<td><code>O(h)</code></td>
+<td>空间更省</td>
+<td>依赖递归栈</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 两者均可；DFS 右先写法更简洁、空间更省。</p>
+<p><strong>题型识别信号：</strong> 「从右/左看树」本质是「每层最右/最左节点」——用 BFS 每层最后一个，或用 DFS 按对应方向优先、每层首个节点。</p>

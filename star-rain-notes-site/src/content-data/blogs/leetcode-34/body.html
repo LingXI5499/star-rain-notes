@@ -1,0 +1,348 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 在排序数组中查找元素的第一个和最后一个位置（Find First and Last Position of Element in Sorted Array）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/find-first-and-last-position-of-element-in-sorted-array/description/">LeetCode 34. 在排序数组中查找元素的第一个和最后一个位置</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 数组 / 二分查找</p>
+<p>给定一个按非递减顺序排列的整数数组 <code>nums</code>，和一个目标值 <code>target</code>，找出目标值在数组中的起始位置和结束位置。如果数组中不存在目标值，返回 <code>[-1, -1]</code>。要求时间复杂度 <code>O(log n)</code>。</p>
+<p><strong>输入：</strong> 非递减数组 <code>nums</code> 与 <code>target</code>。<code>0 &lt;= nums.length &lt;= 10^5</code>。</p>
+<p><strong>输出：</strong> <code>[起始下标, 结束下标]</code>，不存在返回 <code>[-1, -1]</code>。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：nums = [5,7,7,8,8,10], target = 8
+输出：[3,4]
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>数组可能有重复元素（非递减），要找 target 的整个区间。</li><li>分别二分找「第一个等于 target」和「最后一个等于 target」的位置。</li><li>找不到任一边都要返回 <code>[-1, -1]</code>。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>nums</th>
+<th>target</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[5,7,7,8,8,10]</code></td>
+<td>8</td>
+<td><code>[3,4]</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[5,7,7,8,8,10]</code></td>
+<td>6</td>
+<td><code>[-1,-1]</code></td>
+<td>不存在</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[1]</code></td>
+<td>1</td>
+<td><code>[0,0]</code></td>
+<td>单元素</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[]</code></td>
+<td>0</td>
+<td><code>[-1,-1]</code></td>
+<td>空数组</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>找左边界</td>
+<td>二分</td>
+<td>第一个 &gt;= target 的位置</td>
+</tr>
+<tr>
+<td>找右边界</td>
+<td>二分</td>
+<td>第一个 &gt; target 的位置减一</td>
+</tr>
+<tr>
+<td>校验命中</td>
+<td>左边界</td>
+<td>判断是否真的等于 target</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：二分找左右边界</h2>
+<h3>3.1 核心思想</h3>
+<p>用两次二分分别找「第一个等于 target 的左边界」和「最后一个等于 target 的右边界」。左边界是第一个 <code>&gt;= target</code> 的位置，右边界是第一个 <code>&gt; target</code> 的位置减一。找到左边界后先校验是否真的等于 target，不等则返回 <code>[-1, -1]</code>。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>定义 <code>lowerBound(target)</code>：二分求第一个 <code>&gt;= target</code> 的下标。</li><li><code>left = lowerBound(target)</code>。</li><li>若 <code>left == n</code> 或 <code>nums[left] != target</code>，返回 <code>[-1, -1]</code>。</li><li><code>right = lowerBound(target + 1) - 1</code>。</li><li>返回 <code>[left, right]</code>。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+
+static int lowerBound(int* nums, int n, int target) {
+    int left = 0, right = n;
+    while (left &lt; right) {
+        int mid = left + (right - left) / 2;
+        if (nums[mid] &lt; target) left = mid + 1;
+        else right = mid;   // 缩小右边界找下界
+    }
+    return left;
+}
+
+int* searchRange(int* nums, int numsSize, int target, int* returnSize) {
+    int* ans = (int*)malloc(2 * sizeof(int));
+    ans[0] = ans[1] = -1;
+    *returnSize = 2;
+    int left = lowerBound(nums, numsSize, target);
+    if (left == numsSize || nums[left] != target) return ans;   // 不存在
+    ans[0] = left;
+    ans[1] = lowerBound(nums, numsSize, target + 1) - 1;
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+
+class Solution {
+public:
+    std::vector&lt;int&gt; searchRange(std::vector&lt;int&gt;&amp; nums, int target) {
+        int left = lowerBound(nums, target);
+        if (left == (int)nums.size() || nums[left] != target) return {-1, -1};
+        int right = lowerBound(nums, target + 1) - 1;
+        return {left, right};
+    }
+
+private:
+    int lowerBound(std::vector&lt;int&gt;&amp; nums, int target) {
+        int left = 0, right = nums.size();
+        while (left &lt; right) {
+            int mid = left + (right - left) / 2;
+            if (nums[mid] &lt; target) left = mid + 1;
+            else right = mid;   // 缩小右边界找下界
+        }
+        return left;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public int[] searchRange(int[] nums, int target) {
+        int left = lowerBound(nums, target);
+        if (left == nums.length || nums[left] != target) return new int[]{-1, -1};
+        int right = lowerBound(nums, target + 1) - 1;
+        return new int[]{left, right};
+    }
+
+    private int lowerBound(int[] nums, int target) {
+        int left = 0, right = nums.length;
+        while (left &lt; right) {
+            int mid = left + (right - left) / 2;
+            if (nums[mid] &lt; target) left = mid + 1;
+            else right = mid;   // 缩小右边界找下界
+        }
+        return left;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def searchRange(self, nums, target):
+        def lower_bound(t):
+            left, right = 0, len(nums)
+            while left &lt; right:
+                mid = left + (right - left) // 2
+                if nums[mid] &lt; t:
+                    left = mid + 1
+                else:
+                    right = mid      # 缩小右边界找下界
+            return left
+
+        left = lower_bound(target)
+        if left == len(nums) or nums[left] != target:
+            return [-1, -1]
+        return [left, lower_bound(target + 1) - 1]
+</code></pre>
+<pre><code class="language-javascript">var searchRange = function(nums, target) {
+    const lowerBound = (t) =&gt; {
+        let left = 0, right = nums.length;
+        while (left &lt; right) {
+            const mid = left + ((right - left) &gt;&gt; 1);
+            if (nums[mid] &lt; t) left = mid + 1;
+            else right = mid;   // 缩小右边界找下界
+        }
+        return left;
+    };
+
+    const left = lowerBound(target);
+    if (left === nums.length || nums[left] !== target) return [-1, -1];
+    return [left, lowerBound(target + 1) - 1];
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(log n)</code>。两次二分。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。</li></ul>
+<h2>四、解法二：两次独立二分</h2>
+<h3>4.1 核心思想</h3>
+<p>不借助「下界函数」的复用，而是分别写「找第一个 target」和「找最后一个 target」两段二分：左边界用 <code>left &lt;= right</code> 且 <code>nums[mid] &gt;= target</code> 时收紧右界；右边界用 <code>nums[mid] &lt;= target</code> 时收紧左界。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>二分找左边界 <code>start</code>。</li><li>若不存在返回 <code>[-1, -1]</code>。</li><li>二分找右边界 <code>end</code>。</li><li>返回 <code>[start, end]</code>。</li></ol>
+<h3>4.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+
+int* searchRange(int* nums, int numsSize, int target, int* returnSize) {
+    int* ans = (int*)malloc(2 * sizeof(int));
+    ans[0] = ans[1] = -1;
+    *returnSize = 2;
+    if (numsSize == 0) return ans;
+
+    // 找左边界
+    int left = 0, right = numsSize - 1;
+    while (left &lt;= right) {
+        int mid = left + (right - left) / 2;
+        if (nums[mid] &gt;= target) right = mid - 1;   // 收紧右界
+        else left = mid + 1;
+    }
+    if (left &gt;= numsSize || nums[left] != target) return ans;
+    ans[0] = left;
+
+    // 找右边界
+    left = 0; right = numsSize - 1;
+    while (left &lt;= right) {
+        int mid = left + (right - left) / 2;
+        if (nums[mid] &lt;= target) left = mid + 1;    // 收紧左界
+        else right = mid - 1;
+    }
+    ans[1] = right;
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+
+class Solution {
+public:
+    std::vector&lt;int&gt; searchRange(std::vector&lt;int&gt;&amp; nums, int target) {
+        if (nums.empty()) return {-1, -1};
+        // 找左边界
+        int left = 0, right = nums.size() - 1;
+        while (left &lt;= right) {
+            int mid = left + (right - left) / 2;
+            if (nums[mid] &gt;= target) right = mid - 1;
+            else left = mid + 1;
+        }
+        if (left &gt;= (int)nums.size() || nums[left] != target) return {-1, -1};
+        int start = left;
+
+        // 找右边界
+        left = 0; right = nums.size() - 1;
+        while (left &lt;= right) {
+            int mid = left + (right - left) / 2;
+            if (nums[mid] &lt;= target) left = mid + 1;
+            else right = mid - 1;
+        }
+        return {start, right};
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public int[] searchRange(int[] nums, int target) {
+        if (nums.length == 0) return new int[]{-1, -1};
+        // 找左边界
+        int left = 0, right = nums.length - 1;
+        while (left &lt;= right) {
+            int mid = left + (right - left) / 2;
+            if (nums[mid] &gt;= target) right = mid - 1;
+            else left = mid + 1;
+        }
+        if (left &gt;= nums.length || nums[left] != target) return new int[]{-1, -1};
+        int start = left;
+
+        // 找右边界
+        left = 0; right = nums.length - 1;
+        while (left &lt;= right) {
+            int mid = left + (right - left) / 2;
+            if (nums[mid] &lt;= target) left = mid + 1;
+            else right = mid - 1;
+        }
+        return new int[]{start, right};
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def searchRange(self, nums, target):
+        if not nums:
+            return [-1, -1]
+        # 找左边界
+        left, right = 0, len(nums) - 1
+        while left &lt;= right:
+            mid = left + (right - left) // 2
+            if nums[mid] &gt;= target:
+                right = mid - 1
+            else:
+                left = mid + 1
+        if left &gt;= len(nums) or nums[left] != target:
+            return [-1, -1]
+        start = left
+
+        # 找右边界
+        left, right = 0, len(nums) - 1
+        while left &lt;= right:
+            mid = left + (right - left) // 2
+            if nums[mid] &lt;= target:
+                left = mid + 1
+            else:
+                right = mid - 1
+        return [start, right]
+</code></pre>
+<pre><code class="language-javascript">var searchRange = function(nums, target) {
+    if (nums.length === 0) return [-1, -1];
+    // 找左边界
+    let left = 0, right = nums.length - 1;
+    while (left &lt;= right) {
+        const mid = left + ((right - left) &gt;&gt; 1);
+        if (nums[mid] &gt;= target) right = mid - 1;
+        else left = mid + 1;
+    }
+    if (left &gt;= nums.length || nums[left] !== target) return [-1, -1];
+    const start = left;
+
+    // 找右边界
+    left = 0; right = nums.length - 1;
+    while (left &lt;= right) {
+        const mid = left + ((right - left) &gt;&gt; 1);
+        if (nums[mid] &lt;= target) left = mid + 1;
+        else right = mid - 1;
+    }
+    return [start, right];
+};
+</code></pre>
+<h3>4.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(log n)</code>。两次二分。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>下界复用</td>
+<td>lowerBound(target) 与 (target+1)</td>
+<td><code>O(log n)</code></td>
+<td><code>O(1)</code></td>
+<td>代码更短</td>
+<td>需理解下界</td>
+</tr>
+<tr>
+<td>两次独立二分</td>
+<td>分别找左右边界</td>
+<td><code>O(log n)</code></td>
+<td><code>O(1)</code></td>
+<td>更直观</td>
+<td>代码略长</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 两者等价；下界复用更简洁，两次独立二分更直观。</p>
+<p><strong>题型识别信号：</strong> 「有序数组中找目标区间」→ 二分找下界/上界；「第一个 &gt;= x」与「第一个 &gt; x」是通用的左右边界工具。</p>

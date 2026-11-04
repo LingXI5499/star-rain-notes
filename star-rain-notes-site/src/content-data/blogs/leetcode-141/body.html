@@ -1,0 +1,477 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 环形链表（Linked List Cycle）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/linked-list-cycle/description/">LeetCode 141. 环形链表</a> <strong>题目难度：</strong> 简单 <strong>所属专题：</strong> 链表 / 双指针 / 快慢指针 / 哈希表</p>
+<p>给定一个链表的头节点 <code>head</code>，判断链表中是否存在环。如果链表中某个节点可以通过持续沿着 <code>next</code> 指针再次到达，则该链表存在环。<code>pos</code> 表示链表尾部连接到链表中的位置（下标从 0 开始），如果 <code>pos = -1</code> 则没有环。题目不要求返回 <code>pos</code>，只需要判断是否存在环。</p>
+<p><strong>输入：</strong> 链表头节点 <code>head</code>。节点数范围为 <code>0 &lt;= n &lt;= 10^4</code>，节点值范围为 <code>-10^5 &lt;= Node.val &lt;= 10^5</code>。</p>
+<p><strong>输出：</strong> 若链表中存在环返回 <code>true</code>，否则返回 <code>false</code>。</p>
+<p><strong>官方示例一：</strong></p>
+<pre><code class="language-text">输入：head = [3,2,0,-4], pos = 1
+输出：true
+解释：链表中有一个环，尾部连接到第 1 个节点（值为 2）。
+</code></pre>
+<p><strong>官方示例二：</strong></p>
+<pre><code class="language-text">输入：head = [1,2], pos = 0
+输出：true
+解释：链表尾部连接到第 0 个节点，整个链表首尾相接。
+</code></pre>
+<p><strong>官方示例三：</strong></p>
+<pre><code class="language-text">输入：head = [1], pos = -1
+输出：false
+解释：链表中没有环。
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>题目只要求判断「有没有环」，不要求找到入环节点；那是「环形链表 II」的任务。</li><li>不能通过「沿着 <code>next</code> 走一定步数后遇到 <code>null</code>」来下结论，因为一旦有环，遍历永远不会遇到 <code>null</code>，会陷入死循环。</li><li>节点值可能重复，不能用「再次见到相同值」判断环；判断依据是节点对象的身份，而不是值。</li><li>空链表和单节点（且不指向自己）都应当返回 <code>false</code>。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入链表</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>3→2→0→-4</code>，尾接 <code>2</code></td>
+<td><code>true</code></td>
+<td>官方示例一</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>1→2</code>，尾接 <code>1</code></td>
+<td><code>true</code></td>
+<td>官方示例二（首尾相接）</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>1</code>，无环</td>
+<td><code>false</code></td>
+<td>官方示例三</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>null</code></td>
+<td><code>false</code></td>
+<td>空链表</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>1</code>，尾接自己</td>
+<td><code>true</code></td>
+<td>单节点自环</td>
+</tr>
+<tr>
+<td>B06</td>
+<td><code>1→2→3→4→5</code>，无环</td>
+<td><code>false</code></td>
+<td>较长无环链表</td>
+</tr>
+<tr>
+<td>B07</td>
+<td><code>7→7→7</code>，尾接第 2 个</td>
+<td><code>true</code></td>
+<td>重复值不能掩盖环的存在</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>空表直接返回</td>
+<td><code>null</code></td>
+<td>两种解法都直接返回 <code>false</code>，不进入循环</td>
+</tr>
+<tr>
+<td>哈希解法插入前查重</td>
+<td>有环输入</td>
+<td>再次遇到已访问节点时命中，返回 <code>true</code></td>
+</tr>
+<tr>
+<td>哈希解法遍历结束</td>
+<td>无环输入</td>
+<td>指针走到 <code>null</code>，返回 <code>false</code></td>
+</tr>
+<tr>
+<td>快慢指针初始位置</td>
+<td>任意输入</td>
+<td><code>slow</code> 与 <code>fast</code> 都从 <code>head</code> 出发</td>
+</tr>
+<tr>
+<td>快指针步长检查</td>
+<td>任意输入</td>
+<td><code>fast</code> 每次移动两步，并先检查是否为 <code>null</code></td>
+</tr>
+<tr>
+<td>快慢相遇</td>
+<td>有环输入</td>
+<td>两指针最终指向同一节点，返回 <code>true</code></td>
+</tr>
+<tr>
+<td>快指针到末尾</td>
+<td>无环输入</td>
+<td><code>fast</code> 或 <code>fast.next</code> 为 <code>null</code>，返回 <code>false</code></td>
+</tr>
+</tbody></table>
+<h2>三、解法一：哈希集合记录访问</h2>
+<h3>3.1 核心思想</h3>
+<p>如果沿着 <code>next</code> 一直走，有环时必然会在某一时刻回到已经访问过的节点。用一个哈希集合记录已经访问过的节点，每走到一个新节点先查询它是否已存在：</p>
+<ul><li>已存在：说明我们第二次到达同一个节点，链表有环；</li><li>不存在：把它加入集合，继续向后走。</li></ul>
+<p>由于节点值可以重复，集合里保存的是节点对象的引用（地址），而不是节点值，这样才能正确区分「值相同的不同节点」和「真正的同一个节点」。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>初始化一个空集合 <code>seen</code>，用于保存已访问的节点引用。</li><li>令当前指针 <code>cur = head</code>。</li><li>当 <code>cur != null</code> 时，检查 <code>seen</code> 中是否已包含 <code>cur</code>。</li><li>如果已包含，说明第二次到达同一节点，返回 <code>true</code>。</li><li>如果不包含，将 <code>cur</code> 加入 <code>seen</code>，并令 <code>cur = cur.next</code>。</li><li>若循环因为 <code>cur == null</code> 而结束，说明走到了链表末尾，返回 <code>false</code>。</li></ol>
+<h3>3.3 手工推演</h3>
+<p>输入：<code>3 → 2 → 0 → -4</code>，尾接节点 <code>2</code>。</p>
+<table>
+<thead><tr>
+<th>步数</th>
+<th>当前节点值</th>
+<th>集合内容（按访问顺序）</th>
+<th>结果</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>3</td>
+<td>{3}</td>
+<td>继续</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2</td>
+<td>{3,2}</td>
+<td>继续</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0</td>
+<td>{3,2,0}</td>
+<td>继续</td>
+</tr>
+<tr>
+<td>4</td>
+<td>-4</td>
+<td>{3,2,0,-4}</td>
+<td>继续</td>
+</tr>
+<tr>
+<td>5</td>
+<td>2</td>
+<td>已存在</td>
+<td>命中，返回 <code>true</code></td>
+</tr>
+</tbody></table>
+<p>第 5 步再次遇到节点 <code>2</code>，它已经在集合中，因此可以确认链表有环。</p>
+<h3>3.4 正确性依据</h3>
+<p>链表有环当且仅当从 <code>head</code> 出发沿 <code>next</code> 走会重复访问某个节点。哈希集合保存的是已访问节点的身份，因此只要出现重复访问，就一定在集合中命中；反之，若链表无环，指针最终到达 <code>null</code>，集合不会命中，循环正常结束。算法覆盖了两种情况，不会漏判或误判。</p>
+<h3>3.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdbool.h&gt;
+#include &lt;stddef.h&gt;
+
+struct ListNode {
+    int val;
+    struct ListNode* next;
+};
+
+// 简单开放寻址哈希：保存节点指针，用于判断是否重复访问。
+static int contains(struct ListNode** table, int cap, struct ListNode* node) {
+    unsigned long h = (unsigned long)node * 2654435761UL;
+    int slot = (int)(h &amp; (unsigned long)(cap - 1));
+    while (table[slot] != NULL) {
+        if (table[slot] == node) return 1;
+        slot = (slot + 1) &amp; (cap - 1);
+    }
+    return 0;
+}
+
+static void put(struct ListNode** table, int cap, struct ListNode* node) {
+    unsigned long h = (unsigned long)node * 2654435761UL;
+    int slot = (int)(h &amp; (unsigned long)(cap - 1));
+    while (table[slot] != NULL) slot = (slot + 1) &amp; (cap - 1);
+    table[slot] = node;
+}
+
+bool hasCycle(struct ListNode* head) {
+    int cap = 1;
+    while (cap &lt; 20000) cap &lt;&lt;= 1; /* 节点数上限 1e4，容量取 2 的幂 */
+
+    struct ListNode** table = (struct ListNode**)calloc(cap, sizeof(struct ListNode*));
+    struct ListNode* cur = head;
+
+    while (cur != NULL) {
+        if (contains(table, cap, cur)) {
+            free(table);
+            return true;
+        }
+        put(table, cap, cur);
+        cur = cur-&gt;next;
+    }
+    free(table);
+    return false;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;unordered_set&gt;
+
+struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+
+class Solution {
+public:
+    bool hasCycle(ListNode* head) {
+        std::unordered_set&lt;ListNode*&gt; seen;
+        ListNode* cur = head;
+
+        while (cur != nullptr) {
+            // 再次遇到已访问节点，说明存在环。
+            if (seen.count(cur)) return true;
+            seen.insert(cur);
+            cur = cur-&gt;next;
+        }
+        return false;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.HashSet;
+import java.util.Set;
+
+class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int x) { val = x; }
+}
+
+class Solution {
+    public boolean hasCycle(ListNode head) {
+        Set&lt;ListNode&gt; seen = new HashSet&lt;&gt;();
+        ListNode cur = head;
+
+        while (cur != null) {
+            // 节点身份重复出现，即为环。
+            if (!seen.add(cur)) return true;
+            cur = cur.next;
+        }
+        return false;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, x):
+        self.val = x
+        self.next = None
+
+class Solution:
+    def hasCycle(self, head):
+        seen = set()
+        cur = head
+
+        while cur is not None:
+            # 再次遇到同一个节点对象，说明存在环。
+            if cur in seen:
+                return True
+            seen.add(cur)
+            cur = cur.next
+
+        return False
+</code></pre>
+<pre><code class="language-javascript">var hasCycle = function(head) {
+    const seen = new Set();
+    let cur = head;
+
+    while (cur !== null) {
+        // 节点引用再次出现，即为环。
+        if (seen.has(cur)) return true;
+        seen.add(cur);
+        cur = cur.next;
+    }
+    return false;
+};
+</code></pre>
+<h3>3.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。每个节点最多被访问一次，哈希集合的查询与插入平均为 <code>O(1)</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。最坏情况下需要保存全部 <code>n</code> 个节点的引用。</li></ul>
+<h2>四、解法二：快慢指针（Floyd 判圈）</h2>
+<h3>4.1 核心思想</h3>
+<p>解法一需要 <code>O(n)</code> 的额外空间保存节点引用。可以用两个移动速度不同的指针判断环：</p>
+<ul><li><code>slow</code> 每次移动一步；</li><li><code>fast</code> 每次移动两步。</li></ul>
+<p>如果链表没有环，<code>fast</code> 会先到达 <code>null</code>，循环结束。如果链表有环，<code>fast</code> 会绕进环里不断兜圈；由于 <code>fast</code> 相对 <code>slow</code> 每轮多走一步，两者之间的距离每轮缩小 1，最终必然相遇。相遇即说明有环。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>初始化 <code>slow = head</code>、<code>fast = head</code>。</li><li>当 <code>fast != null</code> 且 <code>fast.next != null</code> 时进入循环；否则说明链表无环，返回 <code>false</code>。</li><li>每轮令 <code>slow = slow.next</code>（一步）、<code>fast = fast.next.next</code>（两步）。</li><li>若 <code>slow == fast</code>，说明两指针相遇，返回 <code>true</code>。</li><li>循环因为 <code>fast</code> 或 <code>fast.next</code> 为 <code>null</code> 而退出时，返回 <code>false</code>。</li></ol>
+<h3>4.3 手工推演与正确性说明</h3>
+<p>输入：<code>3 → 2 → 0 → -4</code>，尾接节点 <code>2</code>。</p>
+<table>
+<thead><tr>
+<th>轮次</th>
+<th><code>slow</code></th>
+<th><code>fast</code></th>
+<th>是否相遇</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>初始</td>
+<td>3</td>
+<td>3</td>
+<td>—</td>
+</tr>
+<tr>
+<td>1</td>
+<td>2</td>
+<td>0</td>
+<td>否</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+<td>否</td>
+</tr>
+<tr>
+<td>3</td>
+<td>-4</td>
+<td>-4</td>
+<td>是</td>
+</tr>
+</tbody></table>
+<p>第 3 轮两指针都停在 <code>-4</code>，返回 <code>true</code>。</p>
+<p><strong>为什么必然相遇：</strong> 设环的长度为 <code>L</code>。进入环后，<code>fast</code> 与 <code>slow</code> 都在环内沿同一方向前进，<code>fast</code> 相对 <code>slow</code> 每轮多走一步。若进入环时两者的距离为 <code>d</code>（<code>0 &lt;= d &lt; L</code>），则经过 <code>d</code> 轮后距离缩小到 0，两者重合。因此只要链表有环，快慢指针必然相遇，不会无限错过。</p>
+<h3>4.4 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdbool.h&gt;
+#include &lt;stddef.h&gt;
+
+struct ListNode {
+    int val;
+    struct ListNode* next;
+};
+
+bool hasCycle(struct ListNode* head) {
+    struct ListNode* slow = head;
+    struct ListNode* fast = head;
+
+    // fast 一次走两步，因此每次推进前都要确认当前步不为空。
+    while (fast != NULL &amp;&amp; fast-&gt;next != NULL) {
+        slow = slow-&gt;next;
+        fast = fast-&gt;next-&gt;next;
+
+        // 相遇说明 fast 在环内追上了 slow。
+        if (slow == fast) return true;
+    }
+    return false;
+}
+</code></pre>
+<pre><code class="language-cpp">struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+
+class Solution {
+public:
+    bool hasCycle(ListNode* head) {
+        ListNode* slow = head;
+        ListNode* fast = head;
+
+        while (fast != nullptr &amp;&amp; fast-&gt;next != nullptr) {
+            slow = slow-&gt;next;
+            fast = fast-&gt;next-&gt;next;
+
+            // 两指针重合即存在环。
+            if (slow == fast) return true;
+        }
+        return false;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int x) { val = x; }
+}
+
+class Solution {
+    public boolean hasCycle(ListNode head) {
+        ListNode slow = head;
+        ListNode fast = head;
+
+        while (fast != null &amp;&amp; fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+
+            // 相遇说明链表中存在环。
+            if (slow == fast) return true;
+        }
+        return false;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, x):
+        self.val = x
+        self.next = None
+
+class Solution:
+    def hasCycle(self, head):
+        slow = head
+        fast = head
+
+        while fast is not None and fast.next is not None:
+            slow = slow.next
+            fast = fast.next.next
+
+            # 快慢指针重合，说明存在环。
+            if slow is fast:
+                return True
+
+        return False
+</code></pre>
+<pre><code class="language-javascript">var hasCycle = function(head) {
+    let slow = head;
+    let fast = head;
+
+    while (fast !== null &amp;&amp; fast.next !== null) {
+        slow = slow.next;
+        fast = fast.next.next;
+
+        // 两个指针重合即存在环。
+        if (slow === fast) return true;
+    }
+    return false;
+};
+</code></pre>
+<h3>4.5 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。无环时 <code>fast</code> 走完链表即结束，约 <code>n/2</code> 步；有环时，相遇所需的步数也不超过进入环前的长度加上环的长度，均为 <code>O(n)</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。只使用两个指针，不随输入规模增长。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>哈希集合</td>
+<td>记录已访问节点，命中即环</td>
+<td><code>O(n)</code></td>
+<td><code>O(n)</code></td>
+<td>直观、易写、易证明</td>
+<td>需要额外空间保存所有节点</td>
+</tr>
+<tr>
+<td>快慢指针</td>
+<td>步长不同的两指针在环内必相遇</td>
+<td><code>O(n)</code></td>
+<td><code>O(1)</code></td>
+<td>空间常数级，是标准做法</td>
+<td>需理解相遇的数学依据</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 无环判断的标准做法是快慢指针，它把空间降到 <code>O(1)</code>；哈希集合适合用来快速验证思路、或在不熟悉判圈原理时作为可读的基线。</p>
+<p><strong>题型识别信号：</strong> 链表上需要判断是否存在环、或在不使用额外空间的情况下检测循环结构——优先考虑快慢指针（Floyd 判圈），它的核心是「不同步长 + 相遇判定」。</p>

@@ -1,0 +1,45 @@
+{
+  "slug": "leetcode-108",
+  "title": "LeetCode 108｜将有序数组转换为二叉搜索树：二分取中点分治",
+  "description": "围绕「把升序数组转为高度平衡的 BST」的任务，说明选择中间元素作根以平衡左右子树、再对左右半区间递归构建的分治思路。通过单元素、两元素、偶数长度等用例说明平衡与中序有序的判定，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 3594,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-383fcb",
+      "name": "二叉搜索树"
+    },
+    {
+      "slug": "tag-8178ad",
+      "name": "二叉树"
+    },
+    {
+      "slug": "tag-13ec15",
+      "name": "分治"
+    },
+    {
+      "slug": "tag-099427",
+      "name": "递归"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-108/"
+}

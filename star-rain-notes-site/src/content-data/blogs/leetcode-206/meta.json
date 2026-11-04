@@ -1,0 +1,21 @@
+{
+  "slug": "leetcode-206",
+  "title": "LeetCode 206. 反转链表：三指针迭代与递归回溯",
+  "description": "反转链表的本质是改变节点之间的 next 连接，而不是交换节点值。本文通过 prev、curr、nextNode 三指针逐轮推演迭代解法，再从递归深入与回溯两个阶段解释反转过程，重点梳理 Java 引用保存、旧连接断开和递归栈深度风险。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 7821,
+  "tags": [
+    {
+      "slug": "tag-6c6ef0",
+      "name": "LeetCode、Hot 100、数据结构、链表、三指针、递归、Java、算法题解"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-206/"
+}

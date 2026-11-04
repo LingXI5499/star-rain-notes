@@ -1,0 +1,289 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 数组中的第 K 个最大元素（Kth Largest Element in an Array）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/kth-largest-element-in-an-array/description/">LeetCode 215. 数组中的第 K 个最大元素</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 数组 / 堆 / 快速选择</p>
+<p>给定整数数组 <code>nums</code> 和整数 <code>k</code>，返回数组中第 <code>k</code> 个<strong>最大</strong>的元素。注意是排序后第 <code>k</code> 大的元素，不是第 <code>k</code> 个不同的元素。</p>
+<p><strong>输入：</strong> <code>nums</code> 与 <code>k</code>。<code>1 &lt;= k &lt;= nums.length &lt;= 10^5</code>。</p>
+<p><strong>输出：</strong> 第 <code>k</code> 大的元素。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：nums = [3,2,1,5,6,4], k = 2
+输出：5
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>第 <code>k</code> 大是从大到小排序后的第 <code>k</code> 个，不是从小到大第 <code>k</code> 个。</li><li>重复元素也计入排序，不算「不同元素」。</li><li>最小堆解法：维护大小为 <code>k</code> 的最小堆，堆顶就是第 <code>k</code> 大。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>nums</th>
+<th>k</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[3,2,1,5,6,4]</code></td>
+<td>2</td>
+<td><code>5</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[3,2,3,1,2,4,5,5,6]</code></td>
+<td>4</td>
+<td><code>4</code></td>
+<td>含重复</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[1]</code></td>
+<td>1</td>
+<td><code>1</code></td>
+<td>单元素</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>堆维护大小 k</td>
+<td>最小堆</td>
+<td>超过 k 就弹出堆顶</td>
+</tr>
+<tr>
+<td>快速选择分区</td>
+<td>partition</td>
+<td>确定第 k 大落在哪一侧</td>
+</tr>
+<tr>
+<td>递归缩区间</td>
+<td>quick select</td>
+<td>只递归目标一侧</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：大小为 k 的最小堆</h2>
+<h3>3.1 核心思想</h3>
+<p>维护一个大小为 <code>k</code> 的最小堆：遍历数组，元素入堆，若堆大小超过 <code>k</code> 就弹出堆顶（当前最小的）。最终堆里保留的是前 <code>k</code> 大的元素，堆顶就是第 <code>k</code> 大。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>建最小堆。</li><li>遍历 <code>nums</code>，入堆；若堆大小 &gt; <code>k</code>，弹出堆顶。</li><li>返回堆顶。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+
+static void heapDown(int* h, int n, int i) {
+    while (1) {
+        int l = 2 * i + 1, r = 2 * i + 2, m = i;
+        if (l &lt; n &amp;&amp; h[l] &lt; h[m]) m = l;
+        if (r &lt; n &amp;&amp; h[r] &lt; h[m]) m = r;
+        if (m == i) break;
+        int t = h[i]; h[i] = h[m]; h[m] = t;
+        i = m;
+    }
+}
+
+int findKthLargest(int* nums, int numsSize, int k) {
+    int* heap = (int*)malloc(k * sizeof(int));
+    int size = 0;
+    for (int i = 0; i &lt; numsSize; i++) {
+        if (size &lt; k) { heap[size++] = nums[i]; if (size == k) { for (int j = k/2-1; j &gt;= 0; j--) heapDown(heap, k, j); } }
+        else if (nums[i] &gt; heap[0]) { heap[0] = nums[i]; heapDown(heap, k, 0); }
+    }
+    int ans = heap[0];
+    free(heap);
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;queue&gt;
+
+class Solution {
+public:
+    int findKthLargest(std::vector&lt;int&gt;&amp; nums, int k) {
+        std::priority_queue&lt;int, std::vector&lt;int&gt;, std::greater&lt;int&gt;&gt; heap;   // 最小堆
+        for (int v : nums) {
+            heap.push(v);
+            if ((int)heap.size() &gt; k) heap.pop();   // 超过 k 弹堆顶
+        }
+        return heap.top();
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.PriorityQueue;
+
+class Solution {
+    public int findKthLargest(int[] nums, int k) {
+        PriorityQueue&lt;Integer&gt; heap = new PriorityQueue&lt;&gt;();   // 最小堆
+        for (int v : nums) {
+            heap.offer(v);
+            if (heap.size() &gt; k) heap.poll();   // 超过 k 弹堆顶
+        }
+        return heap.peek();
+    }
+}
+</code></pre>
+<pre><code class="language-python">import heapq
+
+class Solution:
+    def findKthLargest(self, nums, k):
+        heap = []
+        for v in nums:
+            heapq.heappush(heap, v)
+            if len(heap) &gt; k:
+                heapq.heappop(heap)   # 超过 k 弹堆顶
+        return heap[0]
+</code></pre>
+<pre><code class="language-javascript">var findKthLargest = function(nums, k) {
+    // 手动维护大小为 k 的最小堆
+    const heap = [];
+    const down = (i) =&gt; {
+        const n = heap.length;
+        while (true) {
+            let m = i, l = 2 * i + 1, r = 2 * i + 2;
+            if (l &lt; n &amp;&amp; heap[l] &lt; heap[m]) m = l;
+            if (r &lt; n &amp;&amp; heap[r] &lt; heap[m]) m = r;
+            if (m === i) break;
+            [heap[i], heap[m]] = [heap[m], heap[i]];
+            i = m;
+        }
+    };
+    for (const v of nums) {
+        heap.push(v);
+        if (heap.length &gt; k) { heap[0] = heap.pop(); down(0); }
+    }
+    return heap[0];
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n log k)</code>。每个元素入堆，堆大小不超过 k。</li><li><strong>额外空间复杂度：</strong> <code>O(k)</code>。堆的大小。</li></ul>
+<h2>四、解法二：快速选择</h2>
+<h3>4.1 核心思想</h3>
+<p>快速选择基于快排的分区：每次选一个 pivot，把数组分成「大于 pivot」和「小于等于 pivot」两部分。若 pivot 正好是第 <code>k</code> 大，返回；否则只在目标一侧继续分区，平均 <code>O(n)</code>。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>定义 <code>quickSelect(left, right, k)</code>（在 [left,right] 中找第 k 大）。</li><li>选 <code>pivot = nums[right]</code>，partition 使左边都 &gt;= pivot、右边都 &lt;= pivot。</li><li>若 pivot 位置 == k-1，返回；若大于，递归左半；否则递归右半。</li></ol>
+<h3>4.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+
+static void swap(int* a, int* b) { int t = *a; *a = *b; *b = t; }
+
+static int quickSelect(int* nums, int left, int right, int k) {
+    int pivot = nums[right];
+    int i = left;
+    for (int j = left; j &lt; right; j++)
+        if (nums[j] &gt;= pivot) swap(&amp;nums[i++], &amp;nums[j]);
+    swap(&amp;nums[i], &amp;nums[right]);
+    if (i == k - 1) return nums[i];
+    if (i &gt; k - 1) return quickSelect(nums, left, i - 1, k);
+    return quickSelect(nums, i + 1, right, k);
+}
+
+int findKthLargest(int* nums, int numsSize, int k) {
+    return quickSelect(nums, 0, numsSize - 1, k);
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+
+class Solution {
+public:
+    int findKthLargest(std::vector&lt;int&gt;&amp; nums, int k) {
+        return quickSelect(nums, 0, nums.size() - 1, k);
+    }
+
+private:
+    int quickSelect(std::vector&lt;int&gt;&amp; nums, int left, int right, int k) {
+        int pivot = nums[right];
+        int i = left;
+        for (int j = left; j &lt; right; ++j)
+            if (nums[j] &gt;= pivot) std::swap(nums[i++], nums[j]);
+        std::swap(nums[i], nums[right]);
+        if (i == k - 1) return nums[i];
+        if (i &gt; k - 1) return quickSelect(nums, left, i - 1, k);
+        return quickSelect(nums, i + 1, right, k);
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public int findKthLargest(int[] nums, int k) {
+        return quickSelect(nums, 0, nums.length - 1, k);
+    }
+
+    private int quickSelect(int[] nums, int left, int right, int k) {
+        int pivot = nums[right];
+        int i = left;
+        for (int j = left; j &lt; right; j++)
+            if (nums[j] &gt;= pivot) { int t = nums[i]; nums[i++] = nums[j]; nums[j] = t; }
+        int t = nums[i]; nums[i] = nums[right]; nums[right] = t;
+        if (i == k - 1) return nums[i];
+        if (i &gt; k - 1) return quickSelect(nums, left, i - 1, k);
+        return quickSelect(nums, i + 1, right, k);
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def findKthLargest(self, nums, k):
+        def quick_select(left, right, k):
+            pivot = nums[right]
+            i = left
+            for j in range(left, right):
+                if nums[j] &gt;= pivot:
+                    nums[i], nums[j] = nums[j], nums[i]
+                    i += 1
+            nums[i], nums[right] = nums[right], nums[i]
+            if i == k - 1:
+                return nums[i]
+            if i &gt; k - 1:
+                return quick_select(left, i - 1, k)
+            return quick_select(i + 1, right, k)
+
+        return quick_select(0, len(nums) - 1, k)
+</code></pre>
+<pre><code class="language-javascript">var findKthLargest = function(nums, k) {
+    const quickSelect = (left, right, k) =&gt; {
+        const pivot = nums[right];
+        let i = left;
+        for (let j = left; j &lt; right; j++)
+            if (nums[j] &gt;= pivot) { [nums[i], nums[j]] = [nums[j], nums[i]]; i++; }
+        [nums[i], nums[right]] = [nums[right], nums[i]];
+        if (i === k - 1) return nums[i];
+        if (i &gt; k - 1) return quickSelect(left, i - 1, k);
+        return quickSelect(i + 1, right, k);
+    };
+    return quickSelect(0, nums.length - 1, k);
+};
+</code></pre>
+<h3>4.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> 平均 <code>O(n)</code>，最坏 <code>O(n²)</code>（pivot 总选到极端）。</li><li><strong>额外空间复杂度：</strong> <code>O(log n)</code> 递归栈（平均）。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>大小为 k 的堆</td>
+<td>维护前 k 大</td>
+<td><code>O(n log k)</code></td>
+<td><code>O(k)</code></td>
+<td>稳定、支持流式</td>
+<td>k 大时较慢</td>
+</tr>
+<tr>
+<td>快速选择</td>
+<td>分区缩半</td>
+<td>平均 <code>O(n)</code></td>
+<td><code>O(log n)</code></td>
+<td>平均更快</td>
+<td>最坏 O(n²)</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 数据量大且 k 小时用堆；追求平均线性用快速选择。</p>
+<p><strong>题型识别信号：</strong> 「第 K 大/第 K 小」→ 大小为 k 的堆，或快速选择（基于快排分区）；二者都是经典解法。</p>

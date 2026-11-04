@@ -1,0 +1,37 @@
+{
+  "slug": "leetcode-155",
+  "title": "LeetCode 155｜最小栈：辅助栈 O(1) 取最小值",
+  "description": "围绕「实现 O(1) 取最小值的栈」的设计任务，说明用辅助栈同步保存当前位置最小值的做法，push 压入 min(val, 辅助栈顶)、pop 两栈同步弹出。通过官方序列、重复最小值、最小值更新等用例说明同步语义，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 3709,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-b08890",
+      "name": "设计"
+    },
+    {
+      "slug": "tag-58463b",
+      "name": "栈"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-155/"
+}

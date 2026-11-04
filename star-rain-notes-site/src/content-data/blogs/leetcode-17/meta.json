@@ -1,0 +1,41 @@
+{
+  "slug": "leetcode-17",
+  "title": "LeetCode 17｜电话号码的字母组合：从回溯到迭代扩展",
+  "description": "围绕「数字串对应九宫格字母组合」的任务，先建立逐位枚举字母的回溯做法，再推导逐位拼接展开的迭代方案。通过空输入、单数字、多数字等用例说明组合语义，比较两种实现的递归栈与临时空间，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 6622,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-d07969",
+      "name": "回溯"
+    },
+    {
+      "slug": "tag-0d5506",
+      "name": "哈希表"
+    },
+    {
+      "slug": "tag-cc4dd1",
+      "name": "字符串"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-17/"
+}

@@ -1,0 +1,717 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 回文链表（Palindrome Linked List）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/palindrome-linked-list/">LeetCode 234. 回文链表</a> <strong>题目难度：</strong> 简单 <strong>所属专题：</strong> 链表 / 快慢指针 / 对撞双指针 / 链表反转</p>
+<p>给定一个单链表的头节点 <code>head</code>，判断该链表是否为回文链表。如果从前往后读取节点值与从后往前读取节点值完全一致，返回 <code>true</code>；否则返回 <code>false</code>。</p>
+<p><strong>输入：</strong> 单链表头节点 <code>head</code>。链表节点数范围为 <code>1 &lt;= n &lt;= 10^5</code>，节点值范围为 <code>0 &lt;= Node.val &lt;= 9</code>。</p>
+<p><strong>输出：</strong> 布尔值，表示链表是否为回文链表。</p>
+<p><strong>官方示例一：</strong></p>
+<pre><code class="language-text">输入：head = [1,2,2,1]
+输出：true
+解释：正序与倒序都是 1、2、2、1。
+</code></pre>
+<p><strong>官方示例二：</strong></p>
+<pre><code class="language-text">输入：head = [1,2]
+输出：false
+解释：正序为 1、2，倒序为 2、1。
+</code></pre>
+<p><strong>题目进阶：</strong> 能否在 <code>O(n)</code> 时间复杂度和 <code>O(1)</code> 额外空间复杂度内完成判断？</p>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>回文判断比较的是节点值序列，不要求节点对象本身对称。</li><li>单链表不能从尾节点反向访问前驱，因此不能像数组那样直接从两端向中间比较。</li><li>奇数长度链表的中间节点不需要与任何节点配对。</li><li>快慢指针定位中点后，可以反转后半段，使其能够从后往前访问。</li><li>若采用原地反转后半段的方案，比较结束后应恢复链表连接，避免函数改变输入结构。</li><li>官方最大节点数为 100000，递归方案的调用栈风险较高，因此本文重点比较数组辅助法与常量空间原地反转法。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入链表</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>1→2→2→1</code></td>
+<td><code>true</code></td>
+<td>官方示例一，偶数长度回文</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>1→2</code></td>
+<td><code>false</code></td>
+<td>官方示例二，最小非回文</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>1</code></td>
+<td><code>true</code></td>
+<td>单节点</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>1→2→3→2→1</code></td>
+<td><code>true</code></td>
+<td>奇数长度回文</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>1→2→3→4→1</code></td>
+<td><code>false</code></td>
+<td>奇数长度、后半不匹配</td>
+</tr>
+<tr>
+<td>B06</td>
+<td><code>0→0</code></td>
+<td><code>true</code></td>
+<td>相同值</td>
+</tr>
+<tr>
+<td>B07</td>
+<td><code>1→0→1</code></td>
+<td><code>true</code></td>
+<td>中间节点无需配对</td>
+</tr>
+<tr>
+<td>B08</td>
+<td><code>1→2→2→3</code></td>
+<td><code>false</code></td>
+<td>偶数长度、末端不匹配</td>
+</tr>
+<tr>
+<td>B09</td>
+<td><code>0→1→1→0</code></td>
+<td><code>true</code></td>
+<td>节点值边界 0</td>
+</tr>
+<tr>
+<td>B10</td>
+<td>100000 个节点，前后对称</td>
+<td><code>true</code></td>
+<td>官方最大规模压力输入</td>
+</tr>
+<tr>
+<td>B11</td>
+<td>100000 个节点，仅最后一个值与首节点不匹配</td>
+<td><code>false</code></td>
+<td>最大规模下的早期不匹配</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键状态 / 分支</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>单节点出口</td>
+<td><code>1</code></td>
+<td>直接返回 <code>true</code></td>
+</tr>
+<tr>
+<td>偶数长度中点</td>
+<td><code>1→2→2→1</code></td>
+<td>快指针最终为 <code>null</code>，不跳过右半第一个节点</td>
+</tr>
+<tr>
+<td>奇数长度中点</td>
+<td><code>1→2→3→2→1</code></td>
+<td>快指针非空，慢指针越过中间节点</td>
+</tr>
+<tr>
+<td>后半段反转</td>
+<td>至少 2 个节点</td>
+<td><code>next</code> 方向被反转，节点数量不变</td>
+</tr>
+<tr>
+<td>比较成功</td>
+<td>对称位置值相等</td>
+<td>两个比较指针同步前进</td>
+</tr>
+<tr>
+<td>比较失败</td>
+<td>对称位置值不同</td>
+<td>记录 <code>false</code>，但仍执行结构恢复</td>
+</tr>
+<tr>
+<td>恢复链表</td>
+<td>任意输入</td>
+<td>所有节点的原始 <code>next</code> 引用恢复</td>
+</tr>
+<tr>
+<td>节点完整性</td>
+<td>任意输入</td>
+<td>不丢失节点、不重复连接、不形成环</td>
+</tr>
+</tbody></table>
+<h3>2.3 奇数与偶数长度的中点定位</h3>
+<p><strong>偶数长度：</strong> <code>1 → 2 → 2 → 1</code></p>
+<pre><code class="language-text">初始：slow=1，fast=1
+第 1 轮：slow=2，fast=2（原索引 2）
+第 2 轮：slow=第三个节点，fast=null
+
+此时 slow 已经指向右半段第一个节点，不需要跳过。
+</code></pre>
+<p><strong>奇数长度：</strong> <code>1 → 2 → 3 → 2 → 1</code></p>
+<pre><code class="language-text">初始：slow=1，fast=1
+第 1 轮：slow=2，fast=3
+第 2 轮：slow=3，fast=1（原尾节点）
+
+循环结束时 fast != null，说明存在中间节点。
+将 slow 前进一步，跳过中间节点 3。
+</code></pre>
+<p>因此，判断语句：</p>
+<pre><code class="language-java">if (fast != null) {
+    slow = slow.next;
+}
+</code></pre>
+<p>只在奇数长度时执行。</p>
+<h2>三、解法一：复制到数组 + 对撞双指针（Array + Two Pointers）</h2>
+<h3>3.1 核心思想</h3>
+<p>数组可以通过下标直接访问任意位置，而单链表只能从前往后遍历。因此，先把链表中的节点值按顺序复制到数组中，就可以使用数组的左右下标进行对撞比较。</p>
+<p>定义 <code>left</code> 指向数组开头，<code>right</code> 指向数组末尾。只要 <code>left &lt; right</code>，就比较两个位置的值：</p>
+<ul><li>若值不相等，链表不是回文，返回 <code>false</code>。</li><li>若值相等，<code>left++</code>、<code>right--</code>，继续向中间靠拢。</li><li>如果两个下标相遇或交错，说明所有对称位置都相等，返回 <code>true</code>。</li></ul>
+<p>该方法不修改链表，思路简单，是后续常量空间方案的正确性基准。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>创建一个数组 <code>values</code>，用于保存链表节点值。</li><li>从 <code>head</code> 开始遍历链表，将每个 <code>val</code> 依次加入数组。</li><li>初始化 <code>left = 0</code>、<code>right = values.length - 1</code>。</li><li>当 <code>left &lt; right</code> 时，比较 <code>values[left]</code> 与 <code>values[right]</code>。</li><li>如果两个值不相等，立即返回 <code>false</code>。</li><li>如果相等，则左指针右移、右指针左移。</li><li>当两个指针相遇或交错时，所有对称位置均已比较，返回 <code>true</code>。</li></ol>
+<h3>3.3 手工推演</h3>
+<p>输入：<code>1 → 2 → 2 → 1</code></p>
+<p>复制后得到：</p>
+<pre><code class="language-text">下标：   0   1   2   3
+数组：  [1,  2,  2,  1]
+         ↑           ↑
+        left        right
+</code></pre>
+<table>
+<thead><tr>
+<th>轮次</th>
+<th>left</th>
+<th>right</th>
+<th>左值</th>
+<th>右值</th>
+<th>判断</th>
+<th>指针变化</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>3</td>
+<td>1</td>
+<td>1</td>
+<td>相等</td>
+<td><code>left=1</code>，<code>right=2</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>1</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>相等</td>
+<td><code>left=2</code>，<code>right=1</code></td>
+</tr>
+<tr>
+<td>结束</td>
+<td>2</td>
+<td>1</td>
+<td>—</td>
+<td>—</td>
+<td><code>left &gt;= right</code></td>
+<td>返回 <code>true</code></td>
+</tr>
+</tbody></table>
+<p>输入 <code>1 → 2</code> 时，数组为 <code>[1,2]</code>，第一次比较就发现两端不相等，返回 <code>false</code>。</p>
+<h3>3.4 正确性依据</h3>
+<p>数组中的第 <code>i</code> 个元素与原链表第 <code>i</code> 个节点的值一一对应。回文定义要求所有对称位置满足：</p>
+<p>values[i] = values[n-1-i]</p>
+<p>双指针从两端向中间推进，恰好逐对检查所有对称位置，不会遗漏任何一对。</p>
+<p>如果发现一对不相等，回文条件立即不成立；如果所有对称位置都相等，则整个序列满足回文定义。因此算法正确。</p>
+<h3>3.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdbool.h&gt;
+#include &lt;stddef.h&gt;
+#include &lt;stdlib.h&gt;
+
+struct ListNode {
+    int val;
+    struct ListNode* next;
+};
+
+bool isPalindrome(struct ListNode* head) {
+    if (head == NULL) return true;
+
+    size_t length = 0;
+    for (struct ListNode* p = head; p != NULL; p = p-&gt;next) length++;
+
+    // Copy values into a contiguous array so both ends can be indexed.
+    int* values = (int*)malloc(length * sizeof(*values));
+    if (values == NULL) return false;
+
+    size_t index = 0;
+    for (struct ListNode* p = head; p != NULL; p = p-&gt;next) {
+        values[index++] = p-&gt;val;
+    }
+
+    // Compare symmetric positions; free the temporary buffer on every normal exit.
+    bool result = true;
+    for (size_t left = 0, right = length - 1; left &lt; right; left++, right--) {
+        if (values[left] != values[right]) {
+            result = false;
+            break;
+        }
+    }
+    free(values);
+    return result;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+
+struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+
+class Solution {
+public:
+    bool isPalindrome(ListNode* head) {
+        std::vector&lt;int&gt; values;
+        for (ListNode* p = head; p != nullptr; p = p-&gt;next) {
+            // Copy each value; vector manages its own dynamic storage.
+            values.push_back(p-&gt;val);
+        }
+
+        // Compare mirrored positions until the two indices meet.
+        int left = 0;
+        int right = static_cast&lt;int&gt;(values.size()) - 1;
+        while (left &lt; right) {
+            if (values[left] != values[right]) return false;
+            left++;
+            right--;
+        }
+        return true;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int val) { this.val = val; }
+}
+
+class Solution {
+    public boolean isPalindrome(ListNode head) {
+        int length = 0;
+        for (ListNode p = head; p != null; p = p.next) length++;
+
+        // Store node values by index; the original next references are not modified.
+        int[] values = new int[length];
+        int index = 0;
+        for (ListNode p = head; p != null; p = p.next) {
+            values[index++] = p.val;
+        }
+
+        // Compare the first and last unverified values, moving inward.
+        int left = 0;
+        int right = length - 1;
+        while (left &lt; right) {
+            if (values[left] != values[right]) return false;
+            left++;
+            right--;
+        }
+        return true;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+class Solution:
+    def isPalindrome(self, head):
+        values = []
+        current = head
+        while current is not None:
+            # Copy values because a singly linked list cannot move backward.
+            values.append(current.val)
+            current = current.next
+
+        # Compare symmetric positions without changing the original links.
+        left = 0
+        right = len(values) - 1
+        while left &lt; right:
+            if values[left] != values[right]:
+                return False
+            left += 1
+            right -= 1
+        return True
+</code></pre>
+<pre><code class="language-javascript">class ListNode {
+    constructor(val = 0, next = null) {
+        this.val = val;
+        this.next = next;
+    }
+}
+
+var isPalindrome = function(head) {
+    const values = [];
+    for (let current = head; current !== null; current = current.next) {
+        // Store values in an array to support constant-time access from both ends.
+        values.push(current.val);
+    }
+
+    // Compare mirrored entries; the linked list itself remains untouched.
+    let left = 0;
+    let right = values.length - 1;
+    while (left &lt; right) {
+        if (values[left] !== values[right]) return false;
+        left++;
+        right--;
+    }
+    return true;
+};
+</code></pre>
+<h3>3.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。遍历链表复制值需要 <code>O(n)</code>，数组对撞比较最多进行 <code>O(n/2)</code> 次。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。需要保存全部节点值。</li><li><strong>优点：</strong> 实现简单，不改变原链表，适合初学者建立正确性基准。</li><li><strong>局限：</strong> 不满足题目进阶的 <code>O(1)</code> 额外空间要求。</li></ul>
+<h2>四、解法二：快慢指针 + 反转后半段（Fast/Slow Pointers + Reverse）</h2>
+<h3>4.1 核心思想</h3>
+<p>数组法的额外空间来自保存全部节点值。要把额外空间降到 <code>O(1)</code>，可以利用链表自身的连接关系：</p>
+<ol><li>用快慢指针找到链表中点。</li><li>根据奇偶长度确定右半段起点。</li><li>原地反转右半段。</li><li>从头节点和反转后的右半段头节点同时向后比较。</li><li>比较结束后再次反转右半段，恢复原链表结构。</li></ol>
+<p>反转右半段后，右半段的遍历方向就变成了从原尾部向中间。此时只需要两个普通的前向指针，就能比较原链表两端的对称位置。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>若链表为空或只有一个节点，直接返回 <code>true</code>。</li><li>初始化 <code>slow = head</code>、<code>fast = head</code>。</li><li>当 <code>fast != null &amp;&amp; fast.next != null</code> 时，慢指针走一步、快指针走两步。</li><li>循环结束后，若 <code>fast != null</code>，说明链表为奇数长度，慢指针位于中间节点，需要让 <code>slow = slow.next</code> 跳过中间节点。</li><li>调用反转函数，将 <code>slow</code> 开始的右半段原地反转。</li><li>初始化 <code>left = head</code>、<code>right = secondHalf</code>。</li><li>只要 <code>right != null</code>，比较两个节点的值；不相等就记录结果为 <code>false</code> 并停止比较。</li><li>无论比较是否成功，都再次反转 <code>secondHalf</code>，恢复原始连接。</li><li>返回比较结果。</li></ol>
+<p><strong>为什么循环条件只判断 <code>right != null</code>？</strong> 右半段的节点数量不超过左半段。偶数长度时两段长度相等；奇数长度时左侧还包含一个不参与比较的中间节点。因此右指针走完时，所有需要比较的节点对已经处理完成。</p>
+<h3>4.3 手工推演</h3>
+<p>输入：<code>1 → 2 → 3 → 2 → 1</code></p>
+<p><strong>第一步：定位中点。</strong></p>
+<pre><code class="language-text">1 → 2 → 3 → 2 → 1
+        ↑
+      slow
+</code></pre>
+<p><code>fast != null</code>，说明链表长度为奇数。跳过中间节点 3 后，右半段从第二个 <code>2</code> 开始。</p>
+<p><strong>第二步：反转右半段。</strong></p>
+<pre><code class="language-text">原右半段：2 → 1 → null
+反转后：  1 → 2 → null
+</code></pre>
+<p><strong>第三步：同步比较。</strong></p>
+<table>
+<thead><tr>
+<th>轮次</th>
+<th>左侧节点</th>
+<th>右侧节点</th>
+<th>比较结果</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>第一个 1</td>
+<td>原尾节点 1</td>
+<td>相等</td>
+</tr>
+<tr>
+<td>2</td>
+<td>第二个 2</td>
+<td>原倒数第二个 2</td>
+<td>相等</td>
+</tr>
+<tr>
+<td>结束</td>
+<td>—</td>
+<td><code>right == null</code></td>
+<td>返回 <code>true</code></td>
+</tr>
+</tbody></table>
+<p><strong>第四步：恢复右半段。</strong></p>
+<p>再次反转 <code>1 → 2</code>，恢复为 <code>2 → 1</code>。原链表的节点连接重新变为：</p>
+<pre><code class="language-text">1 → 2 → 3 → 2 → 1 → null
+</code></pre>
+<h3>4.4 正确性依据</h3>
+<p>快慢指针每轮分别前进 1 步和 2 步，因此循环结束时慢指针位于链表中点附近。通过 <code>fast != null</code> 可以区分奇数与偶数长度，并正确确定需要比较的右半段起点。</p>
+<p>反转右半段后，右半段节点的访问顺序与原链表从尾部向中间的顺序一致。左指针从头部向中间移动，两个指针每次比较的正是原链表中一对对称位置。</p>
+<p>如果某一对值不相等，则链表不是回文；如果右半段全部比较完成且没有不相等的情况，则所有对称位置均满足回文条件。</p>
+<p>最后再次反转右半段，恢复每个节点原来的 <code>next</code> 关系。因此算法既能正确判断回文，也不会永久改变输入链表结构。</p>
+<h3>4.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdbool.h&gt;
+#include &lt;stddef.h&gt;
+
+struct ListNode {
+    int val;
+    struct ListNode* next;
+};
+
+static struct ListNode* reverseList(struct ListNode* head) {
+    struct ListNode* prev = NULL;
+    while (head != NULL) {
+        // Save the unprocessed suffix before reversing the current link.
+        struct ListNode* nextNode = head-&gt;next;
+        head-&gt;next = prev;
+        prev = head;
+        head = nextNode;
+    }
+    return prev;
+}
+
+bool isPalindrome(struct ListNode* head) {
+    if (head == NULL || head-&gt;next == NULL) return true;
+
+    struct ListNode* slow = head;
+    struct ListNode* fast = head;
+
+    // Slow stops at the middle; fast is non-null after the loop only for odd length.
+    while (fast != NULL &amp;&amp; fast-&gt;next != NULL) {
+        slow = slow-&gt;next;
+        fast = fast-&gt;next-&gt;next;
+    }
+    if (fast != NULL) slow = slow-&gt;next; // Skip the unpaired middle node.
+
+    // Reverse only the right half, compare it with the left half, then restore it.
+    struct ListNode* secondHalf = reverseList(slow);
+    struct ListNode* left = head;
+    struct ListNode* right = secondHalf;
+    bool result = true;
+
+    while (right != NULL) {
+        if (left-&gt;val != right-&gt;val) {
+            result = false;
+            break;
+        }
+        left = left-&gt;next;
+        right = right-&gt;next;
+    }
+
+    reverseList(secondHalf); // Restore the original next links even after a mismatch.
+    return result;
+}
+</code></pre>
+<pre><code class="language-cpp">struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+
+class Solution {
+    ListNode* reverseList(ListNode* head) {
+        ListNode* prev = nullptr;
+        while (head != nullptr) {
+            // Preserve the remaining suffix before changing the current next pointer.
+            ListNode* nextNode = head-&gt;next;
+            head-&gt;next = prev;
+            prev = head;
+            head = nextNode;
+        }
+        return prev;
+    }
+
+public:
+    bool isPalindrome(ListNode* head) {
+        if (head == nullptr || head-&gt;next == nullptr) return true;
+
+        ListNode* slow = head;
+        ListNode* fast = head;
+        // For odd length, fast remains non-null and slow points at the middle node.
+        while (fast != nullptr &amp;&amp; fast-&gt;next != nullptr) {
+            slow = slow-&gt;next;
+            fast = fast-&gt;next-&gt;next;
+        }
+        if (fast != nullptr) slow = slow-&gt;next; // Ignore the middle value.
+
+        // Reverse the right half, compare only that half, and restore the links.
+        ListNode* secondHalf = reverseList(slow);
+        ListNode* left = head;
+        ListNode* right = secondHalf;
+        bool result = true;
+
+        while (right != nullptr) {
+            if (left-&gt;val != right-&gt;val) {
+                result = false;
+                break;
+            }
+            left = left-&gt;next;
+            right = right-&gt;next;
+        }
+
+        reverseList(secondHalf); // Keep the input list unchanged after the check.
+        return result;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int val) { this.val = val; }
+}
+
+class Solution {
+    private ListNode reverseList(ListNode head) {
+        ListNode prev = null;
+        while (head != null) {
+            // Save the next reference before reversing the current connection.
+            ListNode nextNode = head.next;
+            head.next = prev;
+            prev = head;
+            head = nextNode;
+        }
+        return prev;
+    }
+
+    public boolean isPalindrome(ListNode head) {
+        if (head == null || head.next == null) return true;
+
+        ListNode slow = head;
+        ListNode fast = head;
+        // At loop end, fast != null means the list has an unpaired middle node.
+        while (fast != null &amp;&amp; fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        if (fast != null) slow = slow.next; // Skip the middle node for odd length.
+
+        // Reverse the right half, compare values, and restore the original structure.
+        ListNode secondHalf = reverseList(slow);
+        ListNode left = head;
+        ListNode right = secondHalf;
+        boolean result = true;
+
+        while (right != null) {
+            if (left.val != right.val) {
+                result = false;
+                break;
+            }
+            left = left.next;
+            right = right.next;
+        }
+
+        reverseList(secondHalf); // Restoration also runs when a mismatch was found.
+        return result;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+class Solution:
+    def _reverse(self, head):
+        prev = None
+        while head is not None:
+            # Save the remaining suffix before changing the current next reference.
+            next_node = head.next
+            head.next = prev
+            prev = head
+            head = next_node
+        return prev
+
+    def isPalindrome(self, head):
+        if head is None or head.next is None:
+            return True
+
+        slow = fast = head
+        # For odd length, fast remains non-null and slow points at the middle.
+        while fast is not None and fast.next is not None:
+            slow = slow.next
+            fast = fast.next.next
+        if fast is not None:
+            slow = slow.next  # Skip the unpaired middle node.
+
+        # Reverse the right half, compare against the left half, then restore links.
+        second_half = self._reverse(slow)
+        left = head
+        right = second_half
+        result = True
+
+        while right is not None:
+            if left.val != right.val:
+                result = False
+                break
+            left = left.next
+            right = right.next
+
+        self._reverse(second_half)  # Restore the original list even after an early mismatch.
+        return result
+</code></pre>
+<pre><code class="language-javascript">class ListNode {
+    constructor(val = 0, next = null) {
+        this.val = val;
+        this.next = next;
+    }
+}
+
+var reverseList = function(head) {
+    let prev = null;
+    while (head !== null) {
+        // Keep the unprocessed suffix reachable before changing the current link.
+        const nextNode = head.next;
+        head.next = prev;
+        prev = head;
+        head = nextNode;
+    }
+    return prev;
+};
+
+var isPalindrome = function(head) {
+    if (head === null || head.next === null) return true;
+
+    let slow = head;
+    let fast = head;
+    // For odd length, fast remains non-null and slow points at the middle node.
+    while (fast !== null &amp;&amp; fast.next !== null) {
+        slow = slow.next;
+        fast = fast.next.next;
+    }
+    if (fast !== null) slow = slow.next; // Skip the middle node.
+
+    // Reverse the right half, compare it with the left half, and restore the links.
+    const secondHalf = reverseList(slow);
+    let left = head;
+    let right = secondHalf;
+    let result = true;
+
+    while (right !== null) {
+        if (left.val !== right.val) {
+            result = false;
+            break;
+        }
+        left = left.next;
+        right = right.next;
+    }
+
+    reverseList(secondHalf); // Restore the original chain even if a mismatch was found.
+    return result;
+};
+</code></pre>
+<h3>4.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。快慢指针找中点、反转右半段、比较两半和恢复右半段均为线性过程，常数次遍历仍为 <code>O(n)</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。只使用固定数量的节点引用和布尔变量，不创建与输入规模相关的数组、集合或递归栈。</li><li><strong>结构影响：</strong> 算法执行过程中会临时修改右半段的 <code>next</code>，但函数返回前会将其恢复。</li><li><strong>关键风险：</strong> 不能在发现不匹配时直接提前返回，否则右半段无法恢复。必须先记录比较结果，再执行恢复步骤。</li></ul>
+<h2>五、总结：两种解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>是否修改链表</th>
+<th>推荐场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>数组 + 对撞双指针</td>
+<td>复制节点值，再从两端比较</td>
+<td><code>O(n)</code></td>
+<td><code>O(n)</code></td>
+<td>否</td>
+<td>初学、基准验证、代码易读优先</td>
+</tr>
+<tr>
+<td>快慢指针 + 反转后半段</td>
+<td>定位中点，原地反转后半段并比较</td>
+<td><code>O(n)</code></td>
+<td><code>O(1)</code></td>
+<td>临时修改，返回前恢复</td>
+<td>面试进阶、满足常量空间要求</td>
+</tr>
+</tbody></table>
+<p><strong>面试首选：</strong> 快慢指针 + 反转后半段。需要明确解释三个关键点：</p>
+<ol><li>快慢指针如何区分奇数和偶数长度。</li><li>为什么反转后半段后只需比较 <code>right</code> 指针是否为空。</li><li>为什么即使提前发现不匹配，也必须恢复原链表结构。</li></ol>
+<p><strong>题型识别信号：</strong> 单链表需要从两端比较，而题目又要求 <code>O(1)</code> 额外空间时，可以考虑“快慢指针找中点 + 原地反转一半 + 双指针比较”。</p>
+<p><strong>必须记住：</strong></p>
+<ul><li>数组法最直观，但需要 <code>O(n)</code> 额外空间。</li><li>快慢指针用于定位中点，<code>fast</code> 是否为空可以判断奇偶长度。</li><li>反转后半段后，右半段就能按原链表从尾到中的顺序访问。</li><li>比较只需遍历右半段，不需要遍历到左半段末尾。</li><li>若要求保持输入不变，比较结束后必须恢复反转的链路。</li></ul>

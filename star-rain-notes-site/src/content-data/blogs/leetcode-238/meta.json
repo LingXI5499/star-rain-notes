@@ -1,0 +1,45 @@
+{
+  "slug": "leetcode-238",
+  "title": "LeetCode 238｜除了自身以外数组的乘积：前后缀分解与 O(1) 空间优化",
+  "description": "从逐位置暴力枚举出发，推导前缀积、后缀积的定义与递推，再将前缀结果写入返回数组、用滚动变量维护后缀积，实现 O(n) 时间与 O(1) 额外空间。重点解释零、负数、空前缀和空后缀的处理。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 11358,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-0e67d4",
+      "name": "数组"
+    },
+    {
+      "slug": "tag-c240f5",
+      "name": "前缀积"
+    },
+    {
+      "slug": "tag-558b9f",
+      "name": "后缀积"
+    },
+    {
+      "slug": "tag-3c47ab",
+      "name": "前后缀分解"
+    },
+    {
+      "slug": "tag-c428b3",
+      "name": "空间优化"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-238/"
+}

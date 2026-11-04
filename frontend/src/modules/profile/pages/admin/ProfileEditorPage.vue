@@ -12,7 +12,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import MarkdownEditor from '../../../../shared/editor/MarkdownEditor.vue'
-import { useEditorContexts } from '../../../../shared/editor/recovery/useEditorContexts'
+import { useEditorContexts } from '../../../../shared/editor/useEditorContexts'
 const editorContext = useEditorContexts('profile')
 
 import { listPublicTutorials } from '../../../tutorial/api/tutorialApi'

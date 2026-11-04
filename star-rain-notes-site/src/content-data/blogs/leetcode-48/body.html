@@ -1,0 +1,787 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 旋转图像（Rotate Image）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/rotate-image/">LeetCode 48. 旋转图像</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 数组 / 二维矩阵 / 坐标变换 / 原地操作</p>
+<p>给定一个 <code>n x n</code> 的二维矩阵 <code>matrix</code> 表示一幅图像，请将图像顺时针旋转 90 度。</p>
+<p><strong>要求：</strong></p>
+<ul><li>必须在原地旋转图像；</li><li>直接修改输入矩阵；</li><li>不要使用另一个矩阵来旋转。</li></ul>
+<p><strong>输入：</strong></p>
+<ul><li><code>matrix</code>：一个 <code>n x n</code> 的整数矩阵。</li><li><code>n == matrix.length == matrix[i].length</code>。</li><li><code>1 &lt;= n &lt;= 20</code>。</li><li><code>-1000 &lt;= matrix[i][j] &lt;= 1000</code>。</li></ul>
+<p><strong>输出：</strong> 不需要返回新矩阵，直接修改原矩阵。</p>
+<p><strong>示例一：</strong></p>
+<pre><code class="language-text">输入：
+matrix = [
+  [1,2,3],
+  [4,5,6],
+  [7,8,9]
+]
+
+输出：
+[
+  [7,4,1],
+  [8,5,2],
+  [9,6,3]
+]
+</code></pre>
+<p><strong>示例二：</strong></p>
+<pre><code class="language-text">输入：
+matrix = [
+  [5,1,9,11],
+  [2,4,8,10],
+  [13,3,6,7],
+  [15,14,12,16]
+]
+
+输出：
+[
+  [15,13,2,5],
+  [14,3,4,1],
+  [12,6,8,9],
+  [16,7,10,11]
+]
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>题目要求原地修改，因此额外矩阵方案只能作为理解坐标变化的基准，不能作为最终符合约束的提交方案。</li><li>旋转方向是顺时针 90 度，不是逆时针。</li><li>矩阵是正方形，所以旋转前后行列数相同。</li><li>中心元素在奇数阶矩阵中保持不动。</li><li>原地四元素交换时，必须先保存一个临时值，否则覆盖后会丢失原始数据。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入 <code>matrix</code></th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[[1,2,3],[4,5,6],[7,8,9]]</code></td>
+<td><code>[[7,4,1],[8,5,2],[9,6,3]]</code></td>
+<td>官方 3×3 样例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[[5,1,9,11],[2,4,8,10],[13,3,6,7],[15,14,12,16]]</code></td>
+<td><code>[[15,13,2,5],[14,3,4,1],[12,6,8,9],[16,7,10,11]]</code></td>
+<td>官方 4×4 样例</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[[1]]</code></td>
+<td><code>[[1]]</code></td>
+<td>单元素矩阵</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[[1,2],[3,4]]</code></td>
+<td><code>[[3,1],[4,2]]</code></td>
+<td>最小非平凡矩阵</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>[[1,2,3],[4,5,6],[7,8,9]]</code></td>
+<td><code>[[7,4,1],[8,5,2],[9,6,3]]</code></td>
+<td>奇数阶矩阵</td>
+</tr>
+<tr>
+<td>B06</td>
+<td><code>[[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16]]</code></td>
+<td><code>[[13,9,5,1],[14,10,6,2],[15,11,7,3],[16,12,8,4]]</code></td>
+<td>偶数阶矩阵</td>
+</tr>
+<tr>
+<td>B07</td>
+<td><code>[[1,2,3],[4,5,6],[7,8,9]]</code></td>
+<td>旋转后中心仍为 5</td>
+<td>中心元素不移动</td>
+</tr>
+<tr>
+<td>B08</td>
+<td><code>[[-1,2],[3,-4]]</code></td>
+<td><code>[[3,-1],[-4,2]]</code></td>
+<td>负数</td>
+</tr>
+<tr>
+<td>B09</td>
+<td><code>[[0,1,2],[3,4,5],[6,7,8]]</code></td>
+<td><code>[[6,3,0],[7,4,1],[8,5,2]]</code></td>
+<td>包含零</td>
+</tr>
+<tr>
+<td>B10</td>
+<td><code>[[1,2,3,4,5],[6,7,8,9,10],[11,12,13,14,15],[16,17,18,19,20],[21,22,23,24,25]]</code></td>
+<td><code>[[21,16,11,6,1],[22,17,12,7,2],[23,18,13,8,3],[24,19,14,9,4],[25,20,15,10,5]]</code></td>
+<td>5×5 多层旋转</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支或状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>单元素</td>
+<td>1×1 矩阵</td>
+<td>无需交换，矩阵不变</td>
+</tr>
+<tr>
+<td>奇数阶中心</td>
+<td>3×3、5×5</td>
+<td>中心元素保持原位</td>
+</tr>
+<tr>
+<td>偶数阶</td>
+<td>2×2、4×4</td>
+<td>不存在单独中心元素</td>
+</tr>
+<tr>
+<td>主对角线</td>
+<td>转置操作</td>
+<td>对角线元素保持不动</td>
+</tr>
+<tr>
+<td>非对角线</td>
+<td>转置操作</td>
+<td><code>(i,j)</code> 与 <code>(j,i)</code> 交换一次</td>
+</tr>
+<tr>
+<td>每行反转</td>
+<td>转置后</td>
+<td>第一列与最后一列交换，依次向中间靠拢</td>
+</tr>
+<tr>
+<td>四元素轮换</td>
+<td>4×4 或 5×5</td>
+<td>一次交换完成四个位置的循环移动</td>
+</tr>
+<tr>
+<td>原地要求</td>
+<td>任意矩阵</td>
+<td>不创建与输入矩阵同规模的辅助矩阵</td>
+</tr>
+</tbody></table>
+<h3>2.3 坐标变换公式</h3>
+<p>对于一个 <code>n x n</code> 矩阵，顺时针旋转 90 度时：</p>
+<p>原位置：</p>
+<p>(i,j)</p>
+<p>新位置：</p>
+<p>(i,j)\rightarrow(j,n-1-i)</p>
+<p>例如，3×3 矩阵：</p>
+<pre><code class="language-text">原坐标          新坐标
+
+(0,0) → (0,2)
+(0,1) → (1,2)
+(0,2) → (2,2)
+
+(1,0) → (0,1)
+(1,1) → (1,1)
+(1,2) → (2,1)
+
+(2,0) → (0,0)
+(2,1) → (1,0)
+(2,2) → (2,0)
+</code></pre>
+<p>还可以把顺时针旋转拆解为两个简单操作：</p>
+<ol><li>沿主对角线转置（Transpose）；</li><li>将每一行反转（Reverse Each Row）。</li></ol>
+<p>例如：</p>
+<pre><code class="language-text">原矩阵：
+1 2 3
+4 5 6
+7 8 9
+
+转置：
+1 4 7
+2 5 8
+3 6 9
+
+每一行反转：
+7 4 1
+8 5 2
+9 6 3
+</code></pre>
+<h2>三、解法一：额外矩阵 + 坐标映射（理解基准，不满足原地要求）</h2>
+<h3>3.1 核心思想</h3>
+<p>先忽略题目要求的原地修改约束。</p>
+<p>根据坐标映射：</p>
+<p>(i,j)\rightarrow(j,n-1-i)</p>
+<p>创建一个新的 <code>n x n</code> 矩阵 <code>copy</code>，将原矩阵每个位置的值直接写入旋转后的目标坐标。</p>
+<p>最后再把 <code>copy</code> 复制回原矩阵。</p>
+<p>这个方案最容易理解旋转的数学本质，但它需要 <code>O(n²)</code> 的额外空间，因此<strong>不能作为本题最终提交方案</strong>。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>获取矩阵大小 <code>n</code>。</li><li>创建一个 <code>n x n</code> 的辅助矩阵 <code>copy</code>。</li><li>遍历原矩阵的每个位置 <code>(i,j)</code>。</li><li>将 <code>matrix[i][j]</code> 写入 <code>copy[j][n-1-i]</code>。</li><li>遍历辅助矩阵，将元素复制回原矩阵。</li><li>完成旋转。</li></ol>
+<h3>3.3 手工推演</h3>
+<p>输入：</p>
+<pre><code class="language-text">1 2 3
+4 5 6
+7 8 9
+</code></pre>
+<p>逐行映射：</p>
+<table>
+<thead><tr>
+<th>原坐标</th>
+<th>原元素</th>
+<th>目标坐标</th>
+<th>写入</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>(0,0)</code></td>
+<td>1</td>
+<td><code>(0,2)</code></td>
+<td><code>copy[0][2] = 1</code></td>
+</tr>
+<tr>
+<td><code>(0,1)</code></td>
+<td>2</td>
+<td><code>(1,2)</code></td>
+<td><code>copy[1][2] = 2</code></td>
+</tr>
+<tr>
+<td><code>(0,2)</code></td>
+<td>3</td>
+<td><code>(2,2)</code></td>
+<td><code>copy[2][2] = 3</code></td>
+</tr>
+<tr>
+<td><code>(1,0)</code></td>
+<td>4</td>
+<td><code>(0,1)</code></td>
+<td><code>copy[0][1] = 4</code></td>
+</tr>
+<tr>
+<td><code>(1,1)</code></td>
+<td>5</td>
+<td><code>(1,1)</code></td>
+<td><code>copy[1][1] = 5</code></td>
+</tr>
+<tr>
+<td><code>(1,2)</code></td>
+<td>6</td>
+<td><code>(2,1)</code></td>
+<td><code>copy[2][1] = 6</code></td>
+</tr>
+<tr>
+<td><code>(2,0)</code></td>
+<td>7</td>
+<td><code>(0,0)</code></td>
+<td><code>copy[0][0] = 7</code></td>
+</tr>
+<tr>
+<td><code>(2,1)</code></td>
+<td>8</td>
+<td><code>(1,0)</code></td>
+<td><code>copy[1][0] = 8</code></td>
+</tr>
+<tr>
+<td><code>(2,2)</code></td>
+<td>9</td>
+<td><code>(2,0)</code></td>
+<td><code>copy[2][0] = 9</code></td>
+</tr>
+</tbody></table>
+<p>辅助矩阵：</p>
+<pre><code class="language-text">7 4 1
+8 5 2
+9 6 3
+</code></pre>
+<p>再复制回原矩阵即可。</p>
+<h3>3.4 正确性依据</h3>
+<p>坐标映射 <code>(i,j) → (j,n-1-i)</code> 是一个一一对应的坐标变换：原矩阵中每个位置都会映射到新矩阵中唯一的合法位置，且所有新位置都能被覆盖。</p>
+<p>该映射恰好将原矩阵的上边移动到新矩阵的右边、右边移动到底边，因此对应顺时针旋转 90 度。</p>
+<p>所有元素写入辅助矩阵后，再完整复制回原矩阵，得到题目要求的旋转结果。</p>
+<h3>3.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+
+void rotate(int** matrix, int matrixSize, int* matrixColSize) {
+    (void)matrixColSize;
+    int n = matrixSize;
+    int** copy = (int**)malloc(sizeof(int*) * n);
+
+    // 创建辅助矩阵，用于保存旋转后的完整结果
+    for (int i = 0; i &lt; n; i++) {
+        copy[i] = (int*)malloc(sizeof(int) * n);
+    }
+
+    // 原坐标 (i,j) 映射到顺时针旋转后的 (j,n-1-i)
+    for (int i = 0; i &lt; n; i++) {
+        for (int j = 0; j &lt; n; j++) {
+            copy[j][n - 1 - i] = matrix[i][j];
+        }
+    }
+
+    // 将辅助矩阵复制回输入矩阵，完成修改
+    for (int i = 0; i &lt; n; i++) {
+        for (int j = 0; j &lt; n; j++) matrix[i][j] = copy[i][j];
+        free(copy[i]);
+    }
+    free(copy);
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+using namespace std;
+
+class Solution {
+public:
+    void rotate(vector&lt;vector&lt;int&gt;&gt;&amp; matrix) {
+        int n = (int)matrix.size();
+        vector&lt;vector&lt;int&gt;&gt; copy(n, vector&lt;int&gt;(n));
+
+        // 根据坐标映射将原元素写入旋转后的目标位置
+        for (int i = 0; i &lt; n; i++) {
+            for (int j = 0; j &lt; n; j++) {
+                copy[j][n - 1 - i] = matrix[i][j];
+            }
+        }
+
+        // 将辅助矩阵中的旋转结果写回原矩阵
+        matrix = copy;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public void rotate(int[][] matrix) {
+        int n = matrix.length;
+        int[][] copy = new int[n][n];
+
+        // 按照 (i,j) -&gt; (j,n-1-i) 的映射放置元素
+        for (int i = 0; i &lt; n; i++) {
+            for (int j = 0; j &lt; n; j++) {
+                copy[j][n - 1 - i] = matrix[i][j];
+            }
+        }
+
+        // 将辅助矩阵的结果复制回原矩阵
+        for (int i = 0; i &lt; n; i++) {
+            System.arraycopy(copy[i], 0, matrix[i], 0, n);
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def rotate(self, matrix: List[List[int]]) -&gt; None:
+        n = len(matrix)
+        copy = [[0] * n for _ in range(n)]
+
+        # 根据坐标映射把元素写入旋转后的目标位置
+        for i in range(n):
+            for j in range(n):
+                copy[j][n - 1 - i] = matrix[i][j]
+
+        # 将辅助矩阵复制回输入矩阵
+        for i in range(n):
+            matrix[i][:] = copy[i]
+</code></pre>
+<pre><code class="language-javascript">var rotate = function(matrix) {
+    const n = matrix.length;
+    const copy = Array.from({ length: n }, () =&gt; Array(n).fill(0));
+
+    // 按照顺时针坐标映射放置原矩阵元素
+    for (let i = 0; i &lt; n; i++) {
+        for (let j = 0; j &lt; n; j++) {
+            copy[j][n - 1 - i] = matrix[i][j];
+        }
+    }
+
+    // 将辅助矩阵逐行复制回输入矩阵
+    for (let i = 0; i &lt; n; i++) {
+        matrix[i] = copy[i].slice();
+    }
+};
+</code></pre>
+<h3>3.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n²)</code>。需要遍历原矩阵写入辅助矩阵，再遍历一次复制回去。</li><li><strong>额外空间复杂度：</strong> <code>O(n²)</code>。需要一个完整的辅助矩阵。</li><li><strong>优点：</strong> 坐标映射直接、容易理解，适合验证旋转方向。</li><li><strong>局限：</strong> 违反题目“不使用另一个矩阵”的要求，只能作为推导基准。</li></ul>
+<h2>四、解法二：矩阵转置 + 每行反转（Transpose + Reverse）</h2>
+<h3>4.1 核心思想</h3>
+<p>直接使用坐标映射虽然正确，但如果不允许创建新矩阵，就必须在原矩阵中完成位置变化。</p>
+<p>观察顺时针旋转的结果，可以拆成两个操作：</p>
+<p><strong>第一步：矩阵转置。</strong></p>
+<p>沿主对角线交换：</p>
+<p>matrix[i][j]\leftrightarrow matrix[j][i]</p>
+<p>转置后，原来的行变成列。</p>
+<p><strong>第二步：每一行反转。</strong></p>
+<p>把每一行的左右顺序反过来，就能得到顺时针旋转 90 度的结果。</p>
+<p>整个过程不需要额外矩阵，只使用临时变量交换元素。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>获取矩阵大小 <code>n</code>。</li><li>遍历矩阵上三角区域（<code>j &gt; i</code>）。</li><li>交换 <code>matrix[i][j]</code> 与 <code>matrix[j][i]</code>，完成转置。</li><li>对每一行使用左右双指针。</li><li>当 <code>left &lt; right</code> 时，交换两端元素。</li><li>左指针右移，右指针左移。</li><li>所有行反转完成，矩阵即为顺时针旋转 90 度。</li></ol>
+<h3>4.3 手工推演</h3>
+<p>输入：</p>
+<pre><code class="language-text">1 2 3
+4 5 6
+7 8 9
+</code></pre>
+<p><strong>第一步：沿主对角线转置。</strong></p>
+<pre><code class="language-text">1 2 3       1 4 7
+4 5 6  →    2 5 8
+7 8 9       3 6 9
+</code></pre>
+<p>交换过程：</p>
+<pre><code class="language-text">matrix[0][1] ↔ matrix[1][0]
+matrix[0][2] ↔ matrix[2][0]
+matrix[1][2] ↔ matrix[2][1]
+</code></pre>
+<p><strong>第二步：逐行反转。</strong></p>
+<pre><code class="language-text">1 4 7       7 4 1
+2 5 8  →    8 5 2
+3 6 9       9 6 3
+</code></pre>
+<p>最终得到：</p>
+<pre><code class="language-text">7 4 1
+8 5 2
+9 6 3
+</code></pre>
+<h3>4.4 正确性依据</h3>
+<p>转置将原位置 <code>(i,j)</code> 变为 <code>(j,i)</code>。</p>
+<p>随后每一行反转，将新位置 <code>(j,i)</code> 变为 <code>(j,n-1-i)</code>。</p>
+<p>合并两个变换：</p>
+<p>(i,j)\rightarrow(j,i)\rightarrow(j,n-1-i)</p>
+<p>这恰好等于顺时针旋转 90 度的坐标映射。因此，两个原地操作组合后与题目要求完全一致。</p>
+<p>转置只交换主对角线一侧的元素，避免同一对元素交换两次；行反转也只交换左右对应位置，因此不会重复操作。</p>
+<h3>4.5 代码实现</h3>
+<pre><code class="language-c">void rotate(int** matrix, int matrixSize, int* matrixColSize) {
+    (void)matrixColSize;
+    int n = matrixSize;
+
+    // 第一步：只遍历主对角线右上方，完成原地转置
+    for (int i = 0; i &lt; n; i++) {
+        for (int j = i + 1; j &lt; n; j++) {
+            int temp = matrix[i][j];
+            matrix[i][j] = matrix[j][i];
+            matrix[j][i] = temp;
+        }
+    }
+
+    // 第二步：使用左右指针反转每一行
+    for (int i = 0; i &lt; n; i++) {
+        int left = 0, right = n - 1;
+        while (left &lt; right) {
+            int temp = matrix[i][left];
+            matrix[i][left] = matrix[i][right];
+            matrix[i][right] = temp;
+            left++;
+            right--;
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+class Solution {
+public:
+    void rotate(vector&lt;vector&lt;int&gt;&gt;&amp; matrix) {
+        int n = (int)matrix.size();
+
+        // 第一步：沿主对角线交换元素，完成矩阵转置
+        for (int i = 0; i &lt; n; i++) {
+            for (int j = i + 1; j &lt; n; j++) {
+                swap(matrix[i][j], matrix[j][i]);
+            }
+        }
+
+        // 第二步：逐行反转，将转置结果变为顺时针旋转
+        for (int i = 0; i &lt; n; i++) {
+            reverse(matrix[i].begin(), matrix[i].end());
+        }
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public void rotate(int[][] matrix) {
+        int n = matrix.length;
+
+        // 第一步：遍历主对角线右上方，完成原地转置
+        for (int i = 0; i &lt; n; i++) {
+            for (int j = i + 1; j &lt; n; j++) {
+                int temp = matrix[i][j];
+                matrix[i][j] = matrix[j][i];
+                matrix[j][i] = temp;
+            }
+        }
+
+        // 第二步：使用左右双指针反转每一行
+        for (int i = 0; i &lt; n; i++) {
+            int left = 0, right = n - 1;
+            while (left &lt; right) {
+                int temp = matrix[i][left];
+                matrix[i][left] = matrix[i][right];
+                matrix[i][right] = temp;
+                left++;
+                right--;
+            }
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def rotate(self, matrix: List[List[int]]) -&gt; None:
+        n = len(matrix)
+
+        # 第一步：沿主对角线交换，完成矩阵转置
+        for i in range(n):
+            for j in range(i + 1, n):
+                matrix[i][j], matrix[j][i] = matrix[j][i], matrix[i][j]
+
+        # 第二步：逐行反转，得到顺时针旋转结果
+        for row in matrix:
+            row.reverse()
+</code></pre>
+<pre><code class="language-javascript">var rotate = function(matrix) {
+    const n = matrix.length;
+
+    // 第一步：只交换主对角线右上方的元素，完成转置
+    for (let i = 0; i &lt; n; i++) {
+        for (let j = i + 1; j &lt; n; j++) {
+            [matrix[i][j], matrix[j][i]] = [matrix[j][i], matrix[i][j]];
+        }
+    }
+
+    // 第二步：使用左右双指针原地反转每一行
+    for (let i = 0; i &lt; n; i++) {
+        let left = 0, right = n - 1;
+        while (left &lt; right) {
+            [matrix[i][left], matrix[i][right]] = [matrix[i][right], matrix[i][left]];
+            left++;
+            right--;
+        }
+    }
+};
+</code></pre>
+<h3>4.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n²)</code>。转置遍历矩阵的一半非对角元素，逐行反转遍历所有行，总体为平方级。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。只使用临时变量和循环变量，不创建新矩阵。</li><li><strong>优点：</strong> 代码简洁、容易证明正确，满足题目原地要求。</li><li><strong>推荐程度：</strong> 面试首选方案。</li></ul>
+<h2>五、解法三：分层四元素循环交换（Layer-by-Layer Rotation）</h2>
+<h3>5.1 核心思想</h3>
+<p>除了“转置 + 反转”，还可以直接把每一层的四条边进行循环交换。</p>
+<p>把矩阵看成一层一层的正方形边框：</p>
+<ul><li>最外层；</li><li>次外层；</li><li>继续向内；</li><li>直到中心。</li></ul>
+<p>对每一层，取四个对应位置：</p>
+<pre><code class="language-text">上 → 右
+右 → 下
+下 → 左
+左 → 上
+</code></pre>
+<p>每次只需要一个临时变量，就能完成四个元素的循环移动。</p>
+<h3>5.2 执行步骤</h3>
+<ol><li>获取矩阵大小 <code>n</code>。</li><li>外层循环遍历每一层：<code>layer = 0</code> 到 <code>n/2 - 1</code>。</li><li>计算当前层的 <code>first = layer</code>、<code>last = n-1-layer</code>。</li><li>遍历当前层上边，从 <code>first</code> 到 <code>last-1</code>。</li><li>计算当前位置相对于当前层的偏移量 <code>offset = i-first</code>。</li><li>保存上边元素 <code>top</code>。</li><li>将左边元素移到上边。</li><li>将下边元素移到左边。</li><li>将右边元素移到下边。</li><li>将保存的 <code>top</code> 放到右边。</li><li>完成当前层所有位置的轮换。</li></ol>
+<h3>5.3 手工推演</h3>
+<p>输入：</p>
+<pre><code class="language-text">1 2 3
+4 5 6
+7 8 9
+</code></pre>
+<p>只有一层需要旋转：</p>
+<pre><code class="language-text">layer = 0
+first = 0
+last = 2
+</code></pre>
+<p>处理上边位置 <code>(0,0)</code>：</p>
+<pre><code class="language-text">上：(0,0) = 1
+右：(0,2) = 3
+下：(2,2) = 9
+左：(2,0) = 7
+</code></pre>
+<p>顺时针移动：</p>
+<pre><code class="language-text">上 ← 左：1 的位置放入 7
+左 ← 下：7 的位置放入 9
+下 ← 右：9 的位置放入 3
+右 ← 上：3 的位置放入 1
+</code></pre>
+<p>得到：</p>
+<pre><code class="language-text">7 2 1
+4 5 6
+9 8 3
+</code></pre>
+<p>继续处理上边位置 <code>(0,1)</code>，对应四个位置为：</p>
+<pre><code class="language-text">上：(0,1) = 2
+右：(1,2) = 6
+下：(2,1) = 8
+左：(1,0) = 4
+</code></pre>
+<p>轮换后：</p>
+<pre><code class="language-text">7 4 1
+8 5 2
+9 6 3
+</code></pre>
+<p>最终得到顺时针旋转 90 度的矩阵。</p>
+<h3>5.4 正确性依据</h3>
+<p>对于当前层上边的每一个位置 <code>(first,i)</code>，通过 <code>offset=i-first</code> 可以找到与之对应的右、下、左三个位置。</p>
+<p>四个位置沿着当前层的正方形边框依次相邻，按照“左到上、上到右、右到底、下到左”的赋值顺序，恰好完成一次顺时针循环置换。</p>
+<p>每一层只处理上边中不包含右上角的元素，避免角点被重复处理。所有层互不重叠，奇数阶矩阵中心元素不属于任何需要轮换的四元组，因此保持不变。</p>
+<p>所有外层到内层的四元组都完成轮换后，矩阵整体恰好顺时针旋转 90 度。</p>
+<h3>5.5 代码实现</h3>
+<pre><code class="language-c">void rotate(int** matrix, int matrixSize, int* matrixColSize) {
+    (void)matrixColSize;
+    int n = matrixSize;
+
+    // 每次处理一层正方形边框，中心元素不需要轮换
+    for (int layer = 0; layer &lt; n / 2; layer++) {
+        int first = layer;
+        int last = n - 1 - layer;
+
+        // 逐个处理当前层上边的元素，完成四位置循环交换
+        for (int i = first; i &lt; last; i++) {
+            int offset = i - first;
+            int top = matrix[first][i];
+
+            // 左边移到上边，下边移到左边
+            matrix[first][i] = matrix[last - offset][first];
+            matrix[last - offset][first] = matrix[last][last - offset];
+
+            // 右边移到下边，保存的上边元素移到右边
+            matrix[last][last - offset] = matrix[i][last];
+            matrix[i][last] = top;
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+using namespace std;
+
+class Solution {
+public:
+    void rotate(vector&lt;vector&lt;int&gt;&gt;&amp; matrix) {
+        int n = (int)matrix.size();
+
+        // 从外层向内层处理，每层是一圈正方形边框
+        for (int layer = 0; layer &lt; n / 2; layer++) {
+            int first = layer;
+            int last = n - 1 - layer;
+
+            // 当前层上边的每个位置都对应四个待轮换元素
+            for (int i = first; i &lt; last; i++) {
+                int offset = i - first;
+                int top = matrix[first][i];
+
+                // 左边进入上边，下边进入左边
+                matrix[first][i] = matrix[last - offset][first];
+                matrix[last - offset][first] = matrix[last][last - offset];
+
+                // 右边进入下边，原上边元素进入右边
+                matrix[last][last - offset] = matrix[i][last];
+                matrix[i][last] = top;
+            }
+        }
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public void rotate(int[][] matrix) {
+        int n = matrix.length;
+
+        // 每次处理一层边框，奇数阶矩阵的中心保持不动
+        for (int layer = 0; layer &lt; n / 2; layer++) {
+            int first = layer;
+            int last = n - 1 - layer;
+
+            // 沿当前层上边逐个完成四个位置的循环交换
+            for (int i = first; i &lt; last; i++) {
+                int offset = i - first;
+                int top = matrix[first][i];
+
+                // 左边元素移动到上边，下边元素移动到左边
+                matrix[first][i] = matrix[last - offset][first];
+                matrix[last - offset][first] = matrix[last][last - offset];
+
+                // 右边元素移动到底边，原上边元素移动到右边
+                matrix[last][last - offset] = matrix[i][last];
+                matrix[i][last] = top;
+            }
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def rotate(self, matrix: List[List[int]]) -&gt; None:
+        n = len(matrix)
+
+        # 从最外层向内层处理，中心位置不需要参与交换
+        for layer in range(n // 2):
+            first = layer
+            last = n - 1 - layer
+
+            # 当前层上边的每个位置对应一个四元素循环
+            for i in range(first, last):
+                offset = i - first
+                top = matrix[first][i]
+
+                # 左边移动到上边，下边移动到左边
+                matrix[first][i] = matrix[last - offset][first]
+                matrix[last - offset][first] = matrix[last][last - offset]
+
+                # 右边移动到底边，原上边元素移动到右边
+                matrix[last][last - offset] = matrix[i][last]
+                matrix[i][last] = top
+</code></pre>
+<pre><code class="language-javascript">var rotate = function(matrix) {
+    const n = matrix.length;
+
+    // 从外层向内层逐圈处理，中心元素不需要交换
+    for (let layer = 0; layer &lt; Math.floor(n / 2); layer++) {
+        const first = layer;
+        const last = n - 1 - layer;
+
+        // 当前层上边的每个位置对应四个需要轮换的元素
+        for (let i = first; i &lt; last; i++) {
+            const offset = i - first;
+            const top = matrix[first][i];
+
+            // 左边进入上边，下边进入左边
+            matrix[first][i] = matrix[last - offset][first];
+            matrix[last - offset][first] = matrix[last][last - offset];
+
+            // 右边进入下边，原上边元素进入右边
+            matrix[last][last - offset] = matrix[i][last];
+            matrix[i][last] = top;
+        }
+    }
+};
+</code></pre>
+<h3>5.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n²)</code>。每个元素最多参与一次四元素轮换，整体处理矩阵中的常数比例元素。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。只使用 <code>layer</code>、<code>offset</code> 和临时变量 <code>top</code>。</li><li><strong>优点：</strong> 直接体现四个位置之间的旋转关系，满足原地要求。</li><li><strong>局限：</strong> 下标关系比转置 + 反转更复杂，手写时更容易把旋转方向或赋值顺序写反。</li></ul>
+<h2>六、总结：三种解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>是否满足原地要求</th>
+<th>推荐程度</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>辅助矩阵 + 坐标映射</td>
+<td><code>(i,j)</code> 写入 <code>(j,n-1-i)</code></td>
+<td><code>O(n²)</code></td>
+<td><code>O(n²)</code></td>
+<td>否</td>
+<td>理解基准</td>
+</tr>
+<tr>
+<td>转置 + 每行反转</td>
+<td>两个简单原地操作组合</td>
+<td><code>O(n²)</code></td>
+<td><code>O(1)</code></td>
+<td>是</td>
+<td>面试首选</td>
+</tr>
+<tr>
+<td>分层四元素交换</td>
+<td>每层执行四位置循环置换</td>
+<td><code>O(n²)</code></td>
+<td><code>O(1)</code></td>
+<td>是</td>
+<td>进阶掌握</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 先记住坐标变换公式，再理解为什么“转置 + 每行反转”能够得到同一个坐标映射。面试中优先写第二种方案，代码短、正确性容易解释。</p>
+<p><strong>题型识别信号：</strong></p>
+<blockquote><p>二维矩阵要求原地旋转或翻转——先尝试坐标变换，再考虑转置、行反转、列反转或分层交换。</p></blockquote>
+<p>这道题真正训练的是：<strong>将复杂的二维位置变化拆解成可组合的基础变换，并在原地操作中控制数据覆盖顺序。</strong></p>

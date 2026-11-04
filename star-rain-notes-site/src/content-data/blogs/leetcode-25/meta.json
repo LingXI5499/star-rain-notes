@@ -1,0 +1,45 @@
+{
+  "slug": "leetcode-25",
+  "title": "LeetCode 25｜K 个一组翻转链表：从递归到迭代哑节点",
+  "description": "围绕「每 k 个节点一组翻转链表」的任务，先建立翻转前 k 个节点后递归处理剩余部分的解法，再针对递归栈空间推导逐组探测、头插翻转、组间连接的迭代哑节点方案。通过恰好整除、末组不足、整表翻转、k=1 等用例说明分组边界，比较两种实现的空间差异，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 8094,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-777cc6",
+      "name": "链表"
+    },
+    {
+      "slug": "tag-099427",
+      "name": "递归"
+    },
+    {
+      "slug": "tag-baf898",
+      "name": "迭代"
+    },
+    {
+      "slug": "tag-e23e91",
+      "name": "分组翻转"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-25/"
+}

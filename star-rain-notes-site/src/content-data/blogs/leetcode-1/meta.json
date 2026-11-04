@@ -1,0 +1,45 @@
+{
+  "slug": "leetcode-1",
+  "title": "LeetCode 1｜两数之和：从暴力枚举到哈希表优化",
+  "description": "围绕“返回两个不同下标且元素之和等于目标值”的约束，先建立双重枚举基线，再从重复查找中推导哈希表补数查询。通过重复元素、负数、下标唯一性等黑盒与白盒测试，比较 O(n²) 与期望 O(n) 解法，并给出 C、C++、Java、Python、JavaScript 实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 7850,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-0e67d4",
+      "name": "数组"
+    },
+    {
+      "slug": "tag-0d5506",
+      "name": "哈希表"
+    },
+    {
+      "slug": "tag-f5731a",
+      "name": "暴力枚举"
+    },
+    {
+      "slug": "tag-94919f",
+      "name": "时间复杂度"
+    },
+    {
+      "slug": "tag-d52387",
+      "name": "Java"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-1/"
+}

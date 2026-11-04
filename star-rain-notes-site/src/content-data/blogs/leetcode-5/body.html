@@ -1,0 +1,312 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 最长回文子串（Longest Palindromic Substring）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/longest-palindromic-substring/description/">LeetCode 5. 最长回文子串</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 字符串 / 动态规划 / 中心扩展</p>
+<p>给定一个字符串 <code>s</code>，找到 <code>s</code> 中最长的回文子串。</p>
+<p><strong>输入：</strong> 字符串 <code>s</code>。<code>1 &lt;= s.length &lt;= 1000</code>。</p>
+<p><strong>输出：</strong> 最长回文子串。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：s = &quot;babad&quot;
+输出：&quot;bab&quot;（&quot;aba&quot; 也是合法答案）
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>回文子串可以以单字符为中心（奇数长度），也可以以两个字符之间为中心（偶数长度）。</li><li>若有多个最长回文子串，返回任意一个即可。</li><li>中心扩展法：从每个中心向两边扩展，直到不再是回文。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>&quot;babad&quot;</code></td>
+<td><code>&quot;bab&quot;</code> 或 <code>&quot;aba&quot;</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>&quot;cbbd&quot;</code></td>
+<td><code>&quot;bb&quot;</code></td>
+<td>偶数长度</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>&quot;a&quot;</code></td>
+<td><code>&quot;a&quot;</code></td>
+<td>单字符</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>奇数中心</td>
+<td>单字符中心</td>
+<td>向两边扩展</td>
+</tr>
+<tr>
+<td>偶数中心</td>
+<td>双字符中心</td>
+<td>向两边扩展</td>
+</tr>
+<tr>
+<td>更新最长</td>
+<td>每步</td>
+<td>记录最长子串起止</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：中心扩展</h2>
+<h3>3.1 核心思想</h3>
+<p>回文子串有一个中心（奇数长度是单个字符，偶数长度是两个字符之间）。枚举所有中心，从中心向两边扩展，直到不再是回文，记录扩展出的最长子串。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>遍历每个位置 <code>i</code>，分别以 <code>i</code>（奇数）和 <code>i, i+1</code>（偶数）为中心。</li><li>对每个中心，双指针 <code>l</code>、<code>r</code> 向外扩展，直到 <code>s[l] != s[r]</code> 或越界。</li><li>用扩展出的 <code>[l+1, r-1]</code> 更新最长子串。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+char* longestPalindrome(char* s) {
+    int n = strlen(s);
+    int start = 0, maxLen = 1;
+    for (int i = 0; i &lt; n; i++) {
+        // 奇数中心
+        int l = i, r = i;
+        while (l &gt;= 0 &amp;&amp; r &lt; n &amp;&amp; s[l] == s[r]) { l--; r++; }
+        if (r - l - 1 &gt; maxLen) { maxLen = r - l - 1; start = l + 1; }
+        // 偶数中心
+        l = i; r = i + 1;
+        while (l &gt;= 0 &amp;&amp; r &lt; n &amp;&amp; s[l] == s[r]) { l--; r++; }
+        if (r - l - 1 &gt; maxLen) { maxLen = r - l - 1; start = l + 1; }
+    }
+    char* ans = (char*)malloc(maxLen + 1);
+    memcpy(ans, s + start, maxLen); ans[maxLen] = '\0';
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;string&gt;
+#include &lt;algorithm&gt;
+
+class Solution {
+public:
+    std::string longestPalindrome(std::string s) {
+        int n = s.size(), start = 0, maxLen = 1;
+        for (int i = 0; i &lt; n; ++i) {
+            // 奇数中心
+            int l = i, r = i;
+            while (l &gt;= 0 &amp;&amp; r &lt; n &amp;&amp; s[l] == s[r]) { --l; ++r; }
+            if (r - l - 1 &gt; maxLen) { maxLen = r - l - 1; start = l + 1; }
+            // 偶数中心
+            l = i; r = i + 1;
+            while (l &gt;= 0 &amp;&amp; r &lt; n &amp;&amp; s[l] == s[r]) { --l; ++r; }
+            if (r - l - 1 &gt; maxLen) { maxLen = r - l - 1; start = l + 1; }
+        }
+        return s.substr(start, maxLen);
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public String longestPalindrome(String s) {
+        int n = s.length(), start = 0, maxLen = 1;
+        for (int i = 0; i &lt; n; i++) {
+            // 奇数中心
+            int l = i, r = i;
+            while (l &gt;= 0 &amp;&amp; r &lt; n &amp;&amp; s.charAt(l) == s.charAt(r)) { l--; r++; }
+            if (r - l - 1 &gt; maxLen) { maxLen = r - l - 1; start = l + 1; }
+            // 偶数中心
+            l = i; r = i + 1;
+            while (l &gt;= 0 &amp;&amp; r &lt; n &amp;&amp; s.charAt(l) == s.charAt(r)) { l--; r++; }
+            if (r - l - 1 &gt; maxLen) { maxLen = r - l - 1; start = l + 1; }
+        }
+        return s.substring(start, start + maxLen);
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def longestPalindrome(self, s):
+        n = len(s)
+        start, max_len = 0, 1
+
+        for i in range(n):
+            # 奇数中心
+            l, r = i, i
+            while l &gt;= 0 and r &lt; n and s[l] == s[r]:
+                l -= 1
+                r += 1
+            if r - l - 1 &gt; max_len:
+                start, max_len = l + 1, r - l - 1
+            # 偶数中心
+            l, r = i, i + 1
+            while l &gt;= 0 and r &lt; n and s[l] == s[r]:
+                l -= 1
+                r += 1
+            if r - l - 1 &gt; max_len:
+                start, max_len = l + 1, r - l - 1
+
+        return s[start:start + max_len]
+</code></pre>
+<pre><code class="language-javascript">var longestPalindrome = function(s) {
+    const n = s.length;
+    let start = 0, maxLen = 1;
+    for (let i = 0; i &lt; n; i++) {
+        // 奇数中心
+        let l = i, r = i;
+        while (l &gt;= 0 &amp;&amp; r &lt; n &amp;&amp; s[l] === s[r]) { l--; r++; }
+        if (r - l - 1 &gt; maxLen) { start = l + 1; maxLen = r - l - 1; }
+        // 偶数中心
+        l = i; r = i + 1;
+        while (l &gt;= 0 &amp;&amp; r &lt; n &amp;&amp; s[l] === s[r]) { l--; r++; }
+        if (r - l - 1 &gt; maxLen) { start = l + 1; maxLen = r - l - 1; }
+    }
+    return s.slice(start, start + maxLen);
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n²)</code>。每个中心最多扩展 <code>O(n)</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。</li></ul>
+<h2>四、解法二：动态规划</h2>
+<h3>4.1 核心思想</h3>
+<p><code>dp[i][j]</code> 表示 <code>s[i..j]</code> 是否为回文。转移：<code>dp[i][j] = (s[i] == s[j]) &amp;&amp; (j - i &lt; 3 || dp[i+1][j-1])</code>。按子串长度从小到大递推，记录最长回文。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>初始化 <code>dp</code>，单字符都是回文。</li><li>按长度 <code>len</code> 从 2 到 n，对每个起点 <code>i</code>，<code>j = i + len - 1</code>，按转移更新 <code>dp[i][j]</code>。</li><li>记录最长回文起止。</li></ol>
+<h3>4.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+char* longestPalindrome(char* s) {
+    int n = strlen(s);
+    int start = 0, maxLen = 1;
+    int** dp = (int**)malloc(n * sizeof(int*));
+    for (int i = 0; i &lt; n; i++) { dp[i] = (int*)calloc(n, sizeof(int)); dp[i][i] = 1; }
+
+    for (int len = 2; len &lt;= n; len++) {
+        for (int i = 0; i + len - 1 &lt; n; i++) {
+            int j = i + len - 1;
+            if (s[i] == s[j] &amp;&amp; (len &lt; 3 || dp[i + 1][j - 1])) {
+                dp[i][j] = 1;
+                if (len &gt; maxLen) { maxLen = len; start = i; }
+            }
+        }
+    }
+    char* ans = (char*)malloc(maxLen + 1);
+    memcpy(ans, s + start, maxLen); ans[maxLen] = '\0';
+    for (int i = 0; i &lt; n; i++) free(dp[i]);
+    free(dp);
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;string&gt;
+#include &lt;vector&gt;
+
+class Solution {
+public:
+    std::string longestPalindrome(std::string s) {
+        int n = s.size(), start = 0, maxLen = 1;
+        std::vector&lt;std::vector&lt;bool&gt;&gt; dp(n, std::vector&lt;bool&gt;(n, false));
+        for (int i = 0; i &lt; n; ++i) dp[i][i] = true;
+
+        for (int len = 2; len &lt;= n; ++len) {
+            for (int i = 0; i + len - 1 &lt; n; ++i) {
+                int j = i + len - 1;
+                if (s[i] == s[j] &amp;&amp; (len &lt; 3 || dp[i + 1][j - 1])) {
+                    dp[i][j] = true;
+                    if (len &gt; maxLen) { maxLen = len; start = i; }
+                }
+            }
+        }
+        return s.substr(start, maxLen);
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public String longestPalindrome(String s) {
+        int n = s.length(), start = 0, maxLen = 1;
+        boolean[][] dp = new boolean[n][n];
+        for (int i = 0; i &lt; n; i++) dp[i][i] = true;
+
+        for (int len = 2; len &lt;= n; len++) {
+            for (int i = 0; i + len - 1 &lt; n; i++) {
+                int j = i + len - 1;
+                if (s.charAt(i) == s.charAt(j) &amp;&amp; (len &lt; 3 || dp[i + 1][j - 1])) {
+                    dp[i][j] = true;
+                    if (len &gt; maxLen) { maxLen = len; start = i; }
+                }
+            }
+        }
+        return s.substring(start, start + maxLen);
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def longestPalindrome(self, s):
+        n = len(s)
+        dp = [[False] * n for _ in range(n)]
+        start, max_len = 0, 1
+        for i in range(n):
+            dp[i][i] = True
+
+        for length in range(2, n + 1):
+            for i in range(n - length + 1):
+                j = i + length - 1
+                if s[i] == s[j] and (length &lt; 3 or dp[i + 1][j - 1]):
+                    dp[i][j] = True
+                    if length &gt; max_len:
+                        start, max_len = i, length
+
+        return s[start:start + max_len]
+</code></pre>
+<pre><code class="language-javascript">var longestPalindrome = function(s) {
+    const n = s.length;
+    const dp = Array.from({ length: n }, () =&gt; new Array(n).fill(false));
+    let start = 0, maxLen = 1;
+    for (let i = 0; i &lt; n; i++) dp[i][i] = true;
+
+    for (let len = 2; len &lt;= n; len++) {
+        for (let i = 0; i + len - 1 &lt; n; i++) {
+            const j = i + len - 1;
+            if (s[i] === s[j] &amp;&amp; (len &lt; 3 || dp[i + 1][j - 1])) {
+                dp[i][j] = true;
+                if (len &gt; maxLen) { start = i; maxLen = len; }
+            }
+        }
+    }
+    return s.slice(start, start + maxLen);
+};
+</code></pre>
+<h3>4.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n²)</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(n²)</code>。dp 表。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>中心扩展</td>
+<td>枚举中心向两边扩</td>
+<td><code>O(n²)</code></td>
+<td><code>O(1)</code></td>
+<td>空间省</td>
+<td>需枚举奇偶中心</td>
+</tr>
+<tr>
+<td>动态规划</td>
+<td>区间回文递推</td>
+<td><code>O(n²)</code></td>
+<td><code>O(n²)</code></td>
+<td>直观</td>
+<td>空间大</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 中心扩展空间 O(1)，更常用；DP 体现区间递推结构。</p>
+<p><strong>题型识别信号：</strong> 「最长回文子串」→ 中心扩展（奇偶中心）或区间 DP；核心是「回文 = 两端相等 + 内部回文」。</p>

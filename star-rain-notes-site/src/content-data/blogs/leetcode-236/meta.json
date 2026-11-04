@@ -1,0 +1,45 @@
+{
+  "slug": "leetcode-236",
+  "title": "LeetCode 236｜二叉树的最近公共祖先：从递归后序到父节点哈希",
+  "description": "围绕「求两节点最近公共祖先」的任务，先建立递归后序、左右两侧命中即当前节点的简洁解法，再推导记录父节点、祖先集合求交的做法。通过 p 是 q 的祖先、分属左右子树、根为公共祖先等用例说明 LCA 语义，比较两种实现的栈与哈希空间，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 7465,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-8178ad",
+      "name": "二叉树"
+    },
+    {
+      "slug": "tag-75d2ec",
+      "name": "深度优先搜索"
+    },
+    {
+      "slug": "tag-0d5506",
+      "name": "哈希表"
+    },
+    {
+      "slug": "tag-099427",
+      "name": "递归"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-236/"
+}

@@ -182,6 +182,20 @@ public interface BlogPostMapper {
                         @Param("updatedByAccountId") Long updatedByAccountId);
 
     /**
+     * 更新文章置顶。
+     *
+     * 持久化操作：更新，涉及 <code>sr_blog_post</code>。
+     *
+     * @param id 当前业务对象的数据库标识；类型为 <code>Long</code>；对应 MyBatis 命名参数 <code>@Param("id")</code>
+     * @param pinned 是否置顶；类型为 <code>Boolean</code>；对应 MyBatis 命名参数 <code>@Param("pinned")</code>
+     * @param updatedByAccountId 最近一次更新该记录的账号标识；类型为 <code>Long</code>；对应 MyBatis 命名参数 <code>@Param("updatedByAccountId")</code>
+     * @return SQL 写入影响的记录行数
+     */
+    int updatePostPinned(@Param("id") Long id,
+                         @Param("pinned") Boolean pinned,
+                         @Param("updatedByAccountId") Long updatedByAccountId);
+
+    /**
      * 更新文章正文。
      *
      * 持久化操作：更新，涉及 <code>sr_blog_post</code>。

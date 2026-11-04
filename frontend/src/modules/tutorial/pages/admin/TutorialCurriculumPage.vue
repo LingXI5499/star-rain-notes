@@ -10,10 +10,11 @@
 
 
 import { computed, watch, reactive, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../../../account/stores/authStore'
 import { isReviewPending, operationNotice } from '../../support/operationResult'
 import { errorMessage } from '../../../../shared/http'
+import {beginOrderDrag,moveOrder} from '../../support/dragOrder'
 import AdminConfirmDialog from '../../../blog/components/admin/AdminConfirmDialog.vue'
 import {
   createGroup, deleteChapter, deleteGroup, getAdminCurriculum, publishChapter,
@@ -77,6 +78,8 @@ const notice = ref('')
  * 用于驱动组件或组合式函数的状态变化；修改后由 Vue 更新相关视图。
  */
 const pending = ref(false)
+const sortingBusy=ref(false),dropTarget=ref('')
+const sortBlocked=computed(()=>loading.value || sortingBusy.value || pending.value || curriculum.value?.tutorial.editingStatus==='IN_REVIEW' || !auth.hasPermission('tutorial:edit'))
 /**
  * 分组弹窗；通过 ref 建立。
  * 用于驱动组件或组合式函数的状态变化；修改后由 Vue 更新相关视图。
@@ -152,7 +155,7 @@ async function load() {
 function selectGroup(group) {
   activeGroupId.value = String(group.id)
   search.value = ''
-  router.replace({ query: { group: activeGroupId.value } })
+  router.replace({ query: { ...route.query, group: activeGroupId.value },hash:route.hash })
 }
 
 /**
@@ -212,14 +215,14 @@ async function removeGroup(group) {
  * @returns {Promise} 异步处理结果；请求或校验失败时由 Promise 的拒绝路径报告。
  */
 async function dropGroup(targetId) {
-  if (!draggingGroupId || draggingGroupId === String(targetId)) return
-  const ids = groups.value.map((group) => String(group.id))
-  ids.splice(ids.indexOf(draggingGroupId), 1)
-  ids.splice(ids.indexOf(String(targetId)), 0, draggingGroupId)
-  draggingGroupId = ''
-  try { notice.value = operationNotice(await reorderGroups(tutorialId.value, ids)); await load() }
-  catch (cause) { error.value = errorMessage(cause) }
+  if(sortBlocked.value)return
+  const ids=moveOrder(groups.value.map(group=>String(group.id)),draggingGroupId,targetId)
+  draggingGroupId='';dropTarget.value='';if(!ids)return
+  sortingBusy.value=true;error.value=''
+  try {notice.value=operationNotice(await reorderGroups(tutorialId.value,ids),'分组顺序已保存。');await load()}
+  catch(cause){error.value=errorMessage(cause)}finally{sortingBusy.value=false}
 }
+function moveGroup(id,direction){const index=groups.value.findIndex(group=>String(group.id)===String(id)),target=groups.value[index+direction];if(!target || sortBlocked.value)return;draggingGroupId=String(id);return dropGroup(target.id)}
 
 /**
  * drop章节的处理函数。
@@ -229,14 +232,15 @@ async function dropGroup(targetId) {
  * @returns {Promise} 异步处理结果；请求或校验失败时由 Promise 的拒绝路径报告。
  */
 async function dropChapter(targetId) {
-  if (!draggingChapterId || draggingChapterId === String(targetId) || search.value.trim()) return
-  const ids = (activeGroup.value?.chapters || []).map((chapter) => String(chapter.id))
-  ids.splice(ids.indexOf(draggingChapterId), 1)
-  ids.splice(ids.indexOf(String(targetId)), 0, draggingChapterId)
-  draggingChapterId = ''
-  try { notice.value = operationNotice(await reorderChapters(activeGroupId.value, ids)); await load() }
-  catch (cause) { error.value = errorMessage(cause) }
+  if(sortBlocked.value || search.value.trim())return
+  const ids=moveOrder((activeGroup.value?.chapters || []).map(chapter=>String(chapter.id)),draggingChapterId,targetId)
+  draggingChapterId='';dropTarget.value='';if(!ids)return
+  sortingBusy.value=true;error.value=''
+  try {notice.value=operationNotice(await reorderChapters(activeGroupId.value,ids),'章节顺序已保存。');await load()}
+  catch(cause){error.value=errorMessage(cause)}finally{sortingBusy.value=false}
 }
+function moveChapter(id,direction){const chapters=activeGroup.value?.chapters || [],index=chapters.findIndex(chapter=>String(chapter.id)===String(id)),target=chapters[index+direction];if(!target || sortBlocked.value || search.value.trim())return;draggingChapterId=String(id);return dropChapter(target.id)}
+function endDrag(){draggingGroupId='';draggingChapterId='';dropTarget.value=''}
 
 /**
  * 发布Changes。
@@ -331,13 +335,13 @@ watch(() => route.query.group, value => { if (groups.value.some(group => String(
 <template>
   <main class="page-container curriculum-admin">
     <nav class="curriculum-admin__breadcrumb" aria-label="面包屑">
-      <button type="button" @click="router.push('/tutorials/manage')">教程工作台</button>
+      <RouterLink to="/tutorials/manage">教程工作台</RouterLink>
       <span>/</span>
-      <span>{{ curriculum?.tutorial.categoryName || '知识体系' }}</span>
+      <RouterLink v-if="curriculum?.tutorial.categoryId" :to="{path:'/tutorials/manage',query:{category:String(curriculum.tutorial.categoryId)}}">{{curriculum.tutorial.categoryName || '知识体系'}}</RouterLink><span v-else>知识体系</span>
       <span>/</span>
-      <strong>{{ curriculum?.tutorial.title || '教程' }}</strong>
+      <RouterLink :to="'/tutorials/editor/'+tutorialId">{{curriculum?.tutorial.title || '教程'}}</RouterLink>
       <span>/</span>
-      <span>课程结构</span>
+      <span aria-current="page">课程结构</span>
     </nav>
 
     <header class="curriculum-admin__hero">
@@ -353,7 +357,7 @@ watch(() => route.query.group, value => { if (groups.value.some(group => String(
     </header>
 
     <p v-if="error" class="error" role="alert">{{ error }}</p>
-    <p v-if="notice" class="notice" role="status">{{ notice }}</p>
+    <p v-if="sortingBusy" role="status">正在保存排序…</p><p v-if="search.trim()" role="status">搜索期间暂停章节排序，清空搜索后可调整顺序。</p><p v-if="notice" class="notice" role="status">{{ notice }}</p>
 
     <div v-if="loading" class="loading">正在加载课程结构…</div>
     <div v-else class="curriculum-admin__layout">
@@ -362,19 +366,19 @@ watch(() => route.query.group, value => { if (groups.value.some(group => String(
           <div><span>01 · GROUPS</span><h2>课程分组</h2></div>
           <button class="curriculum-admin__icon-button" type="button" title="新建分组" aria-label="新建分组" @click="openGroupDialog()">＋</button>
         </header>
-        <p class="curriculum-admin__hint">仅同级拖拽排序，不允许嵌套</p>
+        <p class="curriculum-admin__hint">同级可拖曳排序，也可使用上移、下移按钮</p>
         <div class="curriculum-admin__group-body">
           <p v-if="!groups.length" class="curriculum-admin__empty-message">暂无分组，请先新建课程分组。</p>
           <article
-            v-for="group in groups"
+            v-for="(group,groupIndex) in groups"
             :key="group.id"
             class="curriculum-admin__group" tabindex="0" @keydown.enter.self="selectGroup(group)"
-            :class="{ 'is-active': String(group.id) === activeGroupId }"
-            draggable="true"
+            :class="{ 'is-active': String(group.id) === activeGroupId,'is-drop-target':dropTarget==='group:'+group.id }"
+            :draggable="!sortBlocked"
             @click="selectGroup(group)"
-            @dragstart="draggingGroupId = String(group.id)"
+            @dragstart.stop="draggingGroupId=beginOrderDrag($event,group.id,!sortBlocked)" @dragend="endDrag"
             @dragover.prevent
-            @drop.prevent="dropGroup(group.id)"
+            @dragenter.prevent="dropTarget='group:'+group.id" @drop.prevent.stop="dropGroup(group.id)"
           >
             <span class="curriculum-admin__grip" aria-hidden="true">⠿</span>
             <div class="curriculum-admin__group-copy">
@@ -384,6 +388,7 @@ watch(() => route.query.group, value => { if (groups.value.some(group => String(
             <span class="curriculum-admin__count">{{ group.chapterCount || 0 }}</span>
             <span class="curriculum-admin__arrow" aria-hidden="true">›</span>
             <div class="curriculum-admin__group-actions">
+              <button type="button" :disabled="sortBlocked || groupIndex===0" :aria-label="'上移分组 '+group.title" @click.stop="moveGroup(group.id,-1)">上移</button><button type="button" :disabled="sortBlocked || groupIndex===groups.length-1" :aria-label="'下移分组 '+group.title" @click.stop="moveGroup(group.id,1)">下移</button>
               <button type="button" @click.stop="openGroupDialog(group)">重命名</button>
               <button type="button" @click.stop="removeGroup(group)">删除</button>
             </div>
@@ -424,10 +429,10 @@ watch(() => route.query.group, value => { if (groups.value.some(group => String(
               tabindex="0"
               @click="editChapter(chapter)"
               @keydown.enter.self="editChapter(chapter)"
-              :draggable="!search"
-              @dragstart="draggingChapterId = String(chapter.id)"
+              :draggable="!sortBlocked && !search.trim()" :class="{'is-drop-target':dropTarget==='chapter:'+chapter.id}"
+              @dragstart.stop="draggingChapterId=beginOrderDrag($event,chapter.id,!sortBlocked && !search.trim())" @dragend="endDrag"
               @dragover.prevent
-              @drop.prevent="dropChapter(chapter.id)"
+              @dragenter.prevent="dropTarget='chapter:'+chapter.id" @drop.prevent.stop="dropChapter(chapter.id)"
             >
               <span class="curriculum-admin__grip" aria-hidden="true">⠿</span>
               <span class="curriculum-admin__chapter-index">{{ String(index + 1).padStart(2, '0') }}</span>
@@ -439,6 +444,7 @@ watch(() => route.query.group, value => { if (groups.value.some(group => String(
                 {{ chapter.status === 'PUBLISHED' && curriculum?.tutorial.publicationStatus === 'PUBLISHED' ? '已发布' : '草稿' }}
               </span>
               <div class="curriculum-admin__chapter-actions" @click.stop>
+                <button type="button" :disabled="sortBlocked || !!search.trim() || index===0" :aria-label="'上移章节 '+chapter.title" @click="moveChapter(chapter.id,-1)">上移</button><button type="button" :disabled="sortBlocked || !!search.trim() || index===visibleChapters.length-1" :aria-label="'下移章节 '+chapter.title" @click="moveChapter(chapter.id,1)">下移</button>
                 <button type="button" @click="editChapter(chapter)">编辑</button>
                 <button type="button" @click="router.push(`/tutorials/${tutorialId}/preview?chapter=${chapter.id}`)">预览</button>
                 <button type="button" @click="editLearningContent(chapter, 'cards')">知识卡片</button>
@@ -489,10 +495,10 @@ watch(() => route.query.group, value => { if (groups.value.some(group => String(
 }
 
 /**
- * 样式范围：.curriculum-admin__breadcrumb button。
+ * 样式范围：.curriculum-admin__breadcrumb a。
  * 颜色、字号或间距复用主题变量，变量取值由当前外壳与明暗主题决定。
  */
-.curriculum-admin__breadcrumb button {
+.curriculum-admin__breadcrumb a {
   padding: 0;
   border: 0;
   color: var(--primary);
@@ -501,10 +507,10 @@ watch(() => route.query.group, value => { if (groups.value.some(group => String(
 }
 
 /**
- * 样式范围：.curriculum-admin__breadcrumb button:hover。
+ * 样式范围：.curriculum-admin__breadcrumb a:hover。
  * 此段覆盖交互或选中状态；实际改变的属性由以下声明决定。
  */
-.curriculum-admin__breadcrumb button:hover { background: none; text-decoration: underline; }
+.curriculum-admin__breadcrumb a:hover { background: none; text-decoration: underline; }
 
 /**
  * 样式范围：.curriculum-admin__breadcrumb strong。
@@ -1134,3 +1140,5 @@ watch(() => route.query.group, value => { if (groups.value.some(group => String(
   .curriculum-admin__chapter { grid-template-columns: 16px 25px minmax(0, 1fr) auto; }
 }
 </style>
+
+<style scoped>.is-drop-target{outline:2px solid var(--primary);outline-offset:-2px}.curriculum-admin__breadcrumb a{color:var(--primary);text-decoration:none}.curriculum-admin__breadcrumb a:hover{text-decoration:underline}</style>

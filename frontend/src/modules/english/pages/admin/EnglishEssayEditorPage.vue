@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router'
 import MarkdownEditor from '../../../../shared/editor/MarkdownEditor.vue'
-import { useEditorContexts } from '../../../../shared/editor/recovery/useEditorContexts'
+import { useEditorContexts } from '../../../../shared/editor/useEditorContexts'
 import { get, post, put, errorMessage } from '../../../../shared/http'
 import { useAuthStore } from '../../../account/stores/authStore'
 import EnglishArticleParallel from '../../components/EnglishArticleParallel.vue'
@@ -97,8 +97,8 @@ onBeforeUnmount(()=>{generation++;autosave?.dispose();window.removeEventListener
   <fieldset :disabled="locked || busy" class="essay-editor__metadata"><label>文章标题<input v-model="form.title" maxlength="200" placeholder="给这篇随笔起个标题"></label></fieldset>
   <div class="essay-editor__tabs" role="group" aria-label="随笔工作区"><button type="button" :aria-pressed="tab==='edit'" @click="sync();tab='edit'">编辑正文</button><button type="button" :aria-pressed="tab==='preview'" @click="sync();tab='preview'">双语预览</button><button v-if="article" type="button" :aria-pressed="tab==='history'" @click="sync();tab='history'">历史版本</button></div>
   <section v-if="!locked" v-show="tab==='edit'"><p class="english-rw__muted">中文翻译在左，英文原文在右。按相同句序编写，预览会逐句对照；也可以每句单独成段。</p><div class="essay-editor__columns">
-   <section><h2>中文翻译</h2><MarkdownEditor :browser-recovery="false" :outline-default="false" ref="zh" v-model="form.translationZhMarkdown" :editor-context="editorContext(article?.id || 'new','translationZhMarkdown',article?.rowVersion,accepted.translationZhMarkdown)" placeholder="按原文句序填写中文翻译…"/></section>
-   <section><h2>英文原文</h2><MarkdownEditor :browser-recovery="false" :outline-default="false" ref="en" v-model="form.bodyMarkdown" :editor-context="editorContext(article?.id || 'new','bodyMarkdown',article?.rowVersion,accepted.bodyMarkdown)" placeholder="Write the original English text…"/></section>
+   <section><h2>中文翻译</h2><MarkdownEditor :outline-default="false" ref="zh" v-model="form.translationZhMarkdown" :editor-context="editorContext(article?.id || 'new','translationZhMarkdown',article?.rowVersion,accepted.translationZhMarkdown)" placeholder="按原文句序填写中文翻译…"/></section>
+   <section><h2>英文原文</h2><MarkdownEditor :outline-default="false" ref="en" v-model="form.bodyMarkdown" :editor-context="editorContext(article?.id || 'new','bodyMarkdown',article?.rowVersion,accepted.bodyMarkdown)" placeholder="Write the original English text…"/></section>
   </div></section>
   <EnglishArticleParallel v-if="tab==='preview' || (locked && tab!=='history')" :english="form.bodyMarkdown" :chinese="form.translationZhMarkdown"/>
   <EnglishRevisionPanel v-if="tab==='history' && article" kind="writing" :id="String(article.id)" :row-version="article.rowVersion" :before-action="save" :read-only="locked" @restored="restored"/>

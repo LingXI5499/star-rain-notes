@@ -1,0 +1,729 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 矩阵置零（Set Matrix Zeroes）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/set-matrix-zeroes/">LeetCode 73. 矩阵置零</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 数组 / 二维矩阵 / 原地标记 / 空间优化</p>
+<p>给定一个 <code>m x n</code> 的矩阵，如果一个元素为 0，则将其所在行和列的所有元素都设为 0。请使用原地算法。</p>
+<p><strong>输入：</strong></p>
+<ul><li><code>matrix</code>：一个 <code>m x n</code> 的整数矩阵。</li><li><code>m == matrix.length</code>。</li><li><code>n == matrix[i].length</code>。</li><li><code>1 &lt;= m,n &lt;= 200</code>。</li><li><code>-2^31 &lt;= matrix[i][j] &lt;= 2^31 - 1</code>。</li></ul>
+<p><strong>输出：</strong> 直接修改原矩阵，不需要返回新矩阵。</p>
+<p><strong>示例：</strong></p>
+<pre><code class="language-text">输入：
+matrix = [
+  [1,1,1],
+  [1,0,1],
+  [1,1,1]
+]
+
+输出：
+[
+  [1,0,1],
+  [0,0,0],
+  [1,0,1]
+]
+</code></pre>
+<pre><code class="language-text">输入：
+matrix = [
+  [0,1,2,0],
+  [3,4,5,2],
+  [1,3,1,5]
+]
+
+输出：
+[
+  [0,0,0,0],
+  [0,4,5,0],
+  [0,3,1,0]
+]
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>发现一个 0 后，必须将它所在的整行和整列全部置零。</li><li>不能一边扫描一边立即把整行整列清零，否则新产生的 0 会被误认为原始 0。</li><li>题目要求原地修改，但不代表不能使用任何辅助变量。</li><li>使用第一行和第一列作为标记时，必须额外记录第一行、第一列原本是否存在 0。</li><li>矩阵可能不是正方形，行数 <code>m</code> 与列数 <code>n</code> 必须分开处理。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入 <code>matrix</code></th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[[1,1,1],[1,0,1],[1,1,1]]</code></td>
+<td><code>[[1,0,1],[0,0,0],[1,0,1]]</code></td>
+<td>官方典型样例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[[0,1,2,0],[3,4,5,2],[1,3,1,5]]</code></td>
+<td><code>[[0,0,0,0],[0,4,5,0],[0,3,1,0]]</code></td>
+<td>第一行有零</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[[1,2,3],[4,5,6]]</code></td>
+<td>原矩阵不变</td>
+<td>没有零</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[[0]]</code></td>
+<td><code>[[0]]</code></td>
+<td>单元素零</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>[[1]]</code></td>
+<td><code>[[1]]</code></td>
+<td>单元素非零</td>
+</tr>
+<tr>
+<td>B06</td>
+<td><code>[[1,0,3]]</code></td>
+<td><code>[[0,0,0]]</code></td>
+<td>单行矩阵</td>
+</tr>
+<tr>
+<td>B07</td>
+<td><code>[[1],[0],[3]]</code></td>
+<td><code>[[0],[0],[0]]</code></td>
+<td>单列矩阵</td>
+</tr>
+<tr>
+<td>B08</td>
+<td><code>[[0,1],[1,1]]</code></td>
+<td><code>[[0,0],[0,1]]</code></td>
+<td>第一列有零</td>
+</tr>
+<tr>
+<td>B09</td>
+<td><code>[[1,2,0],[4,5,6],[7,8,9]]</code></td>
+<td><code>[[0,0,0],[4,5,0],[7,8,0]]</code></td>
+<td>第一行以外的列标记</td>
+</tr>
+<tr>
+<td>B10</td>
+<td><code>[[1,0,3],[4,5,6],[7,8,9]]</code></td>
+<td><code>[[0,0,0],[4,0,6],[7,0,9]]</code></td>
+<td>中间列置零</td>
+</tr>
+<tr>
+<td>B11</td>
+<td><code>[[0,0],[0,0]]</code></td>
+<td><code>[[0,0],[0,0]]</code></td>
+<td>全零矩阵</td>
+</tr>
+<tr>
+<td>B12</td>
+<td><code>[[1,2,3,4],[5,0,7,8]]</code></td>
+<td><code>[[1,0,3,4],[0,0,0,0]]</code></td>
+<td>矩形矩阵与多个标记</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支或状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>第一行原本有零</td>
+<td><code>[[0,1],[2,3]]</code></td>
+<td>最后必须将第一行全部置零</td>
+</tr>
+<tr>
+<td>第一列原本有零</td>
+<td><code>[[1,2],[0,4]]</code></td>
+<td>最后必须将第一列全部置零</td>
+</tr>
+<tr>
+<td>内部元素为零</td>
+<td><code>[[1,2,3],[4,0,6],[7,8,9]]</code></td>
+<td>使用第一行、第一列记录标记</td>
+</tr>
+<tr>
+<td>多个零位于同一行</td>
+<td><code>[[1,0,3,0],[4,5,6,7]]</code></td>
+<td>同一行只需要置零一次</td>
+</tr>
+<tr>
+<td>多个零位于同一列</td>
+<td><code>[[1,2],[0,4],[0,6]]</code></td>
+<td>同一列只需要置零一次</td>
+</tr>
+<tr>
+<td>没有零</td>
+<td><code>[[1,2],[3,4]]</code></td>
+<td>标记扫描不能误置零</td>
+</tr>
+<tr>
+<td>只有第一行或第一列有零</td>
+<td><code>[[1,0],[2,3]]</code>、<code>[[1,2],[0,3]]</code></td>
+<td>两个首行首列标志必须独立保存</td>
+</tr>
+</tbody></table>
+<h3>2.3 为什么不能扫描时立即清零？</h3>
+<p>例如：</p>
+<pre><code class="language-text">原矩阵：
+[1, 1, 1]
+[1, 0, 1]
+[1, 1, 1]
+</code></pre>
+<p>如果扫描到中间的 0 后立即清零整行整列：</p>
+<pre><code class="language-text">[1, 0, 1]
+[0, 0, 0]
+[1, 0, 1]
+</code></pre>
+<p>后续遍历又会遇到刚刚产生的 0，把它们误认为原始 0，导致不必要的行列被清零。</p>
+<p>因此必须先记录“哪些行、哪些列需要清零”，再统一执行修改。</p>
+<h2>三、解法一：行标记数组 + 列标记数组</h2>
+<h3>3.1 核心思想</h3>
+<p>最直观的方法是额外创建两个布尔数组：</p>
+<ul><li><code>zeroRows[i]</code>：第 <code>i</code> 行是否需要置零；</li><li><code>zeroCols[j]</code>：第 <code>j</code> 列是否需要置零。</li></ul>
+<p>先完整扫描原矩阵，只记录原始 0 所在的行和列。记录完成后，再扫描矩阵，根据两个标记数组统一修改元素。</p>
+<p>这样就把“发现 0”与“执行置零”分成两个阶段，避免新产生的 0 干扰判断。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>获取矩阵行数 <code>m</code> 和列数 <code>n</code>。</li><li>创建长度为 <code>m</code> 的 <code>zeroRows</code> 和长度为 <code>n</code> 的 <code>zeroCols</code>。</li><li>第一次遍历矩阵，遇到 0 就标记对应行和列。</li><li>第二次遍历矩阵：</li></ol>
+<ul><li>如果当前行被标记；</li><li>或者当前列被标记；</li><li>就将当前元素置为 0。</li></ul>
+<ol><li>遍历结束，矩阵完成原地修改。</li></ol>
+<h3>3.3 手工推演</h3>
+<p>输入：</p>
+<pre><code class="language-text">[
+  [1,2,3],
+  [4,0,6],
+  [7,8,9]
+]
+</code></pre>
+<p>第一次扫描，发现下标 <code>(1,1)</code> 为 0：</p>
+<pre><code class="language-text">zeroRows = [false, true, false]
+zeroCols = [false, true, false]
+</code></pre>
+<p>第二次扫描：</p>
+<table>
+<thead><tr>
+<th>单元格</th>
+<th>行是否标记</th>
+<th>列是否标记</th>
+<th>是否置零</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>(0,0)</code></td>
+<td>否</td>
+<td>否</td>
+<td>否</td>
+</tr>
+<tr>
+<td><code>(0,1)</code></td>
+<td>否</td>
+<td>是</td>
+<td>是</td>
+</tr>
+<tr>
+<td><code>(1,0)</code></td>
+<td>是</td>
+<td>否</td>
+<td>是</td>
+</tr>
+<tr>
+<td><code>(1,1)</code></td>
+<td>是</td>
+<td>是</td>
+<td>是</td>
+</tr>
+<tr>
+<td><code>(1,2)</code></td>
+<td>是</td>
+<td>否</td>
+<td>是</td>
+</tr>
+<tr>
+<td><code>(2,1)</code></td>
+<td>否</td>
+<td>是</td>
+<td>是</td>
+</tr>
+</tbody></table>
+<p>最终矩阵：</p>
+<pre><code class="language-text">[
+  [1,0,3],
+  [0,0,0],
+  [7,0,9]
+]
+</code></pre>
+<h3>3.4 正确性依据</h3>
+<p>第一次扫描只读取原始矩阵，不修改任何元素，因此记录到的行和列恰好是原矩阵中所有 0 所在的行列。</p>
+<p>第二次扫描时，一个单元格需要置零，当且仅当它所在的行或列在第一次扫描中被标记。这与题目要求完全一致。</p>
+<p>由于标记信息在修改前已经完整保存，后续写入的 0 不会影响判断，因此算法正确。</p>
+<h3>3.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+
+void setZeroes(int** matrix, int matrixSize, int* matrixColSize) {
+    int m = matrixSize;
+    int n = matrixColSize[0];
+    int* zeroRows = (int*)calloc(m, sizeof(int));
+    int* zeroCols = (int*)calloc(n, sizeof(int));
+
+    // 第一遍只记录原始零所在的行和列，不修改矩阵
+    for (int i = 0; i &lt; m; i++) {
+        for (int j = 0; j &lt; n; j++) {
+            if (matrix[i][j] == 0) {
+                zeroRows[i] = 1;
+                zeroCols[j] = 1;
+            }
+        }
+    }
+
+    // 第二遍根据记录统一将目标行和列置零
+    for (int i = 0; i &lt; m; i++) {
+        for (int j = 0; j &lt; n; j++) {
+            if (zeroRows[i] || zeroCols[j]) {
+                matrix[i][j] = 0;
+            }
+        }
+    }
+
+    free(zeroRows);
+    free(zeroCols);
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+using namespace std;
+
+class Solution {
+public:
+    void setZeroes(vector&lt;vector&lt;int&gt;&gt;&amp; matrix) {
+        int m = (int)matrix.size();
+        int n = (int)matrix[0].size();
+        vector&lt;bool&gt; zeroRows(m, false);
+        vector&lt;bool&gt; zeroCols(n, false);
+
+        // 第一遍扫描只记录原始零所在的行与列
+        for (int i = 0; i &lt; m; i++) {
+            for (int j = 0; j &lt; n; j++) {
+                if (matrix[i][j] == 0) {
+                    zeroRows[i] = true;
+                    zeroCols[j] = true;
+                }
+            }
+        }
+
+        // 第二遍根据标记统一修改矩阵
+        for (int i = 0; i &lt; m; i++) {
+            for (int j = 0; j &lt; n; j++) {
+                if (zeroRows[i] || zeroCols[j]) {
+                    matrix[i][j] = 0;
+                }
+            }
+        }
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public void setZeroes(int[][] matrix) {
+        int m = matrix.length;
+        int n = matrix[0].length;
+        boolean[] zeroRows = new boolean[m];
+        boolean[] zeroCols = new boolean[n];
+
+        // 第一遍扫描记录所有原始零所在的行和列
+        for (int i = 0; i &lt; m; i++) {
+            for (int j = 0; j &lt; n; j++) {
+                if (matrix[i][j] == 0) {
+                    zeroRows[i] = true;
+                    zeroCols[j] = true;
+                }
+            }
+        }
+
+        // 第二遍根据行列标记执行置零操作
+        for (int i = 0; i &lt; m; i++) {
+            for (int j = 0; j &lt; n; j++) {
+                if (zeroRows[i] || zeroCols[j]) {
+                    matrix[i][j] = 0;
+                }
+            }
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def setZeroes(self, matrix: List[List[int]]) -&gt; None:
+        m = len(matrix)
+        n = len(matrix[0])
+        zero_rows = [False] * m
+        zero_cols = [False] * n
+
+        # 第一遍只记录原始零所在的行和列
+        for i in range(m):
+            for j in range(n):
+                if matrix[i][j] == 0:
+                    zero_rows[i] = True
+                    zero_cols[j] = True
+
+        # 第二遍根据记录统一修改矩阵
+        for i in range(m):
+            for j in range(n):
+                if zero_rows[i] or zero_cols[j]:
+                    matrix[i][j] = 0
+</code></pre>
+<pre><code class="language-javascript">var setZeroes = function(matrix) {
+    const m = matrix.length;
+    const n = matrix[0].length;
+    const zeroRows = new Array(m).fill(false);
+    const zeroCols = new Array(n).fill(false);
+
+    // 第一遍扫描记录原始零所在的行和列
+    for (let i = 0; i &lt; m; i++) {
+        for (let j = 0; j &lt; n; j++) {
+            if (matrix[i][j] === 0) {
+                zeroRows[i] = true;
+                zeroCols[j] = true;
+            }
+        }
+    }
+
+    // 第二遍根据标记统一执行置零
+    for (let i = 0; i &lt; m; i++) {
+        for (let j = 0; j &lt; n; j++) {
+            if (zeroRows[i] || zeroCols[j]) {
+                matrix[i][j] = 0;
+            }
+        }
+    }
+};
+</code></pre>
+<h3>3.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(mn)</code>。需要完整扫描矩阵两次。</li><li><strong>额外空间复杂度：</strong> <code>O(m+n)</code>。行标记数组需要 <code>O(m)</code>，列标记数组需要 <code>O(n)</code>。</li><li><strong>优点：</strong> 逻辑清晰，状态与矩阵数据分离，不容易写错。</li><li><strong>局限：</strong> 仍然需要与矩阵行列规模相关的辅助空间。</li></ul>
+<h2>四、解法二：使用第一行和第一列作为标记（常数空间）</h2>
+<h3>4.1 核心思想</h3>
+<p>解法一使用两个数组记录行和列是否需要置零。</p>
+<p>但观察矩阵本身：</p>
+<ul><li>第一行有 <code>n</code> 个位置，可以用来记录每一列是否需要置零；</li><li>第一列有 <code>m</code> 个位置，可以用来记录每一行是否需要置零。</li></ul>
+<p>因此不需要额外创建 <code>zeroRows</code> 和 <code>zeroCols</code>。</p>
+<p>不过第一行和第一列本身也可能包含原始 0。为了避免标记覆盖原始信息，需要先使用两个布尔变量记录：</p>
+<ul><li><code>firstRowZero</code>：第一行原本是否存在 0；</li><li><code>firstColZero</code>：第一列原本是否存在 0。</li></ul>
+<p>随后只使用内部区域（从下标 1 开始）记录行列标记。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>获取矩阵行数 <code>m</code> 和列数 <code>n</code>。</li><li>单独扫描第一行，记录 <code>firstRowZero</code>。</li><li>单独扫描第一列，记录 <code>firstColZero</code>。</li><li>扫描内部区域 <code>[1,m-1] × [1,n-1]</code>：</li></ol>
+<ul><li>如果 <code>matrix[i][j] == 0</code>；</li><li>将 <code>matrix[i][0]</code> 置为 0，标记第 <code>i</code> 行；</li><li>将 <code>matrix[0][j]</code> 置为 0，标记第 <code>j</code> 列。</li></ul>
+<ol><li>根据第一列标记，将需要置零的内部行清零。</li><li>根据第一行标记，将需要置零的内部列清零。</li><li>如果 <code>firstRowZero</code> 为 true，将第一行全部置零。</li><li>如果 <code>firstColZero</code> 为 true，将第一列全部置零。</li></ol>
+<h3>4.3 手工推演</h3>
+<p>输入：</p>
+<pre><code class="language-text">[
+  [1,2,3],
+  [4,0,6],
+  [7,8,9]
+]
+</code></pre>
+<p>第一行和第一列原本都没有 0：</p>
+<pre><code class="language-text">firstRowZero = false
+firstColZero = false
+</code></pre>
+<p>扫描内部区域，发现 <code>(1,1)</code> 为 0：</p>
+<pre><code class="language-text">matrix[1][0] = 0
+matrix[0][1] = 0
+</code></pre>
+<p>此时矩阵变为：</p>
+<pre><code class="language-text">[
+  [1,0,3],
+  [0,0,6],
+  [7,8,9]
+]
+</code></pre>
+<p>第一列标记告诉我们第 1 行需要清零；第一行标记告诉我们第 1 列需要清零。</p>
+<p>处理后：</p>
+<pre><code class="language-text">[
+  [1,0,3],
+  [0,0,0],
+  [7,0,9]
+]
+</code></pre>
+<p>最终第一行、第一列的原始标记状态均为 false，不需要额外清零。</p>
+<h3>4.4 正确性依据</h3>
+<p>第一行和第一列的两个布尔变量在任何标记写入之前就已记录，因此能够保留它们原始是否含零的信息。</p>
+<p>内部区域的原始 0 会将其所在行的第一列单元格和所在列的第一行单元格置零。由于内部区域扫描完成后才执行清零，标记信息不会被提前破坏。</p>
+<p>随后，第一列中的标记准确指出需要清零的行，第一行中的标记准确指出需要清零的列。最后根据两个独立布尔变量处理第一行和第一列。</p>
+<p>因此，所有应该置零的行列都会被清零，且没有额外清零不相关行列，算法正确。</p>
+<h3>4.5 代码实现</h3>
+<pre><code class="language-c">void setZeroes(int** matrix, int matrixSize, int* matrixColSize) {
+    int m = matrixSize;
+    int n = matrixColSize[0];
+    int firstRowZero = 0;
+    int firstColZero = 0;
+
+    // 先保存第一行原本是否存在零
+    for (int j = 0; j &lt; n; j++) {
+        if (matrix[0][j] == 0) {
+            firstRowZero = 1;
+            break;
+        }
+    }
+
+    // 再保存第一列原本是否存在零
+    for (int i = 0; i &lt; m; i++) {
+        if (matrix[i][0] == 0) {
+            firstColZero = 1;
+            break;
+        }
+    }
+
+    // 使用第一行和第一列记录内部区域的零标记
+    for (int i = 1; i &lt; m; i++) {
+        for (int j = 1; j &lt; n; j++) {
+            if (matrix[i][j] == 0) {
+                matrix[i][0] = 0;
+                matrix[0][j] = 0;
+            }
+        }
+    }
+
+    // 根据第一列标记将对应的内部行置零
+    for (int i = 1; i &lt; m; i++) {
+        if (matrix[i][0] == 0) {
+            for (int j = 1; j &lt; n; j++) matrix[i][j] = 0;
+        }
+    }
+
+    // 根据第一行标记将对应的内部列置零
+    for (int j = 1; j &lt; n; j++) {
+        if (matrix[0][j] == 0) {
+            for (int i = 1; i &lt; m; i++) matrix[i][j] = 0;
+        }
+    }
+
+    // 最后根据原始标志决定是否清零第一行和第一列
+    if (firstRowZero) {
+        for (int j = 0; j &lt; n; j++) matrix[0][j] = 0;
+    }
+    if (firstColZero) {
+        for (int i = 0; i &lt; m; i++) matrix[i][0] = 0;
+    }
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+using namespace std;
+
+class Solution {
+public:
+    void setZeroes(vector&lt;vector&lt;int&gt;&gt;&amp; matrix) {
+        int m = (int)matrix.size();
+        int n = (int)matrix[0].size();
+
+        // 记录第一行和第一列原本是否存在零
+        bool firstRowZero = false;
+        bool firstColZero = false;
+
+        for (int j = 0; j &lt; n; j++) {
+            if (matrix[0][j] == 0) firstRowZero = true;
+        }
+        for (int i = 0; i &lt; m; i++) {
+            if (matrix[i][0] == 0) firstColZero = true;
+        }
+
+        // 利用第一行和第一列保存内部区域的行列标记
+        for (int i = 1; i &lt; m; i++) {
+            for (int j = 1; j &lt; n; j++) {
+                if (matrix[i][j] == 0) {
+                    matrix[i][0] = 0;
+                    matrix[0][j] = 0;
+                }
+            }
+        }
+
+        // 根据第一列标记清零对应的内部行
+        for (int i = 1; i &lt; m; i++) {
+            if (matrix[i][0] == 0) {
+                for (int j = 1; j &lt; n; j++) matrix[i][j] = 0;
+            }
+        }
+
+        // 根据第一行标记清零对应的内部列
+        for (int j = 1; j &lt; n; j++) {
+            if (matrix[0][j] == 0) {
+                for (int i = 1; i &lt; m; i++) matrix[i][j] = 0;
+            }
+        }
+
+        // 最后处理原本含零的第一行和第一列
+        if (firstRowZero) {
+            for (int j = 0; j &lt; n; j++) matrix[0][j] = 0;
+        }
+        if (firstColZero) {
+            for (int i = 0; i &lt; m; i++) matrix[i][0] = 0;
+        }
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public void setZeroes(int[][] matrix) {
+        int m = matrix.length;
+        int n = matrix[0].length;
+
+        // 保存第一行与第一列原本是否含有零
+        boolean firstRowZero = false;
+        boolean firstColZero = false;
+
+        for (int j = 0; j &lt; n; j++) {
+            if (matrix[0][j] == 0) firstRowZero = true;
+        }
+        for (int i = 0; i &lt; m; i++) {
+            if (matrix[i][0] == 0) firstColZero = true;
+        }
+
+        // 使用第一行和第一列记录内部区域的置零标记
+        for (int i = 1; i &lt; m; i++) {
+            for (int j = 1; j &lt; n; j++) {
+                if (matrix[i][j] == 0) {
+                    matrix[i][0] = 0;
+                    matrix[0][j] = 0;
+                }
+            }
+        }
+
+        // 根据第一列中的标记清零对应的内部行
+        for (int i = 1; i &lt; m; i++) {
+            if (matrix[i][0] == 0) {
+                for (int j = 1; j &lt; n; j++) matrix[i][j] = 0;
+            }
+        }
+
+        // 根据第一行中的标记清零对应的内部列
+        for (int j = 1; j &lt; n; j++) {
+            if (matrix[0][j] == 0) {
+                for (int i = 1; i &lt; m; i++) matrix[i][j] = 0;
+            }
+        }
+
+        // 根据原始标志最后处理第一行和第一列
+        if (firstRowZero) {
+            for (int j = 0; j &lt; n; j++) matrix[0][j] = 0;
+        }
+        if (firstColZero) {
+            for (int i = 0; i &lt; m; i++) matrix[i][0] = 0;
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def setZeroes(self, matrix: List[List[int]]) -&gt; None:
+        m = len(matrix)
+        n = len(matrix[0])
+
+        # 先记录第一行和第一列原本是否存在零
+        first_row_zero = any(matrix[0][j] == 0 for j in range(n))
+        first_col_zero = any(matrix[i][0] == 0 for i in range(m))
+
+        # 利用第一行和第一列标记内部区域需要清零的行与列
+        for i in range(1, m):
+            for j in range(1, n):
+                if matrix[i][j] == 0:
+                    matrix[i][0] = 0
+                    matrix[0][j] = 0
+
+        # 根据第一列标记清零对应的内部行
+        for i in range(1, m):
+            if matrix[i][0] == 0:
+                for j in range(1, n):
+                    matrix[i][j] = 0
+
+        # 根据第一行标记清零对应的内部列
+        for j in range(1, n):
+            if matrix[0][j] == 0:
+                for i in range(1, m):
+                    matrix[i][j] = 0
+
+        # 最后根据原始标志处理第一行和第一列
+        if first_row_zero:
+            matrix[0] = [0] * n
+        if first_col_zero:
+            for i in range(m):
+                matrix[i][0] = 0
+</code></pre>
+<pre><code class="language-javascript">var setZeroes = function(matrix) {
+    const m = matrix.length;
+    const n = matrix[0].length;
+
+    // 保存第一行和第一列原本是否存在零
+    let firstRowZero = false;
+    let firstColZero = false;
+
+    for (let j = 0; j &lt; n; j++) {
+        if (matrix[0][j] === 0) firstRowZero = true;
+    }
+    for (let i = 0; i &lt; m; i++) {
+        if (matrix[i][0] === 0) firstColZero = true;
+    }
+
+    // 使用第一行和第一列记录内部区域的行列标记
+    for (let i = 1; i &lt; m; i++) {
+        for (let j = 1; j &lt; n; j++) {
+            if (matrix[i][j] === 0) {
+                matrix[i][0] = 0;
+                matrix[0][j] = 0;
+            }
+        }
+    }
+
+    // 根据第一列标记清零对应的内部行
+    for (let i = 1; i &lt; m; i++) {
+        if (matrix[i][0] === 0) {
+            for (let j = 1; j &lt; n; j++) matrix[i][j] = 0;
+        }
+    }
+
+    // 根据第一行标记清零对应的内部列
+    for (let j = 1; j &lt; n; j++) {
+        if (matrix[0][j] === 0) {
+            for (let i = 1; i &lt; m; i++) matrix[i][j] = 0;
+        }
+    }
+
+    // 最后处理原本含零的第一行和第一列
+    if (firstRowZero) {
+        matrix[0].fill(0);
+    }
+    if (firstColZero) {
+        for (let i = 0; i &lt; m; i++) matrix[i][0] = 0;
+    }
+};
+</code></pre>
+<h3>4.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(mn)</code>。需要扫描内部区域并根据标记清零，整体仍为矩阵规模的线性时间。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。只使用两个布尔标志和少量循环变量。</li><li><strong>优点：</strong> 不创建行标记数组、列标记数组，满足常数额外空间要求。</li><li><strong>注意：</strong> 必须先保存第一行、第一列的原始状态；内部标记完成后再执行清零，顺序不能随意调换。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>行标记数组 + 列标记数组</td>
+<td>先记录原始零所在行列，再统一置零</td>
+<td><code>O(mn)</code></td>
+<td><code>O(m+n)</code></td>
+<td>逻辑清楚，容易实现</td>
+<td>需要额外数组</td>
+</tr>
+<tr>
+<td>第一行 + 第一列标记</td>
+<td>复用矩阵自身存储行列状态</td>
+<td><code>O(mn)</code></td>
+<td><code>O(1)</code></td>
+<td>满足原地与常数空间要求</td>
+<td>需要处理首行首列的原始状态</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 先掌握两个标记数组的方案，确保理解“先记录、后修改”。然后再把标记数组压缩到矩阵第一行和第一列，重点掌握两个布尔变量为什么不可省略。</p>
+<p><strong>题型识别信号：</strong></p>
+<blockquote><p>矩阵中某个元素会影响整行、整列，且要求原地修改——先考虑行列标记；如果要求 O(1) 额外空间，考虑复用第一行和第一列。</p></blockquote>
+<p>这道题真正训练的是：<strong>把原本需要额外空间保存的状态，编码进输入矩阵自身，并严格安排标记与修改的执行顺序。</strong></p>

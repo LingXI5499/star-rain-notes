@@ -1,0 +1,730 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 三数之和（3Sum）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/3sum/description/">LeetCode 15. 三数之和</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 双指针</p>
+<p>给定一个整数数组 <code>nums</code>，要求找出所有满足以下条件的三元组：</p>
+<p>nums[i] + nums[j] + nums[k] = 0</p>
+<p>并且三个下标必须互不相同。返回所有不重复的三元组。</p>
+<p><strong>输入：</strong></p>
+<ul><li><code>nums</code>：整数数组，长度满足 <code>3 &lt;= nums.length &lt;= 3000</code>。</li><li><code>nums[i]</code> 的范围为 <code>[-10^5, 10^5]</code>。</li></ul>
+<p><strong>输出：</strong> 所有元素和为 0 的不重复三元组。三元组内部顺序和三元组之间的顺序均不作要求，但不能重复返回同一组数值组合。</p>
+<p><strong>示例：</strong></p>
+<pre><code class="language-text">输入：nums = [-1,0,1,2,-1,-4]
+输出：[[-1,-1,2],[-1,0,1]]
+解释：两组不同的三元组之和均为 0。
+</code></pre>
+<pre><code class="language-text">输入：nums = [0,1,1]
+输出：[]
+解释：不存在三个不同位置的元素，使它们的和为 0。
+</code></pre>
+<pre><code class="language-text">输入：nums = [0,0,0]
+输出：[[0,0,0]]
+解释：三个零可以组成一个合法三元组，但只能返回一次。
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>题目要求返回所有三元组，不是只返回其中一组。</li><li>下标必须互不相同，但元素值允许相同，例如 <code>[0,0,0]</code>。</li><li>不能只按下标去重，题目要求的是三元组的数值组合不重复。</li><li>排序后可以利用单调性使用双指针，但必须额外处理重复元素。</li><li>当前题目要求和为 0；如果目标值改变，算法主体仍可迁移，只需修改目标和及剪枝条件。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入</th>
+<th>期望输出（顺序任意）</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[-1,0,1,2,-1,-4]</code></td>
+<td><code>[[-1,-1,2],[-1,0,1]]</code></td>
+<td>官方典型样例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[0,1,1]</code></td>
+<td><code>[]</code></td>
+<td>不存在合法三元组</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[0,0,0]</code></td>
+<td><code>[[0,0,0]]</code></td>
+<td>三个相同元素值</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[0,0,0,0]</code></td>
+<td><code>[[0,0,0]]</code></td>
+<td>多个相同解只能返回一次</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>[-2,0,1,1,2]</code></td>
+<td><code>[[-2,0,2],[-2,1,1]]</code></td>
+<td>多种组合及重复元素</td>
+</tr>
+<tr>
+<td>B06</td>
+<td><code>[-1,-1,-1,2,2]</code></td>
+<td><code>[[-1,-1,2]]</code></td>
+<td>多个相同值产生同一解</td>
+</tr>
+<tr>
+<td>B07</td>
+<td><code>[-4,-2,-2,-2,0,1,2,3]</code></td>
+<td><code>[[-4,1,3],[-2,0,2]]</code></td>
+<td>负数、零、正数及重复值混合</td>
+</tr>
+</tbody></table>
+<p>测试时应把每个三元组内部排序，再把整个结果集合排序后比较，不能依赖返回顺序。</p>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支或状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>固定元素重复</td>
+<td><code>[-1,-1,0,1,2]</code></td>
+<td>第二次固定相同的 <code>-1</code> 时跳过</td>
+</tr>
+<tr>
+<td>和小于目标</td>
+<td><code>[-1,0,1]</code></td>
+<td>左指针右移，使和增大</td>
+</tr>
+<tr>
+<td>和大于目标</td>
+<td><code>[-1,0,2]</code></td>
+<td>右指针左移，使和减小</td>
+</tr>
+<tr>
+<td>和等于目标</td>
+<td><code>[-1,0,1]</code></td>
+<td>保存三元组，并同时移动左右指针</td>
+</tr>
+<tr>
+<td>左侧重复值</td>
+<td><code>[-2,0,0,2]</code></td>
+<td>找到解后跳过重复左值</td>
+</tr>
+<tr>
+<td>右侧重复值</td>
+<td><code>[-2,0,2,2]</code></td>
+<td>找到解后跳过重复右值</td>
+</tr>
+<tr>
+<td>全零解</td>
+<td><code>[0,0,0,0]</code></td>
+<td>只添加一次 <code>[0,0,0]</code></td>
+</tr>
+</tbody></table>
+<h3>2.3 数值与边界检查</h3>
+<p>当前元素范围为 <code>[-10^5, 10^5]</code>，三个数之和绝对值最大为 <code>3×10^5</code>，不会导致 32 位整数溢出。实现中仍使用更宽整数类型计算三数之和，便于迁移到更大数值范围时保持安全。</p>
+<h2>三、解法一：排序 + 三重枚举（暴力基线）</h2>
+<h3>3.1 核心思想</h3>
+<p>最直接的方法是枚举三个不同下标 <code>i &lt; j &lt; k</code>，检查：</p>
+<p>nums[i] + nums[j] + nums[k] = 0</p>
+<p>如果直接按照原数组枚举，找到的三元组可能以不同顺序出现，去重会比较麻烦。</p>
+<p>因此先对数组排序：</p>
+<pre><code class="language-text">原数组：[-1,0,1,2,-1,-4]
+排序后：[-4,-1,-1,0,1,2]
+</code></pre>
+<p>排序后，同一个数值的重复元素会相邻。只要在三层循环中跳过重复的固定值和重复候选值，就可以保证每个数值组合只添加一次。</p>
+<p>这仍然是暴力枚举，因为核心工作依然是检查三元组，时间复杂度为 <code>O(n³)</code>。排序只是让去重变得简单。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>对数组升序排序。</li><li>使用三层循环枚举 <code>i &lt; j &lt; k</code>。</li><li>如果 <code>i</code> 与前一个固定值相同，跳过当前 <code>i</code>，避免重复的第一项。</li><li>如果 <code>j</code> 与当前 <code>i</code> 后面的前一个值相同，跳过当前 <code>j</code>。</li><li>如果 <code>k</code> 与当前 <code>j</code> 后面的前一个值相同，跳过当前 <code>k</code>。</li><li>计算三个数之和。</li><li>如果和为 0，将当前三个数加入结果。</li><li>如果不为 0，继续枚举后续组合。</li><li>所有组合检查结束后返回结果。</li></ol>
+<h3>3.3 手工推演</h3>
+<p>排序后：<code>[-4,-1,-1,0,1,2]</code></p>
+<p>固定 <code>i = 1</code>，即第一个 <code>-1</code>：</p>
+<ul><li><code>j = 2</code>，值为 <code>-1</code>，<code>k = 5</code>，值为 <code>2</code>，和为 0，加入 <code>[-1,-1,2]</code>。</li><li><code>j = 3</code>，值为 <code>0</code>，<code>k = 4</code>，值为 <code>1</code>，和为 0，加入 <code>[-1,0,1]</code>。</li><li>后续重复的 <code>j</code>、<code>k</code> 值被跳过。</li></ul>
+<p>当外层循环再次遇到第二个 <code>-1</code> 时，因为它与前一个固定值相同，所以跳过，不会重复生成同样的三元组。</p>
+<h3>3.4 正确性依据</h3>
+<p>排序不会改变数组中元素的多重集合，因此不会改变合法三元组的存在性。</p>
+<p>所有合法下标组合都满足 <code>i &lt; j &lt; k</code>，三重循环会枚举这些组合。重复跳过规则只跳过与前一个位置数值相同的候选值，而相同数值在当前层产生的三元组数值组合完全相同，因此跳过不会遗漏新的数值组合。</p>
+<p>算法仅在三数之和为 0 时添加结果，所以每个输出三元组都合法；通过三层循环的重复值跳过，每个数值组合只会被添加一次。</p>
+<h3>3.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+
+static int compareInt(const void* a, const void* b) {
+    int x = *(const int*)a;
+    int y = *(const int*)b;
+    // 使用比较关系而不是 x - y，避免比较器整数溢出
+    return (x &gt; y) - (x &lt; y);
+}
+
+static void appendTriplet(int*** result, int** columns,
+                          int* size, int* capacity,
+                          int a, int b, int c) {
+    // 结果数组按倍数扩容，避免预先分配过大的二维数组
+    if (*size == *capacity) {
+        int newCapacity = (*capacity == 0) ? 8 : (*capacity * 2);
+        *result = (int**)realloc(*result, newCapacity * sizeof(int*));
+        *columns = (int*)realloc(*columns, newCapacity * sizeof(int));
+        *capacity = newCapacity;
+    }
+
+    // 每个三元组单独分配三个整数，符合 LeetCode C 返回约定
+    (*result)[*size] = (int*)malloc(3 * sizeof(int));
+    (*result)[*size][0] = a;
+    (*result)[*size][1] = b;
+    (*result)[*size][2] = c;
+    (*columns)[*size] = 3;
+    (*size)++;
+}
+
+int** threeSum(int* nums, int numsSize, int* returnSize, int** returnColumnSizes) {
+    int** result = NULL;
+    int* columns = NULL;
+    int size = 0;
+    int capacity = 0;
+
+    *returnSize = 0;
+    *returnColumnSizes = NULL;
+
+    // 排序后相同数值相邻，便于在每一层枚举中去重
+    qsort(nums, numsSize, sizeof(int), compareInt);
+
+    for (int i = 0; i &lt; numsSize - 2; i++) {
+        if (i &gt; 0 &amp;&amp; nums[i] == nums[i - 1]) {
+            continue; // 固定值重复时，不再生成相同的第一项
+        }
+
+        for (int j = i + 1; j &lt; numsSize - 1; j++) {
+            if (j &gt; i + 1 &amp;&amp; nums[j] == nums[j - 1]) {
+                continue; // 当前固定 i 时，第二项重复则跳过
+            }
+
+            for (int k = j + 1; k &lt; numsSize; k++) {
+                if (k &gt; j + 1 &amp;&amp; nums[k] == nums[k - 1]) {
+                    continue; // 当前 j 下，第三项重复则跳过
+                }
+
+                long long sum = (long long)nums[i] + nums[j] + nums[k];
+                if (sum == 0) {
+                    appendTriplet(&amp;result, &amp;columns, &amp;size, &amp;capacity,
+                                  nums[i], nums[j], nums[k]);
+                }
+            }
+        }
+    }
+
+    *returnSize = size;
+    *returnColumnSizes = columns;
+    return result;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+class Solution {
+public:
+    vector&lt;vector&lt;int&gt;&gt; threeSum(vector&lt;int&gt;&amp; nums) {
+        vector&lt;vector&lt;int&gt;&gt; answer;
+        sort(nums.begin(), nums.end());
+
+        // 第一层固定三元组的第一个数
+        for (int i = 0; i &lt; (int)nums.size() - 2; i++) {
+            if (i &gt; 0 &amp;&amp; nums[i] == nums[i - 1]) {
+                continue; // 相同的第一项只处理一次
+            }
+
+            // 第二、三层枚举剩余两个位置
+            for (int j = i + 1; j &lt; (int)nums.size() - 1; j++) {
+                if (j &gt; i + 1 &amp;&amp; nums[j] == nums[j - 1]) {
+                    continue; // 固定 i 后，跳过重复的第二项
+                }
+
+                for (int k = j + 1; k &lt; (int)nums.size(); k++) {
+                    if (k &gt; j + 1 &amp;&amp; nums[k] == nums[k - 1]) {
+                        continue; // 固定 i、j 后，跳过重复的第三项
+                    }
+
+                    long long sum = (long long)nums[i] + nums[j] + nums[k];
+                    if (sum == 0) {
+                        answer.push_back({nums[i], nums[j], nums[k]});
+                    }
+                }
+            }
+        }
+
+        return answer;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; threeSum(int[] nums) {
+        List&lt;List&lt;Integer&gt;&gt; answer = new ArrayList&lt;&gt;();
+        Arrays.sort(nums);
+
+        // 第一层枚举三元组的第一个数
+        for (int i = 0; i &lt; nums.length - 2; i++) {
+            if (i &gt; 0 &amp;&amp; nums[i] == nums[i - 1]) {
+                continue; // 相同的第一项只生成一次
+            }
+
+            for (int j = i + 1; j &lt; nums.length - 1; j++) {
+                if (j &gt; i + 1 &amp;&amp; nums[j] == nums[j - 1]) {
+                    continue; // 当前 i 下跳过重复的第二项
+                }
+
+                for (int k = j + 1; k &lt; nums.length; k++) {
+                    if (k &gt; j + 1 &amp;&amp; nums[k] == nums[k - 1]) {
+                        continue; // 当前 j 下跳过重复的第三项
+                    }
+
+                    long sum = (long) nums[i] + nums[j] + nums[k];
+                    if (sum == 0) {
+                        answer.add(Arrays.asList(nums[i], nums[j], nums[k]));
+                    }
+                }
+            }
+        }
+
+        return answer;
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def threeSum(self, nums: List[int]) -&gt; List[List[int]]:
+        nums.sort()
+        answer = []
+
+        # 第一层固定三元组的第一个数
+        for i in range(len(nums) - 2):
+            if i &gt; 0 and nums[i] == nums[i - 1]:
+                continue  # 相同的第一项只处理一次
+
+            # 固定第一项后，继续枚举剩余的两个位置
+            for j in range(i + 1, len(nums) - 1):
+                if j &gt; i + 1 and nums[j] == nums[j - 1]:
+                    continue  # 固定 i 后跳过重复的第二项
+
+                for k in range(j + 1, len(nums)):
+                    if k &gt; j + 1 and nums[k] == nums[k - 1]:
+                        continue  # 固定 j 后跳过重复的第三项
+
+                    if nums[i] + nums[j] + nums[k] == 0:
+                        answer.append([nums[i], nums[j], nums[k]])
+
+        return answer
+</code></pre>
+<pre><code class="language-javascript">var threeSum = function(nums) {
+    nums.sort((a, b) =&gt; a - b);
+    const answer = [];
+
+    // 第一层枚举三元组的第一个数
+    for (let i = 0; i &lt; nums.length - 2; i++) {
+        if (i &gt; 0 &amp;&amp; nums[i] === nums[i - 1]) {
+            continue; // 相同的第一项只处理一次
+        }
+
+        for (let j = i + 1; j &lt; nums.length - 1; j++) {
+            if (j &gt; i + 1 &amp;&amp; nums[j] === nums[j - 1]) {
+                continue; // 当前 i 下跳过重复的第二项
+            }
+
+            for (let k = j + 1; k &lt; nums.length; k++) {
+                if (k &gt; j + 1 &amp;&amp; nums[k] === nums[k - 1]) {
+                    continue; // 当前 j 下跳过重复的第三项
+                }
+
+                if (nums[i] + nums[j] + nums[k] === 0) {
+                    answer.push([nums[i], nums[j], nums[k]]);
+                }
+            }
+        }
+    }
+
+    return answer;
+};
+</code></pre>
+<h3>3.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n³)</code>。排序需要 <code>O(n log n)</code>，三层枚举的主导成本为 <code>O(n³)</code>。</li><li><strong>额外空间复杂度：</strong> 不计输出结果时，排序的辅助空间取决于语言和排序实现；代码本身只使用固定数量的循环变量。C 版本需要动态分配输出三元组。</li><li><strong>局限：</strong> <code>n</code> 最大为 3000，三重枚举在最坏情况下需要检查数量级为 <code>n³</code> 的组合，效率不足。</li></ul>
+<h2>四、解法二：排序 + 固定枚举 + 对撞双指针（推荐解法）</h2>
+<h3>4.1 核心思想</h3>
+<p>三数之和可以转化为“两数之和”：</p>
+<p>先固定一个数 <code>nums[i]</code>，剩余两个数就必须满足：</p>
+<p>nums[left] + nums[right] = -nums[i]</p>
+<p>如果数组已经升序排序，那么：</p>
+<ul><li>左指针右移，取到的数不会变小，三数之和倾向于增大。</li><li>右指针左移，取到的数不会变大，三数之和倾向于减小。</li></ul>
+<p>因此可以使用对撞双指针：</p>
+<ul><li>如果三数之和小于 0，说明需要更大的数，移动左指针。</li><li>如果三数之和大于 0，说明需要更小的数，移动右指针。</li><li>如果三数之和等于 0，记录答案，然后左右指针都移动，并跳过重复值。</li></ul>
+<p>这样，外层固定一个数需要 <code>O(n)</code> 次，内层双指针最多扫描 <code>O(n)</code> 次，总时间复杂度为 <code>O(n²)</code>。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>对数组升序排序。</li><li>初始化结果列表。</li><li>使用 <code>i</code> 从 <code>0</code> 遍历到 <code>n-3</code>，固定第一个元素。</li><li>如果 <code>i</code> 与前一个元素相同，跳过，避免重复的第一项。</li><li>如果 <code>nums[i] &gt; 0</code>，可以提前结束：后面的数都不小于它，三数之和不可能再等于 0。</li><li>初始化 <code>left = i + 1</code>、<code>right = n - 1</code>。</li><li>当 <code>left &lt; right</code> 时计算三数之和。</li><li>和小于 0：<code>left++</code>，尝试增大总和。</li><li>和大于 0：<code>right--</code>，尝试减小总和。</li><li>和等于 0：记录当前三元组，然后左右指针都移动。</li><li>找到一个解后，跳过左侧和右侧的重复数值，避免重复输出。</li><li>外层遍历结束后返回所有三元组。</li></ol>
+<h3>4.3 手工推演</h3>
+<p>输入：<code>[-1,0,1,2,-1,-4]</code></p>
+<p>排序后：<code>[-4,-1,-1,0,1,2]</code></p>
+<p><strong>第一轮：固定 <code>i = 0</code>，值为 <code>-4</code>。</strong></p>
+<p>目标是剩余两个数之和等于 4：</p>
+<table>
+<thead><tr>
+<th>left 值</th>
+<th>right 值</th>
+<th>三数之和</th>
+<th>操作</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>-1</td>
+<td>2</td>
+<td>-3</td>
+<td>和小于 0，左移</td>
+</tr>
+<tr>
+<td>-1</td>
+<td>2</td>
+<td>-3</td>
+<td>和小于 0，左移</td>
+</tr>
+<tr>
+<td>0</td>
+<td>2</td>
+<td>-2</td>
+<td>和小于 0，左移</td>
+</tr>
+<tr>
+<td>1</td>
+<td>2</td>
+<td>-1</td>
+<td>和小于 0，左移</td>
+</tr>
+</tbody></table>
+<p>没有找到答案。</p>
+<p><strong>第二轮：固定 <code>i = 1</code>，值为 <code>-1</code>。</strong></p>
+<table>
+<thead><tr>
+<th>left 值</th>
+<th>right 值</th>
+<th>三数之和</th>
+<th>操作</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>-1</td>
+<td>2</td>
+<td>0</td>
+<td>找到 <code>[-1,-1,2]</code></td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>找到 <code>[-1,0,1]</code></td>
+</tr>
+</tbody></table>
+<p>之后继续处理剩余固定值，但重复的 <code>-1</code> 会被跳过。</p>
+<p>最终结果为：</p>
+<pre><code class="language-text">[[-1,-1,2], [-1,0,1]]
+</code></pre>
+<h3>4.4 正确性证明</h3>
+<p>排序后固定 <code>nums[i]</code>，剩余问题是寻找两个数，使其和等于 <code>-nums[i]</code>。</p>
+<p>在当前区间 <code>[left,right]</code> 中：</p>
+<ul><li>如果总和小于 0，由于数组升序，保持 <code>right</code> 不变并减小 <code>left</code> 只会使左侧值更小，总和不会增大。因此当前 <code>left</code> 不可能与任何不大于当前 <code>right</code> 的右侧元素组成解，移动 <code>left</code> 是安全的。</li><li>如果总和大于 0，保持 <code>left</code> 不变并增大 <code>right</code> 只会使右侧值更大，总和不会减小。因此当前 <code>right</code> 不可能与任何不小于当前 <code>left</code> 的左侧元素组成解，移动 <code>right</code> 是安全的。</li><li>如果总和等于 0，当前三元组合法。记录后同时移动两侧，并跳过相同数值，不会遗漏新的数值组合，因为相同数值只能产生相同的三元组值。</li></ul>
+<p>外层固定指针会覆盖每一种可能的第一项。重复跳过只删除数值相同的等价选择，不删除任何新的数值组合。因此算法能够找到全部合法且不重复的三元组。</p>
+<h3>4.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+
+static int compareInt(const void* a, const void* b) {
+    int x = *(const int*)a;
+    int y = *(const int*)b;
+    // 比较关系写法不会因为整数相减而溢出
+    return (x &gt; y) - (x &lt; y);
+}
+
+static void appendTriplet(int*** result, int** columns,
+                          int* size, int* capacity,
+                          int a, int b, int c) {
+    // 输出数量动态增长，避免为所有可能组合预分配内存
+    if (*size == *capacity) {
+        int newCapacity = (*capacity == 0) ? 8 : (*capacity * 2);
+        *result = (int**)realloc(*result, newCapacity * sizeof(int*));
+        *columns = (int*)realloc(*columns, newCapacity * sizeof(int));
+        *capacity = newCapacity;
+    }
+
+    // 为当前三元组分配独立的连续存储空间
+    (*result)[*size] = (int*)malloc(3 * sizeof(int));
+    (*result)[*size][0] = a;
+    (*result)[*size][1] = b;
+    (*result)[*size][2] = c;
+    (*columns)[*size] = 3;
+    (*size)++;
+}
+
+int** threeSum(int* nums, int numsSize, int* returnSize, int** returnColumnSizes) {
+    int** result = NULL;
+    int* columns = NULL;
+    int size = 0;
+    int capacity = 0;
+
+    *returnSize = 0;
+    *returnColumnSizes = NULL;
+
+    // 排序后，左右指针可以根据总和的大小单调移动
+    qsort(nums, numsSize, sizeof(int), compareInt);
+
+    for (int i = 0; i &lt; numsSize - 2; i++) {
+        if (i &gt; 0 &amp;&amp; nums[i] == nums[i - 1]) {
+            continue; // 第一项重复，跳过相同的三元组起点
+        }
+
+        if (nums[i] &gt; 0) {
+            break; // 后续数字都为正数，不可能再组成和为零的三元组
+        }
+
+        int left = i + 1;
+        int right = numsSize - 1;
+
+        while (left &lt; right) {
+            long long sum = (long long)nums[i] + nums[left] + nums[right];
+
+            if (sum &lt; 0) {
+                left++; // 总和偏小，需要增大左侧数值
+            } else if (sum &gt; 0) {
+                right--; // 总和偏大，需要减小右侧数值
+            } else {
+                appendTriplet(&amp;result, &amp;columns, &amp;size, &amp;capacity,
+                              nums[i], nums[left], nums[right]);
+
+                left++;
+                right--;
+
+                // 找到一个解后，左右两侧的相同数值都不再重复处理
+                while (left &lt; right &amp;&amp; nums[left] == nums[left - 1]) {
+                    left++;
+                }
+                while (left &lt; right &amp;&amp; nums[right] == nums[right + 1]) {
+                    right--;
+                }
+            }
+        }
+    }
+
+    *returnSize = size;
+    *returnColumnSizes = columns;
+    return result;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+class Solution {
+public:
+    vector&lt;vector&lt;int&gt;&gt; threeSum(vector&lt;int&gt;&amp; nums) {
+        vector&lt;vector&lt;int&gt;&gt; answer;
+        sort(nums.begin(), nums.end());
+
+        for (int i = 0; i &lt; (int)nums.size() - 2; i++) {
+            if (i &gt; 0 &amp;&amp; nums[i] == nums[i - 1]) {
+                continue; // 固定值重复时跳过，防止重复三元组
+            }
+
+            if (nums[i] &gt; 0) {
+                break; // 当前及后续元素均为正数，无法得到零和
+            }
+
+            int left = i + 1;
+            int right = (int)nums.size() - 1;
+
+            // 双指针在有序区间内寻找目标和 -nums[i]
+            while (left &lt; right) {
+                long long sum = (long long)nums[i] + nums[left] + nums[right];
+
+                if (sum &lt; 0) {
+                    left++; // 总和偏小，增加左侧值
+                } else if (sum &gt; 0) {
+                    right--; // 总和偏大，减小右侧值
+                } else {
+                    answer.push_back({nums[i], nums[left], nums[right]});
+                    left++;
+                    right--;
+
+                    // 记录答案后跳过左右两侧的重复值
+                    while (left &lt; right &amp;&amp; nums[left] == nums[left - 1]) {
+                        left++;
+                    }
+                    while (left &lt; right &amp;&amp; nums[right] == nums[right + 1]) {
+                        right--;
+                    }
+                }
+            }
+        }
+
+        return answer;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; threeSum(int[] nums) {
+        List&lt;List&lt;Integer&gt;&gt; answer = new ArrayList&lt;&gt;();
+        Arrays.sort(nums);
+
+        for (int i = 0; i &lt; nums.length - 2; i++) {
+            if (i &gt; 0 &amp;&amp; nums[i] == nums[i - 1]) {
+                continue; // 相同的固定值只处理一次
+            }
+
+            if (nums[i] &gt; 0) {
+                break; // 后面的数字更大，不可能再得到零和
+            }
+
+            int left = i + 1;
+            int right = nums.length - 1;
+
+            while (left &lt; right) {
+                long sum = (long) nums[i] + nums[left] + nums[right];
+
+                if (sum &lt; 0) {
+                    left++; // 和太小，尝试增大左侧数值
+                } else if (sum &gt; 0) {
+                    right--; // 和太大，尝试减小右侧数值
+                } else {
+                    answer.add(Arrays.asList(nums[i], nums[left], nums[right]));
+                    left++;
+                    right--;
+
+                    // 命中后跳过重复的左右元素，防止答案重复
+                    while (left &lt; right &amp;&amp; nums[left] == nums[left - 1]) {
+                        left++;
+                    }
+                    while (left &lt; right &amp;&amp; nums[right] == nums[right + 1]) {
+                        right--;
+                    }
+                }
+            }
+        }
+
+        return answer;
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def threeSum(self, nums: List[int]) -&gt; List[List[int]]:
+        nums.sort()
+        answer = []
+
+        for i in range(len(nums) - 2):
+            if i &gt; 0 and nums[i] == nums[i - 1]:
+                continue  # 相同的第一项只处理一次
+
+            if nums[i] &gt; 0:
+                break  # 后续元素都更大，不可能再得到零和
+
+            left = i + 1
+            right = len(nums) - 1
+
+            # 固定 nums[i]，用对撞指针寻找另外两个数
+            while left &lt; right:
+                total = nums[i] + nums[left] + nums[right]
+
+                if total &lt; 0:
+                    left += 1  # 和偏小，增大左侧元素
+                elif total &gt; 0:
+                    right -= 1  # 和偏大，减小右侧元素
+                else:
+                    answer.append([nums[i], nums[left], nums[right]])
+                    left += 1
+                    right -= 1
+
+                    # 找到答案后跳过重复值，避免重复分组
+                    while left &lt; right and nums[left] == nums[left - 1]:
+                        left += 1
+                    while left &lt; right and nums[right] == nums[right + 1]:
+                        right -= 1
+
+        return answer
+</code></pre>
+<pre><code class="language-javascript">var threeSum = function(nums) {
+    nums.sort((a, b) =&gt; a - b);
+    const answer = [];
+
+    for (let i = 0; i &lt; nums.length - 2; i++) {
+        if (i &gt; 0 &amp;&amp; nums[i] === nums[i - 1]) {
+            continue; // 固定值重复时跳过
+        }
+
+        if (nums[i] &gt; 0) {
+            break; // 后续元素更大，三数之和不可能为零
+        }
+
+        let left = i + 1;
+        let right = nums.length - 1;
+
+        // 在有序区间中用双指针寻找另外两个数
+        while (left &lt; right) {
+            const sum = nums[i] + nums[left] + nums[right];
+
+            if (sum &lt; 0) {
+                left++; // 和偏小，左指针右移
+            } else if (sum &gt; 0) {
+                right--; // 和偏大，右指针左移
+            } else {
+                answer.push([nums[i], nums[left], nums[right]]);
+                left++;
+                right--;
+
+                // 记录答案后跳过相同数值，确保结果不重复
+                while (left &lt; right &amp;&amp; nums[left] === nums[left - 1]) {
+                    left++;
+                }
+                while (left &lt; right &amp;&amp; nums[right] === nums[right + 1]) {
+                    right--;
+                }
+            }
+        }
+    }
+
+    return answer;
+};
+</code></pre>
+<h3>4.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n²)</code>。排序为 <code>O(n log n)</code>；外层固定元素最多 <code>n</code> 次，每次左右指针最多移动 <code>O(n)</code> 次，因此主导成本为 <code>O(n²)</code>。</li><li><strong>额外空间复杂度：</strong> 不计输出结果时，双指针本身为 <code>O(1)</code>；排序算法可能使用与实现相关的辅助空间。这里的实现原地排序输入数组，因此会改变原数组顺序。</li><li><strong>输出空间：</strong> 如果存在 <code>k</code> 个不重复三元组，结果需要 <code>O(k)</code> 空间；这是返回答案所必需的空间，不计入辅助空间复杂度。</li><li><strong>去重成本：</strong> 跳过重复值不会增加渐近复杂度，每个指针仍然只向一个方向移动。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>排序 + 三重枚举</td>
+<td>枚举所有 <code>i &lt; j &lt; k</code>，通过排序去重</td>
+<td><code>O(n³)</code></td>
+<td>不计输出时取决于排序实现</td>
+<td>逻辑直接，适合作为正确性基线</td>
+<td>最坏情况下枚举量过大</td>
+</tr>
+<tr>
+<td>排序 + 双指针</td>
+<td>固定第一个数，在剩余区间对撞搜索</td>
+<td><code>O(n²)</code></td>
+<td>双指针部分 <code>O(1)</code></td>
+<td>满足题目规模要求，去重清晰</td>
+<td>必须正确处理三层重复值与指针移动</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 三数之和的标准解法是排序 + 固定枚举 + 对撞双指针。掌握时必须同时理解三个部分：排序提供单调性，双指针缩小搜索空间，重复值跳过保证结果唯一。</p>
+<p><strong>题型识别信号：</strong></p>
+<blockquote><p>需要寻找多个元素组成目标和；固定其中一个元素后，剩余问题可以转化为有序数组上的两数之和——考虑排序 + 双指针。</p></blockquote>
+<p>这道题真正训练的是：<strong>把三层枚举降为一层枚举加一层线性扫描，并用有序性同时解决搜索和去重问题。</strong></p>

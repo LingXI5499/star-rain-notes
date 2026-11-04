@@ -16,7 +16,7 @@ import { createWorkSection, updateWorkSection, removeWorkSection, orderWorkSecti
 import { blockTypes, itemFields, blockPayload, emptyBlock } from '../../support/workBlocks'
 import { errorMessage } from '../../../../shared/http'
 import MarkdownEditor from '../../../../shared/editor/MarkdownEditor.vue'
-import { useEditorContexts } from '../../../../shared/editor/recovery/useEditorContexts'
+import { useEditorContexts } from '../../../../shared/editor/useEditorContexts'
 const editorContext = useEditorContexts('portfolio-section')
 
 import AppConfirmDialog from '../../../../shared/ui/AppConfirmDialog.vue'

@@ -1,0 +1,45 @@
+{
+  "slug": "leetcode-142",
+  "title": "LeetCode 142｜环形链表 II：从哈希集合到快慢指针定位入环点",
+  "description": "围绕「返回链表入环节点」的任务，先建立哈希集合返回首个重复节点的基线，再针对 O(n) 空间推导快慢指针两阶段做法：判圈相遇后，由「头到入口距离等于相遇点绕回入口距离」的恒等式，用等速推进定位入口。通过空链表、头节点入环、单节点自环、重复值等用例说明正确性，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 6871,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-777cc6",
+      "name": "链表"
+    },
+    {
+      "slug": "tag-aa824d",
+      "name": "双指针"
+    },
+    {
+      "slug": "tag-95fbf8",
+      "name": "快慢指针"
+    },
+    {
+      "slug": "tag-0d5506",
+      "name": "哈希表"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-142/"
+}

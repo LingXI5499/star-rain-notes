@@ -1,0 +1,157 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 打家劫舍（House Robber）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/house-robber/description/">LeetCode 198. 打家劫舍</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 动态规划 / 数组</p>
+<p>你是一个专业的小偷，计划偷窃沿街的房屋。每间房屋都藏有一定现金，影响你偷窃的唯一制约是相邻的房屋装有相互连通的防盗系统，如果两间相邻的房屋在同一晚上被闯入，系统会自动报警。给定一个代表每间房屋存放金额的非负整数数组，计算你在不触动警报装置的情况下，一晚上能够偷到的最高金额。</p>
+<p><strong>输入：</strong> 金额数组 <code>nums</code>。<code>1 &lt;= nums.length &lt;= 100</code>。</p>
+<p><strong>输出：</strong> 能偷到的最大金额。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：nums = [1,2,3,1]
+输出：4
+解释：偷 1 和 3（金额 1 + 3 = 4）。
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>不能偷相邻两间，但可以隔一间偷。</li><li>状态转移：<code>dp[i] = max(dp[i-1], dp[i-2] + nums[i])</code>——偷或不偷第 <code>i</code> 间。</li><li>初始 <code>dp[0] = nums[0]</code>，<code>dp[1] = max(nums[0], nums[1])</code>。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[1,2,3,1]</code></td>
+<td><code>4</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[2,7,9,3,1]</code></td>
+<td><code>12</code></td>
+<td>官方示例二</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[5]</code></td>
+<td><code>5</code></td>
+<td>单间</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>基例</td>
+<td>长度 1、2</td>
+<td>直接返回</td>
+</tr>
+<tr>
+<td>偷第 i 间</td>
+<td>转移</td>
+<td>dp[i-2] + nums[i]</td>
+</tr>
+<tr>
+<td>不偷第 i 间</td>
+<td>转移</td>
+<td>dp[i-1]</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：动态规划</h2>
+<h3>3.1 核心思想</h3>
+<p>定义 <code>dp[i]</code> 为「前 i 间房能偷到的最大金额」。对第 <code>i</code> 间，要么偷（则不能偷第 <code>i-1</code> 间，收益 <code>dp[i-2] + nums[i]</code>），要么不偷（收益 <code>dp[i-1]</code>），取较大者。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>若长度 1 返回 <code>nums[0]</code>；长度 2 返回 <code>max(nums[0], nums[1])</code>。</li><li>令 <code>prev2 = nums[0]</code>（dp[0]）、<code>prev1 = max(nums[0], nums[1])</code>（dp[1]）。</li><li>从 2 到 n-1：<code>cur = max(prev1, prev2 + nums[i])</code>，滚动更新。</li><li>返回 <code>prev1</code>。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">static int max(int a, int b) { return a &gt; b ? a : b; }
+
+int rob(int* nums, int numsSize) {
+    if (numsSize == 1) return nums[0];
+    int prev2 = nums[0];                       // dp[0]
+    int prev1 = max(nums[0], nums[1]);         // dp[1]
+    for (int i = 2; i &lt; numsSize; i++) {
+        int cur = max(prev1, prev2 + nums[i]); // 偷或不偷第 i 间
+        prev2 = prev1; prev1 = cur;
+    }
+    return prev1;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+
+class Solution {
+public:
+    int rob(std::vector&lt;int&gt;&amp; nums) {
+        if (nums.size() == 1) return nums[0];
+        int prev2 = nums[0];                     // dp[0]
+        int prev1 = std::max(nums[0], nums[1]);  // dp[1]
+        for (int i = 2; i &lt; (int)nums.size(); ++i) {
+            int cur = std::max(prev1, prev2 + nums[i]);   // 偷或不偷第 i 间
+            prev2 = prev1; prev1 = cur;
+        }
+        return prev1;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public int rob(int[] nums) {
+        if (nums.length == 1) return nums[0];
+        int prev2 = nums[0];                     // dp[0]
+        int prev1 = Math.max(nums[0], nums[1]);  // dp[1]
+        for (int i = 2; i &lt; nums.length; i++) {
+            int cur = Math.max(prev1, prev2 + nums[i]);   // 偷或不偷第 i 间
+            prev2 = prev1; prev1 = cur;
+        }
+        return prev1;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def rob(self, nums):
+        if len(nums) == 1:
+            return nums[0]
+        prev2 = nums[0]                       # dp[0]
+        prev1 = max(nums[0], nums[1])         # dp[1]
+        for i in range(2, len(nums)):
+            cur = max(prev1, prev2 + nums[i])  # 偷或不偷第 i 间
+            prev2, prev1 = prev1, cur
+        return prev1
+</code></pre>
+<pre><code class="language-javascript">var rob = function(nums) {
+    if (nums.length === 1) return nums[0];
+    let prev2 = nums[0];                     // dp[0]
+    let prev1 = Math.max(nums[0], nums[1]);  // dp[1]
+    for (let i = 2; i &lt; nums.length; i++) {
+        const cur = Math.max(prev1, prev2 + nums[i]);   // 偷或不偷第 i 间
+        prev2 = prev1; prev1 = cur;
+    }
+    return prev1;
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。一次遍历。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。滚动变量。</li></ul>
+<h2>四、总结：设计要点</h2>
+<table>
+<thead><tr>
+<th>要点</th>
+<th>说明</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>状态</td>
+<td>dp[i] = 前 i 间最大金额</td>
+</tr>
+<tr>
+<td>转移</td>
+<td>max(dp[i-1], dp[i-2]+nums[i])</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 打家劫舍是 DP 经典题，用两个滚动变量即可。</p>
+<p><strong>题型识别信号：</strong> 「相邻不可同时选、求最大和」→ 一维 DP，转移 <code>dp[i] = max(dp[i-1], dp[i-2] + a[i])</code>。</p>

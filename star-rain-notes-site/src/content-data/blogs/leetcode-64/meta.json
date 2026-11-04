@@ -1,0 +1,37 @@
+{
+  "slug": "leetcode-64",
+  "title": "LeetCode 64｜最小路径和：网格动态规划",
+  "description": "围绕「求网格左上到右下的最小路径和、只能向下向右」的任务，建立 dp[i][j]=min(上,左)+grid[i][j] 的网格 DP，用滚动数组优化空间。通过官方示例、小网格、单格等用例说明转移，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 2795,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-8c0589",
+      "name": "动态规划"
+    },
+    {
+      "slug": "tag-0e67d4",
+      "name": "数组"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-64/"
+}

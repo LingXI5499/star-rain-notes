@@ -1,0 +1,173 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 下一个排列（Next Permutation）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/next-permutation/description/">LeetCode 31. 下一个排列</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 数组 / 双指针</p>
+<p>给定一个整数数组 <code>nums</code>，原地将其重排为字典序的<strong>下一个更大的排列</strong>。如果已经是最大排列（完全降序），则重排为最小的升序排列。要求原地修改、常数空间。</p>
+<p><strong>输入：</strong> 数组 <code>nums</code>。<code>1 &lt;= nums.length &lt;= 100</code>。</p>
+<p><strong>输出：</strong> 无返回值（原地修改）。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：nums = [1,2,3]
+输出：[1,3,2]
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>「下一个更大排列」指字典序的下一个。</li><li>从右往左找第一个「降序」的位置 <code>i</code>（<code>nums[i] &lt; nums[i+1]</code>），这是需要调整的拐点。</li><li>在 <code>i</code> 右边找第一个「大于 nums[i]」的元素交换，再把 <code>i</code> 右边的部分反转。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[1,2,3]</code></td>
+<td><code>[1,3,2]</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[3,2,1]</code></td>
+<td><code>[1,2,3]</code></td>
+<td>已是最大，反转</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[1,1,5]</code></td>
+<td><code>[1,5,1]</code></td>
+<td>含相等</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>找拐点</td>
+<td>从右往左</td>
+<td>第一个 nums[i] &lt; nums[i+1]</td>
+</tr>
+<tr>
+<td>交换</td>
+<td>右侧找大于拐点</td>
+<td>最小的大于值</td>
+</tr>
+<tr>
+<td>反转右侧</td>
+<td>交换后</td>
+<td>右侧升序化</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：找拐点 + 交换 + 反转</h2>
+<h3>3.1 核心思想</h3>
+<p>从右往左找到第一个满足 <code>nums[i] &lt; nums[i+1]</code> 的位置 <code>i</code>（拐点），此时 <code>i</code> 右侧是降序。然后在 <code>i</code> 右侧找到「最小的大于 nums[i]」的元素 <code>j</code>，交换 <code>i</code> 与 <code>j</code>，最后把 <code>i</code> 右侧反转（变成升序），即得到下一个排列。若没有拐点，说明已是最大排列，直接反转整个数组。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>从右往左找 <code>i</code> 使 <code>nums[i] &lt; nums[i+1]</code>。</li><li>若找不到，反转整个数组并返回。</li><li>在右侧找 <code>j</code> 使 <code>nums[j] &gt; nums[i]</code>（从右往左第一个），交换 <code>i</code> 与 <code>j</code>。</li><li>反转 <code>i+1..n-1</code>。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">static void swap(int* a, int* b) { int t = *a; *a = *b; *b = t; }
+
+static void reverse(int* nums, int left, int right) {
+    while (left &lt; right) swap(&amp;nums[left++], &amp;nums[right--]);
+}
+
+void nextPermutation(int* nums, int numsSize) {
+    int i = numsSize - 2;
+    while (i &gt;= 0 &amp;&amp; nums[i] &gt;= nums[i + 1]) i--;   // 找拐点
+    if (i &lt; 0) { reverse(nums, 0, numsSize - 1); return; }   // 已是最大排列
+
+    int j = numsSize - 1;
+    while (nums[j] &lt;= nums[i]) j--;   // 右侧找最小的大于 nums[i]
+    swap(&amp;nums[i], &amp;nums[j]);
+    reverse(nums, i + 1, numsSize - 1);
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+
+class Solution {
+public:
+    void nextPermutation(std::vector&lt;int&gt;&amp; nums) {
+        int i = nums.size() - 2;
+        while (i &gt;= 0 &amp;&amp; nums[i] &gt;= nums[i + 1]) --i;   // 找拐点
+        if (i &lt; 0) { std::reverse(nums.begin(), nums.end()); return; }   // 已是最大
+
+        int j = nums.size() - 1;
+        while (nums[j] &lt;= nums[i]) --j;   // 右侧找最小的大于 nums[i]
+        std::swap(nums[i], nums[j]);
+        std::reverse(nums.begin() + i + 1, nums.end());
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public void nextPermutation(int[] nums) {
+        int i = nums.length - 2;
+        while (i &gt;= 0 &amp;&amp; nums[i] &gt;= nums[i + 1]) i--;   // 找拐点
+        if (i &lt; 0) { reverse(nums, 0, nums.length - 1); return; }   // 已是最大
+
+        int j = nums.length - 1;
+        while (nums[j] &lt;= nums[i]) j--;   // 右侧找最小的大于 nums[i]
+        int t = nums[i]; nums[i] = nums[j]; nums[j] = t;
+        reverse(nums, i + 1, nums.length - 1);
+    }
+
+    private void reverse(int[] nums, int left, int right) {
+        while (left &lt; right) { int t = nums[left]; nums[left++] = nums[right]; nums[right--] = t; }
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def nextPermutation(self, nums):
+        i = len(nums) - 2
+        while i &gt;= 0 and nums[i] &gt;= nums[i + 1]:
+            i -= 1   # 找拐点
+        if i &lt; 0:
+            nums.reverse()
+            return
+
+        j = len(nums) - 1
+        while nums[j] &lt;= nums[i]:
+            j -= 1   # 右侧找最小的大于 nums[i]
+        nums[i], nums[j] = nums[j], nums[i]
+        nums[i + 1:] = reversed(nums[i + 1:])
+</code></pre>
+<pre><code class="language-javascript">var nextPermutation = function(nums) {
+    const reverse = (l, r) =&gt; { while (l &lt; r) { [nums[l], nums[r]] = [nums[r], nums[l]]; l++; r--; } };
+    let i = nums.length - 2;
+    while (i &gt;= 0 &amp;&amp; nums[i] &gt;= nums[i + 1]) i--;   // 找拐点
+    if (i &lt; 0) { reverse(0, nums.length - 1); return; }   // 已是最大
+
+    let j = nums.length - 1;
+    while (nums[j] &lt;= nums[i]) j--;   // 右侧找最小的大于 nums[i]
+    [nums[i], nums[j]] = [nums[j], nums[i]];
+    reverse(i + 1, nums.length - 1);
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。最多几次线性扫描。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。</li></ul>
+<h2>四、总结：设计要点</h2>
+<table>
+<thead><tr>
+<th>要点</th>
+<th>说明</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>找拐点</td>
+<td>从右往左第一个 nums[i] &lt; nums[i+1]</td>
+</tr>
+<tr>
+<td>交换</td>
+<td>右侧最小的大于拐点值</td>
+</tr>
+<tr>
+<td>反转</td>
+<td>拐点右侧升序化</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 下一个排列用「找拐点 + 交换 + 反转」，经典且最优。</p>
+<p><strong>题型识别信号：</strong> 「求字典序下一个排列」→ 找右侧降序的拐点、与最小的大于值交换、反转右侧。</p>

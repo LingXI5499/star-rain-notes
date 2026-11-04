@@ -1,0 +1,41 @@
+{
+  "slug": "leetcode-739",
+  "title": "LeetCode 739｜每日温度：单调递减栈求下一个更高",
+  "description": "围绕「求每天距下一个更高温度的天数」的任务，建立单调递减栈、遇更高温度弹栈计算天数差的做法。通过官方示例、单调递增、单元素等用例说明结算逻辑，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 3046,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-58463b",
+      "name": "栈"
+    },
+    {
+      "slug": "tag-b06eb3",
+      "name": "单调栈"
+    },
+    {
+      "slug": "tag-0e67d4",
+      "name": "数组"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-739/"
+}

@@ -1,0 +1,180 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 分割等和子集（Partition Equal Subset Sum）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/partition-equal-subset-sum/description/">LeetCode 416. 分割等和子集</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 数组 / 动态规划 / 0-1 背包</p>
+<p>给定一个只包含正整数的非空数组 <code>nums</code>，判断是否可以将这个数组分割成两个和相等的子集。</p>
+<p><strong>输入：</strong> 数组 <code>nums</code>。<code>1 &lt;= nums.length &lt;= 200</code>，<code>1 &lt;= nums[i] &lt;= 100</code>。</p>
+<p><strong>输出：</strong> 能分割返回 <code>true</code>，否则 <code>false</code>。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：nums = [1,5,11,5]
+输出：true
+解释：可分割为 [1,5,5] 和 [11]。
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>总和为奇数时一定不能分割。</li><li>问题等价于「能否选出若干元素，使和等于总和的一半」——0-1 背包。</li><li>用 <code>dp[j]</code> 表示能否凑出和 <code>j</code>，<code>dp[j] |= dp[j - num]</code>。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[1,5,11,5]</code></td>
+<td><code>true</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[1,2,3,5]</code></td>
+<td><code>false</code></td>
+<td>总和奇数</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[2,2,3,5]</code></td>
+<td><code>true</code></td>
+<td>可分割</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>总和奇数</td>
+<td>和为奇</td>
+<td>直接返回 false</td>
+</tr>
+<tr>
+<td>背包转移</td>
+<td>每个 num</td>
+<td>dp[j]</td>
+<td>= dp[j-num]</td>
+</tr>
+<tr>
+<td>命中目标和</td>
+<td>dp[target]</td>
+<td>返回 true</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：0-1 背包动态规划</h2>
+<h3>3.1 核心思想</h3>
+<p>若总和 <code>sum</code> 为奇数，直接返回 false。否则目标 <code>target = sum / 2</code>，判断能否选若干元素凑出 <code>target</code>。用布尔背包 <code>dp[j]</code> 表示能否凑出和 <code>j</code>，对每个 <code>num</code> 从大到小更新 <code>dp[j] |= dp[j - num]</code>（倒序避免重复使用同一元素）。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>计算总和 <code>sum</code>；若为奇数返回 false。</li><li><code>target = sum / 2</code>；初始化 <code>dp[0] = true</code>，其余 false。</li><li>对每个 <code>num</code>，从 <code>target</code> 到 <code>num</code> 倒序：<code>dp[j] |= dp[j - num]</code>。</li><li>返回 <code>dp[target]</code>。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+#include &lt;stdbool.h&gt;
+
+bool canPartition(int* nums, int numsSize) {
+    int sum = 0;
+    for (int i = 0; i &lt; numsSize; i++) sum += nums[i];
+    if (sum % 2 != 0) return false;   // 总和奇数无法分割
+    int target = sum / 2;
+    bool* dp = (bool*)calloc(target + 1, sizeof(bool));
+    dp[0] = true;
+
+    for (int i = 0; i &lt; numsSize; i++)
+        for (int j = target; j &gt;= nums[i]; j--)
+            dp[j] = dp[j] || dp[j - nums[i]];   // 选或不选当前元素
+
+    bool ans = dp[target];
+    free(dp);
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;numeric&gt;
+
+class Solution {
+public:
+    bool canPartition(std::vector&lt;int&gt;&amp; nums) {
+        int sum = std::accumulate(nums.begin(), nums.end(), 0);
+        if (sum % 2 != 0) return false;   // 总和奇数无法分割
+        int target = sum / 2;
+        std::vector&lt;bool&gt; dp(target + 1, false);
+        dp[0] = true;
+
+        for (int num : nums)
+            for (int j = target; j &gt;= num; --j)
+                dp[j] = dp[j] || dp[j - num];   // 选或不选当前元素
+        return dp[target];
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public boolean canPartition(int[] nums) {
+        int sum = 0;
+        for (int v : nums) sum += v;
+        if (sum % 2 != 0) return false;   // 总和奇数无法分割
+        int target = sum / 2;
+        boolean[] dp = new boolean[target + 1];
+        dp[0] = true;
+
+        for (int num : nums)
+            for (int j = target; j &gt;= num; j--)
+                dp[j] = dp[j] || dp[j - num];   // 选或不选当前元素
+        return dp[target];
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def canPartition(self, nums):
+        total = sum(nums)
+        if total % 2 != 0:
+            return False            # 总和奇数无法分割
+        target = total // 2
+        dp = [False] * (target + 1)
+        dp[0] = True
+
+        for num in nums:
+            for j in range(target, num - 1, -1):
+                dp[j] = dp[j] or dp[j - num]   # 选或不选当前元素
+
+        return dp[target]
+</code></pre>
+<pre><code class="language-javascript">var canPartition = function(nums) {
+    const sum = nums.reduce((a, b) =&gt; a + b, 0);
+    if (sum % 2 !== 0) return false;   // 总和奇数无法分割
+    const target = sum / 2;
+    const dp = new Array(target + 1).fill(false);
+    dp[0] = true;
+
+    for (const num of nums)
+        for (let j = target; j &gt;= num; j--)
+            dp[j] = dp[j] || dp[j - num];   // 选或不选当前元素
+    return dp[target];
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n * target)</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(target)</code>。dp 数组。</li></ul>
+<h2>四、总结：设计要点</h2>
+<table>
+<thead><tr>
+<th>要点</th>
+<th>说明</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>总和奇数</td>
+<td>直接 false</td>
+</tr>
+<tr>
+<td>0-1 背包</td>
+<td>倒序更新避免重复选</td>
+</tr>
+<tr>
+<td>目标</td>
+<td>target = sum/2</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 分割等和子集是 0-1 背包的经典应用，布尔背包 DP。</p>
+<p><strong>题型识别信号：</strong> 「能否选若干元素凑出目标和 / 分割成等和子集」→ 0-1 背包，倒序布尔 DP。</p>

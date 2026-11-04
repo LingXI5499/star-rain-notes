@@ -1,0 +1,49 @@
+{
+  "slug": "leetcode-3",
+  "title": "LeetCode 3｜无重复字符的最长子串：可变长度滑动窗口",
+  "description": "通过连续子串的约束建立可变长度滑动窗口，先使用 Set 在重复时收缩左边界，再使用最近出现位置直接跳跃左边界。文章重点解释窗口不变量、`max(left, lastSeen + 1)` 的必要性，以及 ASCII 字符范围下的 Java 与多语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 8543,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-cc4dd1",
+      "name": "字符串"
+    },
+    {
+      "slug": "tag-28cd8a",
+      "name": "滑动窗口"
+    },
+    {
+      "slug": "tag-d48ee6",
+      "name": "HashSet"
+    },
+    {
+      "slug": "tag-063a5b",
+      "name": "HashMap"
+    },
+    {
+      "slug": "tag-aa824d",
+      "name": "双指针"
+    },
+    {
+      "slug": "tag-5d7e2f",
+      "name": "子串"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-3/"
+}

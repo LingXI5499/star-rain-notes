@@ -1,0 +1,45 @@
+{
+  "slug": "leetcode-347",
+  "title": "LeetCode 347｜前 K 个高频元素：堆与桶排序",
+  "description": "围绕「求出现频率最高的前 k 个元素」的任务，先建立哈希表统计频率 + 大小为 k 的最小堆的解法，再推导按频率分桶、从高到低收集的线性桶排序方案。通过官方示例、单元素、频率并列等用例说明前 k 语义，比较两种实现的时空，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 6292,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-0e67d4",
+      "name": "数组"
+    },
+    {
+      "slug": "tag-8b1fa8",
+      "name": "堆"
+    },
+    {
+      "slug": "tag-0d5506",
+      "name": "哈希表"
+    },
+    {
+      "slug": "tag-01ec0f",
+      "name": "桶排序"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-347/"
+}

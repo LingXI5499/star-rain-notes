@@ -1,0 +1,37 @@
+{
+  "slug": "leetcode-118",
+  "title": "LeetCode 118｜杨辉三角：逐行递推生成",
+  "description": "围绕「生成杨辉三角前 numRows 行」的任务，建立每行首尾为 1、中间元素为上一行相邻两元素之和的逐行递推做法。通过最小、两行、官方五行等用例说明生成规则，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 2505,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-0e67d4",
+      "name": "数组"
+    },
+    {
+      "slug": "tag-8c0589",
+      "name": "动态规划"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-118/"
+}

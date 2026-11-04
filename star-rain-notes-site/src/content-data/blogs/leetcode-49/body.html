@@ -1,0 +1,567 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 字母异位词分组（Group Anagrams）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/group-anagrams/description/">LeetCode 49. 字母异位词分组</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 哈希</p>
+<p>给定一个字符串数组，需要把能够通过重新排列字符而互相转换的字符串放到同一个分组中。每个字符串都必须出现在结果中，分组内部和不同分组之间的顺序均不作要求。</p>
+<p><strong>输入：</strong></p>
+<ul><li><code>strs</code>：字符串数组，满足 <code>1 &lt;= strs.length &lt;= 10^4</code>。</li><li>每个字符串长度满足 <code>0 &lt;= strs[i].length &lt;= 100</code>。</li><li>字符串只包含小写英文字母 <code>a</code> 到 <code>z</code>。</li></ul>
+<p><strong>输出：</strong> 一个二维字符串列表。每个子列表是一组字母异位词。</p>
+<p>两个字符串互为字母异位词，当且仅当它们包含的字符种类和每种字符的出现次数完全相同。例如，<code>&quot;eat&quot;</code>、<code>&quot;tea&quot;</code> 和 <code>&quot;ate&quot;</code> 属于同一组；<code>&quot;tan&quot;</code> 和 <code>&quot;nat&quot;</code> 属于另一组。</p>
+<p><strong>示例：</strong></p>
+<pre><code class="language-text">输入：strs = [&quot;eat&quot;, &quot;tea&quot;, &quot;tan&quot;, &quot;ate&quot;, &quot;nat&quot;, &quot;bat&quot;]
+输出：可以是 [[&quot;bat&quot;], [&quot;nat&quot;, &quot;tan&quot;], [&quot;ate&quot;, &quot;eat&quot;, &quot;tea&quot;]]
+解释：同组字符串的字符及其出现次数完全相同。
+</code></pre>
+<pre><code class="language-text">输入：strs = [&quot;&quot;]
+输出：[[&quot;&quot;]]
+解释：空字符串仍然是一个合法元素，它会单独形成一个分组。
+</code></pre>
+<pre><code class="language-text">输入：strs = [&quot;a&quot;]
+输出：[[&quot;a&quot;]]
+解释：只有一个字符串，因此结果只有一个分组。
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>判断异位词不能只比较字符集合，还必须比较每个字符出现的次数。<code>&quot;aab&quot;</code> 和 <code>&quot;abb&quot;</code> 不是异位词。</li><li>题目不要求分组顺序固定，不能把某一种输出顺序当成唯一正确答案。</li><li>空字符串是合法输入，不能在生成键时将其过滤掉。</li><li>当前题目限定小写英文字母，因此可以使用长度为 26 的频次数组；这个技巧不能直接套用到任意 Unicode 字符串。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入</th>
+<th>期望输出（分组顺序任意）</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[&quot;eat&quot;,&quot;tea&quot;,&quot;tan&quot;,&quot;ate&quot;,&quot;nat&quot;,&quot;bat&quot;]</code></td>
+<td><code>[[&quot;eat&quot;,&quot;tea&quot;,&quot;ate&quot;],[&quot;tan&quot;,&quot;nat&quot;],[&quot;bat&quot;]]</code></td>
+<td>官方典型样例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[&quot;&quot;]</code></td>
+<td><code>[[&quot;&quot;]]</code></td>
+<td>空字符串</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[&quot;a&quot;]</code></td>
+<td><code>[[&quot;a&quot;]]</code></td>
+<td>单元素数组</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[&quot;abc&quot;,&quot;bca&quot;,&quot;abc&quot;]</code></td>
+<td><code>[[&quot;abc&quot;,&quot;bca&quot;,&quot;abc&quot;]]</code></td>
+<td>完全重复的字符串</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>[&quot;ab&quot;,&quot;ba&quot;,&quot;abc&quot;,&quot;cab&quot;,&quot;&quot;]</code></td>
+<td><code>[[&quot;ab&quot;,&quot;ba&quot;],[&quot;abc&quot;,&quot;cab&quot;],[&quot;&quot;]]</code></td>
+<td>多个等价类及空字符串</td>
+</tr>
+</tbody></table>
+<p>测试时应先对每个组内部排序，再对所有组排序，比较规范化后的结果。否则，合法的不同输出顺序可能被误判为错误。</p>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支或状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>第一次遇到某个键</td>
+<td>首次处理 <code>&quot;eat&quot;</code></td>
+<td>创建一个新分组</td>
+</tr>
+<tr>
+<td>再次遇到相同键</td>
+<td>随后处理 <code>&quot;tea&quot;</code></td>
+<td>找到已有分组并追加</td>
+</tr>
+<tr>
+<td>排序键相同</td>
+<td><code>&quot;eat&quot;</code> 与 <code>&quot;ate&quot;</code></td>
+<td>两者排序后都得到 <code>&quot;aet&quot;</code></td>
+</tr>
+<tr>
+<td>频次键相同</td>
+<td><code>&quot;abb&quot;</code> 与 <code>&quot;bab&quot;</code></td>
+<td>两者的 26 个字符计数完全一致</td>
+</tr>
+<tr>
+<td>空字符串</td>
+<td><code>[&quot;&quot;]</code></td>
+<td>排序键为空串；频次键为 26 个零</td>
+</tr>
+<tr>
+<td>字符数量不同</td>
+<td><code>&quot;aab&quot;</code> 与 <code>&quot;abb&quot;</code></td>
+<td>频次键不同，不能错误合并</td>
+</tr>
+</tbody></table>
+<h3>2.3 复杂输入检查</h3>
+<ul><li>字符串数量达到 <code>10^4</code> 时，避免对每个字符串都扫描所有已有分组。</li><li>单个字符串长度达到 100 时，排序法的单次字符排序成本仍然有限。</li><li>频次键必须使用明确分隔符，不能简单拼接数字，否则可能产生不同计数对应同一字符串键的歧义。</li></ul>
+<h2>三、解法一：排序后作为哈希键</h2>
+<h3>3.1 核心思想</h3>
+<p>两个字符串互为字母异位词，说明它们拥有完全相同的字符，只是排列顺序不同。</p>
+<p>因此，可以先把每个字符串内部的字符排序：</p>
+<ul><li><code>&quot;eat&quot;</code> 排序后得到 <code>&quot;aet&quot;</code>。</li><li><code>&quot;tea&quot;</code> 排序后得到 <code>&quot;aet&quot;</code>。</li><li><code>&quot;ate&quot;</code> 排序后得到 <code>&quot;aet&quot;</code>。</li><li><code>&quot;tan&quot;</code> 排序后得到 <code>&quot;ant&quot;</code>。</li></ul>
+<p>排序结果相同的字符串必然属于同一组。于是可以使用哈希表：</p>
+<ul><li>键：排序后的字符串。</li><li>值：拥有该排序键的原始字符串列表。</li></ul>
+<p>这一步把“判断两个字符串是否互为异位词”转化为“判断两个规范化键是否相等”。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>创建哈希表 <code>groups</code>，用于保存排序键到字符串列表的映射。</li><li>遍历输入数组中的每个字符串 <code>s</code>。</li><li>复制 <code>s</code>，对副本中的字符进行升序排序，得到 <code>key</code>。</li><li>查询哈希表是否已经存在 <code>key</code>。</li><li>如果不存在，创建一个新的列表。</li><li>将原始字符串 <code>s</code> 追加到 <code>groups[key]</code>。</li><li>遍历结束后，取出哈希表中的所有列表作为答案。</li></ol>
+<p>注意：排序的是用于构造键的副本，分组中保存的是原始字符串。</p>
+<h3>3.3 正确性依据</h3>
+<p>字符排序不会改变字符串包含的字符及其出现次数，只会改变字符的排列顺序。因此，两个字符串互为字母异位词，当且仅当它们排序后的字符串完全相同。</p>
+<p>哈希表按照这个等价键进行分组：</p>
+<ul><li>相同键的字符串进入同一个列表。</li><li>不同键的字符串不会进入同一个列表。</li><li>每个输入字符串在遍历时恰好追加一次。</li></ul>
+<p>所以最终分组既不会遗漏字符串，也不会把不属于同一组的字符串合并。</p>
+<h3>3.4 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdint.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+typedef struct {
+    char** items;
+    int size;
+    int capacity;
+} Group;
+
+static uint32_t hashString(const char* s) {
+    // 使用 FNV-1a 风格的字符串哈希计算初始槽位
+    uint32_t hash = 2166136261u;
+    while (*s != '\0') {
+        hash ^= (unsigned char)*s++;
+        hash *= 16777619u;
+    }
+    return hash;
+}
+
+static int compareChar(const void* a, const void* b) {
+    return (int)*(const unsigned char*)a - (int)*(const unsigned char*)b;
+}
+
+static void appendWord(Group* group, char* word) {
+    // 分组容量不足时按倍数扩容，避免每次追加都重新分配
+    if (group-&gt;size == group-&gt;capacity) {
+        int newCapacity = group-&gt;capacity == 0 ? 2 : group-&gt;capacity * 2;
+        group-&gt;items = (char**)realloc(group-&gt;items, newCapacity * sizeof(char*));
+        group-&gt;capacity = newCapacity;
+    }
+    group-&gt;items[group-&gt;size++] = word;
+}
+
+char*** groupAnagrams(char** strs, int strsSize, int* returnSize, int** returnColumnSizes) {
+    int tableCapacity = 1;
+    while (tableCapacity &lt; strsSize * 2) tableCapacity &lt;&lt;= 1;
+
+    char** keys = (char**)calloc(tableCapacity, sizeof(char*));
+    int* groupIds = (int*)malloc(tableCapacity * sizeof(int));
+    unsigned char* used = (unsigned char*)calloc(tableCapacity, sizeof(unsigned char));
+    Group* groups = (Group*)calloc(strsSize, sizeof(Group));
+    int groupCount = 0;
+
+    for (int i = 0; i &lt; strsSize; i++) {
+        size_t length = strlen(strs[i]);
+        char* key = (char*)malloc(length + 1);
+        memcpy(key, strs[i], length + 1);
+
+        // 只排序键的副本，输出分组仍保存原始字符串
+        qsort(key, length, sizeof(char), compareChar);
+
+        uint32_t slot = hashString(key) &amp; (uint32_t)(tableCapacity - 1);
+        while (used[slot] &amp;&amp; strcmp(keys[slot], key) != 0) {
+            slot = (slot + 1) &amp; (uint32_t)(tableCapacity - 1);
+        }
+
+        int groupId;
+        if (!used[slot]) {
+            used[slot] = 1;
+            keys[slot] = key;
+            groupIds[slot] = groupCount;
+            groupId = groupCount++;
+        } else {
+            free(key);
+            groupId = groupIds[slot];
+        }
+
+        appendWord(&amp;groups[groupId], strs[i]);
+    }
+
+    char*** answer = (char***)malloc(groupCount * sizeof(char**));
+    int* columnSizes = (int*)malloc(groupCount * sizeof(int));
+
+    // 将分组内部动态数组转交给 LeetCode 返回值
+    for (int i = 0; i &lt; groupCount; i++) {
+        answer[i] = groups[i].items;
+        columnSizes[i] = groups[i].size;
+    }
+
+    for (int i = 0; i &lt; tableCapacity; i++) {
+        if (used[i]) free(keys[i]);
+    }
+    free(keys);
+    free(groupIds);
+    free(used);
+    free(groups);
+
+    *returnSize = groupCount;
+    *returnColumnSizes = columnSizes;
+    return answer;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;string&gt;
+#include &lt;unordered_map&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+class Solution {
+public:
+    vector&lt;vector&lt;string&gt;&gt; groupAnagrams(vector&lt;string&gt;&amp; strs) {
+        unordered_map&lt;string, vector&lt;string&gt;&gt; groups;
+
+        for (const string&amp; s : strs) {
+            string key = s;
+
+            // 排序副本得到规范键，原字符串保持不变
+            sort(key.begin(), key.end());
+            groups[key].push_back(s);
+        }
+
+        vector&lt;vector&lt;string&gt;&gt; answer;
+        answer.reserve(groups.size());
+
+        // 每个哈希表值就是一个完整的异位词分组
+        for (auto&amp; entry : groups) {
+            answer.push_back(move(entry.second));
+        }
+        return answer;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.*;
+
+class Solution {
+    public List&lt;List&lt;String&gt;&gt; groupAnagrams(String[] strs) {
+        Map&lt;String, List&lt;String&gt;&gt; groups = new HashMap&lt;&gt;();
+
+        for (String s : strs) {
+            char[] chars = s.toCharArray();
+
+            // 对字符数组排序，得到该字符串唯一的规范键
+            Arrays.sort(chars);
+            String key = new String(chars);
+
+            // 相同键复用已有列表，不同键创建新列表
+            groups.computeIfAbsent(key, k -&gt; new ArrayList&lt;&gt;()).add(s);
+        }
+
+        return new ArrayList&lt;&gt;(groups.values());
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def groupAnagrams(self, strs: List[str]) -&gt; List[List[str]]:
+        groups = {}
+
+        for word in strs:
+            # 排序后的字符串作为异位词的规范化键
+            key = ''.join(sorted(word))
+
+            # 同一键对应的字符串统一追加到一个列表
+            groups.setdefault(key, []).append(word)
+
+        return list(groups.values())
+</code></pre>
+<pre><code class="language-javascript">var groupAnagrams = function(strs) {
+    const groups = new Map();
+
+    for (const word of strs) {
+        // 排序副本生成键，不改变原始字符串
+        const key = word.split('').sort().join('');
+
+        // 首次出现时创建分组，后续出现时直接追加
+        if (!groups.has(key)) {
+            groups.set(key, []);
+        }
+        groups.get(key).push(word);
+    }
+
+    return Array.from(groups.values());
+};
+</code></pre>
+<h3>3.5 复杂度分析</h3>
+<p>设：</p>
+<ul><li><code>N</code>：字符串数量。</li><li><code>K</code>：输入中最长字符串的长度。</li></ul>
+<ul><li><strong>时间复杂度：</strong> <code>O(N × K log(K+1))</code>。每个字符串都需要排序，单个字符串排序成本为 <code>O(K log K)</code>；构造和哈希键还需要线性扫描。</li><li><strong>额外空间复杂度：</strong> <code>O(NK)</code> 量级。需要保存分组结果和规范化键；此外排序副本也会占用与字符串长度相关的空间。</li><li>C 版本额外实现了开放寻址哈希表，这是为了补足 C 标准库没有通用哈希映射容器的差异，并不是题目本身要求手写哈希表。</li></ul>
+<h2>四、解法二：字符频次作为哈希键</h2>
+<h3>4.1 核心思想</h3>
+<p>排序法通过“字符排序结果相同”判断两个字符串是否属于同一组。</p>
+<p>但排序并不是唯一办法。</p>
+<p>真正决定两个字符串是否互为异位词的是：<strong>每一种字符出现的次数是否完全相同。</strong></p>
+<p>题目限定只有 26 个小写英文字母，因此可以建立长度为 26 的计数数组：</p>
+<p>count[c] = \text{字符 } c \text{ 在字符串中的出现次数}</p>
+<p>例如：</p>
+<ul><li><code>&quot;abb&quot;</code> 对应 <code>[1,2,0,0,...,0]</code>。</li><li><code>&quot;bab&quot;</code> 对应 <code>[1,2,0,0,...,0]</code>。</li><li><code>&quot;abc&quot;</code> 对应 <code>[1,1,1,0,...,0]</code>。</li></ul>
+<p>把 26 个计数值转换成不可歧义的键，就能直接分组。与排序法相比，这种方式不需要对字符进行比较排序。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>创建哈希表 <code>groups</code>。</li><li>遍历每个字符串 <code>s</code>，初始化长度为 26 的计数数组。</li><li>扫描字符串中的字符，遇到 <code>c</code> 就增加 <code>count[c-'a']</code>。</li><li>将 26 个计数按固定顺序编码成键，编码时使用分隔符。</li><li>查询哈希表中是否已有该键，没有则创建列表。</li><li>将原始字符串追加到对应列表。</li><li>遍历完成后，返回哈希表中的所有分组。</li></ol>
+<p>分隔符不能省略。例如，直接把数字拼接起来，可能使不同的计数序列产生相同文本；使用 <code>#</code> 分隔后，键的边界就明确了。</p>
+<h3>4.3 正确性依据</h3>
+<p>两个字符串互为字母异位词，当且仅当每个字母出现的次数都相等。</p>
+<p>计数数组依次记录 <code>a</code> 到 <code>z</code> 的出现次数，因此：</p>
+<ul><li>两个字符串互为异位词时，它们的 26 个计数值必然相同，编码键相同。</li><li>两个字符串只要有某个字母数量不同，计数数组就不同，编码键也不同。</li></ul>
+<p>所以频次键与题目要求的异位词关系一一对应，可以正确完成分组。</p>
+<h3>4.4 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+typedef struct {
+    char** items;
+    int size;
+    int capacity;
+} Group;
+
+static uint32_t hashString(const char* s) {
+    // 将完整频次键转换为哈希表初始槽位
+    uint32_t hash = 2166136261u;
+    while (*s != '\0') {
+        hash ^= (unsigned char)*s++;
+        hash *= 16777619u;
+    }
+    return hash;
+}
+
+static char* copyString(const char* s) {
+    size_t length = strlen(s);
+    char* copy = (char*)malloc(length + 1);
+    memcpy(copy, s, length + 1);
+    return copy;
+}
+
+static void appendWord(Group* group, char* word) {
+    // 分组列表按需扩容，保存输入字符串的原始指针
+    if (group-&gt;size == group-&gt;capacity) {
+        int newCapacity = group-&gt;capacity == 0 ? 2 : group-&gt;capacity * 2;
+        group-&gt;items = (char**)realloc(group-&gt;items, newCapacity * sizeof(char*));
+        group-&gt;capacity = newCapacity;
+    }
+    group-&gt;items[group-&gt;size++] = word;
+}
+
+char*** groupAnagrams(char** strs, int strsSize, int* returnSize, int** returnColumnSizes) {
+    int tableCapacity = 1;
+    while (tableCapacity &lt; strsSize * 2) tableCapacity &lt;&lt;= 1;
+
+    char** keys = (char**)calloc(tableCapacity, sizeof(char*));
+    int* groupIds = (int*)malloc(tableCapacity * sizeof(int));
+    unsigned char* used = (unsigned char*)calloc(tableCapacity, sizeof(unsigned char));
+    Group* groups = (Group*)calloc(strsSize, sizeof(Group));
+    int groupCount = 0;
+
+    for (int i = 0; i &lt; strsSize; i++) {
+        int count[26] = {0};
+        for (const char* p = strs[i]; *p != '\0'; p++) {
+            count[*p - 'a']++;
+        }
+
+        char key[26 * 4 + 1];
+        int position = 0;
+
+        // 每个计数后追加分隔符，避免不同数字序列编码冲突
+        for (int c = 0; c &lt; 26; c++) {
+            position += sprintf(key + position, &quot;%d#&quot;, count[c]);
+        }
+
+        uint32_t slot = hashString(key) &amp; (uint32_t)(tableCapacity - 1);
+        while (used[slot] &amp;&amp; strcmp(keys[slot], key) != 0) {
+            slot = (slot + 1) &amp; (uint32_t)(tableCapacity - 1);
+        }
+
+        int groupId;
+        if (!used[slot]) {
+            used[slot] = 1;
+            keys[slot] = copyString(key);
+            groupIds[slot] = groupCount;
+            groupId = groupCount++;
+        } else {
+            groupId = groupIds[slot];
+        }
+
+        appendWord(&amp;groups[groupId], strs[i]);
+    }
+
+    char*** answer = (char***)malloc(groupCount * sizeof(char**));
+    int* columnSizes = (int*)malloc(groupCount * sizeof(int));
+
+    // 将每组的动态数组作为结果返回，组内元素仍指向输入字符串
+    for (int i = 0; i &lt; groupCount; i++) {
+        answer[i] = groups[i].items;
+        columnSizes[i] = groups[i].size;
+    }
+
+    for (int i = 0; i &lt; tableCapacity; i++) {
+        if (used[i]) free(keys[i]);
+    }
+    free(keys);
+    free(groupIds);
+    free(used);
+    free(groups);
+
+    *returnSize = groupCount;
+    *returnColumnSizes = columnSizes;
+    return answer;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;array&gt;
+#include &lt;string&gt;
+#include &lt;unordered_map&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+class Solution {
+public:
+    vector&lt;vector&lt;string&gt;&gt; groupAnagrams(vector&lt;string&gt;&amp; strs) {
+        unordered_map&lt;string, vector&lt;string&gt;&gt; groups;
+
+        for (const string&amp; s : strs) {
+            array&lt;int, 26&gt; count{};
+
+            // 统计每个小写字母的出现次数
+            for (char c : s) {
+                count[c - 'a']++;
+            }
+
+            string key;
+            for (int value : count) {
+                key += to_string(value);
+                key.push_back('#'); // 分隔计数，保证键编码无歧义
+            }
+
+            groups[key].push_back(s);
+        }
+
+        vector&lt;vector&lt;string&gt;&gt; answer;
+        answer.reserve(groups.size());
+        for (auto&amp; entry : groups) {
+            answer.push_back(move(entry.second));
+        }
+        return answer;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.*;
+
+class Solution {
+    public List&lt;List&lt;String&gt;&gt; groupAnagrams(String[] strs) {
+        Map&lt;String, List&lt;String&gt;&gt; groups = new HashMap&lt;&gt;();
+
+        for (String s : strs) {
+            int[] count = new int[26];
+
+            // 小写字母映射到 0 到 25 的固定下标
+            for (int i = 0; i &lt; s.length(); i++) {
+                count[s.charAt(i) - 'a']++;
+            }
+
+            StringBuilder keyBuilder = new StringBuilder();
+            for (int value : count) {
+                keyBuilder.append(value).append('#'); // 分隔数字，避免键冲突
+            }
+
+            String key = keyBuilder.toString();
+            groups.computeIfAbsent(key, k -&gt; new ArrayList&lt;&gt;()).add(s);
+        }
+
+        return new ArrayList&lt;&gt;(groups.values());
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def groupAnagrams(self, strs: List[str]) -&gt; List[List[str]]:
+        groups = {}
+
+        for word in strs:
+            count = [0] * 26
+
+            # 统计每个小写字母的出现次数
+            for ch in word:
+                count[ord(ch) - ord('a')] += 1
+
+            # 元组不可变且可哈希，直接作为无歧义的字典键
+            key = tuple(count)
+            groups.setdefault(key, []).append(word)
+
+        return list(groups.values())
+</code></pre>
+<pre><code class="language-javascript">var groupAnagrams = function(strs) {
+    const groups = new Map();
+
+    for (const word of strs) {
+        const count = new Array(26).fill(0);
+
+        // 将每个小写字母映射到固定的计数槽位
+        for (const ch of word) {
+            count[ch.charCodeAt(0) - 97]++;
+        }
+
+        // 使用分隔符编码完整计数向量，避免字符串拼接歧义
+        const key = count.join('#');
+
+        if (!groups.has(key)) {
+            groups.set(key, []);
+        }
+        groups.get(key).push(word);
+    }
+
+    return Array.from(groups.values());
+};
+</code></pre>
+<h3>4.5 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(N × (K + 26))</code>，其中 <code>N</code> 为字符串数量，<code>K</code> 为最长字符串长度。每个字符只参与一次计数，随后编码固定的 26 个计数值。由于字母表大小固定为 26，通常简写为 <code>O(NK)</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(NK + 26N)</code> 量级。结果列表需要保存所有输入字符串引用，哈希键需要保存每个分组的计数表示；每个字符串的临时计数数组只占 <code>O(26)</code>。</li><li>如果字符集不是固定的 26 个小写字母，计数数组的建模方式需要重新设计。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>排序键</td>
+<td>字符排序后相同的字符串归为一组</td>
+<td><code>O(N × K log(K+1))</code></td>
+<td><code>O(NK)</code> 量级</td>
+<td>思路直观，容易推广到更大的字符集</td>
+<td>每个字符串都需要排序</td>
+</tr>
+<tr>
+<td>频次键</td>
+<td>统计 26 个字母的数量并编码</td>
+<td><code>O(N × (K+26))</code></td>
+<td><code>O(NK+26N)</code> 量级</td>
+<td>不需要排序，固定小写字母集时更直接</td>
+<td>依赖字符集范围，键构造需要固定编码规则</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong></p>
+<ul><li>刚学习哈希分组时，先掌握排序键：它最容易建立“规范化表示”的直觉。</li><li>题目明确字符集固定时，可以使用频次键，避免字符排序。</li><li>如果题目扩展到 Unicode、大小写敏感或其他字符规则，必须重新定义规范化过程，不能直接使用 26 个计数槽位。</li></ul>
+<p><strong>题型识别信号：</strong></p>
+<blockquote><p>需要把多个对象按照“本质特征相同”分组，而原始表示可能不同——先寻找一个稳定、无歧义的规范化键，再考虑使用哈希表。</p></blockquote>
+<p>这道题真正训练的是：<strong>将复杂的相似性判断，转换成简单的键相等判断。</strong></p>

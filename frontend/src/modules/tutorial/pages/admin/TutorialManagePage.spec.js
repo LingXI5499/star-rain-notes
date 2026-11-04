@@ -80,4 +80,21 @@ describe('bounded tutorial administration', () => {
     await items[2].trigger('dragstart'); await items[0].trigger('drop'); await flushPromises()
     expect(api.reorderTutorials).toHaveBeenCalledWith('1', ['3', '1', '2'])
   })
+  it('allows direct card dragging without entering the separate order workspace',async()=>{
+    api.listAdminTutorials.mockResolvedValue({items:[row('1','First'),row('3','Last')],total:3})
+    const wrapper=open();await flushPromises();const cards=wrapper.findAll('.tutorial-manage__card'),dataTransfer={setData:vi.fn()}
+    expect(cards[0].attributes('draggable')).toBe('true');await cards[0].trigger('dragstart',{dataTransfer});await cards[1].trigger('drop');await flushPromises()
+    expect(dataTransfer.setData).toHaveBeenCalledWith('text/plain','1');expect(api.listTutorialOrderItems).toHaveBeenCalledWith('1');expect(api.reorderTutorials).toHaveBeenCalledWith('1',['2','3','1'])
+    await cards[0].trigger('click');expect(state.push).not.toHaveBeenCalled()
+  })
+  it('does not apply a late full-order request to a different category',async()=>{
+    let resolve;api.listTutorialOrderItems.mockReturnValueOnce(new Promise(done=>{resolve=done}));api.listAdminTutorials.mockResolvedValue({items:[row('1','First'),row('3','Last')],total:3})
+    const wrapper=open();await flushPromises();const cards=wrapper.findAll('.tutorial-manage__card');await cards[0].trigger('dragstart');await cards[1].trigger('drop');await flushPromises()
+    await wrapper.findAll('.tutorial-manage__system')[1].trigger('click');await flushPromises();resolve([row('1','First'),row('3','Last')]);await flushPromises();expect(api.reorderTutorials).not.toHaveBeenCalled()
+  })
+  it('keeps card order unchanged when the reorder API fails',async()=>{
+    api.listAdminTutorials.mockResolvedValue({items:[row('1','First'),row('3','Last')],total:3});api.reorderTutorials.mockRejectedValue({response:{status:409,data:{message:'排序保存失败'}}})
+    const wrapper=open();await flushPromises();const cards=wrapper.findAll('.tutorial-manage__card');await cards[0].trigger('dragstart');await cards[1].trigger('drop');await flushPromises()
+    expect(wrapper.get('[role=alert]').text()).toContain('排序保存失败');expect(wrapper.findAll('.tutorial-manage__card h3').map(item=>item.text())).toEqual(['First','Last'])
+  })
 })

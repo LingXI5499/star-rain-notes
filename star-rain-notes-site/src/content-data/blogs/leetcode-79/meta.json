@@ -1,0 +1,41 @@
+{
+  "slug": "leetcode-79",
+  "title": "LeetCode 79｜单词搜索：四方向 DFS 回溯与原地标记",
+  "description": "围绕「在字符网格中搜索单词」的任务，建立从每个格子起点的四方向 DFS 回溯，用原地标记 + 恢复避免单元格重复使用，字符不匹配即剪枝。通过官方路径、单元格不可重复用、单格等用例说明回溯语义，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 4120,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-d07969",
+      "name": "回溯"
+    },
+    {
+      "slug": "tag-75d2ec",
+      "name": "深度优先搜索"
+    },
+    {
+      "slug": "tag-f739e5",
+      "name": "矩阵"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-79/"
+}

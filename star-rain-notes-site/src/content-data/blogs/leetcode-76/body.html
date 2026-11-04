@@ -1,0 +1,856 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 最小覆盖子串（Minimum Window Substring）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/minimum-window-substring/">LeetCode 76. 最小覆盖子串</a> <strong>题目难度：</strong> 困难 <strong>所属专题：</strong> 可变长度滑动窗口 / 哈希表 / 字符频次统计</p>
+<p>给定两个字符串 <code>s</code> 和 <code>t</code>，请在 <code>s</code> 中找到最短的子串，使得该子串包含 <code>t</code> 中的每一个字符，包括字符重复次数。如果不存在符合条件的子串，返回空字符串 <code>&quot;&quot;</code>。</p>
+<p>题目保证符合条件的最短答案唯一。</p>
+<p><strong>输入：</strong></p>
+<ul><li><code>s</code>：待搜索字符串。</li><li><code>t</code>：需要被覆盖的目标字符串。</li><li><code>1 &lt;= s.length, t.length &lt;= 10^5</code>。</li><li><code>s</code> 和 <code>t</code> 由英文字母组成，大小写敏感。</li></ul>
+<p><strong>输出：</strong> 返回 <code>s</code> 中最短的、能够覆盖 <code>t</code> 所有字符及其重复次数的连续子串；如果不存在，返回空字符串。</p>
+<p><strong>示例：</strong></p>
+<pre><code class="language-text">输入：s = &quot;ADOBECODEBANC&quot;, t = &quot;ABC&quot;
+输出：&quot;BANC&quot;
+解释：&quot;BANC&quot; 包含 A、B、C，且是最短的覆盖子串。
+</code></pre>
+<pre><code class="language-text">输入：s = &quot;a&quot;, t = &quot;a&quot;
+输出：&quot;a&quot;
+</code></pre>
+<pre><code class="language-text">输入：s = &quot;a&quot;, t = &quot;aa&quot;
+输出：&quot;&quot;
+解释：目标字符串需要两个 a，但 s 中只有一个 a。
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>题目要求的是最短连续子串，不是最短子序列。</li><li>必须满足目标字符串中每个字符的出现次数，不能只判断字符种类是否出现。</li><li><code>t</code> 中如果有两个 <code>a</code>，窗口中至少也必须有两个 <code>a</code>。</li><li>窗口一旦满足覆盖条件，就应该尝试移动左边界缩小窗口，而不是立即停止。</li><li>大写字母和小写字母是不同字符，例如 <code>A</code> 与 <code>a</code> 不能混为一谈。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入 <code>s</code></th>
+<th>输入 <code>t</code></th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>&quot;ADOBECODEBANC&quot;</code></td>
+<td><code>&quot;ABC&quot;</code></td>
+<td><code>&quot;BANC&quot;</code></td>
+<td>官方典型样例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>&quot;a&quot;</code></td>
+<td><code>&quot;a&quot;</code></td>
+<td><code>&quot;a&quot;</code></td>
+<td>最短窗口恰好等于目标</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>&quot;a&quot;</code></td>
+<td><code>&quot;aa&quot;</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>目标字符数量不足</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>&quot;aa&quot;</code></td>
+<td><code>&quot;aa&quot;</code></td>
+<td><code>&quot;aa&quot;</code></td>
+<td>重复字符必须全部覆盖</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>&quot;ab&quot;</code></td>
+<td><code>&quot;b&quot;</code></td>
+<td><code>&quot;b&quot;</code></td>
+<td>目标只有一个字符</td>
+</tr>
+<tr>
+<td>B06</td>
+<td><code>&quot;bba&quot;</code></td>
+<td><code>&quot;ab&quot;</code></td>
+<td><code>&quot;ba&quot;</code></td>
+<td>需要保留目标字符的不同位置</td>
+</tr>
+<tr>
+<td>B07</td>
+<td><code>&quot;aaflslflsldkalskaaa&quot;</code></td>
+<td><code>&quot;aaa&quot;</code></td>
+<td><code>&quot;aaa&quot;</code></td>
+<td>多次重复字符</td>
+</tr>
+<tr>
+<td>B08</td>
+<td><code>&quot;abc&quot;</code></td>
+<td><code>&quot;d&quot;</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>目标字符不存在</td>
+</tr>
+<tr>
+<td>B09</td>
+<td><code>&quot;acbbaca&quot;</code></td>
+<td><code>&quot;aba&quot;</code></td>
+<td><code>&quot;baca&quot;</code></td>
+<td>目标字符频次与窗口缩小</td>
+</tr>
+<tr>
+<td>B10</td>
+<td><code>&quot;aA&quot;</code></td>
+<td><code>&quot;Aa&quot;</code></td>
+<td><code>&quot;aA&quot;</code></td>
+<td>大小写敏感</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支或状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>右指针加入目标字符</td>
+<td><code>&quot;ADOBECODEBANC&quot;</code>, <code>&quot;ABC&quot;</code></td>
+<td>所需字符进入窗口后，缺失数量减少</td>
+</tr>
+<tr>
+<td>右指针加入无关字符</td>
+<td>同上</td>
+<td>无关字符不能错误地增加覆盖数量</td>
+</tr>
+<tr>
+<td>重复字符数量不足</td>
+<td><code>&quot;a&quot;</code>, <code>&quot;aa&quot;</code></td>
+<td>只有一个 a 时，窗口仍不满足条件</td>
+</tr>
+<tr>
+<td>窗口第一次满足条件</td>
+<td><code>&quot;ADOBECODEBANC&quot;</code>, <code>&quot;ABC&quot;</code></td>
+<td>开始尝试收缩左边界</td>
+</tr>
+<tr>
+<td>左指针移除必要字符</td>
+<td><code>&quot;bba&quot;</code>, <code>&quot;ab&quot;</code></td>
+<td>移除后窗口重新变成不合法状态</td>
+</tr>
+<tr>
+<td>左指针移除多余字符</td>
+<td><code>&quot;aaflslflsldkalskaaa&quot;</code>, <code>&quot;aaa&quot;</code></td>
+<td>可以删除多余字符而不破坏覆盖条件</td>
+</tr>
+<tr>
+<td>目标字符不存在</td>
+<td><code>&quot;abc&quot;</code>, <code>&quot;d&quot;</code></td>
+<td>遍历结束后返回空字符串</td>
+</tr>
+<tr>
+<td>大小写区分</td>
+<td><code>&quot;aA&quot;</code>, <code>&quot;Aa&quot;</code></td>
+<td><code>a</code> 与 <code>A</code> 分别统计</td>
+</tr>
+</tbody></table>
+<h3>2.3 窗口有效性不变量</h3>
+<p>定义 <code>need[c]</code> 表示目标字符串中字符 <code>c</code> 还需要满足的数量。</p>
+<p>使用一个变量 <code>missing</code> 表示当前窗口仍缺少的目标字符总数：</p>
+<ul><li>初始时 <code>missing = t.length()</code>。</li><li>右指针加入字符时，如果该字符仍是需要的字符，<code>missing--</code>。</li><li>左指针移除字符时，如果移除后该字符重新成为缺失字符，<code>missing++</code>。</li><li><code>missing == 0</code> 表示当前窗口已经覆盖目标字符串的全部字符及其重复次数。</li></ul>
+<p>因此，窗口有效的判断不需要每次重新比较全部字符频次，只需要检查 <code>missing</code> 是否为 0。</p>
+<h2>三、解法一：枚举左端点 + 扩展右端点（暴力基准）</h2>
+<h3>3.1 核心思想</h3>
+<p>最直接的做法是枚举所有可能的窗口：</p>
+<ol><li>固定左端点 <code>left</code>。</li><li>从 <code>left</code> 开始向右扩展。</li><li>使用频次数组记录当前窗口中每种字符出现的次数。</li><li>当窗口长度足够时，检查窗口是否覆盖 <code>t</code>。</li><li>对于当前左端点，一旦找到第一个满足条件的右端点，它就是该左端点下最短的合法窗口；记录后即可停止继续扩展。</li></ol>
+<p>如果所有左端点都检查一遍，就能找到全局最短覆盖子串。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>统计目标字符串 <code>t</code> 中每个字符需要出现的次数。</li><li>初始化 <code>bestStart = -1</code>、<code>bestLen = +∞</code>。</li><li>枚举每一个左端点 <code>left</code>。</li><li>为当前左端点创建一个窗口频次数组 <code>window</code>。</li><li>从 <code>left</code> 向右扩展 <code>right</code>，并更新窗口频次。</li><li>当窗口长度至少为 <code>t.length()</code> 时，检查所有字符是否满足 <code>window[c] &gt;= need[c]</code>。</li><li>如果满足覆盖条件：</li></ol>
+<ul><li>更新全局最短窗口。</li><li>停止当前左端点的继续扩展。</li></ul>
+<ol><li>所有左端点处理完成后，返回最短窗口；如果从未找到合法窗口，则返回空字符串。</li></ol>
+<h3>3.3 手工推演</h3>
+<p>输入：<code>s = &quot;bba&quot;</code>，<code>t = &quot;ab&quot;</code>。</p>
+<p>目标频次：</p>
+<pre><code class="language-text">a:1
+b:1
+</code></pre>
+<table>
+<thead><tr>
+<th>左端点</th>
+<th>扩展窗口</th>
+<th>当前频次是否覆盖目标</th>
+<th>处理</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>&quot;b&quot;</code></td>
+<td>否</td>
+<td>继续扩展</td>
+</tr>
+<tr>
+<td>0</td>
+<td><code>&quot;bb&quot;</code></td>
+<td>否</td>
+<td>继续扩展</td>
+</tr>
+<tr>
+<td>0</td>
+<td><code>&quot;bba&quot;</code></td>
+<td>是</td>
+<td>记录长度 3，结束该左端点</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>&quot;b&quot;</code></td>
+<td>否</td>
+<td>继续扩展</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>&quot;ba&quot;</code></td>
+<td>是</td>
+<td>记录长度 2，更新答案</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>&quot;a&quot;</code></td>
+<td>否</td>
+<td>无法覆盖 b</td>
+</tr>
+</tbody></table>
+<p>最终最短覆盖子串为 <code>&quot;ba&quot;</code>。</p>
+<h3>3.4 正确性依据</h3>
+<p>对于固定左端点 <code>left</code>，右端点从左向右递增，窗口长度也随之递增。算法在每次扩展后准确维护窗口字符频次，并检查是否满足 <code>window[c] &gt;= need[c]</code>。</p>
+<p>一旦找到第一个合法右端点，继续扩大右端点只会让当前左端点对应的窗口更长，因此不可能得到更短答案。算法记录这个最短合法窗口，再检查下一个左端点。</p>
+<p>所有可能的左端点都被检查，因此全局最短合法窗口一定会被记录；如果没有任何合法窗口，答案保持未找到状态，最终返回空字符串。</p>
+<h3>3.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;limits.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+char* minWindow(char* s, char* t) {
+    int m = (int)strlen(s);
+    int n = (int)strlen(t);
+    int need[128] = {0};
+
+    // 统计目标字符串中每种字符必须出现的次数
+    for (int i = 0; i &lt; n; i++) {
+        need[(unsigned char)t[i]]++;
+    }
+
+    int bestStart = -1;
+    int bestLen = INT_MAX;
+
+    // 枚举所有可能的窗口左端点
+    for (int left = 0; left &lt; m; left++) {
+        int window[128] = {0};
+
+        // 固定左端点，逐步扩展右端点并维护窗口频次
+        for (int right = left; right &lt; m; right++) {
+            window[(unsigned char)s[right]]++;
+
+            if (right - left + 1 &lt; n) {
+                continue;
+            }
+
+            // 检查窗口是否覆盖目标字符串的全部字符及重复次数
+            int covers = 1;
+            for (int c = 0; c &lt; 128; c++) {
+                if (window[c] &lt; need[c]) {
+                    covers = 0;
+                    break;
+                }
+            }
+
+            if (covers) {
+                int length = right - left + 1;
+
+                // 记录当前左端点下找到的最短合法窗口
+                if (length &lt; bestLen) {
+                    bestLen = length;
+                    bestStart = left;
+                }
+
+                break;
+            }
+        }
+    }
+
+    // 没有合法窗口时返回一个空字符串
+    if (bestStart == -1) {
+        char* empty = (char*)malloc(1);
+        if (empty != NULL) empty[0] = '\0';
+        return empty;
+    }
+
+    // 分配结果空间并复制最短覆盖子串
+    char* answer = (char*)malloc((size_t)bestLen + 1U);
+    if (answer == NULL) return NULL;
+    memcpy(answer, s + bestStart, (size_t)bestLen);
+    answer[bestLen] = '\0';
+    return answer;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;climits&gt;
+#include &lt;string&gt;
+using namespace std;
+
+class Solution {
+public:
+    string minWindow(string s, string t) {
+        int need[128] = {0};
+        int m = (int)s.size();
+        int n = (int)t.size();
+
+        // 统计目标字符串中每种字符需要出现的次数
+        for (char c : t) {
+            need[(unsigned char)c]++;
+        }
+
+        int bestStart = -1;
+        int bestLen = INT_MAX;
+
+        // 枚举每一个可能的窗口左端点
+        for (int left = 0; left &lt; m; left++) {
+            int window[128] = {0};
+
+            // 右端点逐步扩展，窗口频次随之更新
+            for (int right = left; right &lt; m; right++) {
+                window[(unsigned char)s[right]]++;
+
+                if (right - left + 1 &lt; n) continue;
+
+                // 检查窗口是否覆盖目标字符的全部数量
+                bool covers = true;
+                for (int c = 0; c &lt; 128; c++) {
+                    if (window[c] &lt; need[c]) {
+                        covers = false;
+                        break;
+                    }
+                }
+
+                if (covers) {
+                    int length = right - left + 1;
+
+                    // 当前左端点的第一个合法窗口就是它的最短窗口
+                    if (length &lt; bestLen) {
+                        bestLen = length;
+                        bestStart = left;
+                    }
+                    break;
+                }
+            }
+        }
+
+        // 根据是否找到合法窗口返回结果
+        return bestStart == -1 ? &quot;&quot; : s.substr(bestStart, bestLen);
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public String minWindow(String s, String t) {
+        int[] need = new int[128];
+
+        // 统计目标字符串中每种字符需要出现的次数
+        for (int i = 0; i &lt; t.length(); i++) {
+            need[t.charAt(i)]++;
+        }
+
+        int bestStart = -1;
+        int bestLen = Integer.MAX_VALUE;
+
+        // 固定每一个左端点，尝试寻找其最短合法窗口
+        for (int left = 0; left &lt; s.length(); left++) {
+            int[] window = new int[128];
+
+            // 右端点向右扩展，并持续维护窗口字符频次
+            for (int right = left; right &lt; s.length(); right++) {
+                window[s.charAt(right)]++;
+
+                if (right - left + 1 &lt; t.length()) {
+                    continue;
+                }
+
+                // 检查所有 ASCII 字符的窗口频次是否覆盖目标频次
+                boolean covers = true;
+                for (int c = 0; c &lt; 128; c++) {
+                    if (window[c] &lt; need[c]) {
+                        covers = false;
+                        break;
+                    }
+                }
+
+                if (covers) {
+                    int length = right - left + 1;
+
+                    // 更新当前找到的全局最短覆盖窗口
+                    if (length &lt; bestLen) {
+                        bestLen = length;
+                        bestStart = left;
+                    }
+                    break;
+                }
+            }
+        }
+
+        // 未找到覆盖窗口时返回空字符串
+        return bestStart == -1 ? &quot;&quot; : s.substring(bestStart, bestStart + bestLen);
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def minWindow(self, s: str, t: str) -&gt; str:
+        need = [0] * 128
+
+        # 统计目标字符串中每种字符需要出现的次数
+        for ch in t:
+            need[ord(ch)] += 1
+
+        best_start = -1
+        best_len = float(&quot;inf&quot;)
+
+        # 枚举所有可能的窗口左端点
+        for left in range(len(s)):
+            window = [0] * 128
+
+            # 固定左端点，逐步扩展右端点
+            for right in range(left, len(s)):
+                window[ord(s[right])] += 1
+
+                if right - left + 1 &lt; len(t):
+                    continue
+
+                # 检查窗口是否包含目标字符串要求的全部字符数量
+                covers = True
+                for code in range(128):
+                    if window[code] &lt; need[code]:
+                        covers = False
+                        break
+
+                if covers:
+                    length = right - left + 1
+
+                    # 记录当前左端点下最短的合法窗口
+                    if length &lt; best_len:
+                        best_len = length
+                        best_start = left
+                    break
+
+        # 没有合法窗口时返回空字符串
+        if best_start == -1:
+            return &quot;&quot;
+
+        return s[best_start:best_start + best_len]
+</code></pre>
+<pre><code class="language-javascript">var minWindow = function(s, t) {
+    const need = new Array(128).fill(0);
+
+    // 统计目标字符串中每种字符需要出现的次数
+    for (let i = 0; i &lt; t.length; i++) {
+        need[t.charCodeAt(i)]++;
+    }
+
+    let bestStart = -1;
+    let bestLen = Infinity;
+
+    // 枚举所有可能的窗口左端点
+    for (let left = 0; left &lt; s.length; left++) {
+        const window = new Array(128).fill(0);
+
+        // 固定左端点，逐步扩展右端点
+        for (let right = left; right &lt; s.length; right++) {
+            window[s.charCodeAt(right)]++;
+
+            if (right - left + 1 &lt; t.length) {
+                continue;
+            }
+
+            // 比较全部字符频次，判断当前窗口是否覆盖目标
+            let covers = true;
+            for (let code = 0; code &lt; 128; code++) {
+                if (window[code] &lt; need[code]) {
+                    covers = false;
+                    break;
+                }
+            }
+
+            if (covers) {
+                const length = right - left + 1;
+
+                // 当前左端点首次合法时，窗口长度已经最短
+                if (length &lt; bestLen) {
+                    bestLen = length;
+                    bestStart = left;
+                }
+                break;
+            }
+        }
+    }
+
+    // 找不到合法窗口时返回空字符串
+    return bestStart === -1 ? &quot;&quot; : s.substring(bestStart, bestStart + bestLen);
+};
+</code></pre>
+<h3>3.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(m² * |Σ|)</code>，其中 <code>m = s.length</code>，<code>|Σ|</code> 为字符集大小；本题字符集固定为 ASCII 英文字母，因此可视为 <code>O(m²)</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(|Σ|)</code>，每个左端点维护一个固定大小的频次数组。</li><li><strong>优点：</strong> 直接体现“固定左端点、扩展右端点、检查覆盖条件”的搜索过程。</li><li><strong>局限：</strong> 每个左端点都可能向右扫描大量字符，无法满足 <code>10^5</code> 规模下的效率要求。</li></ul>
+<h2>四、解法二：可变长度滑动窗口 + missing（线性时间）</h2>
+<h3>4.1 核心思想</h3>
+<p>暴力方法每次都从头建立窗口，重复扫描了大量重叠区间。</p>
+<p>滑动窗口可以复用上一次窗口的信息：</p>
+<ul><li>右指针 <code>right</code> 不断向右扩张，直到窗口覆盖 <code>t</code>。</li><li>一旦窗口合法，就移动左指针 <code>left</code>，尽可能缩小窗口。</li><li>当窗口再次不合法时，继续移动右指针寻找新的合法窗口。</li></ul>
+<p>关键是维护 <code>missing</code>：</p>
+<ul><li>初始值为 <code>t.length()</code>，表示还缺少多少个目标字符。</li><li>右指针加入字符 <code>c</code> 前，如果 <code>need[c] &gt; 0</code>，说明这个字符确实是当前缺少的目标字符，<code>missing--</code>。</li><li>然后执行 <code>need[c]--</code>。</li><li>当 <code>missing == 0</code> 时，窗口已经覆盖目标字符串。</li><li>左指针移除字符 <code>c</code> 时，执行 <code>need[c]++</code>；如果增加后 <code>need[c] &gt; 0</code>，说明窗口缺少了一个目标字符，<code>missing++</code>。</li></ul>
+<p>这里的 <code>need</code> 是一个动态差额数组：</p>
+<ul><li>正数：当前窗口还缺少该字符的数量。</li><li>0：当前窗口刚好满足该字符的数量。</li><li>负数：当前窗口拥有该字符的数量超过目标需求。</li></ul>
+<h3>4.2 执行步骤</h3>
+<ol><li>创建 <code>need</code>，统计目标字符串 <code>t</code> 的字符频次。</li><li>初始化 <code>missing = t.length()</code>、<code>left = 0</code>。</li><li>使用 <code>right</code> 从左向右遍历 <code>s</code>。</li><li>处理进入窗口的字符：</li></ol>
+<ul><li>如果 <code>need[c] &gt; 0</code>，说明它能填补一个缺失字符，执行 <code>missing--</code>。</li><li>执行 <code>need[c]--</code>。</li></ul>
+<ol><li>当 <code>missing == 0</code> 时，当前窗口已经合法：</li></ol>
+<ul><li>更新最短窗口答案。</li><li>移除最左侧字符。</li><li>执行 <code>need[outgoing]++</code>。</li><li>如果 <code>need[outgoing] &gt; 0</code>，执行 <code>missing++</code>，结束本轮收缩。</li><li>否则继续收缩左边界。</li></ul>
+<ol><li>遍历结束后，如果没有记录答案，返回空字符串；否则返回最短窗口。</li></ol>
+<h3>4.3 手工推演</h3>
+<p>输入：<code>s = &quot;ADOBECODEBANC&quot;</code>，<code>t = &quot;ABC&quot;</code>。</p>
+<p>初始目标需求：</p>
+<pre><code class="language-text">A:1  B:1  C:1
+missing = 3
+</code></pre>
+<p>右指针不断扩张，直到窗口 <code>&quot;ADOBEC&quot;</code> 覆盖了 A、B、C：</p>
+<pre><code class="language-text">窗口 = &quot;ADOBEC&quot;
+missing = 0
+</code></pre>
+<p>开始移动左指针：</p>
+<ul><li>移除 <code>A</code> 后，<code>need[A]</code> 从 0 变成 1，<code>missing</code> 变成 1，窗口不再合法。</li><li>继续向右扩张，直到再次覆盖 A、B、C。</li><li>后续得到窗口 <code>&quot;BANC&quot;</code>，长度为 4。</li><li>再尝试删除最左侧的 <code>B</code>，窗口失去必要字符，停止收缩。</li></ul>
+<p>关键窗口变化：</p>
+<table>
+<thead><tr>
+<th>阶段</th>
+<th>窗口</th>
+<th>是否覆盖目标</th>
+<th>操作</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>第一次满足</td>
+<td><code>&quot;ADOBEC&quot;</code></td>
+<td>是</td>
+<td>记录并开始收缩</td>
+</tr>
+<tr>
+<td>移除 A 后</td>
+<td><code>&quot;DOBEC&quot;</code></td>
+<td>否</td>
+<td>继续扩张右边界</td>
+</tr>
+<tr>
+<td>再次满足</td>
+<td><code>&quot;DOBECODEBA&quot;</code></td>
+<td>是</td>
+<td>继续收缩并更新答案</td>
+</tr>
+<tr>
+<td>缩小后</td>
+<td><code>&quot;BANC&quot;</code></td>
+<td>是</td>
+<td>记录长度 4</td>
+</tr>
+<tr>
+<td>移除 B 后</td>
+<td><code>&quot;ANC&quot;</code></td>
+<td>否</td>
+<td>停止收缩</td>
+</tr>
+</tbody></table>
+<p>最终答案为 <code>&quot;BANC&quot;</code>。</p>
+<h3>4.4 正确性依据</h3>
+<p><code>need[c]</code> 表示当前窗口相对于目标字符串还缺少的字符数量，<code>missing</code> 表示所有字符缺失数量之和。</p>
+<p>右指针加入字符时，只有当 <code>need[c] &gt; 0</code>，该字符才真正填补了一个需求，因此 <code>missing</code> 减一；随后 <code>need[c]--</code>，无关字符或多余字符会使对应差额变成负数，但不会错误地减少 <code>missing</code>。</p>
+<p>当 <code>missing == 0</code> 时，窗口已经满足目标字符串的所有字符及重复次数。此时移动左指针并更新答案，能够找到当前右端点下最短的合法窗口。</p>
+<p>移除左端字符后，如果 <code>need[c] &gt; 0</code>，说明该字符已经重新成为缺失字符，窗口不再合法，必须继续扩张右端点。由于两个指针都只向右移动，每个字符最多进入窗口一次、离开窗口一次，因此不会遗漏更短合法窗口，也不会重复扫描。</p>
+<p>所有合法窗口都会在某个右端点扩张后被发现，并在失效前尽可能收缩左边界；算法记录其中最短者，因此最终答案正确。</p>
+<h3>4.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;limits.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+char* minWindow(char* s, char* t) {
+    int m = (int)strlen(s);
+    int n = (int)strlen(t);
+    int need[128] = {0};
+
+    // 建立目标字符的需求计数，missing 表示还缺少的字符总数
+    for (int i = 0; i &lt; n; i++) {
+        need[(unsigned char)t[i]]++;
+    }
+
+    int missing = n;
+    int left = 0;
+    int bestStart = -1;
+    int bestLen = INT_MAX;
+
+    for (int right = 0; right &lt; m; right++) {
+        unsigned char incoming = (unsigned char)s[right];
+
+        // 只有仍然缺少的目标字符进入窗口时，missing 才减少
+        if (need[incoming] &gt; 0) {
+            missing--;
+        }
+        need[incoming]--;
+
+        // 窗口覆盖目标后，尝试持续删除左侧多余字符
+        while (missing == 0) {
+            int length = right - left + 1;
+            if (length &lt; bestLen) {
+                bestLen = length;
+                bestStart = left;
+            }
+
+            unsigned char outgoing = (unsigned char)s[left];
+            need[outgoing]++;
+
+            // 移除字符后重新产生需求，当前窗口不再合法
+            if (need[outgoing] &gt; 0) {
+                missing++;
+            }
+            left++;
+        }
+    }
+
+    // 没有合法窗口时返回空字符串
+    if (bestStart == -1) {
+        char* empty = (char*)malloc(1);
+        if (empty != NULL) empty[0] = '\0';
+        return empty;
+    }
+
+    // 复制最短窗口并添加字符串结束符
+    char* answer = (char*)malloc((size_t)bestLen + 1U);
+    if (answer == NULL) return NULL;
+    memcpy(answer, s + bestStart, (size_t)bestLen);
+    answer[bestLen] = '\0';
+    return answer;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;climits&gt;
+#include &lt;string&gt;
+using namespace std;
+
+class Solution {
+public:
+    string minWindow(string s, string t) {
+        int need[128] = {0};
+
+        // 统计目标字符的需求，并初始化缺失字符总数
+        for (char c : t) {
+            need[(unsigned char)c]++;
+        }
+
+        int missing = (int)t.size();
+        int left = 0;
+        int bestStart = -1;
+        int bestLen = INT_MAX;
+
+        for (int right = 0; right &lt; (int)s.size(); right++) {
+            unsigned char incoming = (unsigned char)s[right];
+
+            // 当前字符填补了一个尚未满足的目标需求
+            if (need[incoming] &gt; 0) {
+                missing--;
+            }
+            need[incoming]--;
+
+            // 窗口合法时，记录答案并尽可能缩小左边界
+            while (missing == 0) {
+                int length = right - left + 1;
+                if (length &lt; bestLen) {
+                    bestLen = length;
+                    bestStart = left;
+                }
+
+                unsigned char outgoing = (unsigned char)s[left];
+                need[outgoing]++;
+
+                // 左侧必要字符被移除后，窗口重新变得不合法
+                if (need[outgoing] &gt; 0) {
+                    missing++;
+                }
+                left++;
+            }
+        }
+
+        // 根据是否找到合法窗口返回子串
+        return bestStart == -1 ? &quot;&quot; : s.substr(bestStart, bestLen);
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public String minWindow(String s, String t) {
+        int[] need = new int[128];
+
+        // 统计目标字符串每种字符的需求数量
+        for (int i = 0; i &lt; t.length(); i++) {
+            need[t.charAt(i)]++;
+        }
+
+        int missing = t.length();
+        int left = 0;
+        int bestStart = -1;
+        int bestLen = Integer.MAX_VALUE;
+
+        for (int right = 0; right &lt; s.length(); right++) {
+            char incoming = s.charAt(right);
+
+            // 当前字符能够填补目标需求时，缺失数量减一
+            if (need[incoming] &gt; 0) {
+                missing--;
+            }
+            need[incoming]--;
+
+            // 窗口合法后，尝试删除左侧多余字符
+            while (missing == 0) {
+                int length = right - left + 1;
+                if (length &lt; bestLen) {
+                    bestLen = length;
+                    bestStart = left;
+                }
+
+                char outgoing = s.charAt(left);
+                need[outgoing]++;
+
+                // 移除后重新缺少目标字符，停止本轮收缩
+                if (need[outgoing] &gt; 0) {
+                    missing++;
+                }
+                left++;
+            }
+        }
+
+        // 未找到覆盖窗口时返回空字符串
+        return bestStart == -1 ? &quot;&quot; : s.substring(bestStart, bestStart + bestLen);
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def minWindow(self, s: str, t: str) -&gt; str:
+        need = [0] * 128
+
+        # 统计目标字符串中每种字符的需求数量
+        for ch in t:
+            need[ord(ch)] += 1
+
+        missing = len(t)
+        left = 0
+        best_start = -1
+        best_len = float(&quot;inf&quot;)
+
+        for right, incoming in enumerate(s):
+            code = ord(incoming)
+
+            # 当前字符填补了一个尚未满足的目标字符需求
+            if need[code] &gt; 0:
+                missing -= 1
+            need[code] -= 1
+
+            # 窗口合法时，更新答案并尝试收缩左边界
+            while missing == 0:
+                length = right - left + 1
+                if length &lt; best_len:
+                    best_len = length
+                    best_start = left
+
+                outgoing = ord(s[left])
+                need[outgoing] += 1
+
+                # 移除必要字符后，窗口重新产生缺失需求
+                if need[outgoing] &gt; 0:
+                    missing += 1
+                left += 1
+
+        # 没有合法窗口时返回空字符串
+        if best_start == -1:
+            return &quot;&quot;
+
+        return s[best_start:best_start + best_len]
+</code></pre>
+<pre><code class="language-javascript">var minWindow = function(s, t) {
+    const need = new Array(128).fill(0);
+
+    // 统计目标字符串每种字符需要出现的次数
+    for (let i = 0; i &lt; t.length; i++) {
+        need[t.charCodeAt(i)]++;
+    }
+
+    let missing = t.length;
+    let left = 0;
+    let bestStart = -1;
+    let bestLen = Infinity;
+
+    for (let right = 0; right &lt; s.length; right++) {
+        const incoming = s.charCodeAt(right);
+
+        // 当前字符填补了一个尚未满足的目标字符需求
+        if (need[incoming] &gt; 0) {
+            missing--;
+        }
+        need[incoming]--;
+
+        // 窗口合法时，记录答案并尽可能缩小左边界
+        while (missing === 0) {
+            const length = right - left + 1;
+            if (length &lt; bestLen) {
+                bestLen = length;
+                bestStart = left;
+            }
+
+            const outgoing = s.charCodeAt(left);
+            need[outgoing]++;
+
+            // 移除必要字符后，窗口重新变得不合法
+            if (need[outgoing] &gt; 0) {
+                missing++;
+            }
+            left++;
+        }
+    }
+
+    // 未找到覆盖窗口时返回空字符串
+    return bestStart === -1 ? &quot;&quot; : s.substring(bestStart, bestStart + bestLen);
+};
+</code></pre>
+<h3>4.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(m+n)</code>。统计目标字符串需要 <code>O(n)</code>；左右指针都只向右移动，字符串 <code>s</code> 中每个字符最多进入和离开窗口各一次。</li><li><strong>额外空间复杂度：</strong> <code>O(|Σ|)</code>。使用固定大小的字符需求数组；本题英文字母范围固定，因此为 <code>O(1)</code>。</li><li><strong>优点：</strong> 不重复扫描窗口，能够在线性时间内找到最短覆盖子串。</li><li><strong>注意：</strong> 本实现利用题目“英文字母”的约束使用长度为 128 的 ASCII 数组；若扩展到任意 Unicode 字符，需要更换字符映射方式。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>枚举左端点 + 扩展右端点</td>
+<td>每个起点都寻找第一个合法窗口</td>
+<td>`O(m² *</td>
+<td>Σ</td>
+<td>)`</td>
+<td>`O(</td>
+<td>Σ</td>
+<td>)`</td>
+<td>思路直观，适合建立覆盖条件</td>
+<td>重复扫描严重，不能通过大规模数据</td>
+</tr>
+<tr>
+<td>滑动窗口 + missing</td>
+<td>扩张右边界满足覆盖，再收缩左边界</td>
+<td><code>O(m+n)</code></td>
+<td>`O(</td>
+<td>Σ</td>
+<td>)`</td>
+<td>线性时间，频次维护只需局部更新</td>
+<td>必须准确维护缺失字符数量</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 先理解暴力方法如何判断“覆盖”，再掌握 <code>missing</code> 的含义。重点理解为什么右指针加入字符时只在 <code>need[c] &gt; 0</code> 时减少缺失量，以及左指针移除字符后为什么要检查 <code>need[c] &gt; 0</code>。</p>
+<p><strong>题型识别信号：</strong></p>
+<blockquote><p>在一个字符串中寻找最短连续窗口，并且窗口必须包含目标字符串的全部字符及其重复次数——考虑可变长度滑动窗口 + 字符频次统计。</p></blockquote>
+<p>这道题真正训练的是：<strong>让窗口在“合法”和“尽可能短”之间切换，通过两个单向指针在线性时间内找到最优区间。</strong></p>

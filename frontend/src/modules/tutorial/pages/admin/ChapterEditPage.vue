@@ -18,7 +18,7 @@ import { isReviewPending, operationNotice } from '../../support/operationResult'
 import { errorMessage } from '../../../../shared/http'
 import ChapterAuthorNav from '../../components/ChapterAuthorNav.vue'
 import MarkdownEditor from '../../../../shared/editor/MarkdownEditor.vue'
-import { useEditorContexts } from '../../../../shared/editor/recovery/useEditorContexts'
+import { useEditorContexts } from '../../../../shared/editor/useEditorContexts'
 const editorContext = useEditorContexts('tutorial-chapter')
 
 import AdminConfirmDialog from '../../../blog/components/admin/AdminConfirmDialog.vue'

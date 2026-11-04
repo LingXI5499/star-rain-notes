@@ -1,0 +1,488 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 合并两个有序链表（Merge Two Sorted Lists）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/merge-two-sorted-lists/description/">LeetCode 21. 合并两个有序链表</a> <strong>题目难度：</strong> 简单 <strong>所属专题：</strong> 链表 / 双指针 / 递归 / 迭代</p>
+<p>将两个升序链表合并为一个新的升序链表并返回。新链表是通过拼接给定的两个链表的所有节点组成的。</p>
+<p><strong>输入：</strong> 两个升序链表头节点 <code>list1</code> 和 <code>list2</code>。两个链表的节点数范围为 <code>0 &lt;= n &lt;= 50</code>，节点值范围为 <code>-100 &lt;= Node.val &lt;= 100</code>。</p>
+<p><strong>输出：</strong> 合并后的升序链表头节点。</p>
+<p><strong>官方示例一：</strong></p>
+<pre><code class="language-text">输入：list1 = [1,2,4], list2 = [1,3,4]
+输出：[1,1,2,3,4,4]
+</code></pre>
+<p><strong>官方示例二：</strong></p>
+<pre><code class="language-text">输入：list1 = [], list2 = []
+输出：[]
+</code></pre>
+<p><strong>官方示例三：</strong></p>
+<pre><code class="language-text">输入：list1 = [], list2 = [0]
+输出：[0]
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>两个输入链表本身已经有序，合并时只需每次取两个头节点中较小的一个，不需要排序。</li><li>两个链表可能长度不同，其中一个耗尽后，剩余部分直接接到结果尾部。</li><li>节点值可以相等，相等时取任意一个即可，不影响结果的升序性。</li><li>允许把某个输入链表为空的情况直接返回另一个链表。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入链表</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[1,2,4]</code>、<code>[1,3,4]</code></td>
+<td><code>[1,1,2,3,4,4]</code></td>
+<td>官方示例一（含相等值）</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[]</code>、<code>[]</code></td>
+<td><code>[]</code></td>
+<td>官方示例二（双空）</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[]</code>、<code>[0]</code></td>
+<td><code>[0]</code></td>
+<td>官方示例三（单空）</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[1]</code>、<code>[2]</code></td>
+<td><code>[1,2]</code></td>
+<td>单节点</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>[5]</code>、<code>[1,2,4]</code></td>
+<td><code>[1,2,4,5]</code></td>
+<td>一短一长</td>
+</tr>
+<tr>
+<td>B06</td>
+<td><code>[-3,0]</code>、<code>[-2,7]</code></td>
+<td><code>[-3,-2,0,7]</code></td>
+<td>负数交错</td>
+</tr>
+<tr>
+<td>B07</td>
+<td><code>[1,1,1]</code>、<code>[1,1]</code></td>
+<td><code>[1,1,1,1,1]</code></td>
+<td>全部相等</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>递归出口（单空）</td>
+<td>任一链表为空</td>
+<td>直接返回另一链表</td>
+</tr>
+<tr>
+<td>递归选择较小头</td>
+<td>两表都非空</td>
+<td>较小值节点作为结果头，其余递归合并</td>
+</tr>
+<tr>
+<td>递归回溯</td>
+<td>逐步返回</td>
+<td><code>next</code> 逐层接到返回的合并结果</td>
+</tr>
+<tr>
+<td>迭代哑节点初始化</td>
+<td>任意输入</td>
+<td>哑节点 <code>dummy.next</code> 最终指向结果头</td>
+</tr>
+<tr>
+<td>迭代尾插较小节点</td>
+<td>两表都非空</td>
+<td>每轮取较小头接到尾部并推进对应指针</td>
+</tr>
+<tr>
+<td>迭代耗尽拼接</td>
+<td>一表耗尽</td>
+<td>剩余链表直接接到尾部</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：递归合并</h2>
+<h3>3.1 核心思想</h3>
+<p>两个链表各自有序，合并后的头节点一定是两个头节点中较小的那个。选好头节点后，剩余问题就变成一个规模更小的同类问题：把「较小节点的后继」与「另一个链表」继续合并。这自然形成一个递归结构，基例是某个链表为空时直接返回另一个。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>若 <code>list1 == null</code>，返回 <code>list2</code>；若 <code>list2 == null</code>，返回 <code>list1</code>。</li><li>比较 <code>list1.val</code> 与 <code>list2.val</code>。</li><li>若 <code>list1.val &lt;= list2.val</code>，令 <code>list1.next = 递归合并(list1.next, list2)</code>，返回 <code>list1</code>。</li><li>否则令 <code>list2.next = 递归合并(list1, list2.next)</code>，返回 <code>list2</code>。</li></ol>
+<h3>3.3 手工推演</h3>
+<p>输入：<code>list1 = [1,2,4]</code>、<code>list2 = [1,3,4]</code>。</p>
+<table>
+<thead><tr>
+<th>递归层</th>
+<th>比较</th>
+<th>选择的头</th>
+<th>剩余问题</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1 vs 1</td>
+<td>1（list1）</td>
+<td>合并 <code>[2,4]</code> 与 <code>[1,3,4]</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>2 vs 1</td>
+<td>1（list2）</td>
+<td>合并 <code>[2,4]</code> 与 <code>[3,4]</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>2 vs 3</td>
+<td>2</td>
+<td>合并 <code>[4]</code> 与 <code>[3,4]</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>4 vs 3</td>
+<td>3</td>
+<td>合并 <code>[4]</code> 与 <code>[4]</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>4 vs 4</td>
+<td>4</td>
+<td>合并 <code>null</code> 与 <code>[4]</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>—</td>
+<td>4</td>
+<td>剩余 list2</td>
+</tr>
+</tbody></table>
+<p>回溯后得到 <code>1 → 1 → 2 → 3 → 4 → 4</code>。</p>
+<h3>3.4 正确性依据</h3>
+<p>归纳地看：基例（任一链表为空）结果正确。归纳步中，两个链表头的较小者必然是全局最小节点，应当作为结果头；其余节点合并后的结果依然是升序的，接到该头节点后面即得到完整升序链表。因此递归定义对任意长度都成立。</p>
+<h3>3.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+
+struct ListNode {
+    int val;
+    struct ListNode* next;
+};
+
+struct ListNode* mergeTwoLists(struct ListNode* list1, struct ListNode* list2) {
+    if (list1 == NULL) return list2;
+    if (list2 == NULL) return list1;
+
+    if (list1-&gt;val &lt;= list2-&gt;val) {
+        // 较小者作头，其余部分继续递归合并。
+        list1-&gt;next = mergeTwoLists(list1-&gt;next, list2);
+        return list1;
+    } else {
+        list2-&gt;next = mergeTwoLists(list1, list2-&gt;next);
+        return list2;
+    }
+}
+</code></pre>
+<pre><code class="language-cpp">struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+
+class Solution {
+public:
+    ListNode* mergeTwoLists(ListNode* list1, ListNode* list2) {
+        if (list1 == nullptr) return list2;
+        if (list2 == nullptr) return list1;
+
+        if (list1-&gt;val &lt;= list2-&gt;val) {
+            // 较小者作头，后继由剩余部分递归合并得到。
+            list1-&gt;next = mergeTwoLists(list1-&gt;next, list2);
+            return list1;
+        }
+        list2-&gt;next = mergeTwoLists(list1, list2-&gt;next);
+        return list2;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int x) { val = x; }
+}
+
+class Solution {
+    public ListNode mergeTwoLists(ListNode list1, ListNode list2) {
+        if (list1 == null) return list2;
+        if (list2 == null) return list1;
+
+        if (list1.val &lt;= list2.val) {
+            // 较小节点作头，剩余部分递归合并后接到后面。
+            list1.next = mergeTwoLists(list1.next, list2);
+            return list1;
+        }
+        list2.next = mergeTwoLists(list1, list2.next);
+        return list2;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+class Solution:
+    def mergeTwoLists(self, list1, list2):
+        if list1 is None:
+            return list2
+        if list2 is None:
+            return list1
+
+        if list1.val &lt;= list2.val:
+            # 较小者作头，其余部分递归合并。
+            list1.next = self.mergeTwoLists(list1.next, list2)
+            return list1
+
+        list2.next = self.mergeTwoLists(list1, list2.next)
+        return list2
+</code></pre>
+<pre><code class="language-javascript">var mergeTwoLists = function(list1, list2) {
+    if (list1 === null) return list2;
+    if (list2 === null) return list1;
+
+    if (list1.val &lt;= list2.val) {
+        // 较小节点作头，剩余部分递归合并后接上。
+        list1.next = mergeTwoLists(list1.next, list2);
+        return list1;
+    }
+    list2.next = mergeTwoLists(list1, list2.next);
+    return list2;
+};
+</code></pre>
+<h3>3.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(m + n)</code>。<code>m</code>、<code>n</code> 分别是两个链表的长度，每个节点恰好处理一次。</li><li><strong>额外空间复杂度：</strong> <code>O(m + n)</code>。递归调用栈深度等于总节点数（最坏情形）。</li></ul>
+<h2>四、解法二：迭代 + 哑节点</h2>
+<h3>4.1 核心思想</h3>
+<p>递归虽然清晰，但会消耗与总节点数成正比的调用栈空间。迭代版本用一个哑节点 <code>dummy</code> 作为结果链表的虚拟头，再用尾指针 <code>tail</code> 指向当前已构造部分的最后一个节点。每次比较两个输入链表的头节点，把较小的那个摘下接到 <code>tail</code> 后面，并推进对应链表。循环结束后，把尚未耗尽的那个链表剩余部分整体接到尾部。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>创建哑节点 <code>dummy</code>，并令尾指针 <code>tail = dummy</code>。</li><li>当 <code>list1 != null</code> 且 <code>list2 != null</code> 时，比较两者头节点。</li><li>若 <code>list1.val &lt;= list2.val</code>，令 <code>tail.next = list1</code>，<code>list1 = list1.next</code>；否则令 <code>tail.next = list2</code>，<code>list2 = list2.next</code>。</li><li>令 <code>tail = tail.next</code>，指向新接入的节点。</li><li>循环结束后，把非空的 <code>list1</code> 或 <code>list2</code> 剩余部分接到 <code>tail.next</code>。</li><li>返回 <code>dummy.next</code>。</li></ol>
+<h3>4.3 手工推演</h3>
+<p>输入：<code>list1 = [1,2,4]</code>、<code>list2 = [1,3,4]</code>。</p>
+<table>
+<thead><tr>
+<th>轮次</th>
+<th>比较</th>
+<th>接入节点</th>
+<th>剩余 list1</th>
+<th>剩余 list2</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1 vs 1</td>
+<td>1（list1）</td>
+<td><code>[2,4]</code></td>
+<td><code>[1,3,4]</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>2 vs 1</td>
+<td>1（list2）</td>
+<td><code>[2,4]</code></td>
+<td><code>[3,4]</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>2 vs 3</td>
+<td>2</td>
+<td><code>[4]</code></td>
+<td><code>[3,4]</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>4 vs 3</td>
+<td>3</td>
+<td><code>[4]</code></td>
+<td><code>[4]</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>4 vs 4</td>
+<td>4</td>
+<td><code>[]</code></td>
+<td><code>[4]</code></td>
+</tr>
+<tr>
+<td>结束</td>
+<td>—</td>
+<td>接剩余 <code>[4]</code></td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<p>结果：<code>1 → 1 → 2 → 3 → 4 → 4</code>。</p>
+<h3>4.4 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+
+struct ListNode {
+    int val;
+    struct ListNode* next;
+};
+
+struct ListNode* mergeTwoLists(struct ListNode* list1, struct ListNode* list2) {
+    struct ListNode dummy;      /* 栈上的哑节点，避免单独分配 */
+    dummy.next = NULL;
+    struct ListNode* tail = &amp;dummy;
+
+    while (list1 != NULL &amp;&amp; list2 != NULL) {
+        if (list1-&gt;val &lt;= list2-&gt;val) {
+            tail-&gt;next = list1;
+            list1 = list1-&gt;next;
+        } else {
+            tail-&gt;next = list2;
+            list2 = list2-&gt;next;
+        }
+        tail = tail-&gt;next;
+    }
+
+    // 拼接尚未耗尽的那一段。
+    tail-&gt;next = (list1 != NULL) ? list1 : list2;
+    return dummy.next;
+}
+</code></pre>
+<pre><code class="language-cpp">struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+
+class Solution {
+public:
+    ListNode* mergeTwoLists(ListNode* list1, ListNode* list2) {
+        ListNode dummy(0);
+        ListNode* tail = &amp;dummy;
+
+        while (list1 != nullptr &amp;&amp; list2 != nullptr) {
+            if (list1-&gt;val &lt;= list2-&gt;val) {
+                tail-&gt;next = list1;
+                list1 = list1-&gt;next;
+            } else {
+                tail-&gt;next = list2;
+                list2 = list2-&gt;next;
+            }
+            tail = tail-&gt;next;
+        }
+
+        // 剩余链表整体接到尾部。
+        tail-&gt;next = (list1 != nullptr) ? list1 : list2;
+        return dummy.next;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int x) { val = x; }
+}
+
+class Solution {
+    public ListNode mergeTwoLists(ListNode list1, ListNode list2) {
+        ListNode dummy = new ListNode(0);
+        ListNode tail = dummy;
+
+        while (list1 != null &amp;&amp; list2 != null) {
+            if (list1.val &lt;= list2.val) {
+                tail.next = list1;
+                list1 = list1.next;
+            } else {
+                tail.next = list2;
+                list2 = list2.next;
+            }
+            tail = tail.next;
+        }
+
+        // 剩余链表整体接到尾部。
+        tail.next = (list1 != null) ? list1 : list2;
+        return dummy.next;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+class Solution:
+    def mergeTwoLists(self, list1, list2):
+        dummy = ListNode(0)
+        tail = dummy
+
+        while list1 is not None and list2 is not None:
+            if list1.val &lt;= list2.val:
+                tail.next = list1
+                list1 = list1.next
+            else:
+                tail.next = list2
+                list2 = list2.next
+            tail = tail.next
+
+        # 剩余链表整体接到尾部。
+        tail.next = list1 if list1 is not None else list2
+        return dummy.next
+</code></pre>
+<pre><code class="language-javascript">var mergeTwoLists = function(list1, list2) {
+    const dummy = { val: 0, next: null };
+    let tail = dummy;
+
+    while (list1 !== null &amp;&amp; list2 !== null) {
+        if (list1.val &lt;= list2.val) {
+            tail.next = list1;
+            list1 = list1.next;
+        } else {
+            tail.next = list2;
+            list2 = list2.next;
+        }
+        tail = tail.next;
+    }
+
+    // 剩余链表整体接到尾部。
+    tail.next = list1 !== null ? list1 : list2;
+    return dummy.next;
+};
+</code></pre>
+<h3>4.5 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(m + n)</code>。每个节点恰好处理一次。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。只使用一个哑节点和尾指针，不随输入规模增长。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>递归合并</td>
+<td>选较小头 + 递归合并剩余</td>
+<td><code>O(m+n)</code></td>
+<td><code>O(m+n)</code></td>
+<td>结构清晰、代码短</td>
+<td>深链表可能栈溢出</td>
+</tr>
+<tr>
+<td>迭代 + 哑节点</td>
+<td>尾插较小节点，耗尽拼接</td>
+<td><code>O(m+n)</code></td>
+<td><code>O(1)</code></td>
+<td>空间常数级、无栈风险</td>
+<td>略多几个临时变量</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 实际工程与大规模输入优先迭代 + 哑节点，空间恒定且无递归栈风险；递归适合作为理解「分而治之」的教学版本。</p>
+<p><strong>题型识别信号：</strong> 两个有序序列的归并，本质是「每次取两个头部中较小者」的归并过程——可用递归或带哑节点的迭代实现，这也是归并排序的核心一步。</p>

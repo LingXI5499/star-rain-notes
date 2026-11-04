@@ -1,0 +1,306 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 实现 Trie（前缀树）（Implement Trie (Prefix Tree)）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/implement-trie-prefix-tree/description/">LeetCode 208. 实现 Trie (前缀树)</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 设计 / 字典树 / 前缀树</p>
+<p>Trie（发音类似 &quot;try&quot;）是一种树形数据结构，用于高效存储和检索字符串集合中的键。实现 Trie 类：</p>
+<ul><li><code>Trie()</code> 初始化前缀树对象。</li><li><code>insert(word)</code> 向前缀树中插入字符串 <code>word</code>。</li><li><code>search(word)</code> 若字符串 <code>word</code> 在前缀树中返回 <code>true</code>，否则 <code>false</code>。</li><li><code>startsWith(prefix)</code> 若之前插入的字符串中有以 <code>prefix</code> 为前缀的，返回 <code>true</code>，否则 <code>false</code>。</li></ul>
+<p><strong>输入：</strong> 一系列操作。<code>1 &lt;= word.length, prefix.length &lt;= 2000</code>，只含小写英文字母，总插入/查询调用不超过 <code>3 * 10^4</code>。</p>
+<p><strong>输出：</strong> <code>search</code> 与 <code>startsWith</code> 返回布尔值。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：[&quot;Trie&quot;,&quot;insert&quot;,&quot;search&quot;,&quot;search&quot;,&quot;startsWith&quot;,&quot;insert&quot;,&quot;search&quot;]
+[[],[&quot;apple&quot;],[&quot;apple&quot;],[&quot;app&quot;],[&quot;app&quot;],[&quot;app&quot;],[&quot;app&quot;]]
+输出：[null,null,true,false,true,null,true]
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li><code>search</code> 要求「完整单词」存在，<code>startsWith</code> 只要求「前缀」存在，二者区别在于是否要求节点标记为单词结尾。</li><li>单词只含小写字母，可用 26 叉子节点数组。</li><li><code>insert</code> 重复插入同一个单词无副作用。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>操作序列</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td>官方示例</td>
+<td><code>true,false,true,true</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>insert(&quot;a&quot;), search(&quot;a&quot;), search(&quot;ab&quot;)</code></td>
+<td><code>true,false</code></td>
+<td>单词边界</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>insert(&quot;abc&quot;), startsWith(&quot;ab&quot;), startsWith(&quot;abc&quot;)</code></td>
+<td><code>true,true</code></td>
+<td>前缀判断</td>
+</tr>
+<tr>
+<td>B04</td>
+<td>空 Trie <code>search(&quot;x&quot;)</code></td>
+<td><code>false</code></td>
+<td>空树查询</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>插入逐字符</td>
+<td>每个字符</td>
+<td>沿字符创建/复用节点</td>
+</tr>
+<tr>
+<td>单词结尾标记</td>
+<td>insert 结束</td>
+<td>最后节点标记 isEnd</td>
+</tr>
+<tr>
+<td>search 缺失</td>
+<td>字符路径中断</td>
+<td>返回 false</td>
+</tr>
+<tr>
+<td>search 结尾校验</td>
+<td>完整路径</td>
+<td>最后节点 isEnd 才返回 true</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：26 叉字典树</h2>
+<h3>3.1 核心思想</h3>
+<p>每个节点用一个长度 26 的数组保存子节点（对应 <code>a</code>–<code>z</code>），并用布尔 <code>isEnd</code> 标记是否是某个单词的结尾。插入时逐字符向下走、缺失则新建；查询时逐字符向下，<code>search</code> 要求最终节点的 <code>isEnd == true</code>，<code>startsWith</code> 只要路径完整即可。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li><code>insert(word)</code>：从根开始，对每个字符 <code>c</code>，若无 <code>children[c-'a']</code> 则新建；走到最后节点，标记 <code>isEnd = true</code>。</li><li><code>search(word)</code>：逐字符向下，若某字符子节点缺失返回 <code>false</code>；走到最后返回该节点 <code>isEnd</code>。</li><li><code>startsWith(prefix)</code>：同 <code>search</code> 的路径遍历，路径完整即返回 <code>true</code>。</li></ol>
+<h3>3.3 正确性依据</h3>
+<p>每个字符串对应树中一条从根出发的唯一路径；<code>isEnd</code> 标记区分「路径存在」与「完整单词存在」。因此 <code>search</code> 与 <code>startsWith</code> 的定义被精确实现。</p>
+<h3>3.4 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;string.h&gt;
+
+typedef struct TrieNode {
+    struct TrieNode* children[26];
+    bool isEnd;
+} TrieNode;
+
+typedef struct { TrieNode* root; } Trie;
+
+Trie* trieCreate() {
+    Trie* t = (Trie*)calloc(1, sizeof(Trie));
+    t-&gt;root = (TrieNode*)calloc(1, sizeof(TrieNode));
+    return t;
+}
+
+void trieInsert(Trie* obj, char* word) {
+    TrieNode* node = obj-&gt;root;
+    for (int i = 0; word[i]; i++) {
+        int idx = word[i] - 'a';
+        if (node-&gt;children[idx] == NULL) node-&gt;children[idx] = (TrieNode*)calloc(1, sizeof(TrieNode));
+        node = node-&gt;children[idx];
+    }
+    node-&gt;isEnd = true;   // 标记单词结尾
+}
+
+bool trieSearch(Trie* obj, char* word) {
+    TrieNode* node = obj-&gt;root;
+    for (int i = 0; word[i]; i++) {
+        int idx = word[i] - 'a';
+        if (node-&gt;children[idx] == NULL) return false;
+        node = node-&gt;children[idx];
+    }
+    return node-&gt;isEnd;
+}
+
+bool trieStartsWith(Trie* obj, char* prefix) {
+    TrieNode* node = obj-&gt;root;
+    for (int i = 0; prefix[i]; i++) {
+        int idx = prefix[i] - 'a';
+        if (node-&gt;children[idx] == NULL) return false;
+        node = node-&gt;children[idx];
+    }
+    return true;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;string&gt;
+#include &lt;vector&gt;
+
+class Trie {
+    struct Node { Node* children[26] = {}; bool isEnd = false; };
+    Node* root;
+
+public:
+    Trie() { root = new Node(); }
+
+    void insert(std::string word) {
+        Node* node = root;
+        for (char c : word) {
+            int idx = c - 'a';
+            if (node-&gt;children[idx] == nullptr) node-&gt;children[idx] = new Node();
+            node = node-&gt;children[idx];
+        }
+        node-&gt;isEnd = true;   // 标记单词结尾
+    }
+
+    bool search(std::string word) {
+        Node* node = root;
+        for (char c : word) {
+            int idx = c - 'a';
+            if (node-&gt;children[idx] == nullptr) return false;
+            node = node-&gt;children[idx];
+        }
+        return node-&gt;isEnd;
+    }
+
+    bool startsWith(std::string prefix) {
+        Node* node = root;
+        for (char c : prefix) {
+            int idx = c - 'a';
+            if (node-&gt;children[idx] == nullptr) return false;
+            node = node-&gt;children[idx];
+        }
+        return true;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Trie {
+    private static class Node {
+        Node[] children = new Node[26];
+        boolean isEnd = false;
+    }
+
+    private final Node root = new Node();
+
+    public void insert(String word) {
+        Node node = root;
+        for (char c : word.toCharArray()) {
+            int idx = c - 'a';
+            if (node.children[idx] == null) node.children[idx] = new Node();
+            node = node.children[idx];
+        }
+        node.isEnd = true;   // 标记单词结尾
+    }
+
+    public boolean search(String word) {
+        Node node = root;
+        for (char c : word.toCharArray()) {
+            int idx = c - 'a';
+            if (node.children[idx] == null) return false;
+            node = node.children[idx];
+        }
+        return node.isEnd;
+    }
+
+    public boolean startsWith(String prefix) {
+        Node node = root;
+        for (char c : prefix.toCharArray()) {
+            int idx = c - 'a';
+            if (node.children[idx] == null) return false;
+            node = node.children[idx];
+        }
+        return true;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class TrieNode:
+    def __init__(self):
+        self.children = {}
+        self.is_end = False
+
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def insert(self, word):
+        node = self.root
+        for ch in word:
+            if ch not in node.children:
+                node.children[ch] = TrieNode()
+            node = node.children[ch]
+        node.is_end = True        # 标记单词结尾
+
+    def search(self, word):
+        node = self.root
+        for ch in word:
+            if ch not in node.children:
+                return False
+            node = node.children[ch]
+        return node.is_end
+
+    def startsWith(self, prefix):
+        node = self.root
+        for ch in prefix:
+            if ch not in node.children:
+                return False
+            node = node.children[ch]
+        return True
+</code></pre>
+<pre><code class="language-javascript">class TrieNode {
+    constructor() { this.children = {}; this.isEnd = false; }
+}
+
+class Trie {
+    constructor() { this.root = new TrieNode(); }
+
+    insert(word) {
+        let node = this.root;
+        for (const ch of word) {
+            if (!(ch in node.children)) node.children[ch] = new TrieNode();
+            node = node.children[ch];
+        }
+        node.isEnd = true;         // 标记单词结尾
+    }
+
+    search(word) {
+        let node = this.root;
+        for (const ch of word) {
+            if (!(ch in node.children)) return false;
+            node = node.children[ch];
+        }
+        return node.isEnd;
+    }
+
+    startsWith(prefix) {
+        let node = this.root;
+        for (const ch of prefix) {
+            if (!(ch in node.children)) return false;
+            node = node.children[ch];
+        }
+        return true;
+    }
+}
+</code></pre>
+<h3>3.5 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> 每次 <code>insert</code>/<code>search</code>/<code>startsWith</code> 均为 <code>O(L)</code>，<code>L</code> 为字符串长度。</li><li><strong>额外空间复杂度：</strong> <code>O(∑L)</code>。所有插入单词的总字符数对应的节点数。</li></ul>
+<h2>四、总结：设计要点</h2>
+<table>
+<thead><tr>
+<th>要点</th>
+<th>说明</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>节点结构</td>
+<td>子节点数组（或哈希）+ isEnd 标记</td>
+</tr>
+<tr>
+<td>search vs startsWith</td>
+<td>是否校验结尾 isEnd</td>
+</tr>
+<tr>
+<td>适用场景</td>
+<td>字符串前缀检索、自动补全</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> Trie 的核心实现就是「逐字符下走 + isEnd 结尾标记」，<code>search</code> 与 <code>startsWith</code> 只在结尾校验上有区别。</p>
+<p><strong>题型识别信号：</strong> 「字符串前缀匹配、自动补全、字典检索」→ Trie；关键是区分「路径存在」与「完整单词存在」。</p>

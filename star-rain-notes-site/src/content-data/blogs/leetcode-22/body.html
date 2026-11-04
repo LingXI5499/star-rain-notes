@@ -1,0 +1,301 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 括号生成（Generate Parentheses）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/generate-parentheses/description/">LeetCode 22. 括号生成</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 回溯 / 字符串 / 动态规划</p>
+<p>给定数字 <code>n</code>，生成所有由 <code>n</code> 对括号组成的、且<strong>括号匹配有效</strong>的字符串组合。返回所有可能的有效括号组合。</p>
+<p><strong>输入：</strong> 整数 <code>n</code>。<code>1 &lt;= n &lt;= 8</code>。</p>
+<p><strong>输出：</strong> 所有有效括号组合列表。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：n = 3
+输出：[&quot;((()))&quot;,&quot;(()())&quot;,&quot;(())()&quot;,&quot;()(())&quot;,&quot;()()()&quot;]
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>有效括号要求任意前缀中左括号数 &gt;= 右括号数，且总左右括号数各为 <code>n</code>。</li><li>可以放左括号的条件是左括号数 <code>&lt; n</code>；放右括号的条件是右括号数 <code>&lt; 左括号数</code>。</li><li>不能生成 <code>(()))</code> 之类右括号超出的非法串。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>n</th>
+<th>期望输出（数量）</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td>3</td>
+<td>5 种</td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td>1</td>
+<td><code>[&quot;()&quot;]</code></td>
+<td>最小</td>
+</tr>
+<tr>
+<td>B03</td>
+<td>2</td>
+<td><code>[&quot;(())&quot;,&quot;()()&quot;]</code></td>
+<td>两对</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>放左括号</td>
+<td>左 &lt; n</td>
+<td>左括号计数 +1</td>
+</tr>
+<tr>
+<td>放右括号</td>
+<td>右 &lt; 左</td>
+<td>右括号计数 +1</td>
+</tr>
+<tr>
+<td>收集</td>
+<td>左右都 == n</td>
+<td>记录当前字符串</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：回溯（左右计数）</h2>
+<h3>3.1 核心思想</h3>
+<p>逐位构造括号串，维护左括号数 <code>left</code> 和右括号数 <code>right</code>。当 <code>left &lt; n</code> 时可以加左括号；当 <code>right &lt; left</code> 时可以加右括号（保证前缀合法）。当 <code>left == right == n</code> 时得到一个完整有效串。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>定义 <code>backtrack(left, right)</code>。</li><li>若 <code>left == n &amp;&amp; right == n</code>，收集当前串。</li><li>若 <code>left &lt; n</code>，加左括号，递归 <code>backtrack(left + 1, right)</code>。</li><li>若 <code>right &lt; left</code>，加右括号，递归 <code>backtrack(left, right + 1)</code>。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+static char** ans; static int ansSize; static int ansCap; static char* path;
+
+static void backtrack(int n, int left, int right, int len) {
+    if (left == n &amp;&amp; right == n) {
+        char* s = (char*)malloc((len + 1));
+        memcpy(s, path, len); s[len] = '\0';
+        ans[ansSize++] = s;
+        return;
+    }
+    if (left &lt; n) { path[len] = '('; backtrack(n, left + 1, right, len + 1); }
+    if (right &lt; left) { path[len] = ')'; backtrack(n, left, right + 1, len + 1); }
+}
+
+char** generateParenthesis(int n, int* returnSize) {
+    ansCap = 2048;
+    ans = (char**)malloc(ansCap * sizeof(char*));
+    path = (char*)malloc(2 * n + 1);
+    ansSize = 0;
+    backtrack(n, 0, 0, 0);
+    *returnSize = ansSize;
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;string&gt;
+
+class Solution {
+public:
+    std::vector&lt;std::string&gt; generateParenthesis(int n) {
+        std::vector&lt;std::string&gt; ans;
+        std::string path;
+        backtrack(n, 0, 0, path, ans);
+        return ans;
+    }
+
+private:
+    void backtrack(int n, int left, int right, std::string&amp; path, std::vector&lt;std::string&gt;&amp; ans) {
+        if (left == n &amp;&amp; right == n) { ans.push_back(path); return; }
+        if (left &lt; n) { path.push_back('('); backtrack(n, left + 1, right, path, ans); path.pop_back(); }
+        if (right &lt; left) { path.push_back(')'); backtrack(n, left, right + 1, path, ans); path.pop_back(); }
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+
+class Solution {
+    public List&lt;String&gt; generateParenthesis(int n) {
+        List&lt;String&gt; ans = new ArrayList&lt;&gt;();
+        backtrack(n, 0, 0, new StringBuilder(), ans);
+        return ans;
+    }
+
+    private void backtrack(int n, int left, int right, StringBuilder path, List&lt;String&gt; ans) {
+        if (left == n &amp;&amp; right == n) { ans.add(path.toString()); return; }
+        if (left &lt; n) { path.append('('); backtrack(n, left + 1, right, path, ans); path.deleteCharAt(path.length() - 1); }
+        if (right &lt; left) { path.append(')'); backtrack(n, left, right + 1, path, ans); path.deleteCharAt(path.length() - 1); }
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def generateParenthesis(self, n):
+        ans = []
+        path = []
+
+        def backtrack(left, right):
+            if left == n and right == n:
+                ans.append(&quot;&quot;.join(path))
+                return
+            if left &lt; n:
+                path.append('(')
+                backtrack(left + 1, right)
+                path.pop()
+            if right &lt; left:
+                path.append(')')
+                backtrack(left, right + 1)
+                path.pop()
+
+        backtrack(0, 0)
+        return ans
+</code></pre>
+<pre><code class="language-javascript">var generateParenthesis = function(n) {
+    const ans = [];
+    const path = [];
+
+    const backtrack = (left, right) =&gt; {
+        if (left === n &amp;&amp; right === n) { ans.push(path.join(&quot;&quot;)); return; }
+        if (left &lt; n) { path.push('('); backtrack(left + 1, right); path.pop(); }
+        if (right &lt; left) { path.push(')'); backtrack(left, right + 1); path.pop(); }
+    };
+    backtrack(0, 0);
+    return ans;
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(4^n / √n)</code>，即卡特兰数规模（第 n 个卡特兰数）。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。递归栈与路径字符串。</li></ul>
+<h2>四、解法二：动态规划（按闭合数递推）</h2>
+<h3>4.1 核心思想</h3>
+<p>每个有效括号串可以唯一分解为 <code>(A)B</code>，其中 <code>A</code>、<code>B</code> 都是更小的有效括号串。设 <code>f(k)</code> 是 <code>k</code> 对括号的所有组合，则 <code>f(n)</code> = 对每个 <code>i</code> 从 0 到 <code>n-1</code>，把 <code>&quot;(&quot; + f(i) 的每一项 + &quot;)&quot; + f(n-1-i) 的每一项</code> 拼起来。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li><code>f[0] = [&quot;&quot;]</code>。</li><li>对 <code>k</code> 从 1 到 n：对 <code>i</code> 从 0 到 <code>k-1</code>，枚举 <code>f[i]</code> 与 <code>f[k-1-i]</code>，拼 <code>&quot;(&quot; + A + &quot;)&quot; + B</code>。</li><li>返回 <code>f[n]</code>。</li></ol>
+<h3>4.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+char** generateParenthesis(int n, int* returnSize) {
+    /* 卡特兰数上限（n &lt;= 8） */
+    int cat[9] = {1,1,2,5,14,42,132,429,1430};
+    char*** f = (char***)malloc((n + 1) * sizeof(char**));
+    int* sz = (int*)calloc(n + 1, sizeof(int));
+
+    f[0] = (char**)malloc(sizeof(char*));
+    f[0][0] = (char*)calloc(1, 1);
+    sz[0] = 1;
+
+    for (int k = 1; k &lt;= n; k++) {
+        f[k] = (char**)malloc(cat[k] * sizeof(char*));
+        for (int i = 0; i &lt; k; i++) {
+            for (int ai = 0; ai &lt; sz[i]; ai++) {
+                for (int bi = 0; bi &lt; sz[k - 1 - i]; bi++) {
+                    int la = (int)strlen(f[i][ai]);
+                    int lb = (int)strlen(f[k - 1 - i][bi]);
+                    char* s = (char*)malloc(la + lb + 3);
+                    s[0] = '(';
+                    memcpy(s + 1, f[i][ai], la);
+                    s[la + 1] = ')';
+                    memcpy(s + la + 2, f[k - 1 - i][bi], lb);
+                    s[la + lb + 2] = '\0';
+                    f[k][sz[k]++] = s;
+                }
+            }
+        }
+    }
+    *returnSize = sz[n];
+    return f[n];
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;string&gt;
+
+class Solution {
+public:
+    std::vector&lt;std::string&gt; generateParenthesis(int n) {
+        std::vector&lt;std::vector&lt;std::string&gt;&gt; f(n + 1);
+        f[0] = {&quot;&quot;};
+        for (int k = 1; k &lt;= n; ++k)
+            for (int i = 0; i &lt; k; ++i)
+                for (const std::string&amp; a : f[i])
+                    for (const std::string&amp; b : f[k - 1 - i])
+                        f[k].push_back(&quot;(&quot; + a + &quot;)&quot; + b);
+        return f[n];
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+
+class Solution {
+    public List&lt;String&gt; generateParenthesis(int n) {
+        List&lt;List&lt;String&gt;&gt; f = new ArrayList&lt;&gt;();
+        for (int i = 0; i &lt;= n; i++) f.add(new ArrayList&lt;&gt;());
+        f.get(0).add(&quot;&quot;);
+        for (int k = 1; k &lt;= n; k++)
+            for (int i = 0; i &lt; k; i++)
+                for (String a : f.get(i))
+                    for (String b : f.get(k - 1 - i))
+                        f.get(k).add(&quot;(&quot; + a + &quot;)&quot; + b);
+        return f.get(n);
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def generateParenthesis(self, n):
+        f = [[] for _ in range(n + 1)]
+        f[0] = [&quot;&quot;]
+        for k in range(1, n + 1):
+            for i in range(k):
+                for a in f[i]:
+                    for b in f[k - 1 - i]:
+                        f[k].append(&quot;(&quot; + a + &quot;)&quot; + b)
+        return f[n]
+</code></pre>
+<pre><code class="language-javascript">var generateParenthesis = function(n) {
+    const f = Array.from({ length: n + 1 }, () =&gt; []);
+    f[0] = [&quot;&quot;];
+    for (let k = 1; k &lt;= n; k++)
+        for (let i = 0; i &lt; k; i++)
+            for (const a of f[i])
+                for (const b of f[k - 1 - i])
+                    f[k].push(&quot;(&quot; + a + &quot;)&quot; + b);
+    return f[n];
+};
+</code></pre>
+<h3>4.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(4^n / √n)</code>，卡特兰数规模。</li><li><strong>额外空间复杂度：</strong> <code>O(4^n / √n)</code>。存储所有中间结果。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>回溯</td>
+<td>左右计数 + 前缀合法性</td>
+<td>卡特兰数</td>
+<td><code>O(n)</code></td>
+<td>空间省、直观</td>
+<td>递归栈</td>
+</tr>
+<tr>
+<td>动态规划</td>
+<td>闭合数分解 <code>(A)B</code></td>
+<td>卡特兰数</td>
+<td>卡特兰数</td>
+<td>无递归</td>
+<td>空间较大</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 回溯是标准做法，空间更省；DP 体现卡特兰数递推结构。</p>
+<p><strong>题型识别信号：</strong> 「生成合法括号」→ 回溯跟踪左右括号数、保证任意前缀右括号不超左括号；或用 <code>(A)B</code> 闭合数分解的卡特兰递推。</p>

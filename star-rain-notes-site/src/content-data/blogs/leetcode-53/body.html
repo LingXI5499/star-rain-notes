@@ -1,0 +1,550 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 最大子数组和（Maximum Subarray）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/maximum-subarray/">LeetCode 53. 最大子数组和</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 数组 / 动态规划 / 贪心思想</p>
+<p>给你一个整数数组 <code>nums</code>，请你找出一个具有最大和的连续子数组（子数组最少包含一个元素），返回其最大和。</p>
+<p><strong>输入：</strong></p>
+<ul><li><code>nums</code>：整数数组。</li><li><code>1 &lt;= nums.length &lt;= 10^5</code>。</li><li><code>-10^4 &lt;= nums[i] &lt;= 10^4</code>。</li></ul>
+<p><strong>输出：</strong> 返回所有非空连续子数组中，元素和的最大值。</p>
+<p><strong>示例：</strong></p>
+<pre><code class="language-text">输入：nums = [-2,1,-3,4,-1,2,1,-5,4]
+输出：6
+解释：连续子数组 [4,-1,2,1] 的和最大，为 6。
+</code></pre>
+<pre><code class="language-text">输入：nums = [1]
+输出：1
+</code></pre>
+<pre><code class="language-text">输入：nums = [5,4,-1,7,8]
+输出：23
+解释：整个数组的和最大。
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>子数组必须连续，不能跳过元素。</li><li>子数组至少包含一个元素，不能把空子数组当成答案。</li><li>数组允许全部为负数，因此答案可能是负数。</li><li>不能把当前和小于 0 时直接返回 0；正确做法是决定是否从当前位置重新开始一段子数组。</li><li>题目只要求最大和，不要求返回子数组本身；如果需要返回区间，还要额外记录起点和终点。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入 <code>nums</code></th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[-2,1,-3,4,-1,2,1,-5,4]</code></td>
+<td><code>6</code></td>
+<td>官方典型样例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[1]</code></td>
+<td><code>1</code></td>
+<td>单元素</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[5,4,-1,7,8]</code></td>
+<td><code>23</code></td>
+<td>整个数组都是最优子数组</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[-1,-2,-3,-4]</code></td>
+<td><code>-1</code></td>
+<td>全负数，验证非空子数组</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>[0]</code></td>
+<td><code>0</code></td>
+<td>单个零</td>
+</tr>
+<tr>
+<td>B06</td>
+<td><code>[0,0,0]</code></td>
+<td><code>0</code></td>
+<td>多个零</td>
+</tr>
+<tr>
+<td>B07</td>
+<td><code>[-2,1]</code></td>
+<td><code>1</code></td>
+<td>最优子数组位于末尾</td>
+</tr>
+<tr>
+<td>B08</td>
+<td><code>[1,-2,3,4]</code></td>
+<td><code>7</code></td>
+<td>最优子数组从中间开始</td>
+</tr>
+<tr>
+<td>B09</td>
+<td><code>[8,-19,5,-4,20]</code></td>
+<td><code>21</code></td>
+<td>负数导致重新开始</td>
+</tr>
+<tr>
+<td>B10</td>
+<td><code>[-2,-1]</code></td>
+<td><code>-1</code></td>
+<td>全负数中的较大单元素</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支或状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>继续延长当前子数组</td>
+<td><code>[4,-1,2,1]</code></td>
+<td>当前和为正，后续元素加入后可能继续增大</td>
+</tr>
+<tr>
+<td>舍弃负的历史贡献</td>
+<td><code>[-2,1]</code></td>
+<td><code>-2 + 1</code> 不如从 <code>1</code> 重新开始</td>
+</tr>
+<tr>
+<td>所有元素均为负</td>
+<td><code>[-1,-2,-3]</code></td>
+<td>最大值必须初始化为第一个元素，不能初始化为 0</td>
+</tr>
+<tr>
+<td>最优子数组从中间开始</td>
+<td><code>[-2,1,-3,4]</code></td>
+<td>允许在中间位置重新开始</td>
+</tr>
+<tr>
+<td>最优子数组延伸到末尾</td>
+<td><code>[-2,1,5]</code></td>
+<td>最优状态可能一直延伸到最后一个元素</td>
+</tr>
+<tr>
+<td>最优子数组覆盖全数组</td>
+<td><code>[5,4,-1,7,8]</code></td>
+<td>当前状态持续累加即可</td>
+</tr>
+</tbody></table>
+<h3>2.3 动态规划状态</h3>
+<p>定义：</p>
+<p>dp[i] = \text{以 nums[i] 结尾的非空连续子数组的最大和}</p>
+<p>对于位置 <code>i</code>，以它结尾的最优子数组只有两种可能：</p>
+<ol><li>从 <code>nums[i]</code> 重新开始。</li><li>接在以 <code>nums[i-1]</code> 结尾的最优子数组后面。</li></ol>
+<p>因此：</p>
+<p>dp[i] = \max(nums[i], dp[i-1] + nums[i])</p>
+<p>最终答案不是一定等于 <code>dp[n-1]</code>，而是：</p>
+<p>answer = \max_{0 \le i &lt; n} dp[i]</p>
+<h2>三、解法一：枚举左端点 + 累加右端点（暴力基准）</h2>
+<h3>3.1 核心思想</h3>
+<p>最直接的思路是枚举所有连续子数组，并计算它们的元素和：</p>
+<ul><li>固定左端点 <code>left</code>。</li><li>将右端点 <code>right</code> 从 <code>left</code> 向右扩展。</li><li>使用变量 <code>sum</code> 累加新加入的元素。</li><li>每得到一个非空子数组，就用它的和更新全局最大值。</li></ul>
+<p>这里采用增量累加，而不是每次重新计算整个区间的和。这样将三层循环的 <code>O(n³)</code> 降为两层循环的 <code>O(n²)</code>。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>初始化 <code>answer = nums[0]</code>，保证全负数时答案仍然正确。</li><li>枚举每一个可能的左端点 <code>left</code>。</li><li>对每个左端点，将当前区间和 <code>sum</code> 重置为 0。</li><li>枚举右端点 <code>right</code>，每次执行 <code>sum += nums[right]</code>。</li><li>用 <code>sum</code> 更新全局最大值。</li><li>所有左右端点组合处理完毕后返回答案。</li></ol>
+<h3>3.3 手工推演</h3>
+<p>输入：<code>nums = [-2,1,-3,4,-1,2,1,-5,4]</code>。</p>
+<p>固定左端点为 3：</p>
+<table>
+<thead><tr>
+<th>right</th>
+<th>新加入元素</th>
+<th>当前子数组</th>
+<th>当前和</th>
+<th>全局最大值</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>4</td>
+<td><code>[4]</code></td>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr>
+<td>4</td>
+<td>-1</td>
+<td><code>[4,-1]</code></td>
+<td>3</td>
+<td>4</td>
+</tr>
+<tr>
+<td>5</td>
+<td>2</td>
+<td><code>[4,-1,2]</code></td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>6</td>
+<td>1</td>
+<td><code>[4,-1,2,1]</code></td>
+<td>6</td>
+<td>6</td>
+</tr>
+<tr>
+<td>7</td>
+<td>-5</td>
+<td><code>[4,-1,2,1,-5]</code></td>
+<td>1</td>
+<td>6</td>
+</tr>
+<tr>
+<td>8</td>
+<td>4</td>
+<td><code>[4,-1,2,1,-5,4]</code></td>
+<td>5</td>
+<td>6</td>
+</tr>
+</tbody></table>
+<p>最终最大子数组和为 6。</p>
+<h3>3.4 正确性依据</h3>
+<p>任意一个非空连续子数组都唯一对应一组端点 <code>(left, right)</code>，其中 <code>0 &lt;= left &lt;= right &lt; n</code>。</p>
+<p>算法枚举了全部合法端点组合。对于固定左端点，<code>sum</code> 从 0 开始，每次只累加新加入的元素，因此始终准确等于当前区间的元素和。</p>
+<p>每个非空子数组的和都会参与全局最大值比较，且 <code>answer</code> 初始化为数组中的真实元素，因而不会错误地把空子数组计入答案。最终得到的就是所有非空连续子数组中的最大和。</p>
+<h3>3.5 代码实现</h3>
+<pre><code class="language-c">int maxSubArray(int* nums, int numsSize) {
+    int answer = nums[0];
+
+    // 枚举每一个可能的子数组左端点
+    for (int left = 0; left &lt; numsSize; left++) {
+        int sum = 0;
+
+        // 固定左端点，逐步扩展右端点并累加区间和
+        for (int right = left; right &lt; numsSize; right++) {
+            sum += nums[right];
+
+            // 每个非空区间都参与全局最大值比较
+            if (sum &gt; answer) {
+                answer = sum;
+            }
+        }
+    }
+
+    return answer;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+class Solution {
+public:
+    int maxSubArray(vector&lt;int&gt;&amp; nums) {
+        int answer = nums[0];
+
+        // 枚举所有可能的子数组左端点
+        for (int left = 0; left &lt; (int)nums.size(); left++) {
+            int sum = 0;
+
+            // 右端点逐步扩展，只累加本轮新加入的元素
+            for (int right = left; right &lt; (int)nums.size(); right++) {
+                sum += nums[right];
+
+                // 将当前非空子数组的和与全局答案比较
+                answer = max(answer, sum);
+            }
+        }
+
+        return answer;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public int maxSubArray(int[] nums) {
+        int answer = nums[0];
+
+        // 枚举每一个可能的子数组起点
+        for (int left = 0; left &lt; nums.length; left++) {
+            int sum = 0;
+
+            // 固定左端点，向右扩展并增量计算区间和
+            for (int right = left; right &lt; nums.length; right++) {
+                sum += nums[right];
+
+                // 当前区间非空，使用它的和更新全局最大值
+                answer = Math.max(answer, sum);
+            }
+        }
+
+        return answer;
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def maxSubArray(self, nums: List[int]) -&gt; int:
+        answer = nums[0]
+
+        # 枚举每一个可能的连续子数组左端点
+        for left in range(len(nums)):
+            current_sum = 0
+
+            # 右端点逐步向右扩展，避免重复计算区间和
+            for right in range(left, len(nums)):
+                current_sum += nums[right]
+
+                # 每个非空连续子数组都参与最大值比较
+                answer = max(answer, current_sum)
+
+        return answer
+</code></pre>
+<pre><code class="language-javascript">var maxSubArray = function(nums) {
+    let answer = nums[0];
+
+    // 枚举所有可能的子数组左端点
+    for (let left = 0; left &lt; nums.length; left++) {
+        let sum = 0;
+
+        // 固定左端点，逐步扩展右端点并累计当前区间和
+        for (let right = left; right &lt; nums.length; right++) {
+            sum += nums[right];
+
+            // 使用当前非空区间和更新全局最大值
+            answer = Math.max(answer, sum);
+        }
+    }
+
+    return answer;
+};
+</code></pre>
+<h3>3.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n²)</code>。共有 <code>n</code> 个左端点，每个左端点最多扩展 <code>n</code> 次。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。只使用左右端点、当前区间和及答案变量。</li><li><strong>优点：</strong> 能够直接建立“所有连续子数组中取最大值”的问题模型。</li><li><strong>局限：</strong> 每个左端点都会重新扫描后续元素，数据规模达到 <code>10^5</code> 时无法通过。</li></ul>
+<h2>四、解法二：动态规划 + Kadane 算法（线性扫描）</h2>
+<h3>4.1 核心思想</h3>
+<p>暴力方法反复枚举左端点。我们换一个角度：</p>
+<blockquote><p>当遍历到 <code>nums[i]</code> 时，如果要求子数组必须以 <code>nums[i]</code> 结尾，最优的前一段状态是什么？</p></blockquote>
+<p>定义 <code>dp[i]</code> 为“以 <code>nums[i]</code> 结尾的最大子数组和”。</p>
+<p>对于当前元素 <code>nums[i]</code>，只有两个选择：</p>
+<ul><li><strong>重新开始：</strong> 当前子数组只有 <code>nums[i]</code>。</li><li><strong>继续延长：</strong> 把 <code>nums[i]</code> 接在前一个位置的最优子数组后面。</li></ul>
+<p>因此：</p>
+<p>dp[i] = \max(nums[i], dp[i-1] + nums[i])</p>
+<p>每个位置只依赖前一个位置，所以不需要保存完整 <code>dp</code> 数组。用 <code>current</code> 保存上一轮的最优状态即可。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>将 <code>current</code> 和 <code>answer</code> 都初始化为 <code>nums[0]</code>。</li><li>从下标 1 开始遍历数组。</li><li>对于当前元素 <code>nums[i]</code>：</li></ol>
+<ul><li>比较单独从当前元素开始的和 <code>nums[i]</code>；</li><li>比较延长之前子数组得到的和 <code>current + nums[i]</code>；</li><li>取两者较大值更新 <code>current</code>。</li></ul>
+<ol><li>使用 <code>current</code> 更新全局答案 <code>answer</code>。</li><li>遍历结束后返回 <code>answer</code>。</li></ol>
+<h3>4.3 手工推演</h3>
+<p>输入：<code>nums = [-2,1,-3,4,-1,2,1,-5,4]</code>。</p>
+<p>状态定义：<code>current</code> 表示“必须以当前位置结尾”的最大子数组和。</p>
+<table>
+<thead><tr>
+<th>i</th>
+<th>nums[i]</th>
+<th>重新开始</th>
+<th>延长上一状态</th>
+<th>current</th>
+<th>answer</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>-2</td>
+<td>-2</td>
+<td>—</td>
+<td>-2</td>
+<td>-2</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>-1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>-3</td>
+<td>-3</td>
+<td>-2</td>
+<td>-2</td>
+<td>1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>4</td>
+<td>4</td>
+<td>2</td>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr>
+<td>4</td>
+<td>-1</td>
+<td>-1</td>
+<td>3</td>
+<td>3</td>
+<td>4</td>
+</tr>
+<tr>
+<td>5</td>
+<td>2</td>
+<td>2</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>6</td>
+<td>1</td>
+<td>1</td>
+<td>6</td>
+<td>6</td>
+<td>6</td>
+</tr>
+<tr>
+<td>7</td>
+<td>-5</td>
+<td>-5</td>
+<td>1</td>
+<td>1</td>
+<td>6</td>
+</tr>
+<tr>
+<td>8</td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>6</td>
+</tr>
+</tbody></table>
+<p>最终答案为 6，对应子数组 <code>[4,-1,2,1]</code>。</p>
+<h3>4.4 正确性依据</h3>
+<p>对于任意位置 <code>i</code>，一个以 <code>nums[i]</code> 结尾的非空连续子数组只有两类：</p>
+<ol><li>只包含 <code>nums[i]</code>。</li><li>由一个以 <code>nums[i-1]</code> 结尾的连续子数组，再接上 <code>nums[i]</code>。</li></ol>
+<p>第二类中，若前一段不是以 <code>nums[i-1]</code> 结尾的最大子数组和，那么替换为更大的前一段不会使当前结果变差。因此，只需比较 <code>nums[i]</code> 与 <code>dp[i-1] + nums[i]</code>，就能得到以 <code>i</code> 结尾的最优状态。</p>
+<p>所有非空连续子数组都有唯一的右端点，因此全局最优答案就是所有 <code>dp[i]</code> 的最大值。算法逐个计算这些状态并维护最大值，故结果正确。</p>
+<h3>4.5 代码实现</h3>
+<pre><code class="language-c">int maxSubArray(int* nums, int numsSize) {
+    // 当前状态表示必须以当前位置结尾的最大子数组和
+    int current = nums[0];
+    int answer = nums[0];
+
+    for (int i = 1; i &lt; numsSize; i++) {
+        // 比较从当前元素重新开始与延长上一段子数组
+        int extend = current + nums[i];
+        current = extend &gt; nums[i] ? extend : nums[i];
+
+        // 全局答案不要求必须以当前位置结尾
+        if (current &gt; answer) {
+            answer = current;
+        }
+    }
+
+    return answer;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+class Solution {
+public:
+    int maxSubArray(vector&lt;int&gt;&amp; nums) {
+        // current 表示以当前位置结尾的最优子数组和
+        int current = nums[0];
+        int answer = nums[0];
+
+        for (int i = 1; i &lt; (int)nums.size(); i++) {
+            // 当前元素可以单独开始，也可以接在上一段后面
+            current = max(nums[i], current + nums[i]);
+
+            // 记录所有右端点对应状态中的最大值
+            answer = max(answer, current);
+        }
+
+        return answer;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public int maxSubArray(int[] nums) {
+        // current 表示必须以当前下标结尾的最大子数组和
+        int current = nums[0];
+        int answer = nums[0];
+
+        for (int i = 1; i &lt; nums.length; i++) {
+            // 当前元素单独开始，或延长上一位置的最优子数组
+            current = Math.max(nums[i], current + nums[i]);
+
+            // 全局答案是所有右端点状态中的最大值
+            answer = Math.max(answer, current);
+        }
+
+        return answer;
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def maxSubArray(self, nums: List[int]) -&gt; int:
+        # current 表示以当前元素结尾的最大子数组和
+        current = nums[0]
+        answer = nums[0]
+
+        for i in range(1, len(nums)):
+            # 比较从当前元素重新开始与延长之前的子数组
+            current = max(nums[i], current + nums[i])
+
+            # 更新所有非空连续子数组中的全局最大值
+            answer = max(answer, current)
+
+        return answer
+</code></pre>
+<pre><code class="language-javascript">var maxSubArray = function(nums) {
+    // current 表示必须以当前下标结尾的最大子数组和
+    let current = nums[0];
+    let answer = nums[0];
+
+    for (let i = 1; i &lt; nums.length; i++) {
+        // 比较单独从当前元素开始与延长上一段子数组
+        current = Math.max(nums[i], current + nums[i]);
+
+        // 全局答案允许以任意位置作为右端点
+        answer = Math.max(answer, current);
+    }
+
+    return answer;
+};
+</code></pre>
+<h3>4.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。只遍历数组一次，每个位置执行常数次比较和加法。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。只保存 <code>current</code> 和 <code>answer</code>，没有建立完整 DP 数组。</li><li><strong>优点：</strong> 将枚举所有区间转化为维护局部最优状态，线性时间即可完成。</li><li><strong>注意：</strong> <code>current</code> 与 <code>answer</code> 含义不同。<code>current</code> 必须以当前位置结尾；<code>answer</code> 可以以任意位置结尾。两者都初始化为 <code>nums[0]</code>，才能正确处理全负数数组。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>枚举左端点 + 累加右端点</td>
+<td>枚举所有非空连续子数组</td>
+<td><code>O(n²)</code></td>
+<td><code>O(1)</code></td>
+<td>直观，适合作为基准</td>
+<td>大规模输入会超时</td>
+</tr>
+<tr>
+<td>动态规划 / Kadane</td>
+<td>维护以当前位置结尾的最大子数组和</td>
+<td><code>O(n)</code></td>
+<td><code>O(1)</code></td>
+<td>一次遍历，状态清晰</td>
+<td>需要准确区分局部状态与全局答案</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 先理解暴力枚举中的“固定左端点、不断扩展右端点”，再思考：如果只关心以当前位置结尾的最优子数组，之前的所有左端点信息是否都需要保存？这就自然导出了 Kadane 状态转移。</p>
+<p><strong>题型识别信号：</strong></p>
+<blockquote><p>连续子数组 + 最大和 / 最优和，且允许负数——优先考虑最大子数组和动态规划；核心状态是“以当前位置结尾的最优结果”。</p></blockquote>
+<p>这道题真正训练的是：<strong>用一个局部最优状态压缩历史信息，只保留对后续决策有用的部分。</strong></p>

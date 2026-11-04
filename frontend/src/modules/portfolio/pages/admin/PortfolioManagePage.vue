@@ -9,12 +9,12 @@
  */
 
 
-import { usePaginationScroll } from '../../../../shared/composables/paginationScroll'
 import { computed, ref, watch } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { deleteWork, getWorkTaxonomy, listAdminWorks, publishWork, restoreWork, withdrawWork } from '../../api/portfolioApi'
 import { errorMessage } from '../../../../shared/http'
 import { useListQuery } from '../../../../shared/composables/useListQuery'
+import PublicPagination from '../../../../shared/ui/PublicPagination.vue'
 import AppConfirmDialog from '../../../../shared/ui/AppConfirmDialog.vue'
 import { accountPath } from '../../../../shared/viewMode'
 import { stageLabels } from '../../support/workBlocks'
@@ -22,9 +22,9 @@ import { stageLabels } from '../../support/workBlocks'
 /**
  * 路由；通过 useRoute 建立。
  */
-const route = useRoute()
+const route = useRoute(),router=useRouter()
 const { filters, page, pageSize, read: readQuery, write: writeQuery, reset: resetQuery } = useListQuery({
-  defaults: { type: '', categoryId: '', status: '', q: '' },
+  defaults: { type: '', categoryId: '', status: '', q: '' },defaultPageSize:20,pageSizes:[10,20,50],
 })
 /**
  * categories；通过 ref 建立。
@@ -105,7 +105,7 @@ async function load() {
   try {
     const response = await listAdminWorks({ page: page.value, pageSize: pageSize.value,
       categoryId: filters.categoryId || undefined, type: filters.type || undefined, status: filters.status || undefined, q: filters.q.trim() || undefined })
-    if (version === loadVersion) result.value = response
+    if (version === loadVersion) {result.value=response;const last=Math.max(1,Math.ceil(response.total/pageSize.value));if(page.value>last){page.value=last;await writeQuery()}}
   } catch (cause) {
     if (version === loadVersion) error.value = errorMessage(cause)
   } finally {
@@ -191,7 +191,6 @@ watch(() => route.fullPath, () => {
   readQuery()
   load()
 }, { immediate: true })
-usePaginationScroll(() => `${page.value}:${pageSize.value}`, () => loading.value)
 </script>
 
 <!--
@@ -284,11 +283,7 @@ usePaginationScroll(() => `${page.value}:${pageSize.value}`, () => loading.value
       </article>
     </div>
 
-    <nav v-if="pageCount > 1" class="portfolio-admin__pages">
-      <button type="button" :disabled="page <= 1" @click="changePage(page - 1)">上一页</button>
-      <span>{{ page }} / {{ pageCount }}</span>
-      <button type="button" :disabled="page >= pageCount" @click="changePage(page + 1)">下一页</button>
-    </nav>
+    <PublicPagination :page="page" :page-size="pageSize" :page-sizes="[10,20,50]" :total="result.total" :loading="loading" label="作品管理分页" unit="件作品" @change="changePage" @page-size="pageSize=$event;page=1;writeQuery()"/>
 
     <AppConfirmDialog ref="confirmDialog" />
   </section>

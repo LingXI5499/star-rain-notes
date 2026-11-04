@@ -1,0 +1,37 @@
+{
+  "slug": "leetcode-152",
+  "title": "LeetCode 152｜乘积最大子数组：维护最大与最小乘积",
+  "description": "围绕「含负数数组的最大连续子数组乘积」的任务，建立同时维护以当前位置结尾的最大与最小乘积、遇负数交换的 DP 做法。通过官方示例、含 0、两个负数相乘等用例说明负负得正，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 2807,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-0e67d4",
+      "name": "数组"
+    },
+    {
+      "slug": "tag-8c0589",
+      "name": "动态规划"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-152/"
+}

@@ -1,0 +1,179 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 划分字母区间（Partition Labels）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/partition-labels/description/">LeetCode 763. 划分字母区间</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 字符串 / 贪心 / 哈希表</p>
+<p>给定一个字符串 <code>s</code>，把这个字符串划分为尽可能多的片段，同一字母最多出现在一个片段中。返回一个表示每个字符串片段的长度的列表。</p>
+<p><strong>输入：</strong> 字符串 <code>s</code>。<code>1 &lt;= s.length &lt;= 500</code>，只含小写英文字母。</p>
+<p><strong>输出：</strong> 各片段长度列表。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：s = &quot;ababcbacadefegdehijhklij&quot;
+输出：[9,7,8]
+解释：划分结果为 &quot;ababcbaca&quot;、&quot;defegde&quot;、&quot;hijhklij&quot;。
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>每个字母只能出现在一个片段里，所以片段的右边界必须扩展到「当前片段所有字母最后出现位置」的最大值。</li><li>划分「尽可能多」的片段，所以每段要尽量短。</li><li>先记录每个字母最后出现的位置，再扫描扩展边界。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>&quot;ababcbacadefegdehijhklij&quot;</code></td>
+<td><code>[9,7,8]</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>&quot;a&quot;</code></td>
+<td><code>[1]</code></td>
+<td>单字符</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>&quot;abc&quot;</code></td>
+<td><code>[1,1,1]</code></td>
+<td>每个字母独立</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>记录最后位置</td>
+<td>第一遍扫描</td>
+<td>每个字母最后出现下标</td>
+</tr>
+<tr>
+<td>扩展边界</td>
+<td>第二遍扫描</td>
+<td><code>end = max(end, last[c])</code></td>
+</tr>
+<tr>
+<td>划分片段</td>
+<td><code>i == end</code></td>
+<td>结算当前片段长度</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：贪心 + 记录最后位置</h2>
+<h3>3.1 核心思想</h3>
+<p>先扫描一遍，记录每个字母最后出现的下标。再扫描一遍，维护当前片段的右边界 <code>end = max(end, 该字母最后出现位置)</code>；当遍历到 <code>i == end</code> 时，说明当前片段已经封闭（片段内所有字母都出现在 <code>end</code> 之前），结算这段长度并开始下一段。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>记录每个字母最后出现位置 <code>last[26]</code>。</li><li>维护 <code>start</code>、<code>end</code> 分别表示当前片段起止，初始都为 0。</li><li>遍历 <code>i</code>：<code>end = max(end, last[s[i]])</code>。</li><li>若 <code>i == end</code>，记录片段长度 <code>end - start + 1</code>，令 <code>start = i + 1</code>。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+static int max(int a, int b) { return a &gt; b ? a : b; }
+
+int* partitionLabels(char* s, int* returnSize) {
+    int last[26] = {0};
+    int n = strlen(s);
+    for (int i = 0; i &lt; n; i++) last[s[i] - 'a'] = i;   // 每个字母最后出现位置
+
+    int* ans = (int*)malloc(n * sizeof(int));
+    int size = 0, start = 0, end = 0;
+    for (int i = 0; i &lt; n; i++) {
+        end = max(end, last[s[i] - 'a']);   // 扩展片段边界
+        if (i == end) { ans[size++] = end - start + 1; start = i + 1; }   // 结算片段
+    }
+    *returnSize = size;
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;string&gt;
+#include &lt;algorithm&gt;
+
+class Solution {
+public:
+    std::vector&lt;int&gt; partitionLabels(std::string s) {
+        int last[26] = {0};
+        for (int i = 0; i &lt; (int)s.size(); ++i) last[s[i] - 'a'] = i;   // 每个字母最后出现位置
+
+        std::vector&lt;int&gt; ans;
+        int start = 0, end = 0;
+        for (int i = 0; i &lt; (int)s.size(); ++i) {
+            end = std::max(end, last[s[i] - 'a']);   // 扩展片段边界
+            if (i == end) { ans.push_back(end - start + 1); start = i + 1; }   // 结算片段
+        }
+        return ans;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+
+class Solution {
+    public List&lt;Integer&gt; partitionLabels(String s) {
+        int[] last = new int[26];
+        for (int i = 0; i &lt; s.length(); i++) last[s.charAt(i) - 'a'] = i;   // 每个字母最后出现位置
+
+        List&lt;Integer&gt; ans = new ArrayList&lt;&gt;();
+        int start = 0, end = 0;
+        for (int i = 0; i &lt; s.length(); i++) {
+            end = Math.max(end, last[s.charAt(i) - 'a']);   // 扩展片段边界
+            if (i == end) { ans.add(end - start + 1); start = i + 1; }   // 结算片段
+        }
+        return ans;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def partitionLabels(self, s):
+        last = {c: i for i, c in enumerate(s)}   # 每个字母最后出现位置
+        ans = []
+        start = end = 0
+        for i, c in enumerate(s):
+            end = max(end, last[c])   # 扩展片段边界
+            if i == end:
+                ans.append(end - start + 1)   # 结算片段
+                start = i + 1
+        return ans
+</code></pre>
+<pre><code class="language-javascript">var partitionLabels = function(s) {
+    const last = {};
+    for (let i = 0; i &lt; s.length; i++) last[s[i]] = i;   // 每个字母最后出现位置
+
+    const ans = [];
+    let start = 0, end = 0;
+    for (let i = 0; i &lt; s.length; i++) {
+        end = Math.max(end, last[s[i]]);   // 扩展片段边界
+        if (i === end) { ans.push(end - start + 1); start = i + 1; }   // 结算片段
+    }
+    return ans;
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。两遍扫描。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。固定 26 大小的数组。</li></ul>
+<h2>四、总结：设计要点</h2>
+<table>
+<thead><tr>
+<th>要点</th>
+<th>说明</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>最后位置</td>
+<td>记录每个字母最后出现下标</td>
+</tr>
+<tr>
+<td>扩展边界</td>
+<td>end = max(end, last[c])</td>
+</tr>
+<tr>
+<td>结算片段</td>
+<td>i == end 时结算</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 划分字母区间用「记录最后位置 + 扩展边界」的贪心，一次扫描即可。</p>
+<p><strong>题型识别信号：</strong> 「每个元素只出现在一个区间、尽可能多划分」→ 记录元素最后出现位置，用边界扩展 + 结算的贪心。</p>

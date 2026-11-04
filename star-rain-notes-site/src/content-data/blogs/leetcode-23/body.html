@@ -1,0 +1,463 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 合并 K 个升序链表（Merge k Sorted Lists）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/merge-k-sorted-lists/description/">LeetCode 23. 合并 K 个升序链表</a> <strong>题目难度：</strong> 困难 <strong>所属专题：</strong> 链表 / 归并 / 分治 / 优先队列</p>
+<p>给定一个由 <code>k</code> 个升序链表组成的数组 <code>lists</code>，每个链表都已按升序排列，请将所有链表合并为一个升序链表并返回。</p>
+<p><strong>输入：</strong> 链表数组 <code>lists</code>。<code>0 &lt;= k &lt;= 10^4</code>，所有链表节点总数不超过 <code>10^4</code>，<code>-10^4 &lt;= Node.val &lt;= 10^4</code>。</p>
+<p><strong>输出：</strong> 合并后的升序链表头节点。</p>
+<p><strong>官方示例一：</strong></p>
+<pre><code class="language-text">输入：lists = [[1,4,5],[1,3,4],[2,6]]
+输出：[1,1,2,3,4,4,5,6]
+</code></pre>
+<p><strong>官方示例二：</strong></p>
+<pre><code class="language-text">输入：lists = []
+输出：[]
+</code></pre>
+<p><strong>官方示例三：</strong></p>
+<pre><code class="language-text">输入：lists = [[]]
+输出：[]
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>是合并 <code>k</code> 条已各自有序的链表，不是对散乱节点排序；因此可以复用「合并两个有序链表」。</li><li><code>lists</code> 可能为空，也可能包含空链表，都要正确处理。</li><li>若只依赖一条条顺序合并，最坏会重复遍历前面已经合并好的节点，复杂度退化；分治或优先队列能把「k」的因子降到 <code>log k</code>。</li><li>节点总数为 <code>n</code>，最终答案的节点就是这 <code>n</code> 个节点的重新连接，不新建节点。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入 lists</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[[1,4,5],[1,3,4],[2,6]]</code></td>
+<td><code>1,1,2,3,4,4,5,6</code></td>
+<td>官方示例一</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[]</code></td>
+<td><code>[]</code></td>
+<td>官方示例二</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[[]]</code></td>
+<td><code>[]</code></td>
+<td>官方示例三</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[[1],[2]]</code></td>
+<td><code>1,2</code></td>
+<td>两条单节点</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>[[],[1],[2,3]]</code></td>
+<td><code>1,2,3</code></td>
+<td>含空链表</td>
+</tr>
+<tr>
+<td>B06</td>
+<td><code>[[5],[5],[5]]</code></td>
+<td><code>5,5,5</code></td>
+<td>全部相等</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>空数组</td>
+<td><code>[]</code></td>
+<td>返回 <code>null</code></td>
+</tr>
+<tr>
+<td>空链表过滤</td>
+<td>含空链表</td>
+<td>跳过空链表</td>
+</tr>
+<tr>
+<td>顺序合并逐条</td>
+<td>多条链表</td>
+<td>每次取当前结果与下一条合并</td>
+</tr>
+<tr>
+<td>分治递归出口</td>
+<td>区间只有一个元素</td>
+<td>直接返回该链表</td>
+</tr>
+<tr>
+<td>分治划分</td>
+<td>区间多个元素</td>
+<td>左右两半各自递归，再合并</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：顺序两两合并</h2>
+<h3>3.1 核心思想</h3>
+<p>把「合并 K 个」退化成重复执行「合并两个」：维护一个结果链表 <code>ans</code>，初始为空，依次把 <code>lists</code> 中的每一条链表合并进 <code>ans</code>。合并两个有序链表用哑节点 + 尾指针的归并。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>初始化 <code>ans = null</code>。</li><li>遍历 <code>lists</code> 中的每条链表 <code>l</code>。</li><li>令 <code>ans = mergeTwoLists(ans, l)</code>。</li><li>遍历结束返回 <code>ans</code>。</li></ol>
+<h3>3.3 正确性依据</h3>
+<p><code>mergeTwoLists</code> 正确合并两个升序链表。归纳地，第 <code>i</code> 次循环结束时，<code>ans</code> 是前 <code>i</code> 条链表的升序合并；循环结束即得到全部 <code>k</code> 条链表的合并结果。</p>
+<h3>3.4 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+
+struct ListNode {
+    int val;
+    struct ListNode* next;
+};
+
+static struct ListNode* mergeTwo(struct ListNode* a, struct ListNode* b) {
+    struct ListNode dummy;
+    dummy.next = NULL;
+    struct ListNode* tail = &amp;dummy;
+    while (a != NULL &amp;&amp; b != NULL) {
+        if (a-&gt;val &lt;= b-&gt;val) { tail-&gt;next = a; a = a-&gt;next; }
+        else { tail-&gt;next = b; b = b-&gt;next; }
+        tail = tail-&gt;next;
+    }
+    tail-&gt;next = (a != NULL) ? a : b;
+    return dummy.next;
+}
+
+struct ListNode* mergeKLists(struct ListNode** lists, int listsSize) {
+    struct ListNode* ans = NULL;
+    // 顺序把每条链表并入结果。
+    for (int i = 0; i &lt; listsSize; i++) {
+        ans = mergeTwo(ans, lists[i]);
+    }
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+
+struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+
+class Solution {
+public:
+    ListNode* mergeKLists(std::vector&lt;ListNode*&gt;&amp; lists) {
+        ListNode* ans = nullptr;
+        // 顺序把每条链表并入结果。
+        for (ListNode* l : lists) ans = mergeTwo(ans, l);
+        return ans;
+    }
+
+private:
+    ListNode* mergeTwo(ListNode* a, ListNode* b) {
+        ListNode dummy(0);
+        ListNode* tail = &amp;dummy;
+        while (a != nullptr &amp;&amp; b != nullptr) {
+            if (a-&gt;val &lt;= b-&gt;val) { tail-&gt;next = a; a = a-&gt;next; }
+            else { tail-&gt;next = b; b = b-&gt;next; }
+            tail = tail-&gt;next;
+        }
+        tail-&gt;next = (a != nullptr) ? a : b;
+        return dummy.next;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int x) { val = x; }
+}
+
+class Solution {
+    public ListNode mergeKLists(ListNode[] lists) {
+        ListNode ans = null;
+        // 顺序把每条链表并入结果。
+        for (ListNode l : lists) ans = mergeTwo(ans, l);
+        return ans;
+    }
+
+    private ListNode mergeTwo(ListNode a, ListNode b) {
+        ListNode dummy = new ListNode(0);
+        ListNode tail = dummy;
+        while (a != null &amp;&amp; b != null) {
+            if (a.val &lt;= b.val) { tail.next = a; a = a.next; }
+            else { tail.next = b; b = b.next; }
+            tail = tail.next;
+        }
+        tail.next = (a != null) ? a : b;
+        return dummy.next;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+class Solution:
+    def mergeKLists(self, lists):
+        ans = None
+        # 顺序把每条链表并入结果。
+        for l in lists:
+            ans = self.mergeTwo(ans, l)
+        return ans
+
+    def mergeTwo(self, a, b):
+        dummy = ListNode(0)
+        tail = dummy
+        while a is not None and b is not None:
+            if a.val &lt;= b.val:
+                tail.next = a
+                a = a.next
+            else:
+                tail.next = b
+                b = b.next
+            tail = tail.next
+        tail.next = a if a is not None else b
+        return dummy.next
+</code></pre>
+<pre><code class="language-javascript">var mergeKLists = function(lists) {
+    let ans = null;
+    // 顺序把每条链表并入结果。
+    for (const l of lists) ans = mergeTwo(ans, l);
+    return ans;
+};
+
+function mergeTwo(a, b) {
+    const dummy = { val: 0, next: null };
+    let tail = dummy;
+    while (a !== null &amp;&amp; b !== null) {
+        if (a.val &lt;= b.val) { tail.next = a; a = a.next; }
+        else { tail.next = b; b = b.next; }
+        tail = tail.next;
+    }
+    tail.next = a !== null ? a : b;
+    return dummy.next;
+}
+</code></pre>
+<h3>3.5 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(k · n)</code>，其中 <code>n</code> 是所有节点的总数。第 <code>i</code> 次合并时，<code>ans</code> 已经包含约 <code>n/k * i</code> 个节点，这些节点会被反复遍历，最坏退化到 <code>O(k·n)</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。归并用哑节点，不随输入规模增长。</li></ul>
+<h2>四、解法二：分治合并</h2>
+<h3>4.1 核心思想</h3>
+<p>顺序合并的问题在于：前面合并出来的长链表在后续每次合并时都被重复扫描。分治思想把 <code>k</code> 条链表从中间对半划分，左右各自递归合并成一条，再把两条合并。这样每条链表的节点大约只被合并 <code>log k</code> 次，总复杂度降到 <code>O(n log k)</code>。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>定义 <code>mergeRange(l, r)</code> 处理下标区间 <code>[l, r]</code>。</li><li>若 <code>l == r</code>，返回 <code>lists[l]</code>。</li><li>若 <code>l &gt; r</code>，返回 <code>null</code>。</li><li>否则令 <code>mid = (l + r) / 2</code>，递归合并左半 <code>mergeRange(l, mid)</code> 与右半 <code>mergeRange(mid + 1, r)</code>。</li><li>返回 <code>mergeTwo(左, 右)</code>。</li></ol>
+<h3>4.3 手工推演</h3>
+<p>输入：<code>[[1,4,5],[1,3,4],[2,6]]</code>。</p>
+<table>
+<thead><tr>
+<th>层级</th>
+<th>左半</th>
+<th>右半</th>
+<th>合并结果</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>底层</td>
+<td><code>[1,4,5]</code></td>
+<td><code>[1,3,4]</code></td>
+<td><code>1,1,3,4,4,5</code></td>
+</tr>
+<tr>
+<td>顶层</td>
+<td><code>1,1,3,4,4,5</code></td>
+<td><code>[2,6]</code></td>
+<td><code>1,1,2,3,4,4,5,6</code></td>
+</tr>
+</tbody></table>
+<h3>4.4 正确性依据</h3>
+<p>分治只是改变合并的先后顺序，最终仍是通过 <code>mergeTwo</code> 把所有节点归并成一个有序序列。每个节点在每一层最多被处理一次，层数为 <code>ceil(log2 k)</code>，因此时间上界为 <code>O(n log k)</code>。</p>
+<h3>4.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+
+struct ListNode {
+    int val;
+    struct ListNode* next;
+};
+
+static struct ListNode* mergeTwo(struct ListNode* a, struct ListNode* b) {
+    struct ListNode dummy;
+    dummy.next = NULL;
+    struct ListNode* tail = &amp;dummy;
+    while (a != NULL &amp;&amp; b != NULL) {
+        if (a-&gt;val &lt;= b-&gt;val) { tail-&gt;next = a; a = a-&gt;next; }
+        else { tail-&gt;next = b; b = b-&gt;next; }
+        tail = tail-&gt;next;
+    }
+    tail-&gt;next = (a != NULL) ? a : b;
+    return dummy.next;
+}
+
+static struct ListNode* mergeRange(struct ListNode** lists, int l, int r) {
+    if (l &gt; r) return NULL;
+    if (l == r) return lists[l];
+    int mid = (l + r) / 2;
+    // 左右两半各自递归合并，再归并。
+    return mergeTwo(mergeRange(lists, l, mid), mergeRange(lists, mid + 1, r));
+}
+
+struct ListNode* mergeKLists(struct ListNode** lists, int listsSize) {
+    return mergeRange(lists, 0, listsSize - 1);
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+
+struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+
+class Solution {
+public:
+    ListNode* mergeKLists(std::vector&lt;ListNode*&gt;&amp; lists) {
+        return mergeRange(lists, 0, lists.size() - 1);
+    }
+
+private:
+    ListNode* mergeRange(std::vector&lt;ListNode*&gt;&amp; lists, int l, int r) {
+        if (l &gt; r) return nullptr;
+        if (l == r) return lists[l];
+        int mid = (l + r) / 2;
+        // 左右两半各自递归合并，再归并。
+        return mergeTwo(mergeRange(lists, l, mid), mergeRange(lists, mid + 1, r));
+    }
+
+    ListNode* mergeTwo(ListNode* a, ListNode* b) {
+        ListNode dummy(0);
+        ListNode* tail = &amp;dummy;
+        while (a != nullptr &amp;&amp; b != nullptr) {
+            if (a-&gt;val &lt;= b-&gt;val) { tail-&gt;next = a; a = a-&gt;next; }
+            else { tail-&gt;next = b; b = b-&gt;next; }
+            tail = tail-&gt;next;
+        }
+        tail-&gt;next = (a != nullptr) ? a : b;
+        return dummy.next;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int x) { val = x; }
+}
+
+class Solution {
+    public ListNode mergeKLists(ListNode[] lists) {
+        return mergeRange(lists, 0, lists.length - 1);
+    }
+
+    private ListNode mergeRange(ListNode[] lists, int l, int r) {
+        if (l &gt; r) return null;
+        if (l == r) return lists[l];
+        int mid = (l + r) / 2;
+        // 左右两半各自递归合并，再归并。
+        return mergeTwo(mergeRange(lists, l, mid), mergeRange(lists, mid + 1, r));
+    }
+
+    private ListNode mergeTwo(ListNode a, ListNode b) {
+        ListNode dummy = new ListNode(0);
+        ListNode tail = dummy;
+        while (a != null &amp;&amp; b != null) {
+            if (a.val &lt;= b.val) { tail.next = a; a = a.next; }
+            else { tail.next = b; b = b.next; }
+            tail = tail.next;
+        }
+        tail.next = (a != null) ? a : b;
+        return dummy.next;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+class Solution:
+    def mergeKLists(self, lists):
+        return self.merge_range(lists, 0, len(lists) - 1)
+
+    def merge_range(self, lists, l, r):
+        if l &gt; r:
+            return None
+        if l == r:
+            return lists[l]
+        mid = (l + r) // 2
+        # 左右两半各自递归合并，再归并。
+        return self.merge_two(self.merge_range(lists, l, mid), self.merge_range(lists, mid + 1, r))
+
+    def merge_two(self, a, b):
+        dummy = ListNode(0)
+        tail = dummy
+        while a is not None and b is not None:
+            if a.val &lt;= b.val:
+                tail.next = a
+                a = a.next
+            else:
+                tail.next = b
+                b = b.next
+            tail = tail.next
+        tail.next = a if a is not None else b
+        return dummy.next
+</code></pre>
+<pre><code class="language-javascript">var mergeKLists = function(lists) {
+    return mergeRange(lists, 0, lists.length - 1);
+};
+
+function mergeRange(lists, l, r) {
+    if (l &gt; r) return null;
+    if (l === r) return lists[l];
+    const mid = Math.floor((l + r) / 2);
+    // 左右两半各自递归合并，再归并。
+    return mergeTwo(mergeRange(lists, l, mid), mergeRange(lists, mid + 1, r));
+}
+
+function mergeTwo(a, b) {
+    const dummy = { val: 0, next: null };
+    let tail = dummy;
+    while (a !== null &amp;&amp; b !== null) {
+        if (a.val &lt;= b.val) { tail.next = a; a = a.next; }
+        else { tail.next = b; b = b.next; }
+        tail = tail.next;
+    }
+    tail.next = a !== null ? a : b;
+    return dummy.next;
+}
+</code></pre>
+<h3>4.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n log k)</code>。共有 <code>log k</code> 层，每层所有节点各被处理一次。</li><li><strong>额外空间复杂度：</strong> <code>O(log k)</code>。递归调用栈深度为 <code>log k</code>。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>顺序两两合并</td>
+<td>逐条 mergeTwo</td>
+<td><code>O(k·n)</code></td>
+<td><code>O(1)</code></td>
+<td>实现最简单</td>
+<td>k 大时退化</td>
+</tr>
+<tr>
+<td>分治合并</td>
+<td>对半划分递归合并</td>
+<td><code>O(n log k)</code></td>
+<td><code>O(log k)</code></td>
+<td>k 大时高效</td>
+<td>代码略多</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> <code>k</code> 较大时用分治，把 k 的因子降到 <code>log k</code>；<code>k</code> 很小或追求极简时顺序合并即可。</p>
+<p><strong>题型识别信号：</strong> 「合并多个有序序列」——可复用「合并两个有序序列」作为原子操作，再用分治把合并次数从 <code>k</code> 降到 <code>log k</code>。</p>

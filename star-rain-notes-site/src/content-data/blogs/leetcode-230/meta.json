@@ -1,0 +1,41 @@
+{
+  "slug": "leetcode-230",
+  "title": "LeetCode 230｜二叉搜索树中第 K 小的元素：中序计数提前终止",
+  "description": "围绕「求 BST 第 k 小元素」的任务，先建立中序收集序列取第 k 个的直观做法，再推导中序计数、命中即停的提前终止方案。通过最小、中间、最大、单节点等用例说明第 k 小的计数语义，比较两种实现的遍历范围与空间，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 4914,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-383fcb",
+      "name": "二叉搜索树"
+    },
+    {
+      "slug": "tag-8178ad",
+      "name": "二叉树"
+    },
+    {
+      "slug": "tag-5ca1aa",
+      "name": "中序遍历"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-230/"
+}

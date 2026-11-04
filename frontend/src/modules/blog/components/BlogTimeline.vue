@@ -60,6 +60,7 @@ function timeLabel(post) {
 
         <div class="timeline-card__content">
           <div class="timeline-card__tags">
+            <span v-if="item.post.pinned" class="timeline-card__pinned" aria-label="置顶">置顶</span>
             <span v-for="tag in item.post.tags" :key="tag.id || tag.slug">{{ tag.name }}</span>
           </div>
           <h2>{{ item.post.title }}</h2>
@@ -255,6 +256,16 @@ function timeLabel(post) {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
+}
+
+/* 置顶徽标：与其他标签同排，用主色区别于普通标签 */
+.timeline-card__pinned {
+  padding: 2px 7px;
+  border-radius: 999px;
+  color: var(--bg-surface) !important;
+  background: var(--primary);
+  text-transform: none !important;
+  letter-spacing: 0.02em !important;
 }
 
 /**

@@ -1,0 +1,45 @@
+{
+  "slug": "leetcode-11",
+  "title": "LeetCode 11｜盛最多水的容器：从暴力枚举到对撞双指针",
+  "description": "从容器面积公式出发，先枚举所有边界组合，再通过短板效应推导左右对撞双指针。文章重点证明为什么移动较短边界能够安全排除搜索空间，并通过手工推演、正确性证明和复杂度分析解释 O(n²) 到 O(n) 的优化过程。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 7376,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-0e67d4",
+      "name": "数组"
+    },
+    {
+      "slug": "tag-aa824d",
+      "name": "双指针"
+    },
+    {
+      "slug": "tag-62a529",
+      "name": "对撞指针"
+    },
+    {
+      "slug": "tag-1c74ae",
+      "name": "贪心"
+    },
+    {
+      "slug": "tag-b4434e",
+      "name": "正确性证明"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-11/"
+}

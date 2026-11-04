@@ -1,0 +1,245 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 分割回文串（Palindrome Partitioning）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/palindrome-partitioning/description/">LeetCode 131. 分割回文串</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 回溯 / 字符串 / 动态规划</p>
+<p>给定一个字符串 <code>s</code>，将 <code>s</code> 分割成若干子串，使每个子串都是回文串。返回所有可能的分割方案。</p>
+<p><strong>输入：</strong> 字符串 <code>s</code>。<code>1 &lt;= s.length &lt;= 16</code>，仅含小写英文字母。</p>
+<p><strong>输出：</strong> 所有分割方案列表，每个方案是一组回文子串。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：s = &quot;aab&quot;
+输出：[[&quot;a&quot;,&quot;a&quot;,&quot;b&quot;],[&quot;aa&quot;,&quot;b&quot;]]
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>每个方案要把 <code>s</code> 完整切分，每个子串都必须是回文。</li><li>单字符一定是回文。</li><li>分割是连续的，子串顺序与在原串中的顺序一致。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>&quot;aab&quot;</code></td>
+<td><code>[[&quot;a&quot;,&quot;a&quot;,&quot;b&quot;],[&quot;aa&quot;,&quot;b&quot;]]</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>&quot;a&quot;</code></td>
+<td><code>[[&quot;a&quot;]]</code></td>
+<td>单字符</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>&quot;aa&quot;</code></td>
+<td><code>[[&quot;a&quot;,&quot;a&quot;],[&quot;aa&quot;]]</code></td>
+<td>全回文</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>递归出口</td>
+<td>切到末尾</td>
+<td>收集当前分割方案</td>
+</tr>
+<tr>
+<td>回文判定</td>
+<td>每段子串</td>
+<td>是回文才继续</td>
+</tr>
+<tr>
+<td>枚举分割点</td>
+<td>每个位置</td>
+<td>尝试不同长度的前缀</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：回溯 + 回文判定</h2>
+<h3>3.1 核心思想</h3>
+<p>从字符串起点 <code>start</code> 开始，枚举所有可能的分割点 <code>end</code>，若 <code>s[start..end]</code> 是回文，就把它加入当前方案，递归处理 <code>end+1</code> 之后的剩余部分；递归返回后撤销，尝试更长的前缀。处理到末尾时收集一个完整方案。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>定义 <code>backtrack(start)</code>，维护当前方案 <code>path</code>。</li><li>若 <code>start == 长度</code>，收集 <code>path</code> 副本。</li><li>枚举 <code>end</code> 从 <code>start</code> 到末尾，若 <code>s[start..end]</code> 是回文，加入 <code>path</code>，递归 <code>backtrack(end+1)</code>，再撤销。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;string.h&gt;
+
+static char*** ans; static int* col; static int ansSize;
+static char** path; static int pathSize;
+
+static bool isPal(char* s, int l, int r) {
+    while (l &lt; r) { if (s[l] != s[r]) return false; l++; r--; }
+    return true;
+}
+
+static void backtrack(char* s, int n, int start) {
+    if (start == n) {
+        char** copy = (char**)malloc(pathSize * sizeof(char*));
+        for (int i = 0; i &lt; pathSize; i++) copy[i] = path[i];
+        ans[ansSize] = copy; col[ansSize] = pathSize; ansSize++;
+        return;
+    }
+    for (int end = start; end &lt; n; end++) {
+        if (isPal(s, start, end)) {
+            int len = end - start + 1;
+            char* sub = (char*)malloc(len + 1);
+            memcpy(sub, s + start, len); sub[len] = '\0';
+            path[pathSize++] = sub;   // 选择回文前缀
+            backtrack(s, n, end + 1);
+            pathSize--;               // 撤销
+        }
+    }
+}
+
+char*** partition(char* s, int* returnSize, int** returnColumnSizes) {
+    int n = strlen(s);
+    int cap = 1; for (int i = 0; i &lt; n; i++) cap *= 2;
+    ans = (char***)malloc(cap * sizeof(char**));
+    col = (int*)malloc(cap * sizeof(int));
+    path = (char**)malloc(n * sizeof(char*));
+    ansSize = pathSize = 0;
+    backtrack(s, n, 0);
+    *returnColumnSizes = col; *returnSize = ansSize;
+    return ans;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;string&gt;
+
+class Solution {
+public:
+    std::vector&lt;std::vector&lt;std::string&gt;&gt; partition(std::string s) {
+        std::vector&lt;std::vector&lt;std::string&gt;&gt; ans;
+        std::vector&lt;std::string&gt; path;
+        backtrack(s, 0, path, ans);
+        return ans;
+    }
+
+private:
+    bool isPal(const std::string&amp; s, int l, int r) {
+        while (l &lt; r) { if (s[l] != s[r]) return false; l++; r--; }
+        return true;
+    }
+
+    void backtrack(const std::string&amp; s, int start, std::vector&lt;std::string&gt;&amp; path, std::vector&lt;std::vector&lt;std::string&gt;&gt;&amp; ans) {
+        if (start == (int)s.size()) { ans.push_back(path); return; }
+        for (int end = start; end &lt; (int)s.size(); ++end) {
+            if (isPal(s, start, end)) {
+                path.push_back(s.substr(start, end - start + 1));   // 选择回文前缀
+                backtrack(s, end + 1, path, ans);
+                path.pop_back();                                    // 撤销
+            }
+        }
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+
+class Solution {
+    public List&lt;List&lt;String&gt;&gt; partition(String s) {
+        List&lt;List&lt;String&gt;&gt; ans = new ArrayList&lt;&gt;();
+        backtrack(s, 0, new ArrayList&lt;&gt;(), ans);
+        return ans;
+    }
+
+    private boolean isPal(String s, int l, int r) {
+        while (l &lt; r) { if (s.charAt(l) != s.charAt(r)) return false; l++; r--; }
+        return true;
+    }
+
+    private void backtrack(String s, int start, List&lt;String&gt; path, List&lt;List&lt;String&gt;&gt; ans) {
+        if (start == s.length()) { ans.add(new ArrayList&lt;&gt;(path)); return; }
+        for (int end = start; end &lt; s.length(); end++) {
+            if (isPal(s, start, end)) {
+                path.add(s.substring(start, end + 1));   // 选择回文前缀
+                backtrack(s, end + 1, path, ans);
+                path.remove(path.size() - 1);            // 撤销
+            }
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def partition(self, s):
+        ans = []
+        path = []
+
+        def is_pal(l, r):
+            while l &lt; r:
+                if s[l] != s[r]:
+                    return False
+                l += 1
+                r -= 1
+            return True
+
+        def backtrack(start):
+            if start == len(s):
+                ans.append(path[:])
+                return
+            for end in range(start, len(s)):
+                if is_pal(start, end):
+                    path.append(s[start:end + 1])  # 选择回文前缀
+                    backtrack(end + 1)
+                    path.pop()                     # 撤销
+
+        backtrack(0)
+        return ans
+</code></pre>
+<pre><code class="language-javascript">var partition = function(s) {
+    const ans = [];
+    const path = [];
+
+    const isPal = (l, r) =&gt; {
+        while (l &lt; r) { if (s[l] !== s[r]) return false; l++; r--; }
+        return true;
+    };
+
+    const backtrack = (start) =&gt; {
+        if (start === s.length) { ans.push([...path]); return; }
+        for (let end = start; end &lt; s.length; end++) {
+            if (isPal(start, end)) {
+                path.push(s.slice(start, end + 1));   // 选择回文前缀
+                backtrack(end + 1);
+                path.pop();                           // 撤销
+            }
+        }
+    };
+    backtrack(0);
+    return ans;
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n * 2^n)</code>。最坏枚举所有分割方案，每个方案复制成本 <code>O(n)</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。递归栈与路径数组。</li></ul>
+<h2>四、总结：设计要点</h2>
+<table>
+<thead><tr>
+<th>要点</th>
+<th>说明</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>回溯框架</td>
+<td>枚举分割点，是回文才继续</td>
+</tr>
+<tr>
+<td>回文判定</td>
+<td>双指针向内比较</td>
+</tr>
+<tr>
+<td>收集方案</td>
+<td>切到末尾收集一组完整分割</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 分割回文串是回溯标准题，核心是「枚举分割点 + 回文剪枝」；可用 DP 预处理回文区间进一步优化判定。</p>
+<p><strong>题型识别信号：</strong> 「把字符串切分成满足某性质的子串、求所有方案」→ 回溯，枚举每个分割点并检查子串性质，递归剩余部分。</p>

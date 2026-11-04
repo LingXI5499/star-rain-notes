@@ -1,0 +1,49 @@
+{
+  "slug": "leetcode-438",
+  "title": "LeetCode 438｜找到字符串中所有字母异位词：定长滑动窗口与频次差分",
+  "description": "从异位词的字符频次定义出发，将搜索问题转化为固定长度窗口的频次匹配。先使用两组 26 项频次数组直接比较，再使用差异数组与 `nonZero` 实现增量维护，解释如何将每次窗口移动的检查压缩为常数次更新。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 11772,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-cc4dd1",
+      "name": "字符串"
+    },
+    {
+      "slug": "tag-28cd8a",
+      "name": "滑动窗口"
+    },
+    {
+      "slug": "tag-ad52d4",
+      "name": "定长窗口"
+    },
+    {
+      "slug": "tag-ffd3b4",
+      "name": "字符频次"
+    },
+    {
+      "slug": "tag-6bc464",
+      "name": "差分计数"
+    },
+    {
+      "slug": "tag-fae8a9",
+      "name": "Hash"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-438/"
+}

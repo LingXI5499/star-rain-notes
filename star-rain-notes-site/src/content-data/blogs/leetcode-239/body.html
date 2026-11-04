@@ -1,0 +1,649 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 滑动窗口最大值（Sliding Window Maximum）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/sliding-window-maximum/">LeetCode 239. 滑动窗口最大值</a> <strong>题目难度：</strong> 困难 <strong>所属专题：</strong> 滑动窗口 / 单调队列 / 双端队列</p>
+<p>给定一个整数数组 <code>nums</code>，有一个大小为 <code>k</code> 的滑动窗口从数组最左侧移动到最右侧。每次窗口向右移动一位，请返回每个窗口中的最大值。</p>
+<p><strong>输入：</strong></p>
+<ul><li><code>nums</code>：整数数组。</li><li><code>k</code>：滑动窗口大小。</li><li><code>1 &lt;= nums.length &lt;= 10^5</code>。</li><li><code>-10^4 &lt;= nums[i] &lt;= 10^4</code>。</li><li><code>1 &lt;= k &lt;= nums.length</code>。</li></ul>
+<p><strong>输出：</strong> 返回每个长度为 <code>k</code> 的连续窗口中的最大值。</p>
+<p><strong>示例：</strong></p>
+<pre><code class="language-text">输入：nums = [1,3,-1,-3,5,3,6,7], k = 3
+输出：[3,3,5,5,6,7]
+解释：
+窗口 [1,3,-1] 的最大值为 3
+窗口 [3,-1,-3] 的最大值为 3
+窗口 [-1,-3,5] 的最大值为 5
+窗口 [-3,5,3] 的最大值为 5
+窗口 [5,3,6] 的最大值为 6
+窗口 [3,6,7] 的最大值为 7
+</code></pre>
+<pre><code class="language-text">输入：nums = [1], k = 1
+输出：[1]
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>窗口每次只向右移动一位，因此相邻窗口有大量重叠元素。</li><li>不能每次都重新扫描窗口中的全部元素，否则时间复杂度为 <code>O(nk)</code>。</li><li>单调队列保存的是<strong>下标</strong>，不是只保存数值，因为需要判断队首元素是否已经离开窗口。</li><li>单调队列中的数值从队首到队尾保持单调递减，队首才是当前窗口最大值。</li><li>新元素进入时，可以从队尾删除比它小或等于它的元素，因为新元素更靠右、不会更早过期。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入 <code>nums</code></th>
+<th><code>k</code></th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[1,3,-1,-3,5,3,6,7]</code></td>
+<td>3</td>
+<td><code>[3,3,5,5,6,7]</code></td>
+<td>官方典型样例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[1]</code></td>
+<td>1</td>
+<td><code>[1]</code></td>
+<td>单元素窗口</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[1,3,-1]</code></td>
+<td>1</td>
+<td><code>[1,3,-1]</code></td>
+<td>窗口长度为 1</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[4,4,4,4]</code></td>
+<td>2</td>
+<td><code>[4,4,4]</code></td>
+<td>重复最大值</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>[-1,-2,-3]</code></td>
+<td>2</td>
+<td><code>[-1,-2]</code></td>
+<td>全部为负数</td>
+</tr>
+<tr>
+<td>B06</td>
+<td><code>[9,11]</code></td>
+<td>2</td>
+<td><code>[11]</code></td>
+<td>窗口长度等于数组长度</td>
+</tr>
+<tr>
+<td>B07</td>
+<td><code>[7,6,5,4]</code></td>
+<td>3</td>
+<td><code>[7,6]</code></td>
+<td>最大值逐步过期</td>
+</tr>
+<tr>
+<td>B08</td>
+<td><code>[1,2,3]</code></td>
+<td>3</td>
+<td><code>[3]</code></td>
+<td>整个数组作为一个窗口</td>
+</tr>
+<tr>
+<td>B09</td>
+<td><code>[1,2,3]</code></td>
+<td>1</td>
+<td><code>[1,2,3]</code></td>
+<td>每个元素分别成为窗口</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支或状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>队首下标过期</td>
+<td><code>[9,1,2]</code>, <code>k=2</code></td>
+<td>下标 0 离开窗口后必须从队首删除</td>
+</tr>
+<tr>
+<td>新元素淘汰队尾较小元素</td>
+<td><code>[1,3,2]</code>, <code>k=2</code></td>
+<td>读入 3 时，队尾的 1 不可能再成为最大值</td>
+</tr>
+<tr>
+<td>相等元素处理</td>
+<td><code>[4,4,4,4]</code>, <code>k=2</code></td>
+<td>使用 <code>&lt;=</code> 删除旧的相等值，保留更晚出现的下标</td>
+</tr>
+<tr>
+<td>队列只保留候选最大值</td>
+<td><code>[1,2,3,4]</code>, <code>k=3</code></td>
+<td>队列不会保存所有窗口元素</td>
+</tr>
+<tr>
+<td>负数比较</td>
+<td><code>[-1,-2,-3]</code>, <code>k=2</code></td>
+<td>不能把 0 当成默认最大值</td>
+</tr>
+<tr>
+<td>窗口长度为 1</td>
+<td><code>[1,3,-1]</code>, <code>k=1</code></td>
+<td>每轮旧下标过期，当前元素成为最大值</td>
+</tr>
+</tbody></table>
+<h3>2.3 单调队列不变量</h3>
+<p>队列保存数组下标，并始终满足三个条件：</p>
+<ol><li><strong>下标递增：</strong> 从队首到队尾，下标越来越大。</li><li><strong>数值递减：</strong> 从队首到队尾，对应的数组值严格递减（本实现遇到相等值时删除旧下标）。</li><li><strong>下标有效：</strong> 队列中的下标都属于当前窗口。</li></ol>
+<p>因此，队首下标对应的元素就是当前窗口最大值。</p>
+<h2>三、解法一：暴力扫描每个窗口</h2>
+<h3>3.1 核心思想</h3>
+<p>最直接的做法是：窗口每移动一次，就把窗口内的 <code>k</code> 个元素全部检查一遍，找到最大值。</p>
+<p>例如：</p>
+<pre><code class="language-text">nums = [1, 3, -1, -3, 5, 3, 6, 7]
+k = 3
+
+窗口 1：[1, 3, -1] -&gt; 最大值 3
+窗口 2：[3, -1, -3] -&gt; 最大值 3
+窗口 3：[-1, -3, 5] -&gt; 最大值 5
+</code></pre>
+<p>这种方法没有利用相邻窗口之间的重叠关系，但它最容易理解，也能作为优化方案的性能基准。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>计算窗口数量 <code>n - k + 1</code>。</li><li>枚举每一个窗口起点 <code>start</code>。</li><li>初始化当前窗口最大值为 <code>nums[start]</code>。</li><li>遍历该窗口剩余的 <code>k - 1</code> 个元素。</li><li>如果发现更大的元素，就更新当前最大值。</li><li>当前窗口扫描结束后，将最大值加入结果。</li><li>所有窗口处理完成后返回结果数组。</li></ol>
+<h3>3.3 手工推演</h3>
+<p>输入：<code>nums = [1,3,-1,-3,5,3,6,7]</code>，<code>k = 3</code>。</p>
+<table>
+<thead><tr>
+<th>窗口起点</th>
+<th>当前窗口</th>
+<th>扫描结果</th>
+<th>最大值</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>[1,3,-1]</code></td>
+<td><code>1 → 3 → 3</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>[3,-1,-3]</code></td>
+<td><code>3 → 3 → 3</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>[-1,-3,5]</code></td>
+<td><code>-1 → -1 → 5</code></td>
+<td>5</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>[-3,5,3]</code></td>
+<td><code>-3 → 5 → 5</code></td>
+<td>5</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>[5,3,6]</code></td>
+<td><code>5 → 5 → 6</code></td>
+<td>6</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>[3,6,7]</code></td>
+<td><code>3 → 6 → 7</code></td>
+<td>7</td>
+</tr>
+</tbody></table>
+<p>最终结果为 <code>[3,3,5,5,6,7]</code>。</p>
+<h3>3.4 正确性依据</h3>
+<p>每个窗口都包含且只包含从 <code>start</code> 到 <code>start+k-1</code> 的 <code>k</code> 个元素。算法完整扫描这 <code>k</code> 个元素，并通过逐次比较维护其中的最大值。</p>
+<p>所有窗口起点从 0 遍历到 <code>n-k</code>，因此每个合法窗口都恰好计算一次。每个窗口输出的值都是该窗口的最大值，最终结果正确。</p>
+<h3>3.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+
+int* maxSlidingWindow(int* nums, int numsSize, int k, int* returnSize) {
+    *returnSize = 0;
+
+    if (k &lt;= 0 || k &gt; numsSize) {
+        return NULL;
+    }
+
+    int resultCount = numsSize - k + 1;
+    int* answer = (int*)malloc(sizeof(int) * resultCount);
+    if (answer == NULL) {
+        return NULL;
+    }
+
+    // 枚举每一个合法的窗口起点
+    for (int start = 0; start &lt;= numsSize - k; start++) {
+        int maximum = nums[start];
+
+        // 完整扫描当前窗口，维护已经发现的最大值
+        for (int j = start + 1; j &lt; start + k; j++) {
+            if (nums[j] &gt; maximum) {
+                maximum = nums[j];
+            }
+        }
+
+        // 当前窗口扫描结束，将最大值写入结果
+        answer[(*returnSize)++] = maximum;
+    }
+
+    return answer;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+class Solution {
+public:
+    vector&lt;int&gt; maxSlidingWindow(vector&lt;int&gt;&amp; nums, int k) {
+        vector&lt;int&gt; answer;
+
+        // 每个窗口都单独扫描，作为单调队列优化前的基准方案
+        for (int start = 0; start &lt;= (int)nums.size() - k; start++) {
+            int maximum = nums[start];
+
+            // 遍历当前窗口的剩余元素并更新最大值
+            for (int j = start + 1; j &lt; start + k; j++) {
+                maximum = max(maximum, nums[j]);
+            }
+
+            // 保存当前窗口的最大值
+            answer.push_back(maximum);
+        }
+
+        return answer;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+
+class Solution {
+    public int[] maxSlidingWindow(int[] nums, int k) {
+        int[] answer = new int[nums.length - k + 1];
+
+        // 枚举每一个窗口起点
+        for (int start = 0; start &lt;= nums.length - k; start++) {
+            int maximum = nums[start];
+
+            // 扫描当前窗口中的所有剩余元素
+            for (int j = start + 1; j &lt; start + k; j++) {
+                maximum = Math.max(maximum, nums[j]);
+            }
+
+            // 当前窗口的最大值按窗口顺序写入结果数组
+            answer[start] = maximum;
+        }
+
+        return answer;
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def maxSlidingWindow(self, nums: List[int], k: int) -&gt; List[int]:
+        answer = []
+
+        # 依次枚举所有长度为 k 的窗口
+        for start in range(len(nums) - k + 1):
+            maximum = nums[start]
+
+            # 扫描窗口剩余元素，逐步维护最大值
+            for j in range(start + 1, start + k):
+                maximum = max(maximum, nums[j])
+
+            # 将当前窗口的最大值加入结果
+            answer.append(maximum)
+
+        return answer
+</code></pre>
+<pre><code class="language-javascript">var maxSlidingWindow = function(nums, k) {
+    const answer = [];
+
+    // 枚举每一个窗口的左端点
+    for (let start = 0; start &lt;= nums.length - k; start++) {
+        let maximum = nums[start];
+
+        // 重新扫描当前窗口，找到其中的最大元素
+        for (let j = start + 1; j &lt; start + k; j++) {
+            maximum = Math.max(maximum, nums[j]);
+        }
+
+        // 按窗口从左到右的顺序保存最大值
+        answer.push(maximum);
+    }
+
+    return answer;
+};
+</code></pre>
+<h3>3.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O((n-k+1) * k)</code>，共有 <code>n-k+1</code> 个窗口，每个窗口扫描 <code>k</code> 个元素；最坏情况下为 <code>O(nk)</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>，不计返回结果。</li><li><strong>优点：</strong> 实现简单，适合作为正确性基准。</li><li><strong>局限：</strong> 相邻窗口高度重叠，但每次都重新扫描全部元素，重复工作很多；当 <code>n</code> 达到 <code>10^5</code> 时无法满足题目要求。</li></ul>
+<h2>四、解法二：单调递减双端队列（Monotonic Deque）</h2>
+<h3>4.1 核心思想</h3>
+<p>暴力方法的主要问题是：窗口向右移动一格时，只有一个新元素进入、一个旧元素离开，但我们却重新扫描了整个窗口。</p>
+<p>可以维护一个<strong>单调递减双端队列</strong>，只保存仍有可能成为窗口最大值的元素下标。</p>
+<p>队列从队首到队尾，对应的数值严格递减：</p>
+<pre><code class="language-text">队首                                  队尾
+最大候选值  &gt;  次大候选值  &gt;  更小候选值
+</code></pre>
+<p>每次新元素 <code>nums[i]</code> 进入：</p>
+<ul><li>如果队尾元素小于或等于 <code>nums[i]</code>，就删除队尾元素。</li><li>因为新元素更大或相等，而且下标更靠右，它至少会比被删除的旧元素晚离开窗口。</li><li>所以旧元素不可能在未来窗口中重新成为最大值。</li></ul>
+<p>同时，窗口每次右移时，还要检查队首下标是否已经过期。</p>
+<p><strong>为什么队列保存下标，而不是只保存数值？</strong></p>
+<p>因为数值本身无法告诉我们它什么时候离开窗口。保存下标，才能通过 <code>index &lt;= i-k</code> 判断它是否已经过期。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>创建双端队列 <code>deque</code>，保存数组下标。</li><li>从左到右遍历数组，当前下标为 <code>i</code>。</li><li><strong>删除过期下标：</strong> 如果队首下标 <code>&lt;= i-k</code>，将其从队首移除。</li><li><strong>维护单调性：</strong> 如果队尾对应的数值 <code>&lt;= nums[i]</code>，持续从队尾移除。</li><li>将当前下标 <code>i</code> 加入队尾。</li><li>当 <code>i &gt;= k-1</code> 时，说明第一个完整窗口已经形成。</li><li>当前窗口最大值就是队首下标对应的数值 <code>nums[deque.front]</code>。</li><li>遍历结束后返回所有窗口最大值。</li></ol>
+<h3>4.3 手工推演</h3>
+<p>输入：<code>nums = [1,3,-1,-3,5,3,6,7]</code>，<code>k = 3</code>。</p>
+<p>表格中的队列保存下标，括号内为对应数值：</p>
+<table>
+<thead><tr>
+<th>i</th>
+<th>当前值</th>
+<th>删除过期下标后</th>
+<th>删除队尾较小或相等值后</th>
+<th>加入当前下标</th>
+<th>当前窗口最大值</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>1</td>
+<td><code>[]</code></td>
+<td><code>[]</code></td>
+<td><code>[(0,1)]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>1</td>
+<td>3</td>
+<td><code>[(0,1)]</code></td>
+<td><code>[]</code></td>
+<td><code>[(1,3)]</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>2</td>
+<td>-1</td>
+<td><code>[(1,3)]</code></td>
+<td><code>[(1,3)]</code></td>
+<td><code>[(1,3),(2,-1)]</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>-3</td>
+<td><code>[(1,3),(2,-1)]</code></td>
+<td>不删除</td>
+<td><code>[(1,3),(2,-1),(3,-3)]</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>4</td>
+<td>5</td>
+<td>删除过期的下标 1</td>
+<td>删除 3、-1、-3</td>
+<td><code>[(4,5)]</code></td>
+<td>5</td>
+</tr>
+<tr>
+<td>5</td>
+<td>3</td>
+<td><code>[(4,5)]</code></td>
+<td>不删除</td>
+<td><code>[(4,5),(5,3)]</code></td>
+<td>5</td>
+</tr>
+<tr>
+<td>6</td>
+<td>6</td>
+<td><code>[(4,5),(5,3)]</code></td>
+<td>删除 5、3</td>
+<td><code>[(6,6)]</code></td>
+<td>6</td>
+</tr>
+<tr>
+<td>7</td>
+<td>7</td>
+<td><code>[(6,6)]</code></td>
+<td>删除 6</td>
+<td><code>[(7,7)]</code></td>
+<td>7</td>
+</tr>
+</tbody></table>
+<p>最终结果为 <code>[3,3,5,5,6,7]</code>。</p>
+<h3>4.4 正确性依据</h3>
+<p>队列中的下标始终递增，且对应数值严格递减。所有已经离开当前窗口的下标都会从队首删除，因此队列只保存当前窗口内的候选元素。</p>
+<p>当新元素进入时，如果队尾元素小于或等于它，那么新元素下标更大、离开窗口更晚，并且数值不小于旧元素。旧元素在新元素仍处于窗口时不可能成为最大值，因此可以安全删除。</p>
+<p>经过过期清理和队尾淘汰后，队首就是当前窗口中所有未被支配候选元素的最大值。每当窗口长度达到 <code>k</code>，输出队首对应的数值，就得到了该窗口的最大值。</p>
+<p>每个下标最多入队一次，也最多从队首或队尾离开一次，因此所有窗口最大值都能在正确结果下以线性时间得到。</p>
+<h3>4.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+
+int* maxSlidingWindow(int* nums, int numsSize, int k, int* returnSize) {
+    *returnSize = 0;
+
+    if (k &lt;= 0 || k &gt; numsSize) {
+        return NULL;
+    }
+
+    int resultCount = numsSize - k + 1;
+    int* answer = (int*)malloc(sizeof(int) * resultCount);
+    int* deque = (int*)malloc(sizeof(int) * k);
+
+    if (answer == NULL || deque == NULL) {
+        free(answer);
+        free(deque);
+        return NULL;
+    }
+
+    // 使用循环数组实现容量为 k 的双端队列
+    int head = 0;
+    int size = 0;
+    int output = 0;
+
+    for (int i = 0; i &lt; numsSize; i++) {
+        // 队首下标已经离开当前窗口时，将其从队首删除
+        while (size &gt; 0 &amp;&amp; deque[head] &lt;= i - k) {
+            head = (head + 1) % k;
+            size--;
+        }
+
+        // 新元素不小于队尾元素时，旧队尾不可能再成为最大值
+        while (size &gt; 0) {
+            int back = (head + size - 1) % k;
+            if (nums[deque[back]] &lt;= nums[i]) {
+                size--;
+            } else {
+                break;
+            }
+        }
+
+        // 当前下标进入队尾，队列数值保持严格递减
+        deque[(head + size) % k] = i;
+        size++;
+
+        // 窗口形成后，队首对应的数值就是当前窗口最大值
+        if (i &gt;= k - 1) {
+            answer[output++] = nums[deque[head]];
+        }
+    }
+
+    free(deque);
+    *returnSize = output;
+    return answer;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;deque&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+class Solution {
+public:
+    vector&lt;int&gt; maxSlidingWindow(vector&lt;int&gt;&amp; nums, int k) {
+        deque&lt;int&gt; dq;
+        vector&lt;int&gt; answer;
+
+        for (int i = 0; i &lt; (int)nums.size(); i++) {
+            // 先删除已经离开当前窗口的队首下标
+            while (!dq.empty() &amp;&amp; dq.front() &lt;= i - k) {
+                dq.pop_front();
+            }
+
+            // 删除被当前新元素支配的队尾候选下标
+            while (!dq.empty() &amp;&amp; nums[dq.back()] &lt;= nums[i]) {
+                dq.pop_back();
+            }
+
+            // 保存当前下标，维持队列下标递增和数值递减
+            dq.push_back(i);
+
+            // 完整窗口形成后，队首就是窗口最大值
+            if (i &gt;= k - 1) {
+                answer.push_back(nums[dq.front()]);
+            }
+        }
+
+        return answer;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayDeque;
+import java.util.Deque;
+
+class Solution {
+    public int[] maxSlidingWindow(int[] nums, int k) {
+        int[] answer = new int[nums.length - k + 1];
+        Deque&lt;Integer&gt; deque = new ArrayDeque&lt;&gt;();
+        int output = 0;
+
+        for (int i = 0; i &lt; nums.length; i++) {
+            // 队首下标小于当前窗口左边界时，说明它已经过期
+            while (!deque.isEmpty() &amp;&amp; deque.peekFirst() &lt;= i - k) {
+                deque.pollFirst();
+            }
+
+            // 新元素更大或相等时，删除不再有机会成为最大值的旧下标
+            while (!deque.isEmpty() &amp;&amp; nums[deque.peekLast()] &lt;= nums[i]) {
+                deque.pollLast();
+            }
+
+            // 队列保存下标，以便同时维护单调性和窗口有效范围
+            deque.offerLast(i);
+
+            // 当前窗口长度达到 k 后，读取队首对应的最大值
+            if (i &gt;= k - 1) {
+                answer[output++] = nums[deque.peekFirst()];
+            }
+        }
+
+        return answer;
+    }
+}
+</code></pre>
+<pre><code class="language-python">from collections import deque
+from typing import List
+
+class Solution:
+    def maxSlidingWindow(self, nums: List[int], k: int) -&gt; List[int]:
+        dq = deque()
+        answer = []
+
+        for i, value in enumerate(nums):
+            # 移除已经不属于当前窗口的队首下标
+            while dq and dq[0] &lt;= i - k:
+                dq.popleft()
+
+            # 新值更大或相等时，队尾旧值不可能再成为窗口最大值
+            while dq and nums[dq[-1]] &lt;= value:
+                dq.pop()
+
+            # 只把仍可能成为最大值的当前下标加入队尾
+            dq.append(i)
+
+            # 窗口完整形成后，队首对应的元素就是最大值
+            if i &gt;= k - 1:
+                answer.append(nums[dq[0]])
+
+        return answer
+</code></pre>
+<pre><code class="language-javascript">var maxSlidingWindow = function(nums, k) {
+    const answer = [];
+    const deque = new Array(k);
+    let head = 0;
+    let size = 0;
+
+    for (let i = 0; i &lt; nums.length; i++) {
+        // 队首下标过期时，从循环双端队列的头部删除
+        while (size &gt; 0 &amp;&amp; deque[head] &lt;= i - k) {
+            head = (head + 1) % k;
+            size--;
+        }
+
+        // 当前值不小于队尾值时，淘汰被支配的旧下标
+        while (size &gt; 0) {
+            const back = (head + size - 1) % k;
+            if (nums[deque[back]] &lt;= nums[i]) {
+                size--;
+            } else {
+                break;
+            }
+        }
+
+        // 将当前下标加入队尾，保持候选值严格递减
+        deque[(head + size) % k] = i;
+        size++;
+
+        // 完整窗口形成后，读取队首对应的最大值
+        if (i &gt;= k - 1) {
+            answer.push(nums[deque[head]]);
+        }
+    }
+
+    return answer;
+};
+</code></pre>
+<h3>4.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。每个下标最多入队一次，最多从队首或队尾删除一次，因此所有队列操作总计为线性次数。</li><li><strong>额外空间复杂度：</strong> <code>O(k)</code>。单调队列最多保存当前窗口中的 <code>k</code> 个下标。</li><li><strong>优点：</strong> 不再重复扫描窗口，适合处理大规模连续区间最值问题。</li><li><strong>注意：</strong> 本实现使用 <code>&lt;=</code> 淘汰队尾相等值，保留更靠右的下标。若使用 <code>&lt;</code>，也能得到正确最大值，但队列可能同时保留多个相等最大值。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>暴力扫描</td>
+<td>每个窗口重新遍历全部元素</td>
+<td><code>O(nk)</code></td>
+<td><code>O(1)</code></td>
+<td>简单直观，便于验证</td>
+<td>重复扫描严重，无法通过大规模数据</td>
+</tr>
+<tr>
+<td>单调递减双端队列</td>
+<td>只保留可能成为窗口最大值的下标</td>
+<td><code>O(n)</code></td>
+<td><code>O(k)</code></td>
+<td>线性时间，适合连续区间最值</td>
+<td>需要维护队列的三个不变量</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 先理解暴力扫描为什么重复，再学习单调队列如何淘汰“未来不可能成为答案”的元素。重点不是背诵 <code>while</code> 循环，而是理解每个被删除的队尾元素为什么可以永久淘汰。</p>
+<p><strong>题型识别信号：</strong></p>
+<blockquote><p>固定长度窗口 + 每个窗口都要求最大值或最小值——优先考虑单调队列；如果窗口最大值需要动态更新，不要每次重新排序或扫描整个窗口。</p></blockquote>
+<p>这道题真正训练的是：<strong>利用元素之间的支配关系，提前删除永远不会成为答案的候选元素。</strong></p>

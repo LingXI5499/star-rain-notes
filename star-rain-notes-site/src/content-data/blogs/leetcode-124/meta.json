@@ -1,0 +1,41 @@
+{
+  "slug": "leetcode-124",
+  "title": "LeetCode 124｜二叉树中的最大路径和：自底向上单边贡献",
+  "description": "围绕「求二叉树最大路径和」的任务，说明每条路径唯一对应一个最高节点，用自底向上 DFS 记录经当前节点的路径和并返回单边最大贡献；针对负节点值说明 max(0, …) 的可选语义。通过含负根、路径不经过根、单负节点等用例说明边界，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 3689,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-8178ad",
+      "name": "二叉树"
+    },
+    {
+      "slug": "tag-75d2ec",
+      "name": "深度优先搜索"
+    },
+    {
+      "slug": "tag-8c0589",
+      "name": "动态规划"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-124/"
+}

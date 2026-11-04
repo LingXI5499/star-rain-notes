@@ -1,6 +1,4146 @@
 {
   "blogs": [
     {
+      "slug": "leetcode-1",
+      "title": "LeetCode 1｜两数之和：从暴力枚举到哈希表优化",
+      "description": "围绕“返回两个不同下标且元素之和等于目标值”的约束，先建立双重枚举基线，再从重复查找中推导哈希表补数查询。通过重复元素、负数、下标唯一性等黑盒与白盒测试，比较 O(n²) 与期望 O(n) 解法，并给出 C、C++、Java、Python、JavaScript 实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 7850,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-0d5506",
+          "name": "哈希表"
+        },
+        {
+          "slug": "tag-f5731a",
+          "name": "暴力枚举"
+        },
+        {
+          "slug": "tag-94919f",
+          "name": "时间复杂度"
+        },
+        {
+          "slug": "tag-d52387",
+          "name": "Java"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-1/"
+    },
+    {
+      "slug": "leetcode-101",
+      "title": "LeetCode 101｜对称二叉树：从递归镜像判断到迭代队列",
+      "description": "围绕「判断二叉树是否轴对称」的任务，先把问题转化为左右子树是否互为镜像，建立交叉比较「左左↔右右、左右↔右左」的递归解法，再推导成对入队比较的迭代做法。通过空树、单节点、结构不对称、值不对称等用例说明镜像语义，比较两种实现的栈与队列空间，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 6432,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-8178ad",
+          "name": "二叉树"
+        },
+        {
+          "slug": "tag-099427",
+          "name": "递归"
+        },
+        {
+          "slug": "tag-baf898",
+          "name": "迭代"
+        },
+        {
+          "slug": "tag-0796f7",
+          "name": "队列"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-101/"
+    },
+    {
+      "slug": "leetcode-102",
+      "title": "LeetCode 102｜二叉树的层序遍历：从 BFS 队列到 DFS 层号",
+      "description": "围绕「按层返回节点值」的任务，先建立用队列长度锁定层边界的广度优先解法，再推导携带层号写入对应数组的深度优先做法。通过空树、单节点、斜链等用例说明层分组语义，比较两种实现的队列与栈空间，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 7045,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-8178ad",
+          "name": "二叉树"
+        },
+        {
+          "slug": "tag-e0407c",
+          "name": "广度优先搜索"
+        },
+        {
+          "slug": "tag-75d2ec",
+          "name": "深度优先搜索"
+        },
+        {
+          "slug": "tag-0796f7",
+          "name": "队列"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-102/"
+    },
+    {
+      "slug": "leetcode-104",
+      "title": "LeetCode 104｜二叉树的最大深度：从递归到层序遍历",
+      "description": "围绕「求二叉树最大深度」的任务，先建立深度等于左右子树较大者加一的递归解法，再针对递归栈推导按层计数的广度优先层序做法。通过空树、单节点、左斜链、右斜链等用例说明深度定义，比较两种实现的栈与队列空间，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 4968,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-8178ad",
+          "name": "二叉树"
+        },
+        {
+          "slug": "tag-099427",
+          "name": "递归"
+        },
+        {
+          "slug": "tag-e0407c",
+          "name": "广度优先搜索"
+        },
+        {
+          "slug": "tag-0796f7",
+          "name": "队列"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-104/"
+    },
+    {
+      "slug": "leetcode-105",
+      "title": "LeetCode 105｜从前序与中序遍历构造二叉树：从线性查找到哈希定位",
+      "description": "围绕「由前序与中序序列构造二叉树」的任务，先建立前序首元素作根、中序划分左右子区间的递归做法，再针对线性查找根的 O(n²) 退化，用哈希表把找根降到 O(1)。通过单节点、只有左子、只有右子等用例说明划分边界，比较两种实现的时空，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 7691,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-8178ad",
+          "name": "二叉树"
+        },
+        {
+          "slug": "tag-13ec15",
+          "name": "分治"
+        },
+        {
+          "slug": "tag-0d5506",
+          "name": "哈希表"
+        },
+        {
+          "slug": "tag-099427",
+          "name": "递归"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-105/"
+    },
+    {
+      "slug": "leetcode-108",
+      "title": "LeetCode 108｜将有序数组转换为二叉搜索树：二分取中点分治",
+      "description": "围绕「把升序数组转为高度平衡的 BST」的任务，说明选择中间元素作根以平衡左右子树、再对左右半区间递归构建的分治思路。通过单元素、两元素、偶数长度等用例说明平衡与中序有序的判定，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 3594,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-383fcb",
+          "name": "二叉搜索树"
+        },
+        {
+          "slug": "tag-8178ad",
+          "name": "二叉树"
+        },
+        {
+          "slug": "tag-13ec15",
+          "name": "分治"
+        },
+        {
+          "slug": "tag-099427",
+          "name": "递归"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-108/"
+    },
+    {
+      "slug": "leetcode-11",
+      "title": "LeetCode 11｜盛最多水的容器：从暴力枚举到对撞双指针",
+      "description": "从容器面积公式出发，先枚举所有边界组合，再通过短板效应推导左右对撞双指针。文章重点证明为什么移动较短边界能够安全排除搜索空间，并通过手工推演、正确性证明和复杂度分析解释 O(n²) 到 O(n) 的优化过程。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 7376,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-aa824d",
+          "name": "双指针"
+        },
+        {
+          "slug": "tag-62a529",
+          "name": "对撞指针"
+        },
+        {
+          "slug": "tag-1c74ae",
+          "name": "贪心"
+        },
+        {
+          "slug": "tag-b4434e",
+          "name": "正确性证明"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-11/"
+    },
+    {
+      "slug": "leetcode-114",
+      "title": "LeetCode 114｜二叉树展开为链表：从反向后序到迭代找前驱",
+      "description": "围绕「按先序把二叉树原地展开为右斜链表」的任务，先建立逆先序递归、把当前节点接到已处理链表前的做法，再推导左子树最右节点接原右子树的迭代找前驱方案。通过空树、单节点、斜链等用例说明展开顺序与指针重接，比较两种实现的栈与空间，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 5364,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-8178ad",
+          "name": "二叉树"
+        },
+        {
+          "slug": "tag-75d2ec",
+          "name": "深度优先搜索"
+        },
+        {
+          "slug": "tag-777cc6",
+          "name": "链表"
+        },
+        {
+          "slug": "tag-6adc52",
+          "name": "原地修改"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-114/"
+    },
+    {
+      "slug": "leetcode-1143",
+      "title": "LeetCode 1143｜最长公共子序列：二维动态规划",
+      "description": "围绕「求两字符串最长公共子序列长度」的任务，建立 dp[i][j] 表示前 i、前 j 的 LCS，字符相等取 dp[i-1][j-1]+1、不等取 max 的二维 DP。通过官方示例、完全相同、无公共等用例说明转移，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 3178,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-8c0589",
+          "name": "动态规划"
+        },
+        {
+          "slug": "tag-cc4dd1",
+          "name": "字符串"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-1143/"
+    },
+    {
+      "slug": "leetcode-118",
+      "title": "LeetCode 118｜杨辉三角：逐行递推生成",
+      "description": "围绕「生成杨辉三角前 numRows 行」的任务，建立每行首尾为 1、中间元素为上一行相邻两元素之和的逐行递推做法。通过最小、两行、官方五行等用例说明生成规则，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 2505,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-8c0589",
+          "name": "动态规划"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-118/"
+    },
+    {
+      "slug": "leetcode-121",
+      "title": "LeetCode 121｜买卖股票的最佳时机：一次遍历记录最低价",
+      "description": "围绕「买卖一次求最大利润」的任务，建立一次遍历记录历史最低买入价、用当前价减最低价更新最大利润的贪心做法。通过官方示例、一直下跌、单天等用例说明利润语义，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 2470,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-1c74ae",
+          "name": "贪心"
+        },
+        {
+          "slug": "tag-8c0589",
+          "name": "动态规划"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-121/"
+    },
+    {
+      "slug": "leetcode-124",
+      "title": "LeetCode 124｜二叉树中的最大路径和：自底向上单边贡献",
+      "description": "围绕「求二叉树最大路径和」的任务，说明每条路径唯一对应一个最高节点，用自底向上 DFS 记录经当前节点的路径和并返回单边最大贡献；针对负节点值说明 max(0, …) 的可选语义。通过含负根、路径不经过根、单负节点等用例说明边界，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 3689,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-8178ad",
+          "name": "二叉树"
+        },
+        {
+          "slug": "tag-75d2ec",
+          "name": "深度优先搜索"
+        },
+        {
+          "slug": "tag-8c0589",
+          "name": "动态规划"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-124/"
+    },
+    {
+      "slug": "leetcode-128",
+      "title": "LeetCode 128｜最长连续序列：从排序扫描到哈希集合起点扩展",
+      "description": "针对无序数组中的最长连续整数序列，先用排序建立清晰的 O(n log n) 基线，再利用哈希集合和“只从序列起点扩展”推导期望 O(n) 解法。文章分析重复值、负数、空数组、正确性依据与复杂度边界，并提供五种语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 9338,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-0d5506",
+          "name": "哈希表"
+        },
+        {
+          "slug": "tag-4e2fea",
+          "name": "哈希集合"
+        },
+        {
+          "slug": "tag-c360e9",
+          "name": "排序"
+        },
+        {
+          "slug": "tag-94919f",
+          "name": "时间复杂度"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-128/"
+    },
+    {
+      "slug": "leetcode-131",
+      "title": "LeetCode 131｜分割回文串：枚举分割点 + 回文剪枝的回溯",
+      "description": "围绕「把字符串切成若干回文子串的所有方案」的任务，建立枚举每个分割点、是回文才继续的回溯做法，配合双指针回文判定剪枝。通过单字符、全回文、官方示例等用例说明分割语义，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 4271,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-d07969",
+          "name": "回溯"
+        },
+        {
+          "slug": "tag-cc4dd1",
+          "name": "字符串"
+        },
+        {
+          "slug": "tag-1bad81",
+          "name": "回文"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-131/"
+    },
+    {
+      "slug": "leetcode-136",
+      "title": "LeetCode 136｜只出现一次的数字：异或抵消",
+      "description": "围绕「找出只出现一次的数字、其余出现两次」的任务，说明异或运算 a^a=0、a^0=a 及交换律结合律，把所有元素异或即可让成对元素抵消。通过官方示例、多元素、单元素等用例说明抵消语义，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 1575,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-c04f86",
+          "name": "位运算"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-136/"
+    },
+    {
+      "slug": "leetcode-138",
+      "title": "LeetCode 138｜随机链表的复制：从哈希映射到节点交错",
+      "description": "围绕「复制带 random 指针的链表」的深拷贝任务，先建立两遍遍历 + 原新节点映射的哈希解法，再针对 O(n) 空间推导交错插入、补 random、拆分的 O(1) 空间方案。通过空链表、单节点自环 random、random 指向前驱等用例说明映射与拆分逻辑，比较两种实现的额外空间差异，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 8988,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-777cc6",
+          "name": "链表"
+        },
+        {
+          "slug": "tag-0d5506",
+          "name": "哈希表"
+        },
+        {
+          "slug": "tag-510a44",
+          "name": "深拷贝"
+        },
+        {
+          "slug": "tag-4cca10",
+          "name": "指针"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-138/"
+    },
+    {
+      "slug": "leetcode-139",
+      "title": "LeetCode 139｜单词拆分：动态规划枚举分割点",
+      "description": "围绕「判断字符串能否由字典单词拼接」的任务，建立 dp[i] 表示前 i 字符是否可拼接、枚举分割点 j 且 s[j..i] 在字典中的 DP 做法。通过官方示例、单词重复使用、无法拼接等用例说明转移，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 2997,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-8c0589",
+          "name": "动态规划"
+        },
+        {
+          "slug": "tag-cc4dd1",
+          "name": "字符串"
+        },
+        {
+          "slug": "tag-0d5506",
+          "name": "哈希表"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-139/"
+    },
+    {
+      "slug": "leetcode-141",
+      "title": "LeetCode 141｜环形链表：从哈希集合到快慢指针判圈",
+      "description": "围绕「判断链表是否存在环」的任务，先建立哈希集合记录已访问节点的直观解法，再针对其 O(n) 额外空间推导快慢指针（Floyd 判圈）的 O(1) 空间方案。通过空链表、单节点自环、重复值、无环长链等黑盒与白盒用例，解释相遇判定的正确性依据，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 6775,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-777cc6",
+          "name": "链表"
+        },
+        {
+          "slug": "tag-aa824d",
+          "name": "双指针"
+        },
+        {
+          "slug": "tag-0d5506",
+          "name": "哈希表"
+        },
+        {
+          "slug": "tag-95fbf8",
+          "name": "快慢指针"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-141/"
+    },
+    {
+      "slug": "leetcode-142",
+      "title": "LeetCode 142｜环形链表 II：从哈希集合到快慢指针定位入环点",
+      "description": "围绕「返回链表入环节点」的任务，先建立哈希集合返回首个重复节点的基线，再针对 O(n) 空间推导快慢指针两阶段做法：判圈相遇后，由「头到入口距离等于相遇点绕回入口距离」的恒等式，用等速推进定位入口。通过空链表、头节点入环、单节点自环、重复值等用例说明正确性，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 6871,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-777cc6",
+          "name": "链表"
+        },
+        {
+          "slug": "tag-aa824d",
+          "name": "双指针"
+        },
+        {
+          "slug": "tag-95fbf8",
+          "name": "快慢指针"
+        },
+        {
+          "slug": "tag-0d5506",
+          "name": "哈希表"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-142/"
+    },
+    {
+      "slug": "leetcode-146",
+      "title": "LeetCode 146｜LRU 缓存：哈希表 + 双向链表的 O(1) 设计",
+      "description": "围绕「实现 O(1) 的 LRU 缓存」的设计任务，说明哈希表负责按 key 定位、双向链表维护访问顺序的职责分工，以及 get 命中、put 更新、超容量逐出三种操作的节点移动逻辑。通过官方序列、容量 1 逐出、覆盖更新、未命中等用例说明边界，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 7147,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-b08890",
+          "name": "设计"
+        },
+        {
+          "slug": "tag-0d5506",
+          "name": "哈希表"
+        },
+        {
+          "slug": "tag-b5fb11",
+          "name": "双向链表"
+        },
+        {
+          "slug": "tag-875ecb",
+          "name": "LRU"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-146/"
+    },
+    {
+      "slug": "leetcode-148",
+      "title": "LeetCode 148｜排序链表：从自顶向下到自底向上归并",
+      "description": "围绕「链表升序排序且 O(n log n)」的任务，先建立快慢指针找中点、递归排序再归并的自顶向下解法，再针对递归栈空间推导步长翻倍、逐段切分合并的自底向上迭代方案。通过空表、单节点、含负数、全相等、完全逆序等用例说明归并逻辑，比较两种实现的额外空间差异，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 10811,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-777cc6",
+          "name": "链表"
+        },
+        {
+          "slug": "tag-955666",
+          "name": "归并排序"
+        },
+        {
+          "slug": "tag-13ec15",
+          "name": "分治"
+        },
+        {
+          "slug": "tag-aa824d",
+          "name": "双指针"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-148/"
+    },
+    {
+      "slug": "leetcode-15",
+      "title": "LeetCode 15｜三数之和：排序、双指针与重复元素去重",
+      "description": "从三重枚举建立基线，将三数之和转化为固定一个数后的两数之和，再利用排序单调性推导对撞双指针。文章系统分析外层固定值去重、左右指针移动、命中后跳过重复值和正数剪枝，提供五种语言实现及 O(n²) 复杂度证明。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 12275,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-aa824d",
+          "name": "双指针"
+        },
+        {
+          "slug": "tag-c360e9",
+          "name": "排序"
+        },
+        {
+          "slug": "tag-42593e",
+          "name": "三数之和"
+        },
+        {
+          "slug": "tag-27bc6f",
+          "name": "去重"
+        },
+        {
+          "slug": "tag-5eca93",
+          "name": "剪枝"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-15/"
+    },
+    {
+      "slug": "leetcode-152",
+      "title": "LeetCode 152｜乘积最大子数组：维护最大与最小乘积",
+      "description": "围绕「含负数数组的最大连续子数组乘积」的任务，建立同时维护以当前位置结尾的最大与最小乘积、遇负数交换的 DP 做法。通过官方示例、含 0、两个负数相乘等用例说明负负得正，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 2807,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-8c0589",
+          "name": "动态规划"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-152/"
+    },
+    {
+      "slug": "leetcode-153",
+      "title": "LeetCode 153｜寻找旋转排序数组中的最小值：与右端比较的二分",
+      "description": "围绕「在旋转升序数组中找最小值」的任务，建立每次与 nums[right] 比较、判断中点落在哪一段的二分做法，缩小区间直到 left==right。通过官方示例、未旋转、两元素旋转等用例说明落段判定，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 2536,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-0ac6e5",
+          "name": "二分查找"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-153/"
+    },
+    {
+      "slug": "leetcode-155",
+      "title": "LeetCode 155｜最小栈：辅助栈 O(1) 取最小值",
+      "description": "围绕「实现 O(1) 取最小值的栈」的设计任务，说明用辅助栈同步保存当前位置最小值的做法，push 压入 min(val, 辅助栈顶)、pop 两栈同步弹出。通过官方序列、重复最小值、最小值更新等用例说明同步语义，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 3709,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-b08890",
+          "name": "设计"
+        },
+        {
+          "slug": "tag-58463b",
+          "name": "栈"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-155/"
+    },
+    {
+      "slug": "leetcode-160",
+      "title": "LeetCode 160. 相交链表：长度差对齐与双指针切换",
+      "description": "两条链表“相交”并不是节点值相等，而是它们引用了同一个节点对象。本文从双重遍历基准方案出发，推导长度差对齐与双指针切换两种线性时间、常量空间解法，并重点解释 Java 对象引用比较、公共后缀结构和输入链表保持不变的原因。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 11557,
+      "tags": [
+        {
+          "slug": "tag-3b629c",
+          "name": "LeetCode、Hot 100、数据结构、链表、双指针、节点引用、Java、算法题解"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-160/"
+    },
+    {
+      "slug": "leetcode-169",
+      "title": "LeetCode 169｜多数元素：摩尔投票",
+      "description": "围绕「找出出现次数超过一半的元素」的任务，建立摩尔投票：票数为 0 时换新候选，与候选相同加一、不同减一，最终候选即多数元素。通过官方两例、单元素等用例说明投票语义，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 2150,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-260ece",
+          "name": "摩尔投票"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-169/"
+    },
+    {
+      "slug": "leetcode-17",
+      "title": "LeetCode 17｜电话号码的字母组合：从回溯到迭代扩展",
+      "description": "围绕「数字串对应九宫格字母组合」的任务，先建立逐位枚举字母的回溯做法，再推导逐位拼接展开的迭代方案。通过空输入、单数字、多数字等用例说明组合语义，比较两种实现的递归栈与临时空间，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 6622,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-d07969",
+          "name": "回溯"
+        },
+        {
+          "slug": "tag-0d5506",
+          "name": "哈希表"
+        },
+        {
+          "slug": "tag-cc4dd1",
+          "name": "字符串"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-17/"
+    },
+    {
+      "slug": "leetcode-189",
+      "title": "LeetCode 189｜轮转数组：额外数组、循环替换与三次反转",
+      "description": "从下标映射公式 `new[(i+k)%n] = nums[i]` 出发，依次推导额外数组、循环置换和三次反转三种方法。重点解释 `k %= n`、循环数量与最大公约数的关系、暂存被覆盖元素，以及三次反转为何能够实现向右轮转。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 10764,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-aa824d",
+          "name": "双指针"
+        },
+        {
+          "slug": "tag-b81d4c",
+          "name": "轮转数组"
+        },
+        {
+          "slug": "tag-62c55f",
+          "name": "循环置换"
+        },
+        {
+          "slug": "tag-1de091",
+          "name": "三次反转"
+        },
+        {
+          "slug": "tag-973bc0",
+          "name": "原地算法"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-189/"
+    },
+    {
+      "slug": "leetcode-19",
+      "title": "LeetCode 19. 删除链表的倒数第 N 个结点：长度计算与快慢指针",
+      "description": "单链表不能从尾部反向查找，删除倒数第 N 个节点的关键是定位它的前驱。本文先通过链表长度建立位置换算基准，再推导 dummy + fast/slow 固定间距的一趟扫描方案，重点解释为什么先走 `n+1` 条边后必须以 `fast == null` 作为同步移动的终止条件。文章还覆盖删除头节点、删除尾节点、节点身份、连接重建与 C/C++ 输入节点内存所有权。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 10819,
+      "tags": [
+        {
+          "slug": "tag-482de2",
+          "name": "LeetCode、Hot 100、数据结构、链表、虚拟头节点、快慢指针、双指针、Java、算法题解"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-19/"
+    },
+    {
+      "slug": "leetcode-198",
+      "title": "LeetCode 198｜打家劫舍：相邻不可偷的动态规划",
+      "description": "围绕「相邻房屋不可同时偷、求最大金额」的任务，建立 dp[i]=max(dp[i-1], dp[i-2]+nums[i]) 的一维 DP，用滚动变量实现 O(1) 空间。通过官方两例、单间等用例说明转移，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 2639,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-8c0589",
+          "name": "动态规划"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-198/"
+    },
+    {
+      "slug": "leetcode-199",
+      "title": "LeetCode 199｜二叉树的右视图：从 BFS 层序到 DFS 右先",
+      "description": "围绕「从右侧看树的节点值」的任务，先建立层序遍历取每层最后一个节点的做法，再推导根-右-左深度优先、每层首个节点即最右的方案。通过空树、单节点、斜链等用例说明右视图语义，比较两种实现的队列与栈空间，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 5878,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-8178ad",
+          "name": "二叉树"
+        },
+        {
+          "slug": "tag-e0407c",
+          "name": "广度优先搜索"
+        },
+        {
+          "slug": "tag-75d2ec",
+          "name": "深度优先搜索"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-199/"
+    },
+    {
+      "slug": "leetcode-2",
+      "title": "LeetCode 2. 两数相加：逆序链表模拟与进位处理",
+      "description": "两数相加把十进制竖式加法转化为链表逐位模拟。本文从逆序存储的含义出发，解释为什么可以从头节点处理个位，逐步推导 `sum = x + y + carry`、当前位与进位的计算方式，并比较虚拟头节点迭代和递归逐位相加两种实现。重点覆盖链表长度不同、最终进位、结果节点创建、Java 引用推进和递归调用栈。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 11649,
+      "tags": [
+        {
+          "slug": "tag-42350f",
+          "name": "LeetCode、Hot 100、数据结构、链表、模拟、进位、虚拟头节点、递归、Java、算法题解"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-2/"
+    },
+    {
+      "slug": "leetcode-200",
+      "title": "LeetCode 200｜岛屿数量：从 DFS 到 BFS 淹没连通块",
+      "description": "围绕「求二维网格岛屿数量」的任务，先建立遍历遇陆地计数并用 DFS 淹没整个连通块的做法，再推导 BFS 队列逐层标记的等价方案。通过单格、独立岛屿、全连通、无水格等用例说明连通分量语义，比较两种实现的栈与队列空间，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 6007,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-d08f42",
+          "name": "图论"
+        },
+        {
+          "slug": "tag-75d2ec",
+          "name": "深度优先搜索"
+        },
+        {
+          "slug": "tag-e0407c",
+          "name": "广度优先搜索"
+        },
+        {
+          "slug": "tag-50f01c",
+          "name": "连通分量"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-200/"
+    },
+    {
+      "slug": "leetcode-206",
+      "title": "LeetCode 206. 反转链表：三指针迭代与递归回溯",
+      "description": "反转链表的本质是改变节点之间的 next 连接，而不是交换节点值。本文通过 prev、curr、nextNode 三指针逐轮推演迭代解法，再从递归深入与回溯两个阶段解释反转过程，重点梳理 Java 引用保存、旧连接断开和递归栈深度风险。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 7821,
+      "tags": [
+        {
+          "slug": "tag-6c6ef0",
+          "name": "LeetCode、Hot 100、数据结构、链表、三指针、递归、Java、算法题解"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-206/"
+    },
+    {
+      "slug": "leetcode-207",
+      "title": "LeetCode 207｜课程表：从拓扑排序到 DFS 检测环",
+      "description": "围绕「先修课程依赖能否全部完成」的任务，建立入度为零逐层消除的拓扑排序（Kahn）做法，再推导三色标记检测有向环的深度优先方案。通过无先修、线性链、成环等用例说明拓扑可行性与环的判定，比较两种实现，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 7749,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-d08f42",
+          "name": "图论"
+        },
+        {
+          "slug": "tag-65cd2e",
+          "name": "拓扑排序"
+        },
+        {
+          "slug": "tag-75d2ec",
+          "name": "深度优先搜索"
+        },
+        {
+          "slug": "tag-58150b",
+          "name": "有向图"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-207/"
+    },
+    {
+      "slug": "leetcode-208",
+      "title": "LeetCode 208｜实现 Trie 前缀树：逐字符插入与结尾标记",
+      "description": "围绕「实现支持插入、精确查询、前缀查询的前缀树」的设计任务，说明节点用子节点数组/哈希与 isEnd 结尾标记，逐字符下走，区分 search 需校验结尾而 startsWith 只需路径完整。通过单词边界、前缀判断、空树查询等用例说明语义，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 5356,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-b08890",
+          "name": "设计"
+        },
+        {
+          "slug": "tag-e3fce5",
+          "name": "字典树"
+        },
+        {
+          "slug": "tag-6d8b32",
+          "name": "前缀树"
+        },
+        {
+          "slug": "tag-cc4dd1",
+          "name": "字符串"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-208/"
+    },
+    {
+      "slug": "leetcode-21",
+      "title": "LeetCode 21｜合并两个有序链表：从递归到迭代哑节点",
+      "description": "围绕「合并两个升序链表」的任务，先建立选择较小头节点后递归合并剩余部分的清晰解法，再针对递归调用栈空间推导带哑节点的迭代尾插做法。通过双空、单空、含相等值、负数交错、全相等、一短一长等用例说明归并逻辑，比较 O(m+n) 时间下两种实现的额外空间差异，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 6884,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-777cc6",
+          "name": "链表"
+        },
+        {
+          "slug": "tag-aa824d",
+          "name": "双指针"
+        },
+        {
+          "slug": "tag-099427",
+          "name": "递归"
+        },
+        {
+          "slug": "tag-baf898",
+          "name": "迭代"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-21/"
+    },
+    {
+      "slug": "leetcode-215",
+      "title": "LeetCode 215｜数组中的第 K 个最大元素：堆与快速选择",
+      "description": "围绕「求第 k 大元素」的任务，先建立维护大小为 k 的最小堆的解法，再推导基于快排分区的快速选择。通过官方示例、含重复、单元素等用例说明第 k 大语义，比较两种实现的时空与稳定性，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 5228,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-8b1fa8",
+          "name": "堆"
+        },
+        {
+          "slug": "tag-1b054b",
+          "name": "快速选择"
+        },
+        {
+          "slug": "tag-13ec15",
+          "name": "分治"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-215/"
+    },
+    {
+      "slug": "leetcode-22",
+      "title": "LeetCode 22｜括号生成：从左右计数回溯到卡特兰递推",
+      "description": "围绕「生成 n 对有效括号组合」的任务，先建立跟踪左右括号数、保证任意前缀右括号不超左括号的回溯做法，再推导按闭合数 `(A)B` 分解的卡特兰动态规划。通过最小、两对、三对等用例说明合法括号判定，比较两种实现的栈与存储空间，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 5687,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-d07969",
+          "name": "回溯"
+        },
+        {
+          "slug": "tag-cc4dd1",
+          "name": "字符串"
+        },
+        {
+          "slug": "tag-8c0589",
+          "name": "动态规划"
+        },
+        {
+          "slug": "tag-82db74",
+          "name": "卡特兰数"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-22/"
+    },
+    {
+      "slug": "leetcode-226",
+      "title": "LeetCode 226｜翻转二叉树：从递归到迭代队列",
+      "description": "围绕「交换每个节点左右子树」的翻转任务，先建立交换左右孩子并递归翻转子树的解法，再针对递归栈推导层序遍历逐节点交换的迭代做法。通过空树、单节点、只有左子、只有右子等用例说明翻转语义，比较两种实现的栈与队列空间，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 5029,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-8178ad",
+          "name": "二叉树"
+        },
+        {
+          "slug": "tag-099427",
+          "name": "递归"
+        },
+        {
+          "slug": "tag-e0407c",
+          "name": "广度优先搜索"
+        },
+        {
+          "slug": "tag-0796f7",
+          "name": "队列"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-226/"
+    },
+    {
+      "slug": "leetcode-23",
+      "title": "LeetCode 23｜合并 K 个升序链表：从顺序合并到分治",
+      "description": "围绕「合并 k 条升序链表」的任务，先建立逐条复用合并两个有序链表的顺序做法，再针对其 O(k·n) 退化推导对半划分的分治合并，把 k 的因子降到 log k。通过空数组、空链表、全相等、多链表等用例说明归并边界，比较两种实现的时间与空间，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 7721,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-777cc6",
+          "name": "链表"
+        },
+        {
+          "slug": "tag-4dacd0",
+          "name": "归并"
+        },
+        {
+          "slug": "tag-13ec15",
+          "name": "分治"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-23/"
+    },
+    {
+      "slug": "leetcode-230",
+      "title": "LeetCode 230｜二叉搜索树中第 K 小的元素：中序计数提前终止",
+      "description": "围绕「求 BST 第 k 小元素」的任务，先建立中序收集序列取第 k 个的直观做法，再推导中序计数、命中即停的提前终止方案。通过最小、中间、最大、单节点等用例说明第 k 小的计数语义，比较两种实现的遍历范围与空间，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 4914,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-383fcb",
+          "name": "二叉搜索树"
+        },
+        {
+          "slug": "tag-8178ad",
+          "name": "二叉树"
+        },
+        {
+          "slug": "tag-5ca1aa",
+          "name": "中序遍历"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-230/"
+    },
+    {
+      "slug": "leetcode-234",
+      "title": "LeetCode 234. 回文链表：快慢指针、链表反转与结构恢复",
+      "description": "单链表无法从尾部反向遍历。本文先用数组与对撞双指针建立直观基准，再使用快慢指针定位中点、原地反转右半段并完成比较，实现 O(n) 时间、O(1) 额外空间。特别说明奇偶长度处理、节点连接恢复以及不匹配时不能提前返回的原因。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 12334,
+      "tags": [
+        {
+          "slug": "tag-33783a",
+          "name": "LeetCode、Hot 100、数据结构、链表、快慢指针、对撞双指针、链表反转、Java、算法题解"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-234/"
+    },
+    {
+      "slug": "leetcode-236",
+      "title": "LeetCode 236｜二叉树的最近公共祖先：从递归后序到父节点哈希",
+      "description": "围绕「求两节点最近公共祖先」的任务，先建立递归后序、左右两侧命中即当前节点的简洁解法，再推导记录父节点、祖先集合求交的做法。通过 p 是 q 的祖先、分属左右子树、根为公共祖先等用例说明 LCA 语义，比较两种实现的栈与哈希空间，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 7465,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-8178ad",
+          "name": "二叉树"
+        },
+        {
+          "slug": "tag-75d2ec",
+          "name": "深度优先搜索"
+        },
+        {
+          "slug": "tag-0d5506",
+          "name": "哈希表"
+        },
+        {
+          "slug": "tag-099427",
+          "name": "递归"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-236/"
+    },
+    {
+      "slug": "leetcode-238",
+      "title": "LeetCode 238｜除了自身以外数组的乘积：前后缀分解与 O(1) 空间优化",
+      "description": "从逐位置暴力枚举出发，推导前缀积、后缀积的定义与递推，再将前缀结果写入返回数组、用滚动变量维护后缀积，实现 O(n) 时间与 O(1) 额外空间。重点解释零、负数、空前缀和空后缀的处理。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 11358,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-c240f5",
+          "name": "前缀积"
+        },
+        {
+          "slug": "tag-558b9f",
+          "name": "后缀积"
+        },
+        {
+          "slug": "tag-3c47ab",
+          "name": "前后缀分解"
+        },
+        {
+          "slug": "tag-c428b3",
+          "name": "空间优化"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-238/"
+    },
+    {
+      "slug": "leetcode-239",
+      "title": "LeetCode 239｜滑动窗口最大值：单调递减双端队列",
+      "description": "从逐窗口暴力扫描出发，分析相邻窗口之间的重复工作，再通过单调递减双端队列只保留可能成为窗口最大值的下标。文章解释下标过期、队尾淘汰、队首取最大值三个关键操作，并给出 C、C++、Java、Python、JavaScript 实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 9066,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-28cd8a",
+          "name": "滑动窗口"
+        },
+        {
+          "slug": "tag-b78c80",
+          "name": "单调队列"
+        },
+        {
+          "slug": "tag-e91ccb",
+          "name": "双端队列"
+        },
+        {
+          "slug": "tag-97feed",
+          "name": "Deque"
+        },
+        {
+          "slug": "tag-fe6b11",
+          "name": "区间最大值"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-239/"
+    },
+    {
+      "slug": "leetcode-24",
+      "title": "LeetCode 24. 两两交换链表中的节点：迭代重连与递归交换",
+      "description": "两两交换链表节点要求改变节点之间的 next 连接，不能只交换节点值。本文先用 dummy + prev 维护已处理前缀，再通过 first、second、nextPair 三个引用完成局部重连，随后从递归出口和回溯连接解释递归方案。重点分析奇数长度尾节点、Java 对象引用、节点身份顺序，以及迭代 `O(1)` 空间与递归调用栈之间的取舍。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 9949,
+      "tags": [
+        {
+          "slug": "tag-bd7462",
+          "name": "LeetCode、Hot 100、数据结构、链表、虚拟头节点、指针重连、递归、Java、算法题解"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-24/"
+    },
+    {
+      "slug": "leetcode-240",
+      "title": "LeetCode 240｜搜索二维矩阵 II：逐行二分与右上角阶梯搜索",
+      "description": "从暴力扫描建立正确性基准，再利用每行升序进行逐行二分；最后利用行列同时有序的性质，从右上角出发，每一步排除一整行或一整列，实现 O(m+n) 时间与 O(1) 额外空间。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 10702,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0144e4",
+          "name": "二维矩阵"
+        },
+        {
+          "slug": "tag-0ac6e5",
+          "name": "二分查找"
+        },
+        {
+          "slug": "tag-3fa786",
+          "name": "单调性"
+        },
+        {
+          "slug": "tag-672035",
+          "name": "阶梯搜索"
+        },
+        {
+          "slug": "tag-05b71b",
+          "name": "矩阵搜索"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-240/"
+    },
+    {
+      "slug": "leetcode-25",
+      "title": "LeetCode 25｜K 个一组翻转链表：从递归到迭代哑节点",
+      "description": "围绕「每 k 个节点一组翻转链表」的任务，先建立翻转前 k 个节点后递归处理剩余部分的解法，再针对递归栈空间推导逐组探测、头插翻转、组间连接的迭代哑节点方案。通过恰好整除、末组不足、整表翻转、k=1 等用例说明分组边界，比较两种实现的空间差异，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 8094,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-777cc6",
+          "name": "链表"
+        },
+        {
+          "slug": "tag-099427",
+          "name": "递归"
+        },
+        {
+          "slug": "tag-baf898",
+          "name": "迭代"
+        },
+        {
+          "slug": "tag-e23e91",
+          "name": "分组翻转"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-25/"
+    },
+    {
+      "slug": "leetcode-279",
+      "title": "LeetCode 279｜完全平方数：最少个数的动态规划",
+      "description": "围绕「求凑成 n 的最少完全平方数个数」的任务，建立 dp[i]=min(dp[i-j²]+1) 的完全背包型 DP。通过官方示例、两数组合、本身平方数等用例说明转移，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 2158,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-8c0589",
+          "name": "动态规划"
+        },
+        {
+          "slug": "tag-6e6583",
+          "name": "数学"
+        },
+        {
+          "slug": "tag-a4a22d",
+          "name": "完全背包"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-279/"
+    },
+    {
+      "slug": "leetcode-283",
+      "title": "LeetCode 283｜移动零：快慢指针、稳定压缩与原地交换",
+      "description": "从原地修改和非零元素相对顺序不变这两个约束出发，推导快慢指针稳定压缩，再比较尾部补零与原地交换两种实现。文章通过区间不变量、写操作分析、边界测试解释为什么算法能够在 O(n) 时间和 O(1) 额外空间内完成移动。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 7081,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-aa824d",
+          "name": "双指针"
+        },
+        {
+          "slug": "tag-95fbf8",
+          "name": "快慢指针"
+        },
+        {
+          "slug": "tag-973bc0",
+          "name": "原地算法"
+        },
+        {
+          "slug": "tag-262a25",
+          "name": "稳定性"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-283/"
+    },
+    {
+      "slug": "leetcode-287",
+      "title": "LeetCode 287｜寻找重复数：值域二分与快慢指针",
+      "description": "围绕「n+1 个数在 [1,n]、只一个重复、不修改数组」的任务，先建立统计小于等于 mid 的数量的值域二分，再推导把数组视为链表、用快慢指针判圈找入环点的做法。通过官方两例、两元素等用例说明判定，比较两种实现，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 3992,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-0ac6e5",
+          "name": "二分查找"
+        },
+        {
+          "slug": "tag-95fbf8",
+          "name": "快慢指针"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-287/"
+    },
+    {
+      "slug": "leetcode-295",
+      "title": "LeetCode 295｜数据流的中位数：双堆平衡维护",
+      "description": "围绕「动态数据流求中位数」的设计任务，说明用大顶堆存较小一半、小顶堆存较大一半、两堆大小差不超过 1 的双堆做法，插入时转移堆顶平衡、查询时按奇偶取堆顶或平均。通过官方示例、单元素、偶数等用例说明中位数语义，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 3731,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-8b1fa8",
+          "name": "堆"
+        },
+        {
+          "slug": "tag-b08890",
+          "name": "设计"
+        },
+        {
+          "slug": "tag-e109ba",
+          "name": "数据流"
+        },
+        {
+          "slug": "tag-c30037",
+          "name": "中位数"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-295/"
+    },
+    {
+      "slug": "leetcode-3",
+      "title": "LeetCode 3｜无重复字符的最长子串：可变长度滑动窗口",
+      "description": "通过连续子串的约束建立可变长度滑动窗口，先使用 Set 在重复时收缩左边界，再使用最近出现位置直接跳跃左边界。文章重点解释窗口不变量、`max(left, lastSeen + 1)` 的必要性，以及 ASCII 字符范围下的 Java 与多语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 8543,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-cc4dd1",
+          "name": "字符串"
+        },
+        {
+          "slug": "tag-28cd8a",
+          "name": "滑动窗口"
+        },
+        {
+          "slug": "tag-d48ee6",
+          "name": "HashSet"
+        },
+        {
+          "slug": "tag-063a5b",
+          "name": "HashMap"
+        },
+        {
+          "slug": "tag-aa824d",
+          "name": "双指针"
+        },
+        {
+          "slug": "tag-5d7e2f",
+          "name": "子串"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-3/"
+    },
+    {
+      "slug": "leetcode-300",
+      "title": "LeetCode 300｜最长递增子序列：从 DP 到贪心二分",
+      "description": "围绕「求最长严格递增子序列长度」的任务，先建立 dp[i] 表示以 i 结尾的 LIS、O(n²) 的做法，再推导 tails 数组 + 二分的 O(n log n) 贪心方案。通过官方示例、含相等、全相等等用例说明严格递增语义，比较两种实现的复杂度，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 4460,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-8c0589",
+          "name": "动态规划"
+        },
+        {
+          "slug": "tag-0ac6e5",
+          "name": "二分查找"
+        },
+        {
+          "slug": "tag-1c74ae",
+          "name": "贪心"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-300/"
+    },
+    {
+      "slug": "leetcode-31",
+      "title": "LeetCode 31｜下一个排列：找拐点、交换与反转",
+      "description": "围绕「求字典序下一个排列」的任务，建立从右找第一个降序拐点、与右侧最小的大于值交换、反转右侧升序化的做法。通过官方示例、已是最大、含相等等用例说明语义，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 3099,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-aa824d",
+          "name": "双指针"
+        },
+        {
+          "slug": "tag-c4428b",
+          "name": "排列"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-31/"
+    },
+    {
+      "slug": "leetcode-32",
+      "title": "LeetCode 32｜最长有效括号：从栈到动态规划",
+      "description": "围绕「求最长有效括号子串长度」的任务，先建立栈底存「最后一个无法匹配的右括号」下标作起点的做法，再推导 dp[i] 表示以 i 结尾有效长度的动态规划。通过官方两例、空串、不连续等用例说明连续有效语义，比较两种实现，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 4922,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-58463b",
+          "name": "栈"
+        },
+        {
+          "slug": "tag-8c0589",
+          "name": "动态规划"
+        },
+        {
+          "slug": "tag-cc4dd1",
+          "name": "字符串"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-32/"
+    },
+    {
+      "slug": "leetcode-322",
+      "title": "LeetCode 322｜零钱兑换：完全背包最少硬币",
+      "description": "围绕「用无限硬币凑金额、求最少个数」的任务，建立 dp[i]=min(dp[i-coin]+1) 的完全背包 DP。通过官方示例、无法凑出、金额 0 等用例说明转移与 -1 判定，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 2780,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-8c0589",
+          "name": "动态规划"
+        },
+        {
+          "slug": "tag-a4a22d",
+          "name": "完全背包"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-322/"
+    },
+    {
+      "slug": "leetcode-33",
+      "title": "LeetCode 33｜搜索旋转排序数组：判断有序半的二分",
+      "description": "围绕「在旋转升序数组中搜索目标」的任务，建立每次取中点、判断哪一半有序、再按 target 落点缩区间的二分做法。通过官方示例、不存在、单元素、两元素等用例说明旋转数组的有序半判定，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 3352,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-0ac6e5",
+          "name": "二分查找"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-33/"
+    },
+    {
+      "slug": "leetcode-34",
+      "title": "LeetCode 34｜查找元素首末位置：二分下界与独立边界",
+      "description": "围绕「在非递减数组中找 target 的起始与结束位置」的任务，先建立复用 lowerBound（第一个 >= target）与 target+1 下界的做法，再推导分别写左右边界的两段二分。通过不存在、单元素、空数组、重复元素等用例说明区间语义，比较两种实现，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 6300,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-0ac6e5",
+          "name": "二分查找"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-34/"
+    },
+    {
+      "slug": "leetcode-347",
+      "title": "LeetCode 347｜前 K 个高频元素：堆与桶排序",
+      "description": "围绕「求出现频率最高的前 k 个元素」的任务，先建立哈希表统计频率 + 大小为 k 的最小堆的解法，再推导按频率分桶、从高到低收集的线性桶排序方案。通过官方示例、单元素、频率并列等用例说明前 k 语义，比较两种实现的时空，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 6292,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-8b1fa8",
+          "name": "堆"
+        },
+        {
+          "slug": "tag-0d5506",
+          "name": "哈希表"
+        },
+        {
+          "slug": "tag-01ec0f",
+          "name": "桶排序"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-347/"
+    },
+    {
+      "slug": "leetcode-35",
+      "title": "LeetCode 35｜搜索插入位置：二分查找求下界",
+      "description": "围绕「有序数组中查找目标或求插入位置」的任务，建立标准二分查找、循环结束后 left 即插入位置的做法，说明防溢出取中点。通过目标存在、中间插入、头部/尾部插入等用例说明下界语义，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 2673,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-0ac6e5",
+          "name": "二分查找"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-35/"
+    },
+    {
+      "slug": "leetcode-39",
+      "title": "LeetCode 39｜组合总和：从回溯可重复选到排序剪枝",
+      "description": "围绕「找出和为 target、可重复选元素的组合」的任务，先建立用 start 参数去重的回溯做法，再推导排序后提前 break 的剪枝优化。通过官方示例、多组合、无解等用例说明组合语义与去重，比较两种实现的剪枝效果，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 7455,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-d07969",
+          "name": "回溯"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-1d7597",
+          "name": "组合"
+        },
+        {
+          "slug": "tag-5eca93",
+          "name": "剪枝"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-39/"
+    },
+    {
+      "slug": "leetcode-394",
+      "title": "LeetCode 394｜字符串解码：栈处理嵌套括号",
+      "description": "围绕「解码 k[encoded] 嵌套字符串」的任务，建立数字栈与字符串栈、遇 [ 压入上下文、遇 ] 弹出并重复拼接的做法。通过嵌套、多段、末尾无括号、纯字母等用例说明解析流程，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 3869,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-58463b",
+          "name": "栈"
+        },
+        {
+          "slug": "tag-cc4dd1",
+          "name": "字符串"
+        },
+        {
+          "slug": "tag-099427",
+          "name": "递归"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-394/"
+    },
+    {
+      "slug": "leetcode-4",
+      "title": "LeetCode 4｜寻找两个正序数组的中位数：划分二分",
+      "description": "围绕「求两个升序数组中位数且 O(log(m+n))」的任务，建立保证较短数组上二分划分、令 j=(m+n+1)/2-i、端点用 ±∞、左半最大小于等于右半最小的划分二分做法。通过奇数、偶数总数、空数组、全零等用例说明中位数语义，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 4899,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-0ac6e5",
+          "name": "二分查找"
+        },
+        {
+          "slug": "tag-c30037",
+          "name": "中位数"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-4/"
+    },
+    {
+      "slug": "leetcode-41",
+      "title": "LeetCode 41｜缺失的第一个正数：原地哈希与循环交换",
+      "description": "从辅助标记数组理解候选范围 `[1,n+1]`，再利用数字 x 与下标 x-1 的映射关系，把原数组改造成隐式哈希表。重点解释循环交换、重复值终止条件，以及为什么整体交换次数为 O(n)。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 7573,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-010014",
+          "name": "原地哈希"
+        },
+        {
+          "slug": "tag-778066",
+          "name": "索引映射"
+        },
+        {
+          "slug": "tag-d0d3fc",
+          "name": "循环排序"
+        },
+        {
+          "slug": "tag-c428b3",
+          "name": "空间优化"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-41/"
+    },
+    {
+      "slug": "leetcode-416",
+      "title": "LeetCode 416｜分割等和子集：0-1 背包动态规划",
+      "description": "围绕「能否把数组分割成两个和相等的子集」的任务，先说明总和奇数必不能分割，再把问题转化为能否凑出 sum/2 的 0-1 背包，用倒序布尔 dp 更新。通过官方示例、总和奇数、可分割等用例说明判定，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 2821,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-8c0589",
+          "name": "动态规划"
+        },
+        {
+          "slug": "tag-78b709",
+          "name": "0-1背包"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-416/"
+    },
+    {
+      "slug": "leetcode-42",
+      "title": "LeetCode 42｜接雨水：从左右最高墙到双指针空间优化",
+      "description": "从单个位置的积水公式出发，推导左右最高墙预处理，再通过状态不变量将两个辅助数组压缩为双指针。文章比较动态规划与双指针两种主流解法，重点证明为什么当前已知最高墙较低的一侧可以安全结算，并补充单调栈作为后续学习方向。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 10300,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-aa824d",
+          "name": "双指针"
+        },
+        {
+          "slug": "tag-8c0589",
+          "name": "动态规划"
+        },
+        {
+          "slug": "tag-085870",
+          "name": "接雨水"
+        },
+        {
+          "slug": "tag-c428b3",
+          "name": "空间优化"
+        },
+        {
+          "slug": "tag-b4434e",
+          "name": "正确性证明"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-42/"
+    },
+    {
+      "slug": "leetcode-437",
+      "title": "LeetCode 437｜路径总和 III：从前缀和到哈希表优化",
+      "description": "围绕「树中向下且和为 targetSum 的路径条数」的任务，先建立枚举每个起点向下求和的双重递归，再针对 O(n²) 退化推导前缀和之差 + 哈希表计数 + 回溯撤销的线性做法。通过空树、单节点、负值节点等用例说明前缀和重复出现的计数语义，比较两种实现的时空，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 6693,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-8178ad",
+          "name": "二叉树"
+        },
+        {
+          "slug": "tag-75d2ec",
+          "name": "深度优先搜索"
+        },
+        {
+          "slug": "tag-1342ce",
+          "name": "前缀和"
+        },
+        {
+          "slug": "tag-0d5506",
+          "name": "哈希表"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-437/"
+    },
+    {
+      "slug": "leetcode-438",
+      "title": "LeetCode 438｜找到字符串中所有字母异位词：定长滑动窗口与频次差分",
+      "description": "从异位词的字符频次定义出发，将搜索问题转化为固定长度窗口的频次匹配。先使用两组 26 项频次数组直接比较，再使用差异数组与 `nonZero` 实现增量维护，解释如何将每次窗口移动的检查压缩为常数次更新。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 11772,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-cc4dd1",
+          "name": "字符串"
+        },
+        {
+          "slug": "tag-28cd8a",
+          "name": "滑动窗口"
+        },
+        {
+          "slug": "tag-ad52d4",
+          "name": "定长窗口"
+        },
+        {
+          "slug": "tag-ffd3b4",
+          "name": "字符频次"
+        },
+        {
+          "slug": "tag-6bc464",
+          "name": "差分计数"
+        },
+        {
+          "slug": "tag-fae8a9",
+          "name": "Hash"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-438/"
+    },
+    {
+      "slug": "leetcode-45",
+      "title": "LeetCode 45｜跳跃游戏 II：贪心记录跳跃边界",
+      "description": "围绕「求最少跳跃次数」的任务，建立用 end 表示当前步可达边界、maxReach 表示下一步最远、到达边界即跳一步的贪心做法。通过官方示例、另一路径、已在终点等用例说明最少步数语义，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 2461,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-1c74ae",
+          "name": "贪心"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-45/"
+    },
+    {
+      "slug": "leetcode-46",
+      "title": "LeetCode 46｜全排列：从标记数组到原地交换的回溯",
+      "description": "围绕「枚举所有全排列」的任务，先建立 used 标记数组的回溯做法，再推导原地交换固定前缀、省去标记数组的方案。通过单元素、两元素、三元素等用例说明排列顺序语义，比较两种实现的额外空间，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 6640,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-d07969",
+          "name": "回溯"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-c4428b",
+          "name": "排列"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-46/"
+    },
+    {
+      "slug": "leetcode-48",
+      "title": "LeetCode 48｜旋转图像：坐标变换、矩阵转置与原地四元素交换",
+      "description": "从顺时针旋转 90 度的坐标映射 `(i,j) → (j,n-1-i)` 出发，比较辅助矩阵、转置后逐行反转、分层四元素循环交换三种方案。明确区分辅助矩阵基准方案与题目要求的原地解法。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 11492,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-0144e4",
+          "name": "二维矩阵"
+        },
+        {
+          "slug": "tag-fa6805",
+          "name": "矩阵转置"
+        },
+        {
+          "slug": "tag-ff7980",
+          "name": "坐标变换"
+        },
+        {
+          "slug": "tag-858134",
+          "name": "原地操作"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-48/"
+    },
+    {
+      "slug": "leetcode-49",
+      "title": "LeetCode 49｜字母异位词分组：从排序键到字符频次哈希",
+      "description": "通过“规范化键”把字母异位词判断转化为哈希分组。文章从字符排序推导出 26 位频次编码，覆盖空字符串、重复字符串、键编码歧义及字符集约束，并比较两种方法的复杂度、适用条件，提供五种语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 11168,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-cc4dd1",
+          "name": "字符串"
+        },
+        {
+          "slug": "tag-0d5506",
+          "name": "哈希表"
+        },
+        {
+          "slug": "tag-def431",
+          "name": "字符计数"
+        },
+        {
+          "slug": "tag-c360e9",
+          "name": "排序"
+        },
+        {
+          "slug": "tag-829abe",
+          "name": "分组"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-49/"
+    },
+    {
+      "slug": "leetcode-5",
+      "title": "LeetCode 5｜最长回文子串：从中心扩展到区间动态规划",
+      "description": "围绕「求最长回文子串」的任务，先建立枚举奇偶中心、双指针向外扩展的中心扩展法，再推导 dp[i][j] 区间回文递推的动态规划。通过官方示例、偶数长度、单字符等用例说明回文判定，比较两种实现的时空，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 5300,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-cc4dd1",
+          "name": "字符串"
+        },
+        {
+          "slug": "tag-8c0589",
+          "name": "动态规划"
+        },
+        {
+          "slug": "tag-aa824d",
+          "name": "双指针"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-5/"
+    },
+    {
+      "slug": "leetcode-51",
+      "title": "LeetCode 51｜N 皇后：逐行回溯 + 列对角线标记",
+      "description": "围绕「n 皇后所有合法摆放」的任务，建立逐行放置、用列/主对角/副对角三个布尔数组标记冲突的回溯做法，说明对角线用 col±row 常数下标判定的技巧。通过 n=1、n=2 无解、n=4 两解等用例说明约束，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 5010,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-d07969",
+          "name": "回溯"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-c0aba5",
+          "name": "约束满足"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-51/"
+    },
+    {
+      "slug": "leetcode-53",
+      "title": "LeetCode 53｜最大子数组和：从暴力枚举到 Kadane 动态规划",
+      "description": "从枚举连续子数组的暴力方案出发，定义“以当前位置结尾的最大子数组和”作为动态规划状态，推导 `dp[i] = max(nums[i], dp[i-1] + nums[i])`，再将 DP 数组压缩为常数空间的 Kadane 算法。重点解释全负数边界、局部状态与全局答案的区别。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 7225,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-8c0589",
+          "name": "动态规划"
+        },
+        {
+          "slug": "tag-6d3047",
+          "name": "最大子数组和"
+        },
+        {
+          "slug": "tag-e9dbd1",
+          "name": "Kadane"
+        },
+        {
+          "slug": "tag-3dd951",
+          "name": "连续子数组"
+        },
+        {
+          "slug": "tag-1c74ae",
+          "name": "贪心"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-53/"
+    },
+    {
+      "slug": "leetcode-54",
+      "title": "LeetCode 54｜螺旋矩阵：四边界模拟与方向状态机",
+      "description": "从顺时针逐层遍历的直觉出发，使用 top、bottom、left、right 四个边界收缩未访问区域；再比较方向数组与 visited 标记方案。重点处理单行、单列、中心层和边界交错，证明每个元素恰好访问一次。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 11101,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-0144e4",
+          "name": "二维矩阵"
+        },
+        {
+          "slug": "tag-8134ed",
+          "name": "螺旋矩阵"
+        },
+        {
+          "slug": "tag-29e634",
+          "name": "边界模拟"
+        },
+        {
+          "slug": "tag-130ce7",
+          "name": "方向数组"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-54/"
+    },
+    {
+      "slug": "leetcode-543",
+      "title": "LeetCode 543｜二叉树的直径：自底向上一次遍历",
+      "description": "围绕「求二叉树直径（任意两节点最长路径边数）」的任务，说明直径不一定经过根节点，必须枚举每个节点并取「左子树高度 + 右子树高度」的最大值，从而在递归求高度时顺带更新全局最大直径。通过单节点、单边、斜链、经过根等用例说明边数与节点数的区别，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 3267,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-8178ad",
+          "name": "二叉树"
+        },
+        {
+          "slug": "tag-75d2ec",
+          "name": "深度优先搜索"
+        },
+        {
+          "slug": "tag-099427",
+          "name": "递归"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-543/"
+    },
+    {
+      "slug": "leetcode-55",
+      "title": "LeetCode 55｜跳跃游戏：贪心维护最远可达",
+      "description": "围绕「判断能否跳到数组末尾」的任务，建立维护最远可达下标、i 超过 maxReach 即无法到达、更新 i+nums[i] 的贪心做法。通过官方两例、单元素、可跳到最后等用例说明可达性判定，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 2622,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-1c74ae",
+          "name": "贪心"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-55/"
+    },
+    {
+      "slug": "leetcode-56",
+      "title": "LeetCode 56｜合并区间：排序 + 线性扫描 + 原地写指针",
+      "description": "通过区间起点排序建立可判断的扫描顺序，再维护当前已合并区间的右边界，在线性遍历中完成重叠区间合并。进一步介绍原地写指针压缩，解释端点相接、包含关系、比较器安全和输入修改约束。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 11309,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-c360e9",
+          "name": "排序"
+        },
+        {
+          "slug": "tag-8f0d59",
+          "name": "区间合并"
+        },
+        {
+          "slug": "tag-1c74ae",
+          "name": "贪心"
+        },
+        {
+          "slug": "tag-aa824d",
+          "name": "双指针"
+        },
+        {
+          "slug": "tag-973bc0",
+          "name": "原地算法"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-56/"
+    },
+    {
+      "slug": "leetcode-560",
+      "title": "LeetCode 560｜和为 K 的子数组：前缀和 + HashMap",
+      "description": "从连续子数组的暴力枚举出发，利用前缀和差值公式将区间和转化为历史前缀状态查询，再用 HashMap 记录前缀和出现次数，实现一次遍历统计所有目标和子数组。重点解释负数场景、初始前缀和 0、重复前缀和，以及先查询后更新的原因。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 8745,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-881dd5",
+          "name": "子数组"
+        },
+        {
+          "slug": "tag-1342ce",
+          "name": "前缀和"
+        },
+        {
+          "slug": "tag-063a5b",
+          "name": "HashMap"
+        },
+        {
+          "slug": "tag-0d5506",
+          "name": "哈希表"
+        },
+        {
+          "slug": "tag-4dadaf",
+          "name": "区间和"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-560/"
+    },
+    {
+      "slug": "leetcode-62",
+      "title": "LeetCode 62｜不同路径：从动态规划到组合数",
+      "description": "围绕「机器人只能向下或向右、求路径总数」的任务，先建立 dp[i][j]=上+左 的网格 DP（滚动数组），再推导组合数 C(m+n-2, m-1) 的数学做法。通过官方示例、小网格、单格等用例说明路径计数，比较两种实现，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 3044,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-8c0589",
+          "name": "动态规划"
+        },
+        {
+          "slug": "tag-6e6583",
+          "name": "数学"
+        },
+        {
+          "slug": "tag-e4c4c0",
+          "name": "组合数"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-62/"
+    },
+    {
+      "slug": "leetcode-64",
+      "title": "LeetCode 64｜最小路径和：网格动态规划",
+      "description": "围绕「求网格左上到右下的最小路径和、只能向下向右」的任务，建立 dp[i][j]=min(上,左)+grid[i][j] 的网格 DP，用滚动数组优化空间。通过官方示例、小网格、单格等用例说明转移，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 2795,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-8c0589",
+          "name": "动态规划"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-64/"
+    },
+    {
+      "slug": "leetcode-70",
+      "title": "LeetCode 70｜爬楼梯：斐波那契动态规划",
+      "description": "围绕「每次走 1 或 2 阶、求爬到楼顶的方法数」的任务，建立 f[i]=f[i-1]+f[i-2] 的斐波那契递推，用滚动变量实现 O(1) 空间。通过最小、两阶、三阶等用例说明转移，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 1709,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-8c0589",
+          "name": "动态规划"
+        },
+        {
+          "slug": "tag-6e6583",
+          "name": "数学"
+        },
+        {
+          "slug": "tag-38af00",
+          "name": "斐波那契"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-70/"
+    },
+    {
+      "slug": "leetcode-72",
+      "title": "LeetCode 72｜编辑距离：插入删除替换的二维动态规划",
+      "description": "围绕「求两单词最少编辑操作数」的任务，建立 dp[i][j] 表示前 i 转前 j 的最少操作数，字符相等取 dp[i-1][j-1]、不等取插入/删除/替换最小加一的二维 DP。通过官方两例、空串等用例说明转移，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 3588,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-8c0589",
+          "name": "动态规划"
+        },
+        {
+          "slug": "tag-cc4dd1",
+          "name": "字符串"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-72/"
+    },
+    {
+      "slug": "leetcode-73",
+      "title": "LeetCode 73｜矩阵置零：行列标记与 O(1) 空间状态压缩",
+      "description": "从行标记数组和列标记数组的直观方案出发，解释为什么不能边扫描边立即清零，再推导复用矩阵第一行、第一列保存标记的常数空间解法。重点分析首行首列原始状态、执行顺序与矩形矩阵边界。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 10073,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-0144e4",
+          "name": "二维矩阵"
+        },
+        {
+          "slug": "tag-c6b0a8",
+          "name": "矩阵置零"
+        },
+        {
+          "slug": "tag-d103e4",
+          "name": "原地标记"
+        },
+        {
+          "slug": "tag-c428b3",
+          "name": "空间优化"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-73/"
+    },
+    {
+      "slug": "leetcode-739",
+      "title": "LeetCode 739｜每日温度：单调递减栈求下一个更高",
+      "description": "围绕「求每天距下一个更高温度的天数」的任务，建立单调递减栈、遇更高温度弹栈计算天数差的做法。通过官方示例、单调递增、单元素等用例说明结算逻辑，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 3046,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-58463b",
+          "name": "栈"
+        },
+        {
+          "slug": "tag-b06eb3",
+          "name": "单调栈"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-739/"
+    },
+    {
+      "slug": "leetcode-74",
+      "title": "LeetCode 74｜搜索二维矩阵：一次二分与两次二分",
+      "description": "围绕「在行内升序且每行首元素大于上行末元素的矩阵中查找目标」的任务，先建立把矩阵视为一维有序数组的一次二分，再推导先定行、再定列的两次二分。通过官方示例、单元素、单行等用例说明下标换算，比较两种实现，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 5701,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-f739e5",
+          "name": "矩阵"
+        },
+        {
+          "slug": "tag-0ac6e5",
+          "name": "二分查找"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-74/"
+    },
+    {
+      "slug": "leetcode-75",
+      "title": "LeetCode 75｜颜色分类：三指针荷兰国旗",
+      "description": "围绕「0/1/2 原地分类排序」的任务，建立三指针：0 换到左边、2 换到右边（不换 i 因需重新判断）、1 留在中间，一趟扫描。通过官方两例、单元素等用例说明三分类语义，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 2627,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-aa824d",
+          "name": "双指针"
+        },
+        {
+          "slug": "tag-c360e9",
+          "name": "排序"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-75/"
+    },
+    {
+      "slug": "leetcode-76",
+      "title": "LeetCode 76｜最小覆盖子串：可变长度滑动窗口与字符频次",
+      "description": "从枚举左右端点的暴力方案出发，建立目标字符需求数组与 missing 缺失计数，通过右指针扩张满足覆盖条件、左指针收缩寻找最短窗口。重点解释重复字符、无关字符、大小写敏感和窗口重新失效时的状态更新。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 12602,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-cc4dd1",
+          "name": "字符串"
+        },
+        {
+          "slug": "tag-28cd8a",
+          "name": "滑动窗口"
+        },
+        {
+          "slug": "tag-d196f9",
+          "name": "最小覆盖子串"
+        },
+        {
+          "slug": "tag-ffd3b4",
+          "name": "字符频次"
+        },
+        {
+          "slug": "tag-aa824d",
+          "name": "双指针"
+        },
+        {
+          "slug": "tag-063a5b",
+          "name": "HashMap"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-76/"
+    },
+    {
+      "slug": "leetcode-763",
+      "title": "LeetCode 763｜划分字母区间：贪心记录最后位置",
+      "description": "围绕「把字符串划分成尽可能多、同字母不跨区间的片段」的任务，建立先记录每个字母最后出现位置、再扫描扩展边界、i==end 时结算片段的贪心做法。通过官方示例、单字符、每个字母独立等用例说明划分语义，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 3021,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-cc4dd1",
+          "name": "字符串"
+        },
+        {
+          "slug": "tag-1c74ae",
+          "name": "贪心"
+        },
+        {
+          "slug": "tag-0d5506",
+          "name": "哈希表"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-763/"
+    },
+    {
+      "slug": "leetcode-78",
+      "title": "LeetCode 78｜子集：从回溯选/不选到二进制枚举",
+      "description": "围绕「枚举所有子集」的任务，先建立每层收集当前状态、逐元素选或不选的回溯做法，再推导用掩码二进制位表示选择的枚举方案。通过空集、单元素、多元素等用例说明子集语义，比较两种实现，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 5196,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-d07969",
+          "name": "回溯"
+        },
+        {
+          "slug": "tag-c04f86",
+          "name": "位运算"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-78/"
+    },
+    {
+      "slug": "leetcode-79",
+      "title": "LeetCode 79｜单词搜索：四方向 DFS 回溯与原地标记",
+      "description": "围绕「在字符网格中搜索单词」的任务，建立从每个格子起点的四方向 DFS 回溯，用原地标记 + 恢复避免单元格重复使用，字符不匹配即剪枝。通过官方路径、单元格不可重复用、单格等用例说明回溯语义，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 4120,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-d07969",
+          "name": "回溯"
+        },
+        {
+          "slug": "tag-75d2ec",
+          "name": "深度优先搜索"
+        },
+        {
+          "slug": "tag-f739e5",
+          "name": "矩阵"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-79/"
+    },
+    {
+      "slug": "leetcode-84",
+      "title": "LeetCode 84｜柱状图中最大的矩形：单调递增栈",
+      "description": "围绕「求柱状图最大矩形面积」的任务，建立枚举每根柱子为高度、用单调递增栈求左右第一个更矮位置、以边界差计算宽度的做法。通过官方示例、两柱、单柱、中间矮等用例说明边界计算，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 3150,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-58463b",
+          "name": "栈"
+        },
+        {
+          "slug": "tag-b06eb3",
+          "name": "单调栈"
+        },
+        {
+          "slug": "tag-0e67d4",
+          "name": "数组"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-84/"
+    },
+    {
+      "slug": "leetcode-94",
+      "title": "LeetCode 94｜二叉树的中序遍历：从递归到迭代栈",
+      "description": "围绕「返回二叉树中序遍历序列」的任务，先建立直接翻译「左根右」定义的递归解法，再针对递归栈推导用显式栈模拟左链入栈、弹出访问、转向右子树的迭代做法。通过右斜树、左斜树、完整树、空树等用例说明遍历顺序，比较两种实现的栈空间，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 6068,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-8178ad",
+          "name": "二叉树"
+        },
+        {
+          "slug": "tag-54898f",
+          "name": "遍历"
+        },
+        {
+          "slug": "tag-099427",
+          "name": "递归"
+        },
+        {
+          "slug": "tag-58463b",
+          "name": "栈"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-94/"
+    },
+    {
+      "slug": "leetcode-98",
+      "title": "LeetCode 98｜验证二叉搜索树：从递归上下界到中序递增",
+      "description": "围绕「判断是否为有效 BST」的任务，先建立逐层收紧合法值区间的递归上下界解法，再推导检查中序遍历严格递增的做法。通过右子小于根、跨层违反、相等值、边界值等用例说明 BST 的严格性与跨层约束，比较两种实现，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 5844,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-383fcb",
+          "name": "二叉搜索树"
+        },
+        {
+          "slug": "tag-8178ad",
+          "name": "二叉树"
+        },
+        {
+          "slug": "tag-099427",
+          "name": "递归"
+        },
+        {
+          "slug": "tag-5ca1aa",
+          "name": "中序遍历"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-98/"
+    },
+    {
+      "slug": "leetcode-994",
+      "title": "LeetCode 994｜腐烂的橘子：多源广度优先搜索",
+      "description": "围绕「橘子每分钟扩散腐烂、求最少分钟数」的任务，建立把所有初始腐烂橘子同时入队的多源 BFS 模型，按层计数分钟，并用新鲜计数器判断是否能全部腐烂。通过无新鲜橘子、无腐烂源、无法全烂等用例说明边界，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 4502,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-d08f42",
+          "name": "图论"
+        },
+        {
+          "slug": "tag-e0407c",
+          "name": "广度优先搜索"
+        },
+        {
+          "slug": "tag-0796f7",
+          "name": "队列"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-994/"
+    },
+    {
+      "slug": "leetcode-hot-100",
+      "title": "LeetCode 热题 100｜题解索引（附全部 100 题跳转）",
+      "description": "力扣热题 100 完整题解索引：按哈希、双指针、滑动窗口、子串、普通数组、矩阵、链表、二叉树、图论、回溯、二分查找、栈、堆、贪心、动态规划等专题收录全部 100 题，每题同时给出力扣原题与本站题解入口。",
+      "publishedAt": "2026-11-04",
+      "updatedAt": "2026-11-04",
+      "wordCount": 12060,
+      "tags": [
+        {
+          "slug": "leetcode",
+          "name": "LeetCode"
+        },
+        {
+          "slug": "tag-14db25",
+          "name": "数据结构与算法"
+        },
+        {
+          "slug": "tag-046a89",
+          "name": "算法"
+        },
+        {
+          "slug": "tag-05d8bb",
+          "name": "复杂度分析"
+        },
+        {
+          "slug": "tag-e3dbea",
+          "name": "多语言实现"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "leetcode",
+          "name": "力扣"
+        }
+      ],
+      "path": "/blog/posts/leetcode-hot-100/"
+    },
+    {
       "slug": "linux-3-mysql-redis-postgresql-pgvector",
       "title": "从零构建企业级数据库协作环境：阿里云 Linux 3 部署 MySQL、Redis、PostgreSQL 与 pgvector 全指南",
       "description": "以阿里云 ECS 和 Alibaba Cloud Linux 3 为基础，系统讲解服务器初始化、SSH、安全组、DNF 与 systemd，再分别完成 MySQL 8.4、Redis、PostgreSQL 17 及 pgvector 的安装、配置、测试、运维。进一步以真实研发团队为模型，设计开发、测试、预发布与生产环境隔离，PostgreSQL 分层角色授权、团队成员生命周期管理、Flyway 数据库迁移、CI/CD、测试数据治理、备份恢复和故障排查。教程既能用于个人实验，也能迁移到多人协作、Java 微服务、Python AI Agent 和企业级项目。",

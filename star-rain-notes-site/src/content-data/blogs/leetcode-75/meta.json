@@ -1,0 +1,41 @@
+{
+  "slug": "leetcode-75",
+  "title": "LeetCode 75｜颜色分类：三指针荷兰国旗",
+  "description": "围绕「0/1/2 原地分类排序」的任务，建立三指针：0 换到左边、2 换到右边（不换 i 因需重新判断）、1 留在中间，一趟扫描。通过官方两例、单元素等用例说明三分类语义，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 2627,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-0e67d4",
+      "name": "数组"
+    },
+    {
+      "slug": "tag-aa824d",
+      "name": "双指针"
+    },
+    {
+      "slug": "tag-c360e9",
+      "name": "排序"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-75/"
+}

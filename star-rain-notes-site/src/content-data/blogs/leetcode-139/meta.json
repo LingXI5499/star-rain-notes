@@ -1,0 +1,41 @@
+{
+  "slug": "leetcode-139",
+  "title": "LeetCode 139｜单词拆分：动态规划枚举分割点",
+  "description": "围绕「判断字符串能否由字典单词拼接」的任务，建立 dp[i] 表示前 i 字符是否可拼接、枚举分割点 j 且 s[j..i] 在字典中的 DP 做法。通过官方示例、单词重复使用、无法拼接等用例说明转移，并给出 C、C++、Java、Python、JavaScript 五语言实现。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 2997,
+  "tags": [
+    {
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "tag-14db25",
+      "name": "数据结构与算法"
+    },
+    {
+      "slug": "tag-8c0589",
+      "name": "动态规划"
+    },
+    {
+      "slug": "tag-cc4dd1",
+      "name": "字符串"
+    },
+    {
+      "slug": "tag-0d5506",
+      "name": "哈希表"
+    },
+    {
+      "slug": "tag-05d8bb",
+      "name": "复杂度分析"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-139/"
+}

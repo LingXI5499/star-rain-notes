@@ -87,13 +87,19 @@ describe('shared Markdown editor', () => {
     expect(wrapper.find('[aria-label="文档大纲"]').exists()).toBe(false);expect(wrapper.get('[contenteditable]').element).toBe(original);expect(wrapper.vm.getMarkdown()).toBe('原文')
     wrapper.unmount()
   })
-  it('keeps recovery available on existing pages while a server-owned screen can hide it',async()=>{
-    const wrapper=await editor({browserRecovery:false});await wrapper.find('[data-group=file]').trigger('click');expect(document.querySelector('[role=menu]').textContent).not.toContain('本地恢复点');expect(wrapper.find('.editor-recovery').exists()).toBe(false);await wrapper.setProps({browserRecovery:true});await flushPromises();expect(document.querySelector('[role=menu]').textContent).toContain('本地恢复点');wrapper.unmount()
-  })
   it('keeps the general editor outline available by default',async()=>{const wrapper=await editor();expect(wrapper.find('[aria-label="文档大纲"]').exists()).toBe(true);wrapper.unmount()})
   it('does not convert the whole editor DOM again when its input is echoed by v-model',async()=>{
     const wrapper=await editor({outlineDefault:false});state.read.mockClear();state.write.mockClear();state.editor.value='Typed immediately';state.options.input('Typed immediately');await wrapper.setProps({modelValue:'Typed immediately'})
     expect(state.read).not.toHaveBeenCalled();expect(state.write).not.toHaveBeenCalled();expect(wrapper.vm.getMarkdown()).toBe('Typed immediately');wrapper.unmount()
+  })
+  it('does not persist document content to a browser draft database or expose recovery menus',async()=>{
+    const open=vi.fn();vi.stubGlobal('indexedDB',{open})
+    const wrapper=await editor({outlineDefault:false,editorContext:{accountId:1,module:'blog',documentId:'2',field:'bodyMarkdown'}})
+    try{
+      vi.useFakeTimers();state.editor.value='Only server drafts';state.options.input('Only server drafts');await wrapper.setProps({modelValue:'Only server drafts'});await vi.advanceTimersByTimeAsync(2000)
+      expect(open).not.toHaveBeenCalled();expect(wrapper.find('.editor-recovery').exists()).toBe(false)
+      await wrapper.find('[data-group=file]').trigger('click');expect(document.querySelector('[role=menu]').textContent).not.toContain('恢复')
+    }finally{wrapper.unmount();vi.useRealTimers();vi.unstubAllGlobals()}
   })
   it('uploads pasted and dropped images once each and inserts registered media URLs', async () => {
     state.upload.mockResolvedValue({ originalName: '截图.png', contentUrl: '/api/media/assets/19/content' })

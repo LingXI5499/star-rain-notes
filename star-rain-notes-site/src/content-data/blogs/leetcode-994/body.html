@@ -1,0 +1,287 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 腐烂的橘子（Rotting Oranges）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/rotting-oranges/description/">LeetCode 994. 腐烂的橘子</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 图论 / 广度优先搜索</p>
+<p>在给定的 <code>m x n</code> 网格中，每个单元格可以是以下三种值之一：<code>0</code> 表示空单元格，<code>1</code> 表示新鲜橘子，<code>2</code> 表示腐烂的橘子。每分钟，腐烂的橘子会使其上下左右相邻的新鲜橘子也腐烂。返回直到单元格中没有新鲜橘子为止所必须经过的<strong>最少分钟数</strong>；如果不可能全部腐烂，返回 <code>-1</code>。</p>
+<p><strong>输入：</strong> 整数二维数组 <code>grid</code>。<code>1 &lt;= m, n &lt;= 10</code>。</p>
+<p><strong>输出：</strong> 最少分钟数或 <code>-1</code>。</p>
+<p><strong>官方示例一：</strong></p>
+<pre><code class="language-text">输入：grid = [[2,1,1],[1,1,0],[0,1,1]]
+输出：4
+</code></pre>
+<p><strong>官方示例二：</strong></p>
+<pre><code class="language-text">输入：grid = [[2,1,1],[0,1,1],[1,0,1]]
+输出：-1
+解释：左下角的新鲜橘子永远不会腐烂。
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>这是多源 BFS：初始所有腐烂橘子同时开始扩散，每分钟扩散一层。</li><li>分钟数等于 BFS 的层数（如果初始没有腐烂橘子但仍有新鲜橘子，直接返回 -1）。</li><li>若初始就没有新鲜橘子，返回 0。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入网格</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[[2,1,1],[1,1,0],[0,1,1]]</code></td>
+<td><code>4</code></td>
+<td>官方示例一</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[[2,1,1],[0,1,1],[1,0,1]]</code></td>
+<td><code>-1</code></td>
+<td>官方示例二（无法全烂）</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[[0,2]]</code></td>
+<td><code>0</code></td>
+<td>无新鲜橘子</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[[1]]</code></td>
+<td><code>-1</code></td>
+<td>只有新鲜、无腐烂源</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>[[2,1]]</code></td>
+<td><code>1</code></td>
+<td>一分钟烂一个</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>初始腐烂源入队</td>
+<td>有 <code>2</code></td>
+<td>所有 <code>2</code> 同时入队</td>
+</tr>
+<tr>
+<td>逐层扩散</td>
+<td>BFS</td>
+<td>每分钟处理一层</td>
+</tr>
+<tr>
+<td>统计新鲜橘子</td>
+<td>遍历</td>
+<td>记录初始新鲜数量</td>
+</tr>
+<tr>
+<td>全部腐烂判定</td>
+<td>结束</td>
+<td>新鲜计数为 0 才算成功</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：多源广度优先搜索</h2>
+<h3>3.1 核心思想</h3>
+<p>把「每分钟扩散」建模为多源 BFS：初始把所有腐烂橘子的坐标入队，作为第 0 分钟。每轮把当前队列里的所有腐烂橘子向外扩散一层，把相邻新鲜橘子变成腐烂并入队，分钟数加一。同时用一个计数器记录剩余新鲜橘子，每腐烂一个就减一；BFS 结束后若计数仍大于 0，说明有橘子永远到不了，返回 -1。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>统计新鲜橘子数 <code>fresh</code>，把初始所有腐烂橘子坐标入队。</li><li>若 <code>fresh == 0</code>，返回 0。</li><li>BFS：当队列非空，记录当前层大小 <code>size</code>，<code>minutes++</code>；循环 <code>size</code> 次，出队并扩散四方向，遇到新鲜橘子就置烂、<code>fresh--</code>、入队。</li><li>结束后返回 <code>fresh == 0 ? minutes : -1</code>。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdlib.h&gt;
+
+int orangesRotting(int** grid, int gridSize, int* gridColSize) {
+    int m = gridSize, n = gridColSize[0];
+    int* q = (int*)malloc(m * n * 2 * sizeof(int));
+    int head = 0, tail = 0, fresh = 0;
+
+    for (int i = 0; i &lt; m; i++)
+        for (int j = 0; j &lt; n; j++) {
+            if (grid[i][j] == 1) fresh++;
+            else if (grid[i][j] == 2) { q[tail++] = i; q[tail++] = j; }
+        }
+    if (fresh == 0) { free(q); return 0; }
+
+    int dir[4][2] = {{1,0},{-1,0},{0,1},{0,-1}};
+    int minutes = 0;
+    while (head &lt; tail) {
+        int size = (tail - head) / 2;   // 当前层腐烂橘子数
+        minutes++;
+        for (int k = 0; k &lt; size; k++) {
+            int x = q[head++], y = q[head++];
+            for (int d = 0; d &lt; 4; d++) {
+                int nx = x + dir[d][0], ny = y + dir[d][1];
+                if (nx &gt;= 0 &amp;&amp; nx &lt; m &amp;&amp; ny &gt;= 0 &amp;&amp; ny &lt; n &amp;&amp; grid[nx][ny] == 1) {
+                    grid[nx][ny] = 2;
+                    fresh--;
+                    q[tail++] = nx; q[tail++] = ny;
+                }
+            }
+        }
+    }
+    free(q);
+    return fresh == 0 ? minutes : -1;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;queue&gt;
+
+class Solution {
+public:
+    int orangesRotting(std::vector&lt;std::vector&lt;int&gt;&gt;&amp; grid) {
+        int m = grid.size(), n = grid[0].size();
+        std::queue&lt;std::pair&lt;int,int&gt;&gt; q;
+        int fresh = 0;
+
+        for (int i = 0; i &lt; m; ++i)
+            for (int j = 0; j &lt; n; ++j) {
+                if (grid[i][j] == 1) fresh++;
+                else if (grid[i][j] == 2) q.push({i, j});
+            }
+        if (fresh == 0) return 0;
+
+        int dir[4][2] = {{1,0},{-1,0},{0,1},{0,-1}};
+        int minutes = 0;
+        while (!q.empty()) {
+            int size = q.size();
+            minutes++;
+            for (int k = 0; k &lt; size; ++k) {
+                auto [x, y] = q.front(); q.pop();
+                for (auto&amp; d : dir) {
+                    int nx = x + d[0], ny = y + d[1];
+                    if (nx &gt;= 0 &amp;&amp; nx &lt; m &amp;&amp; ny &gt;= 0 &amp;&amp; ny &lt; n &amp;&amp; grid[nx][ny] == 1) {
+                        grid[nx][ny] = 2; fresh--; q.push({nx, ny});
+                    }
+                }
+            }
+        }
+        return fresh == 0 ? minutes : -1;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.LinkedList;
+import java.util.Queue;
+
+class Solution {
+    public int orangesRotting(int[][] grid) {
+        int m = grid.length, n = grid[0].length;
+        Queue&lt;int[]&gt; q = new LinkedList&lt;&gt;();
+        int fresh = 0;
+
+        for (int i = 0; i &lt; m; i++)
+            for (int j = 0; j &lt; n; j++) {
+                if (grid[i][j] == 1) fresh++;
+                else if (grid[i][j] == 2) q.offer(new int[]{i, j});
+            }
+        if (fresh == 0) return 0;
+
+        int[][] dir = {{1,0},{-1,0},{0,1},{0,-1}};
+        int minutes = 0;
+        while (!q.isEmpty()) {
+            int size = q.size();
+            minutes++;
+            for (int k = 0; k &lt; size; k++) {
+                int[] cur = q.poll();
+                for (int[] d : dir) {
+                    int nx = cur[0] + d[0], ny = cur[1] + d[1];
+                    if (nx &gt;= 0 &amp;&amp; nx &lt; m &amp;&amp; ny &gt;= 0 &amp;&amp; ny &lt; n &amp;&amp; grid[nx][ny] == 1) {
+                        grid[nx][ny] = 2; fresh--; q.offer(new int[]{nx, ny});
+                    }
+                }
+            }
+        }
+        return fresh == 0 ? minutes : -1;
+    }
+}
+</code></pre>
+<pre><code class="language-python">from collections import deque
+
+class Solution:
+    def orangesRotting(self, grid):
+        m, n = len(grid), len(grid[0])
+        q = deque()
+        fresh = 0
+
+        for i in range(m):
+            for j in range(n):
+                if grid[i][j] == 1:
+                    fresh += 1
+                elif grid[i][j] == 2:
+                    q.append((i, j))
+        if fresh == 0:
+            return 0
+
+        dirs = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+        minutes = 0
+        while q:
+            size = len(q)
+            minutes += 1
+            for _ in range(size):
+                x, y = q.popleft()
+                for dx, dy in dirs:
+                    nx, ny = x + dx, y + dy
+                    if 0 &lt;= nx &lt; m and 0 &lt;= ny &lt; n and grid[nx][ny] == 1:
+                        grid[nx][ny] = 2
+                        fresh -= 1
+                        q.append((nx, ny))
+
+        return minutes if fresh == 0 else -1
+</code></pre>
+<pre><code class="language-javascript">var orangesRotting = function(grid) {
+    const m = grid.length, n = grid[0].length;
+    const q = [];
+    let fresh = 0;
+
+    for (let i = 0; i &lt; m; i++)
+        for (let j = 0; j &lt; n; j++) {
+            if (grid[i][j] === 1) fresh++;
+            else if (grid[i][j] === 2) q.push([i, j]);
+        }
+    if (fresh === 0) return 0;
+
+    const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+    let minutes = 0;
+    while (q.length &gt; 0) {
+        const size = q.length;
+        minutes++;
+        for (let k = 0; k &lt; size; k++) {
+            const [x, y] = q.shift();
+            for (const [dx, dy] of dirs) {
+                const nx = x + dx, ny = y + dy;
+                if (nx &gt;= 0 &amp;&amp; nx &lt; m &amp;&amp; ny &gt;= 0 &amp;&amp; ny &lt; n &amp;&amp; grid[nx][ny] === 1) {
+                    grid[nx][ny] = 2; fresh--; q.push([nx, ny]);
+                }
+            }
+        }
+    }
+    return fresh === 0 ? minutes : -1;
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(m*n)</code>。每个单元格进出队一次。</li><li><strong>额外空间复杂度：</strong> <code>O(m*n)</code>。队列最坏存所有腐烂橘子。</li></ul>
+<h2>四、总结：设计要点</h2>
+<table>
+<thead><tr>
+<th>要点</th>
+<th>说明</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>多源 BFS</td>
+<td>初始所有腐烂橘子同时入队</td>
+</tr>
+<tr>
+<td>层数 = 分钟</td>
+<td>每处理一层分钟 +1</td>
+</tr>
+<tr>
+<td>失败判定</td>
+<td>BFS 结束后仍有新鲜橘子则返回 -1</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 腐烂橘子是多源 BFS 的标准题，只有这一种高效解法。</p>
+<p><strong>题型识别信号：</strong> 「多个源头同时扩散、求最短时间/距离」→ 多源 BFS，把所有源头一次性入队，按层计数。</p>

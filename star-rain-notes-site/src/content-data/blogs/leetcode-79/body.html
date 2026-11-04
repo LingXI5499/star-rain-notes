@@ -1,0 +1,222 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 单词搜索（Word Search）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/word-search/description/">LeetCode 79. 单词搜索</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 回溯 / 深度优先搜索 / 矩阵</p>
+<p>给定一个 <code>m x n</code> 的二维字符网格 <code>board</code> 和一个字符串 <code>word</code>，如果 <code>word</code> 存在于网格中，返回 <code>true</code>；否则返回 <code>false</code>。单词必须按照字母顺序，通过相邻单元格（水平或垂直相邻）内的字母构成，且同一个单元格内的字母不能重复使用。</p>
+<p><strong>输入：</strong> 字符网格 <code>board</code> 与字符串 <code>word</code>。<code>1 &lt;= m, n &lt;= 6</code>，<code>1 &lt;= word.length &lt;= 15</code>。</p>
+<p><strong>输出：</strong> 存在返回 <code>true</code>，否则 <code>false</code>。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：board = [[&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;E&quot;],[&quot;S&quot;,&quot;F&quot;,&quot;C&quot;,&quot;S&quot;],[&quot;A&quot;,&quot;D&quot;,&quot;E&quot;,&quot;E&quot;]], word = &quot;ABCCED&quot;
+输出：true
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>只能水平或垂直相邻，不能斜对角。</li><li>同一单元格不能重复使用，需要标记访问状态并在回溯时恢复。</li><li>单词可能从任意格子开始。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td>官方示例，<code>&quot;ABCCED&quot;</code></td>
+<td><code>true</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td>官方示例，<code>&quot;SEE&quot;</code></td>
+<td><code>true</code></td>
+<td>另一路径</td>
+</tr>
+<tr>
+<td>B03</td>
+<td>官方示例，<code>&quot;ABCB&quot;</code></td>
+<td><code>false</code></td>
+<td>单元格不可重复用</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[[&quot;A&quot;]]</code>, <code>&quot;A&quot;</code></td>
+<td><code>true</code></td>
+<td>单格</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>匹配到末尾</td>
+<td>索引 == 长度</td>
+<td>返回 true</td>
+</tr>
+<tr>
+<td>越界/不匹配</td>
+<td>越界或字符不符</td>
+<td>返回 false</td>
+</tr>
+<tr>
+<td>标记访问</td>
+<td>选中格子</td>
+<td>标记已用，回溯时恢复</td>
+</tr>
+<tr>
+<td>四方向扩展</td>
+<td>每格</td>
+<td>向上下左右搜索下一位</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：DFS 回溯</h2>
+<h3>3.1 核心思想</h3>
+<p>从每个格子作为起点，做深度优先回溯：匹配当前字符，标记已访问，向四个方向递归匹配下一个字符；递归返回后恢复标记（回溯），以便尝试其它路径。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>遍历每个格子，若 <code>board[i][j] == word[0]</code>，调用 <code>dfs(i, j, 0)</code>。</li><li><code>dfs(i, j, k)</code>：若 <code>k == word 长度</code>，返回 <code>true</code>；若越界或 <code>board[i][j] != word[k]</code>，返回 <code>false</code>。</li><li>标记当前格子（如置为特殊字符），向四方向递归 <code>dfs(..., k+1)</code>。</li><li>恢复当前格子字符（回溯），返回任一方向的结果。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;string.h&gt;
+
+static bool dfs(char** board, int m, int n, char* word, int i, int j, int k) {
+    if (word[k] == '\0') return true;   // 匹配完成
+    if (i &lt; 0 || i &gt;= m || j &lt; 0 || j &gt;= n || board[i][j] != word[k]) return false;
+    char tmp = board[i][j];
+    board[i][j] = '#';   // 标记访问
+    bool found = dfs(board, m, n, word, i + 1, j, k + 1)
+              || dfs(board, m, n, word, i - 1, j, k + 1)
+              || dfs(board, m, n, word, i, j + 1, k + 1)
+              || dfs(board, m, n, word, i, j - 1, k + 1);
+    board[i][j] = tmp;   // 回溯恢复
+    return found;
+}
+
+bool exist(char** board, int boardSize, int* boardColSize, char* word) {
+    int m = boardSize, n = boardColSize[0];
+    for (int i = 0; i &lt; m; i++)
+        for (int j = 0; j &lt; n; j++)
+            if (dfs(board, m, n, word, i, j, 0)) return true;
+    return false;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+#include &lt;string&gt;
+
+class Solution {
+public:
+    bool exist(std::vector&lt;std::vector&lt;char&gt;&gt;&amp; board, std::string word) {
+        for (int i = 0; i &lt; (int)board.size(); ++i)
+            for (int j = 0; j &lt; (int)board[0].size(); ++j)
+                if (dfs(board, word, i, j, 0)) return true;
+        return false;
+    }
+
+private:
+    bool dfs(std::vector&lt;std::vector&lt;char&gt;&gt;&amp; board, const std::string&amp; word, int i, int j, int k) {
+        if (k == (int)word.size()) return true;   // 匹配完成
+        if (i &lt; 0 || i &gt;= (int)board.size() || j &lt; 0 || j &gt;= (int)board[0].size() || board[i][j] != word[k]) return false;
+        char tmp = board[i][j];
+        board[i][j] = '#';   // 标记访问
+        bool found = dfs(board, word, i + 1, j, k + 1)
+                  || dfs(board, word, i - 1, j, k + 1)
+                  || dfs(board, word, i, j + 1, k + 1)
+                  || dfs(board, word, i, j - 1, k + 1);
+        board[i][j] = tmp;   // 回溯恢复
+        return found;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public boolean exist(char[][] board, String word) {
+        for (int i = 0; i &lt; board.length; i++)
+            for (int j = 0; j &lt; board[0].length; j++)
+                if (dfs(board, word, i, j, 0)) return true;
+        return false;
+    }
+
+    private boolean dfs(char[][] board, String word, int i, int j, int k) {
+        if (k == word.length()) return true;   // 匹配完成
+        if (i &lt; 0 || i &gt;= board.length || j &lt; 0 || j &gt;= board[0].length || board[i][j] != word.charAt(k)) return false;
+        char tmp = board[i][j];
+        board[i][j] = '#';   // 标记访问
+        boolean found = dfs(board, word, i + 1, j, k + 1)
+                     || dfs(board, word, i - 1, j, k + 1)
+                     || dfs(board, word, i, j + 1, k + 1)
+                     || dfs(board, word, i, j - 1, k + 1);
+        board[i][j] = tmp;   // 回溯恢复
+        return found;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def exist(self, board, word):
+        m, n = len(board), len(board[0])
+
+        def dfs(i, j, k):
+            if k == len(word):
+                return True                      # 匹配完成
+            if i &lt; 0 or i &gt;= m or j &lt; 0 or j &gt;= n or board[i][j] != word[k]:
+                return False
+            tmp = board[i][j]
+            board[i][j] = '#'                    # 标记访问
+            found = (dfs(i + 1, j, k + 1) or dfs(i - 1, j, k + 1)
+                     or dfs(i, j + 1, k + 1) or dfs(i, j - 1, k + 1))
+            board[i][j] = tmp                    # 回溯恢复
+            return found
+
+        for i in range(m):
+            for j in range(n):
+                if dfs(i, j, 0):
+                    return True
+        return False
+</code></pre>
+<pre><code class="language-javascript">var exist = function(board, word) {
+    const m = board.length, n = board[0].length;
+
+    const dfs = (i, j, k) =&gt; {
+        if (k === word.length) return true;   // 匹配完成
+        if (i &lt; 0 || i &gt;= m || j &lt; 0 || j &gt;= n || board[i][j] !== word[k]) return false;
+        const tmp = board[i][j];
+        board[i][j] = '#';                    // 标记访问
+        const found = dfs(i + 1, j, k + 1) || dfs(i - 1, j, k + 1)
+                   || dfs(i, j + 1, k + 1) || dfs(i, j - 1, k + 1);
+        board[i][j] = tmp;                    // 回溯恢复
+        return found;
+    };
+
+    for (let i = 0; i &lt; m; i++)
+        for (let j = 0; j &lt; n; j++)
+            if (dfs(i, j, 0)) return true;
+    return false;
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(m*n*3^L)</code>，<code>L</code> 为单词长度。每个起点最多探索三条新方向。</li><li><strong>额外空间复杂度：</strong> <code>O(L)</code>。递归栈深度为单词长度。</li></ul>
+<h2>四、总结：设计要点</h2>
+<table>
+<thead><tr>
+<th>要点</th>
+<th>说明</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>起点枚举</td>
+<td>每个格子都可作为起点</td>
+</tr>
+<tr>
+<td>回溯标记</td>
+<td>用原地标记 + 恢复避免重复使用单元格</td>
+</tr>
+<tr>
+<td>剪枝</td>
+<td>字符不匹配立即返回</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 单词搜索是 DFS 回溯的标准题，核心是「四方向搜索 + 原地标记 + 回溯恢复」。</p>
+<p><strong>题型识别信号：</strong> 「矩阵中找路径/单词」→ DFS 回溯，四方向扩展、原地标记已访问、回溯时恢复；字符不匹配即剪枝。</p>

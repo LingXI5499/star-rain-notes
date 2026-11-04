@@ -1,0 +1,756 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 螺旋矩阵（Spiral Matrix）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/spiral-matrix/">LeetCode 54. 螺旋矩阵</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 数组 / 二维矩阵 / 边界模拟</p>
+<p>给定一个 <code>m x n</code> 的矩阵 <code>matrix</code>，请按照顺时针螺旋顺序，返回矩阵中的所有元素。</p>
+<p><strong>输入：</strong></p>
+<ul><li><code>matrix</code>：一个 <code>m x n</code> 的整数矩阵。</li><li><code>m == matrix.length</code>。</li><li><code>n == matrix[i].length</code>。</li><li><code>1 &lt;= m,n &lt;= 10</code>。</li><li><code>-100 &lt;= matrix[i][j] &lt;= 100</code>。</li></ul>
+<p><strong>输出：</strong> 一个一维数组，保存矩阵元素的顺时针螺旋遍历结果。</p>
+<p><strong>示例一：</strong></p>
+<pre><code class="language-text">输入：
+matrix = [
+  [1,2,3],
+  [4,5,6],
+  [7,8,9]
+]
+
+输出：[1,2,3,6,9,8,7,4,5]
+</code></pre>
+<p><strong>示例二：</strong></p>
+<pre><code class="language-text">输入：
+matrix = [
+  [1,2,3,4],
+  [5,6,7,8],
+  [9,10,11,12]
+]
+
+输出：[1,2,3,4,8,12,11,10,9,5,6,7]
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>螺旋遍历不是简单地按行或按列扫描，而是每走完一条边就改变方向。</li><li>矩阵可能是长方形，不一定是正方形；必须分别维护行边界和列边界。</li><li>最后一层可能只剩一行或一列，必须防止重复访问。</li><li>每个矩阵元素必须恰好访问一次，不能遗漏，也不能重复。</li><li>结果数组长度应当恰好为 <code>m * n</code>。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入 <code>matrix</code></th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[[1,2,3],[4,5,6],[7,8,9]]</code></td>
+<td><code>[1,2,3,6,9,8,7,4,5]</code></td>
+<td>官方 3×3 样例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[[1,2,3,4],[5,6,7,8],[9,10,11,12]]</code></td>
+<td><code>[1,2,3,4,8,12,11,10,9,5,6,7]</code></td>
+<td>官方 3×4 样例</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[[1]]</code></td>
+<td><code>[1]</code></td>
+<td>单元素矩阵</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[[1,2,3,4]]</code></td>
+<td><code>[1,2,3,4]</code></td>
+<td>只有一行</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>[[1],[2],[3],[4]]</code></td>
+<td><code>[1,2,3,4]</code></td>
+<td>只有一列</td>
+</tr>
+<tr>
+<td>B06</td>
+<td><code>[[1,2],[3,4]]</code></td>
+<td><code>[1,2,4,3]</code></td>
+<td>2×2 矩阵</td>
+</tr>
+<tr>
+<td>B07</td>
+<td><code>[[1,2,3],[4,5,6]]</code></td>
+<td><code>[1,2,3,6,5,4]</code></td>
+<td>2×3 矩阵</td>
+</tr>
+<tr>
+<td>B08</td>
+<td><code>[[1,2],[3,4],[5,6]]</code></td>
+<td><code>[1,2,4,6,5,3]</code></td>
+<td>3×2 矩阵</td>
+</tr>
+<tr>
+<td>B09</td>
+<td><code>[[1,2,3,4,5]]</code></td>
+<td><code>[1,2,3,4,5]</code></td>
+<td>单行长矩阵</td>
+</tr>
+<tr>
+<td>B10</td>
+<td><code>[[1],[2],[3],[4],[5]]</code></td>
+<td><code>[1,2,3,4,5]</code></td>
+<td>单列长矩阵</td>
+</tr>
+<tr>
+<td>B11</td>
+<td><code>[[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16]]</code></td>
+<td><code>[1,2,3,4,8,12,16,15,14,13,9,5,6,7,11,10]</code></td>
+<td>偶数阶方阵</td>
+</tr>
+<tr>
+<td>B12</td>
+<td><code>[[1,2,3],[4,5,6],[7,8,9],[10,11,12]]</code></td>
+<td><code>[1,2,3,6,9,12,11,10,7,4,5,8]</code></td>
+<td>4×3 矩阵</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支或状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>只有一行</td>
+<td><code>[[1,2,3]]</code></td>
+<td>只执行第一条边，不再重复遍历底边</td>
+</tr>
+<tr>
+<td>只有一列</td>
+<td><code>[[1],[2],[3]]</code></td>
+<td>只执行一列，不重复访问左边界</td>
+</tr>
+<tr>
+<td>只有一个元素</td>
+<td><code>[[1]]</code></td>
+<td>结果只包含一次 1</td>
+</tr>
+<tr>
+<td>内层只剩一行</td>
+<td><code>[[1,2,3],[4,5,6],[7,8,9]]</code></td>
+<td>内层遍历不能重复读取中心行</td>
+</tr>
+<tr>
+<td>内层只剩一列</td>
+<td><code>[[1,2],[3,4],[5,6]]</code></td>
+<td>收缩边界后不能重复读取中心列</td>
+</tr>
+<tr>
+<td>偶数阶矩阵</td>
+<td>4×4 矩阵</td>
+<td>内层可能剩下 2×2，需要完整遍历</td>
+</tr>
+<tr>
+<td>四条边界收缩</td>
+<td>3×4 矩阵</td>
+<td>上、右、下、左边界更新顺序正确</td>
+</tr>
+<tr>
+<td>访问数量</td>
+<td>任意合法矩阵</td>
+<td>最终结果数量必须等于 <code>m*n</code></td>
+</tr>
+</tbody></table>
+<h3>2.3 四个边界的定义</h3>
+<p>使用四个变量描述尚未访问的矩阵区域：</p>
+<ul><li><code>top</code>：当前最上方未访问行；</li><li><code>bottom</code>：当前最下方未访问行；</li><li><code>left</code>：当前最左侧未访问列；</li><li><code>right</code>：当前最右侧未访问列。</li></ul>
+<p>初始状态：</p>
+<pre><code class="language-text">top = 0
+bottom = m - 1
+left = 0
+right = n - 1
+</code></pre>
+<p>每完成一条边，就将对应边界向内收缩：</p>
+<pre><code class="language-text">从左向右：遍历 top 行，然后 top++
+
+从上向下：遍历 right 列，然后 right--
+
+从右向左：若 top &lt;= bottom，遍历 bottom 行，然后 bottom--
+
+从下向上：若 left &lt;= right，遍历 left 列，然后 left++
+</code></pre>
+<p><strong>核心不变量：</strong> 四个边界始终围成尚未访问的矩形区域；每轮结束后，外层一圈被完整移除。</p>
+<h2>三、解法一：四边界模拟（Boundary Simulation）</h2>
+<h3>3.1 核心思想</h3>
+<p>螺旋矩阵最自然的解决方式就是模拟。</p>
+<p>想象我们从矩阵左上角出发：</p>
+<ol><li>向右走到最右侧；</li><li>向下走到最下方；</li><li>向左走到最左侧；</li><li>向上走回最上方；</li><li>将外层走过的区域收缩掉，再重复。</li></ol>
+<p>关键不是记录每个元素是否访问过，而是维护一个不断缩小的矩形范围。</p>
+<p>例如：</p>
+<pre><code class="language-text">1 → 2 → 3
+        ↓
+4 ← 5   6
+↑       ↓
+7 ← 8 ← 9
+</code></pre>
+<p>每一轮处理一圈，四个边界分别向内移动。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>获取矩阵行数 <code>m</code> 和列数 <code>n</code>。</li><li>初始化四个边界：<code>top=0</code>、<code>bottom=m-1</code>、<code>left=0</code>、<code>right=n-1</code>。</li><li>当 <code>top &lt;= bottom</code> 且 <code>left &lt;= right</code> 时，继续遍历。</li><li>从左向右遍历 <code>top</code> 行，然后 <code>top++</code>。</li><li>从上向下遍历 <code>right</code> 列，然后 <code>right--</code>。</li><li>如果 <code>top &lt;= bottom</code>，从右向左遍历 <code>bottom</code> 行，然后 <code>bottom--</code>。</li><li>如果 <code>left &lt;= right</code>，从下向上遍历 <code>left</code> 列，然后 <code>left++</code>。</li><li>返回收集到的结果。</li></ol>
+<h3>3.3 手工推演</h3>
+<p>输入：</p>
+<pre><code class="language-text">[
+  [1,2,3,4],
+  [5,6,7,8],
+  [9,10,11,12]
+]
+</code></pre>
+<p>初始边界：</p>
+<pre><code class="language-text">top = 0, bottom = 2
+left = 0, right = 3
+</code></pre>
+<p><strong>第一圈：</strong></p>
+<table>
+<thead><tr>
+<th>方向</th>
+<th>访问位置</th>
+<th>访问结果</th>
+<th>边界变化</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>向右</td>
+<td>第 0 行，列 0→3</td>
+<td>1,2,3,4</td>
+<td><code>top = 1</code></td>
+</tr>
+<tr>
+<td>向下</td>
+<td>第 3 列，行 1→2</td>
+<td>8,12</td>
+<td><code>right = 2</code></td>
+</tr>
+<tr>
+<td>向左</td>
+<td>第 2 行，列 2→0</td>
+<td>11,10,9</td>
+<td><code>bottom = 1</code></td>
+</tr>
+<tr>
+<td>向上</td>
+<td>第 0 列，行 1→1</td>
+<td>5</td>
+<td><code>left = 1</code></td>
+</tr>
+</tbody></table>
+<p>当前结果：</p>
+<pre><code class="language-text">[1,2,3,4,8,12,11,10,9,5]
+</code></pre>
+<p>剩余区域：</p>
+<pre><code class="language-text">[6,7]
+</code></pre>
+<p><strong>第二圈：</strong></p>
+<pre><code class="language-text">向右：6,7
+</code></pre>
+<p>最终结果：</p>
+<pre><code class="language-text">[1,2,3,4,8,12,11,10,9,5,6,7]
+</code></pre>
+<h3>3.4 正确性依据</h3>
+<p>初始时，四个边界覆盖整个矩阵，且没有任何元素被访问。</p>
+<p>每一轮按照顺时针方向依次遍历当前区域的上边、右边、下边和左边。遍历完成后，分别收缩对应边界，因此刚刚访问过的外层区域不会再次进入后续循环。</p>
+<p>下边和左边在遍历前额外检查边界是否仍然有效，是为了处理只剩一行或一列的情况，避免重复访问。</p>
+<p>当边界交错时，所有元素都已经被访问。由于每次只遍历当前未访问区域的边缘，且边界只向内移动，因此没有遗漏，也没有重复访问。</p>
+<h3>3.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+
+int* spiralOrder(int** matrix, int matrixSize, int* matrixColSize, int* returnSize) {
+    int m = matrixSize;
+    int n = matrixColSize[0];
+    int* result = (int*)malloc(sizeof(int) * m * n);
+    int count = 0;
+
+    // 四个边界共同描述尚未访问的矩形区域
+    int top = 0, bottom = m - 1;
+    int left = 0, right = n - 1;
+
+    while (top &lt;= bottom &amp;&amp; left &lt;= right) {
+        // 第一条边：从左向右遍历当前最上方的行
+        for (int j = left; j &lt;= right; j++) result[count++] = matrix[top][j];
+        top++;
+
+        // 第二条边：从上向下遍历当前最右侧的列
+        for (int i = top; i &lt;= bottom; i++) result[count++] = matrix[i][right];
+        right--;
+
+        // 只有仍存在有效行时，才从右向左遍历底边
+        if (top &lt;= bottom) {
+            for (int j = right; j &gt;= left; j--) result[count++] = matrix[bottom][j];
+            bottom--;
+        }
+
+        // 只有仍存在有效列时，才从下向上遍历左边
+        if (left &lt;= right) {
+            for (int i = bottom; i &gt;= top; i--) result[count++] = matrix[i][left];
+            left++;
+        }
+    }
+
+    *returnSize = count;
+    return result;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+using namespace std;
+
+class Solution {
+public:
+    vector&lt;int&gt; spiralOrder(vector&lt;vector&lt;int&gt;&gt;&amp; matrix) {
+        int m = (int)matrix.size();
+        int n = (int)matrix[0].size();
+        vector&lt;int&gt; result;
+        result.reserve(m * n);
+
+        // 四个边界表示当前尚未访问的矩形范围
+        int top = 0, bottom = m - 1;
+        int left = 0, right = n - 1;
+
+        while (top &lt;= bottom &amp;&amp; left &lt;= right) {
+            // 从左向右读取当前最上方的一行
+            for (int j = left; j &lt;= right; j++) result.push_back(matrix[top][j]);
+            top++;
+
+            // 从上向下读取当前最右侧的一列
+            for (int i = top; i &lt;= bottom; i++) result.push_back(matrix[i][right]);
+            right--;
+
+            // 检查剩余行是否有效，避免重复访问
+            if (top &lt;= bottom) {
+                for (int j = right; j &gt;= left; j--) result.push_back(matrix[bottom][j]);
+                bottom--;
+            }
+
+            // 检查剩余列是否有效，避免重复访问
+            if (left &lt;= right) {
+                for (int i = bottom; i &gt;= top; i--) result.push_back(matrix[i][left]);
+                left++;
+            }
+        }
+
+        return result;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+
+class Solution {
+    public List&lt;Integer&gt; spiralOrder(int[][] matrix) {
+        int m = matrix.length;
+        int n = matrix[0].length;
+        List&lt;Integer&gt; result = new ArrayList&lt;&gt;(m * n);
+
+        // 四个边界共同维护尚未访问的矩形区域
+        int top = 0, bottom = m - 1;
+        int left = 0, right = n - 1;
+
+        while (top &lt;= bottom &amp;&amp; left &lt;= right) {
+            // 第一条边：从左向右遍历当前最上方的行
+            for (int j = left; j &lt;= right; j++) result.add(matrix[top][j]);
+            top++;
+
+            // 第二条边：从上向下遍历当前最右侧的列
+            for (int i = top; i &lt;= bottom; i++) result.add(matrix[i][right]);
+            right--;
+
+            // 仍存在有效行时，才遍历当前最下方的行
+            if (top &lt;= bottom) {
+                for (int j = right; j &gt;= left; j--) result.add(matrix[bottom][j]);
+                bottom--;
+            }
+
+            // 仍存在有效列时，才遍历当前最左侧的列
+            if (left &lt;= right) {
+                for (int i = bottom; i &gt;= top; i--) result.add(matrix[i][left]);
+                left++;
+            }
+        }
+
+        return result;
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def spiralOrder(self, matrix: List[List[int]]) -&gt; List[int]:
+        m, n = len(matrix), len(matrix[0])
+        result = []
+
+        # 四个边界描述当前尚未访问的矩形区域
+        top, bottom = 0, m - 1
+        left, right = 0, n - 1
+
+        while top &lt;= bottom and left &lt;= right:
+            # 第一条边：从左向右遍历当前最上方的行
+            for j in range(left, right + 1):
+                result.append(matrix[top][j])
+            top += 1
+
+            # 第二条边：从上向下遍历当前最右侧的列
+            for i in range(top, bottom + 1):
+                result.append(matrix[i][right])
+            right -= 1
+
+            # 仍有有效行时，才从右向左遍历底边
+            if top &lt;= bottom:
+                for j in range(right, left - 1, -1):
+                    result.append(matrix[bottom][j])
+                bottom -= 1
+
+            # 仍有有效列时，才从下向上遍历左边
+            if left &lt;= right:
+                for i in range(bottom, top - 1, -1):
+                    result.append(matrix[i][left])
+                left += 1
+
+        return result
+</code></pre>
+<pre><code class="language-javascript">var spiralOrder = function(matrix) {
+    const m = matrix.length;
+    const n = matrix[0].length;
+    const result = [];
+
+    // 四个边界共同维护尚未访问的矩形范围
+    let top = 0, bottom = m - 1;
+    let left = 0, right = n - 1;
+
+    while (top &lt;= bottom &amp;&amp; left &lt;= right) {
+        // 第一条边：从左向右遍历当前最上方的行
+        for (let j = left; j &lt;= right; j++) result.push(matrix[top][j]);
+        top++;
+
+        // 第二条边：从上向下遍历当前最右侧的列
+        for (let i = top; i &lt;= bottom; i++) result.push(matrix[i][right]);
+        right--;
+
+        // 仍有有效行时，才从右向左遍历底边
+        if (top &lt;= bottom) {
+            for (let j = right; j &gt;= left; j--) result.push(matrix[bottom][j]);
+            bottom--;
+        }
+
+        // 仍有有效列时，才从下向上遍历左边
+        if (left &lt;= right) {
+            for (let i = bottom; i &gt;= top; i--) result.push(matrix[i][left]);
+            left++;
+        }
+    }
+
+    return result;
+};
+</code></pre>
+<h3>3.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(mn)</code>。每个矩阵元素恰好访问一次。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>，不计返回结果数组。算法只使用四个边界和循环变量。</li><li><strong>优点：</strong> 不需要访问标记数组，空间开销小，直接利用矩阵几何边界。</li><li><strong>关键风险：</strong> 底边和左边必须先判断是否仍然存在，否则在单行、单列或中心区域可能重复访问。</li></ul>
+<h2>四、解法二：方向数组 + visited 访问标记</h2>
+<h3>4.1 核心思想</h3>
+<p>另一种思路是不主动收缩矩形边界，而是模拟一个“行走机器人”。</p>
+<p>机器人从 <code>(0,0)</code> 出发，初始方向向右。每走一步：</p>
+<ol><li>访问当前格子；</li><li>尝试沿当前方向前进一步；</li><li>如果下一格越界，或者已经访问过，就顺时针转向；</li><li>继续前进，直到访问完 <code>m*n</code> 个元素。</li></ol>
+<p>用四个方向表示移动：</p>
+<pre><code class="language-text">右：(0, 1)
+下：(1, 0)
+左：(0,-1)
+上：(-1,0)
+</code></pre>
+<p>使用 <code>visited[i][j]</code> 记录是否访问过当前格子。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>获取矩阵行数 <code>m</code>、列数 <code>n</code>。</li><li>创建 <code>visited</code> 二维布尔数组。</li><li>定义方向数组：右、下、左、上。</li><li>初始化当前位置 <code>(row,col)=(0,0)</code>，方向编号 <code>dir=0</code>。</li><li>重复 <code>m*n</code> 次：</li></ol>
+<ul><li>收集 <code>matrix[row][col]</code>；</li><li>标记当前位置已访问；</li><li>计算下一格坐标；</li><li>如果下一格越界或已访问，方向顺时针旋转一次；</li><li>根据新方向移动。</li></ul>
+<ol><li>返回结果。</li></ol>
+<h3>4.3 手工推演</h3>
+<p>输入：</p>
+<pre><code class="language-text">[
+  [1,2,3],
+  [4,5,6],
+  [7,8,9]
+]
+</code></pre>
+<p>初始位置 <code>(0,0)</code>，方向为右。</p>
+<table>
+<thead><tr>
+<th>步骤</th>
+<th>当前坐标</th>
+<th>当前值</th>
+<th>下一步行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>(0,0)</code></td>
+<td>1</td>
+<td>向右</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>(0,1)</code></td>
+<td>2</td>
+<td>向右</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>(0,2)</code></td>
+<td>3</td>
+<td>右侧越界，转向下</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>(1,2)</code></td>
+<td>6</td>
+<td>向下</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>(2,2)</code></td>
+<td>9</td>
+<td>下方越界，转向左</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>(2,1)</code></td>
+<td>8</td>
+<td>向左</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>(2,0)</code></td>
+<td>7</td>
+<td>左侧越界，转向上</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>(1,0)</code></td>
+<td>4</td>
+<td>上方已访问，转向右</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>(1,1)</code></td>
+<td>5</td>
+<td>完成</td>
+</tr>
+</tbody></table>
+<p>最终结果：</p>
+<pre><code class="language-text">[1,2,3,6,9,8,7,4,5]
+</code></pre>
+<h3>4.4 正确性依据</h3>
+<p>算法每一步只访问一个尚未访问的合法格子，并立即将其标记为已访问。</p>
+<p>当下一步越界或进入已访问格子时，算法顺时针切换方向，因此不会离开矩阵，也不会重复进入已经访问过的格子。</p>
+<p>矩阵共有 <code>m*n</code> 个元素，算法恰好执行 <code>m*n</code> 次访问；每次访问都发生在一个此前未访问的合法格子上。因此所有元素恰好访问一次，顺序由右、下、左、上的方向规则保证为顺时针螺旋顺序。</p>
+<h3>4.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stdlib.h&gt;
+
+int* spiralOrder(int** matrix, int matrixSize, int* matrixColSize, int* returnSize) {
+    int m = matrixSize, n = matrixColSize[0];
+    int total = m * n, count = 0;
+    int* result = (int*)malloc(sizeof(int) * total);
+    char* visited = (char*)calloc(total, sizeof(char));
+    int dr[4] = {0, 1, 0, -1};
+    int dc[4] = {1, 0, -1, 0};
+    int row = 0, col = 0, dir = 0;
+
+    for (int step = 0; step &lt; total; step++) {
+        // 收集当前格子，并记录该位置已经访问
+        result[count++] = matrix[row][col];
+        visited[row * n + col] = 1;
+
+        int nextRow = row + dr[dir];
+        int nextCol = col + dc[dir];
+
+        // 下一格越界或已访问时，顺时针改变方向
+        if (nextRow &lt; 0 || nextRow &gt;= m || nextCol &lt; 0 || nextCol &gt;= n ||
+            visited[nextRow * n + nextCol]) {
+            dir = (dir + 1) % 4;
+        }
+
+        // 沿着当前方向移动到下一格
+        row += dr[dir];
+        col += dc[dir];
+    }
+
+    free(visited);
+    *returnSize = count;
+    return result;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+using namespace std;
+
+class Solution {
+public:
+    vector&lt;int&gt; spiralOrder(vector&lt;vector&lt;int&gt;&gt;&amp; matrix) {
+        int m = (int)matrix.size(), n = (int)matrix[0].size();
+        vector&lt;vector&lt;bool&gt;&gt; visited(m, vector&lt;bool&gt;(n, false));
+        vector&lt;int&gt; result;
+        result.reserve(m * n);
+
+        // 方向依次为右、下、左、上
+        int dr[4] = {0, 1, 0, -1};
+        int dc[4] = {1, 0, -1, 0};
+        int row = 0, col = 0, dir = 0;
+
+        for (int step = 0; step &lt; m * n; step++) {
+            // 访问当前格子并记录访问状态
+            result.push_back(matrix[row][col]);
+            visited[row][col] = true;
+
+            int nextRow = row + dr[dir];
+            int nextCol = col + dc[dir];
+
+            // 越界或即将走进访问过的格子时，顺时针转向
+            if (nextRow &lt; 0 || nextRow &gt;= m || nextCol &lt; 0 || nextCol &gt;= n ||
+                visited[nextRow][nextCol]) {
+                dir = (dir + 1) % 4;
+            }
+
+            // 按照更新后的方向前进一格
+            row += dr[dir];
+            col += dc[dir];
+        }
+
+        return result;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+
+class Solution {
+    public List&lt;Integer&gt; spiralOrder(int[][] matrix) {
+        int m = matrix.length, n = matrix[0].length;
+        boolean[][] visited = new boolean[m][n];
+        List&lt;Integer&gt; result = new ArrayList&lt;&gt;(m * n);
+
+        // 方向依次表示右、下、左、上
+        int[] dr = {0, 1, 0, -1};
+        int[] dc = {1, 0, -1, 0};
+        int row = 0, col = 0, dir = 0;
+
+        for (int step = 0; step &lt; m * n; step++) {
+            // 访问当前格子，并将它标记为已访问
+            result.add(matrix[row][col]);
+            visited[row][col] = true;
+
+            int nextRow = row + dr[dir];
+            int nextCol = col + dc[dir];
+
+            // 越界或下一格已经访问时，顺时针旋转方向
+            if (nextRow &lt; 0 || nextRow &gt;= m || nextCol &lt; 0 || nextCol &gt;= n ||
+                visited[nextRow][nextCol]) {
+                dir = (dir + 1) % 4;
+            }
+
+            // 按照当前方向移动到下一格
+            row += dr[dir];
+            col += dc[dir];
+        }
+
+        return result;
+    }
+}
+</code></pre>
+<pre><code class="language-python">from typing import List
+
+class Solution:
+    def spiralOrder(self, matrix: List[List[int]]) -&gt; List[int]:
+        m, n = len(matrix), len(matrix[0])
+        visited = [[False] * n for _ in range(m)]
+        result = []
+
+        # 方向依次表示右、下、左、上
+        dr = [0, 1, 0, -1]
+        dc = [1, 0, -1, 0]
+        row, col, direction = 0, 0, 0
+
+        for _ in range(m * n):
+            # 收集当前元素，并记录当前位置已经访问
+            result.append(matrix[row][col])
+            visited[row][col] = True
+
+            next_row = row + dr[direction]
+            next_col = col + dc[direction]
+
+            # 下一格越界或已访问时，顺时针切换方向
+            if (next_row &lt; 0 or next_row &gt;= m or
+                next_col &lt; 0 or next_col &gt;= n or
+                visited[next_row][next_col]):
+                direction = (direction + 1) % 4
+
+            # 根据更新后的方向继续前进
+            row += dr[direction]
+            col += dc[direction]
+
+        return result
+</code></pre>
+<pre><code class="language-javascript">var spiralOrder = function(matrix) {
+    const m = matrix.length, n = matrix[0].length;
+    const visited = Array.from({ length: m }, () =&gt; Array(n).fill(false));
+    const result = [];
+
+    // 方向依次表示右、下、左、上
+    const dr = [0, 1, 0, -1];
+    const dc = [1, 0, -1, 0];
+    let row = 0, col = 0, dir = 0;
+
+    for (let step = 0; step &lt; m * n; step++) {
+        // 访问当前格子，并记录它已经被访问
+        result.push(matrix[row][col]);
+        visited[row][col] = true;
+
+        const nextRow = row + dr[dir];
+        const nextCol = col + dc[dir];
+
+        // 越界或下一格已经访问时，顺时针旋转方向
+        if (nextRow &lt; 0 || nextRow &gt;= m || nextCol &lt; 0 || nextCol &gt;= n ||
+            visited[nextRow][nextCol]) {
+            dir = (dir + 1) % 4;
+        }
+
+        // 沿更新后的方向移动
+        row += dr[dir];
+        col += dc[dir];
+    }
+
+    return result;
+};
+</code></pre>
+<h3>4.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(mn)</code>。每个元素访问一次，每次只进行常数次边界判断。</li><li><strong>额外空间复杂度：</strong> <code>O(mn)</code>。需要 <code>visited</code> 二维访问标记；返回数组不计入额外空间。</li><li><strong>优点：</strong> 思路直观，容易扩展到其他方向移动、网格遍历问题。</li><li><strong>局限：</strong> 访问标记占用额外空间；本题使用四边界模拟更节省空间。</li></ul>
+<h2>五、总结：两种解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>四边界模拟</td>
+<td>每走完一条边就收缩对应边界</td>
+<td><code>O(mn)</code></td>
+<td><code>O(1)</code></td>
+<td>空间最优，符合矩阵逐层结构</td>
+<td>边界更新与条件判断必须严谨</td>
+</tr>
+<tr>
+<td>方向数组 + visited</td>
+<td>按右下左上的方向移动，遇阻转向</td>
+<td><code>O(mn)</code></td>
+<td><code>O(mn)</code></td>
+<td>过程直观，适合通用网格模拟</td>
+<td>需要访问标记，空间开销更大</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 面试优先使用四边界模拟。方向数组方案适合建立“状态 + 方向 + 访问标记”的网格遍历直觉。</p>
+<p><strong>题型识别信号：</strong></p>
+<blockquote><p>按照指定方向逐层访问矩阵、边界不断向内收缩——考虑四边界模拟。</p></blockquote>
+<p>这道题真正训练的是：<strong>把二维遍历过程转化为四个边界变量的状态变化，并通过不变量保证不重不漏。</strong></p>

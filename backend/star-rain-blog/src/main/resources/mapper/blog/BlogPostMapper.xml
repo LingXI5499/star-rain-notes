@@ -15,7 +15,7 @@
     -->
     <sql id="postColumns">
         p.id, p.row_version, p.slug, p.title, p.summary, p.body_markdown, p.cover_media_asset_id, p.status,
-        p.published_at, p.withdrawn_at, p.created_by_account_id, p.updated_by_account_id,
+        p.published_at, p.withdrawn_at, p.pinned, p.created_by_account_id, p.updated_by_account_id,
         p.created_at, p.updated_at
     </sql>
     <!--
@@ -24,7 +24,7 @@
     -->
     <sql id="postListColumns">
         p.id, p.row_version, p.slug, p.title, p.summary, p.cover_media_asset_id, p.status,
-        p.published_at, p.withdrawn_at, p.created_by_account_id, p.updated_by_account_id,
+        p.published_at, p.withdrawn_at, p.pinned, p.created_by_account_id, p.updated_by_account_id,
         p.created_at, p.updated_at
     </sql>
 
@@ -141,10 +141,10 @@
             useGeneratedKeys="true" keyProperty="id">
         INSERT INTO sr_blog_post (
             slug, title, summary, body_markdown, cover_media_asset_id, status,
-            published_at, withdrawn_at, created_by_account_id, updated_by_account_id
+            published_at, withdrawn_at, pinned, created_by_account_id, updated_by_account_id
         ) VALUES (
             #{slug}, #{title}, #{summary}, #{bodyMarkdown}, #{coverMediaAssetId}, #{status},
-            #{publishedAt}, #{withdrawnAt}, #{createdByAccountId}, #{updatedByAccountId}
+            #{publishedAt}, #{withdrawnAt}, COALESCE(#{pinned}, 0), #{createdByAccountId}, #{updatedByAccountId}
         )
     </insert>
 
@@ -307,6 +307,19 @@
     </update>
 
     <!--
+      updatePostPinned：更新文章置顶；更新语句。
+      涉及数据表：sr_blog_post；关系条件与可见性筛选由下方 SQL 明确限定。
+      执行结果通常为受影响行数；状态、版本或条件不匹配时需由调用方检查结果。
+      绑定参数：pinned、updatedByAccountId、id；参数含义参见 Mapper 方法注释。
+    -->
+    <update id="updatePostPinned">
+        UPDATE sr_blog_post
+        SET pinned = #{pinned},
+            updated_by_account_id = #{updatedByAccountId}
+        WHERE id = #{id}
+    </update>
+
+    <!--
       updatePostBody：更新文章正文；更新语句。
       涉及数据表：sr_blog_post；关系条件与可见性筛选由下方 SQL 明确限定。
       执行结果通常为受影响行数；状态、版本或条件不匹配时需由调用方检查结果。
@@ -384,7 +397,7 @@
     <select id="publishedPage" resultType="com.starrainnotes.blog.entity.BlogPostEntity">
         SELECT <include refid="postListColumns"/> FROM sr_blog_post p
         <include refid="publishedFilters"/>
-        ORDER BY p.published_at DESC, p.id DESC
+        ORDER BY p.pinned DESC, p.published_at DESC, p.id DESC
         LIMIT #{limit} OFFSET #{offset}
     </select>
 
@@ -422,7 +435,7 @@
         JOIN sr_blog_topic_post tp ON tp.post_id = p.id
         JOIN sr_blog_topic t ON t.id = tp.topic_id
         WHERE p.status = 'PUBLISHED' AND t.status = 'ENABLED' AND t.slug = #{topicSlug}
-        ORDER BY tp.sort_order ASC, p.id ASC
+        ORDER BY p.pinned DESC, tp.sort_order ASC, p.id ASC
         LIMIT #{limit} OFFSET #{offset}
     </select>
 

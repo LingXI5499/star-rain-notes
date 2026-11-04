@@ -26,7 +26,6 @@ import { useAuthStore } from '../../modules/account/stores/authStore'
 import EditorWorkbench from './EditorWorkbench.vue'
 import { createVditorAdapter } from './commands/vditorAdapter'
 import { normalizeVditorMarkdown } from './commands/editorDocument'
-import EditorRecovery from './EditorRecovery.vue'
 import EditorDiagnostics from './EditorDiagnostics.vue'
 import EditorFileTools from './EditorFileTools.vue'
 import EditorMenuBar from './EditorMenuBar.vue'
@@ -73,13 +72,12 @@ const props = defineProps({
   editorContext: { type: Object, default: null },
   readOnly: { type: Boolean, default: false },
   outlineDefault: { type: Boolean, default: true },
-  browserRecovery: { type: Boolean, default: true },
 })
 
 /**
  * 事件发射器；通过 defineEmits 建立。
  */
-const emit = defineEmits(['update:modelValue','local-content-applied'])
+const emit = defineEmits(['update:modelValue'])
 
 /**
  * 主机；通过 ref 建立。
@@ -87,7 +85,7 @@ const emit = defineEmits(['update:modelValue','local-content-applied'])
  */
 const host = ref(null)
 const editorReady = ref(false), workbench = ref(null)
-const editorShell = ref(null), menuBar = ref(null), recovery = ref(null), diagnostics = ref(null), fileTools = ref(null)
+const editorShell = ref(null), menuBar = ref(null), diagnostics = ref(null), fileTools = ref(null)
 const fullscreen = ref(false), editorTheme = ref(document.documentElement.dataset.theme || 'light')
 const menuNotice = ref('')
 const outlineVisible=ref(props.outlineDefault)
@@ -184,7 +182,6 @@ function menuAction(id) {
     else if (id.startsWith('export-') && id !== 'export-help') void fileTools.value?.exportFile(id.slice(7))
     else if (id === 'copy-md') void fileTools.value?.exportFile('copy')
     else if (id === 'import') fileTools.value?.openImport()
-    else if (id === 'recovery') void recovery.value?.inspect()
     else if (id === 'toggle-outline') toggleOutline()
     else if (id === 'diagnostics') diagnostics.value?.toggle()
     else if (id === 'shortcuts') workbench.value?.openHelp()
@@ -211,7 +208,6 @@ async function applyLocalContent(value) {
     adapter.setMode('sv')
     suppressing = true
     vditor.setValue(value)
-    emit('local-content-applied')
     emit('update:modelValue', value)
   } catch (error) { loadingError.value = error.message }
   finally { suppressing = false }
@@ -932,10 +928,9 @@ onBeforeUnmount(()=>clearTimeout(statisticsTimer))
 <template>
   <Teleport to="body" :disabled="!fullscreen">
   <div ref="editorShell" class="markdown-editor" :class="{'markdown-editor--fullscreen':fullscreen}" :role="fullscreen?'dialog':undefined" :aria-modal="fullscreen?true:undefined" :aria-label="fullscreen?'全屏文档编辑器':undefined" @keydown.esc="editorEscape">
-    <EditorMenuBar ref="menuBar" :ready="editorReady" :read-only="readOnly" :can-upload="canUploadImages" :can-pick="Boolean(pickImage)" :busy="fileTools?.busy || uploadingImages" :fullscreen="fullscreen" :outline-visible="outlineVisible" :can-recover="browserRecovery" :mode="workbench?.documentTools?.mode || 'ir'" :theme="editorTheme" :heading-keys="workbench?.keys" @capture="adapter.remember()" @action="menuAction" />
+    <EditorMenuBar ref="menuBar" :ready="editorReady" :read-only="readOnly" :can-upload="canUploadImages" :can-pick="Boolean(pickImage)" :busy="fileTools?.busy || uploadingImages" :fullscreen="fullscreen" :outline-visible="outlineVisible" :mode="workbench?.documentTools?.mode || 'ir'" :theme="editorTheme" :heading-keys="workbench?.keys" @capture="adapter.remember()" @action="menuAction" />
     <div class="markdown-editor__panels">
     <EditorWorkbench ref="workbench" compact :adapter="adapter" :host="host" :ready="editorReady" :model-value="modelValue" :context="editorContext" :read-only="readOnly" :can-upload="canUploadImages" :can-pick="Boolean(pickImage)" :pick-image="pickImage ? pickPublicImage : null" :get-media="getMedia" @action="workbenchAction" />
-    <EditorRecovery v-if="browserRecovery" ref="recovery" compact :context="editorContext" :source="modelValue" :read-only="readOnly || !editorReady" @restore="applyLocalContent" />
     <p v-if="longDocument" role="status">正文超过 10 万字符，采用源码视图减少大规模渲染开销；阅读效果请使用预览。保存格式仍为 Markdown。</p>
     <EditorDiagnostics ref="diagnostics" compact :context="editorContext" :source="modelValue" :get-media="getMedia" />
     <EditorFileTools ref="fileTools" compact :adapter="adapter" :context="editorContext" :ready="editorReady" :read-only="readOnly" @apply="applyLocalContent" />

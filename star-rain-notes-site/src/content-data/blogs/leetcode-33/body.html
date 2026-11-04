@@ -1,0 +1,201 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 搜索旋转排序数组（Search in Rotated Sorted Array）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/search-in-rotated-sorted-array/description/">LeetCode 33. 搜索旋转排序数组</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 数组 / 二分查找</p>
+<p>给定一个在某个未知下标 <code>k</code> 处旋转过的升序数组（<code>1 &lt;= k &lt; n</code>），数组元素互不相同。例如 <code>[0,1,2,4,5,6,7]</code> 在下标 3 处旋转后变为 <code>[4,5,6,7,0,1,2]</code>。给定目标值 <code>target</code>，在 <code>O(log n)</code> 时间内搜索它，返回其下标，不存在返回 <code>-1</code>。</p>
+<p><strong>输入：</strong> 旋转数组 <code>nums</code> 与 <code>target</code>。<code>1 &lt;= nums.length &lt;= 5000</code>，元素互不相同。</p>
+<p><strong>输出：</strong> 目标下标或 <code>-1</code>。</p>
+<p><strong>官方示例：</strong></p>
+<pre><code class="language-text">输入：nums = [4,5,6,7,0,1,2], target = 0
+输出：4
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>数组整体不是有序的，但「以某个位置分成两半后，至少有一半是有序的」。</li><li>每次二分先判断哪一半有序，再决定 target 落在哪一半。</li><li>元素互不相同，比较可以严格用 <code>&lt;</code>、<code>&gt;</code>。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>nums</th>
+<th>target</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[4,5,6,7,0,1,2]</code></td>
+<td>0</td>
+<td><code>4</code></td>
+<td>官方示例</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[4,5,6,7,0,1,2]</code></td>
+<td>3</td>
+<td><code>-1</code></td>
+<td>不存在</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[1]</code></td>
+<td>1</td>
+<td><code>0</code></td>
+<td>单元素</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[1,3]</code></td>
+<td>3</td>
+<td><code>1</code></td>
+<td>两元素（未旋转）</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>命中 mid</td>
+<td>mid 值 == target</td>
+<td>返回 mid</td>
+</tr>
+<tr>
+<td>左半有序</td>
+<td><code>nums[left] &lt;= nums[mid]</code></td>
+<td>判断 target 是否在左半</td>
+</tr>
+<tr>
+<td>右半有序</td>
+<td>否则</td>
+<td>判断 target 是否在右半</td>
+</tr>
+<tr>
+<td>缩区间</td>
+<td>根据有序半判断</td>
+<td>移动 left 或 right</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：二分（判断有序半）</h2>
+<h3>3.1 核心思想</h3>
+<p>旋转数组二分的关键：取中点后，<code>[left, mid]</code> 与 <code>[mid, right]</code> 至少有一半是有序的。先判断哪一半有序，再看 target 是否落在该有序半的范围内，从而决定缩小到哪一半。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li><code>left = 0</code>、<code>right = n - 1</code>。</li><li>当 <code>left &lt;= right</code>：<code>mid = (left + right) / 2</code>。</li><li>若 <code>nums[mid] == target</code> 返回 <code>mid</code>。</li><li>若 <code>nums[left] &lt;= nums[mid]</code>（左半有序）：若 <code>nums[left] &lt;= target &lt; nums[mid]</code>，<code>right = mid - 1</code>；否则 <code>left = mid + 1</code>。</li><li>否则（右半有序）：若 <code>nums[mid] &lt; target &lt;= nums[right]</code>，<code>left = mid + 1</code>；否则 <code>right = mid - 1</code>。</li><li>返回 <code>-1</code>。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">int search(int* nums, int numsSize, int target) {
+    int left = 0, right = numsSize - 1;
+    while (left &lt;= right) {
+        int mid = left + (right - left) / 2;
+        if (nums[mid] == target) return mid;
+        if (nums[left] &lt;= nums[mid]) {   // 左半有序
+            if (nums[left] &lt;= target &amp;&amp; target &lt; nums[mid]) right = mid - 1;
+            else left = mid + 1;
+        } else {                         // 右半有序
+            if (nums[mid] &lt; target &amp;&amp; target &lt;= nums[right]) left = mid + 1;
+            else right = mid - 1;
+        }
+    }
+    return -1;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+
+class Solution {
+public:
+    int search(std::vector&lt;int&gt;&amp; nums, int target) {
+        int left = 0, right = nums.size() - 1;
+        while (left &lt;= right) {
+            int mid = left + (right - left) / 2;
+            if (nums[mid] == target) return mid;
+            if (nums[left] &lt;= nums[mid]) {   // 左半有序
+                if (nums[left] &lt;= target &amp;&amp; target &lt; nums[mid]) right = mid - 1;
+                else left = mid + 1;
+            } else {                         // 右半有序
+                if (nums[mid] &lt; target &amp;&amp; target &lt;= nums[right]) left = mid + 1;
+                else right = mid - 1;
+            }
+        }
+        return -1;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class Solution {
+    public int search(int[] nums, int target) {
+        int left = 0, right = nums.length - 1;
+        while (left &lt;= right) {
+            int mid = left + (right - left) / 2;
+            if (nums[mid] == target) return mid;
+            if (nums[left] &lt;= nums[mid]) {   // 左半有序
+                if (nums[left] &lt;= target &amp;&amp; target &lt; nums[mid]) right = mid - 1;
+                else left = mid + 1;
+            } else {                         // 右半有序
+                if (nums[mid] &lt; target &amp;&amp; target &lt;= nums[right]) left = mid + 1;
+                else right = mid - 1;
+            }
+        }
+        return -1;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class Solution:
+    def search(self, nums, target):
+        left, right = 0, len(nums) - 1
+        while left &lt;= right:
+            mid = left + (right - left) // 2
+            if nums[mid] == target:
+                return mid
+            if nums[left] &lt;= nums[mid]:        # 左半有序
+                if nums[left] &lt;= target &lt; nums[mid]:
+                    right = mid - 1
+                else:
+                    left = mid + 1
+            else:                              # 右半有序
+                if nums[mid] &lt; target &lt;= nums[right]:
+                    left = mid + 1
+                else:
+                    right = mid - 1
+        return -1
+</code></pre>
+<pre><code class="language-javascript">var search = function(nums, target) {
+    let left = 0, right = nums.length - 1;
+    while (left &lt;= right) {
+        const mid = left + ((right - left) &gt;&gt; 1);
+        if (nums[mid] === target) return mid;
+        if (nums[left] &lt;= nums[mid]) {   // 左半有序
+            if (nums[left] &lt;= target &amp;&amp; target &lt; nums[mid]) right = mid - 1;
+            else left = mid + 1;
+        } else {                         // 右半有序
+            if (nums[mid] &lt; target &amp;&amp; target &lt;= nums[right]) left = mid + 1;
+            else right = mid - 1;
+        }
+    }
+    return -1;
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(log n)</code>。每次折半。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。</li></ul>
+<h2>四、总结：设计要点</h2>
+<table>
+<thead><tr>
+<th>要点</th>
+<th>说明</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>有序半判定</td>
+<td>比较 nums[left] 与 nums[mid]</td>
+</tr>
+<tr>
+<td>缩区间依据</td>
+<td>target 是否落在有序半范围内</td>
+</tr>
+<tr>
+<td>边界</td>
+<td>严格用 &lt; 和 &gt; 判断</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 搜索旋转数组的标准做法就是「先判断哪半有序、再看 target 落点」的二分。</p>
+<p><strong>题型识别信号：</strong> 「旋转有序数组查找」→ 二分，核心是每次确定有序的那一半，再判断 target 是否在其中。</p>

@@ -1,0 +1,473 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 环形链表 II（Linked List Cycle II）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/linked-list-cycle-ii/description/">LeetCode 142. 环形链表 II</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 链表 / 双指针 / 快慢指针 / 哈希表</p>
+<p>给定一个链表的头节点 <code>head</code>，返回链表开始入环的第一个节点。如果链表无环，则返回 <code>null</code>。<code>pos</code> 表示链表尾部连接到的位置（下标从 0 开始），<code>pos = -1</code> 表示无环。题目要求<strong>不能修改</strong>链表结构。</p>
+<p><strong>输入：</strong> 链表头节点 <code>head</code>。节点数范围为 <code>0 &lt;= n &lt;= 10^4</code>，节点值范围为 <code>-10^5 &lt;= Node.val &lt;= 10^5</code>。</p>
+<p><strong>输出：</strong> 入环节点的引用；无环时返回 <code>null</code>。</p>
+<p><strong>官方示例一：</strong></p>
+<pre><code class="language-text">输入：head = [3,2,0,-4], pos = 1
+输出：索引为 1 的节点（值为 2）
+解释：链表尾部连接到第 1 个节点，入环节点为节点 2。
+</code></pre>
+<p><strong>官方示例二：</strong></p>
+<pre><code class="language-text">输入：head = [1,2], pos = 0
+输出：索引为 0 的节点（值为 1）
+解释：链表首尾相接，入环节点就是头节点。
+</code></pre>
+<p><strong>官方示例三：</strong></p>
+<pre><code class="language-text">输入：head = [1], pos = -1
+输出：null
+解释：没有环。
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>返回的是「入环节点的引用」，不是 <code>pos</code> 数值，也不是节点值。</li><li>无环时必须返回 <code>null</code>，不能返回任意非空节点。</li><li>不能修改链表结构，因此不能用「破坏连接后再还原」的取巧写法。</li><li>节点值可能重复，返回时依赖节点身份而非值。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入链表</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>3→2→0→-4</code>，尾接 <code>2</code></td>
+<td>节点 <code>2</code></td>
+<td>官方示例一</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>1→2</code>，尾接 <code>1</code></td>
+<td>节点 <code>1</code></td>
+<td>官方示例二（头节点入环）</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>1</code>，无环</td>
+<td><code>null</code></td>
+<td>官方示例三</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>null</code></td>
+<td><code>null</code></td>
+<td>空链表</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>1</code>，尾接自己</td>
+<td>节点 <code>1</code></td>
+<td>单节点自环</td>
+</tr>
+<tr>
+<td>B06</td>
+<td><code>1→2→3→4</code>，尾接 <code>3</code></td>
+<td>节点 <code>3</code></td>
+<td>入环点在链表后部</td>
+</tr>
+<tr>
+<td>B07</td>
+<td><code>8→8→8</code>，尾接第 2 个</td>
+<td>第 2 个 <code>8</code></td>
+<td>重复值需靠身份区分入环点</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>空表直接返回</td>
+<td><code>null</code></td>
+<td>返回 <code>null</code></td>
+</tr>
+<tr>
+<td>哈希解法命中已访问</td>
+<td>有环输入</td>
+<td>返回第一次重复访问的那个节点</td>
+</tr>
+<tr>
+<td>哈希解法走到末尾</td>
+<td>无环输入</td>
+<td>返回 <code>null</code></td>
+</tr>
+<tr>
+<td>快慢指针未相遇</td>
+<td>无环输入</td>
+<td><code>fast</code> 到 <code>null</code>，返回 <code>null</code></td>
+</tr>
+<tr>
+<td>快慢指针相遇</td>
+<td>有环输入</td>
+<td>相遇点不一定是入环点</td>
+</tr>
+<tr>
+<td>二次指针重置</td>
+<td>有环输入</td>
+<td>一个指针回到 <code>head</code>，另一个留在相遇点</td>
+</tr>
+<tr>
+<td>二次等速推进</td>
+<td>有环输入</td>
+<td>两指针在入环节点重合，返回该节点</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：哈希集合记录访问</h2>
+<h3>3.1 核心思想</h3>
+<p>沿用「环形链表」的判断思路：用一个哈希集合保存已经访问过的节点。沿着链表前进时，第一个「第二次出现」的节点，就是环的入口——因为它是环上第一个被再次到达的节点。集合中保存节点引用而非值，避免重复值干扰。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>初始化空集合 <code>seen</code>。</li><li>令 <code>cur = head</code>。</li><li>当 <code>cur != null</code> 时，检查 <code>seen</code> 是否已包含 <code>cur</code>。</li><li>如果已包含，<code>cur</code> 就是入环节点，直接返回 <code>cur</code>。</li><li>如果不包含，将 <code>cur</code> 加入 <code>seen</code>，令 <code>cur = cur.next</code>。</li><li>循环因 <code>cur == null</code> 结束，说明无环，返回 <code>null</code>。</li></ol>
+<h3>3.3 手工推演</h3>
+<p>输入：<code>3 → 2 → 0 → -4</code>，尾接节点 <code>2</code>。</p>
+<table>
+<thead><tr>
+<th>步数</th>
+<th>当前节点</th>
+<th>集合内容</th>
+<th>结果</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>3</td>
+<td>{3}</td>
+<td>继续</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2</td>
+<td>{3,2}</td>
+<td>继续</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0</td>
+<td>{3,2,0}</td>
+<td>继续</td>
+</tr>
+<tr>
+<td>4</td>
+<td>-4</td>
+<td>{3,2,0,-4}</td>
+<td>继续</td>
+</tr>
+<tr>
+<td>5</td>
+<td>2</td>
+<td>命中</td>
+<td>返回节点 <code>2</code></td>
+</tr>
+</tbody></table>
+<p>第 5 步再次遇到节点 <code>2</code>，它是第一个被重复访问的节点，也就是入环点。</p>
+<h3>3.4 正确性依据</h3>
+<p>环的定义决定了：从 <code>head</code> 出发，第一个被重复访问的节点必然在环上，而且是环上沿遍历方向最早的那个节点，即入环节点。哈希集合保存节点身份，因此「第一次命中」精确对应入环点。无环时指针到达 <code>null</code>，返回 <code>null</code> 正确。</p>
+<h3>3.5 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+
+struct ListNode {
+    int val;
+    struct ListNode* next;
+};
+
+// 简单开放寻址哈希：保存节点指针，返回是否已存在。
+static int contains(struct ListNode** table, int cap, struct ListNode* node) {
+    unsigned long h = (unsigned long)node * 2654435761UL;
+    int slot = (int)(h &amp; (unsigned long)(cap - 1));
+    while (table[slot] != NULL) {
+        if (table[slot] == node) return 1;
+        slot = (slot + 1) &amp; (cap - 1);
+    }
+    return 0;
+}
+
+static void put(struct ListNode** table, int cap, struct ListNode* node) {
+    unsigned long h = (unsigned long)node * 2654435761UL;
+    int slot = (int)(h &amp; (unsigned long)(cap - 1));
+    while (table[slot] != NULL) slot = (slot + 1) &amp; (cap - 1);
+    table[slot] = node;
+}
+
+struct ListNode* detectCycle(struct ListNode* head) {
+    int cap = 1;
+    while (cap &lt; 20000) cap &lt;&lt;= 1;
+
+    struct ListNode** table = (struct ListNode**)calloc(cap, sizeof(struct ListNode*));
+    struct ListNode* cur = head;
+
+    while (cur != NULL) {
+        if (contains(table, cap, cur)) {
+            free(table);
+            return cur; /* 第一次重复访问的节点就是入环点 */
+        }
+        put(table, cap, cur);
+        cur = cur-&gt;next;
+    }
+    free(table);
+    return NULL;
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;unordered_set&gt;
+
+struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+
+class Solution {
+public:
+    ListNode* detectCycle(ListNode* head) {
+        std::unordered_set&lt;ListNode*&gt; seen;
+        ListNode* cur = head;
+
+        while (cur != nullptr) {
+            // 第一个重复出现的节点就是入环点。
+            if (seen.count(cur)) return cur;
+            seen.insert(cur);
+            cur = cur-&gt;next;
+        }
+        return nullptr;
+    }
+};
+</code></pre>
+<pre><code class="language-java">import java.util.HashSet;
+import java.util.Set;
+
+class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int x) { val = x; }
+}
+
+class Solution {
+    public ListNode detectCycle(ListNode head) {
+        Set&lt;ListNode&gt; seen = new HashSet&lt;&gt;();
+        ListNode cur = head;
+
+        while (cur != null) {
+            // add 返回 false 表示节点已存在，即入环点。
+            if (!seen.add(cur)) return cur;
+            cur = cur.next;
+        }
+        return null;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, x):
+        self.val = x
+        self.next = None
+
+class Solution:
+    def detectCycle(self, head):
+        seen = set()
+        cur = head
+
+        while cur is not None:
+            # 第一次重复出现的节点就是入环点。
+            if cur in seen:
+                return cur
+            seen.add(cur)
+            cur = cur.next
+
+        return None
+</code></pre>
+<pre><code class="language-javascript">var detectCycle = function(head) {
+    const seen = new Set();
+    let cur = head;
+
+    while (cur !== null) {
+        // 节点引用再次出现，即入环点。
+        if (seen.has(cur)) return cur;
+        seen.add(cur);
+        cur = cur.next;
+    }
+    return null;
+};
+</code></pre>
+<h3>3.6 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。每个节点最多访问一次，哈希操作平均 <code>O(1)</code>。</li><li><strong>额外空间复杂度：</strong> <code>O(n)</code>。最坏保存全部节点引用。</li></ul>
+<h2>四、解法二：快慢指针 + 二次等速推进</h2>
+<h3>4.1 核心思想</h3>
+<p>哈希解法需要 <code>O(n)</code> 空间。快慢指针可以在 <code>O(1)</code> 空间下完成，分两步：</p>
+<ol><li><strong>判环并相遇</strong>：<code>slow</code> 每次一步、<code>fast</code> 每次两步，若相遇说明有环；<code>fast</code> 到 <code>null</code> 说明无环。</li><li><strong>找入口</strong>：相遇后，把一个指针放回 <code>head</code>，另一个留在相遇点，两者都改为每次一步同步前进，再次相遇的位置就是入环点。</li></ol>
+<p>第二步成立的原因是环内的距离关系（见 4.3）。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>初始化 <code>slow = head</code>、<code>fast = head</code>。</li><li>当 <code>fast != null</code> 且 <code>fast.next != null</code> 时，令 <code>slow</code> 走一步、<code>fast</code> 走两步。</li><li>若 <code>slow == fast</code>，说明有环，进入第 4 步；若循环因 <code>fast</code> 到 <code>null</code> 退出，返回 <code>null</code>。</li><li>令 <code>slow = head</code>，<code>fast</code> 保持在相遇点。</li><li>当 <code>slow != fast</code> 时，两者都每次走一步。</li><li>再次相遇时返回 <code>slow</code>（或 <code>fast</code>），即入环节点。</li></ol>
+<h3>4.3 手工推演与正确性说明</h3>
+<p>设头节点到入环点的距离为 <code>a</code>，入环点到相遇点的距离为 <code>b</code>，相遇点沿环回到入环点的距离为 <code>c</code>，则环长 <code>L = b + c</code>。</p>
+<p>第一次相遇时：</p>
+<ul><li><code>slow</code> 走了 <code>a + b</code> 步；</li><li><code>fast</code> 走了 <code>a + b + c + b = a + 2b + c</code> 步。</li></ul>
+<p>因为 <code>fast</code> 速度是 <code>slow</code> 的两倍，所以：</p>
+<p>2(a + b) = a + 2b + c \implies a = c</p>
+<p>即「头节点到入环点的距离」等于「相遇点沿环回到入环点的距离」。因此把 <code>slow</code> 放回头节点、<code>fast</code> 留在相遇点，两者等速前进，各走 <code>a</code> 步后恰好在入环点重合。</p>
+<p><strong>验证（输入 <code>3→2→0→-4</code>，尾接 <code>2</code>）：</strong> 头节点 <code>3</code> 到入环点 <code>2</code> 的距离 <code>a = 1</code>。第一次相遇点在 <code>-4</code>，<code>-4</code> 沿环（<code>-4 → 2</code>）回到入环点 <code>2</code> 的距离 <code>c = 1</code>，满足 <code>a = c</code>。</p>
+<h3>4.4 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+
+struct ListNode {
+    int val;
+    struct ListNode* next;
+};
+
+struct ListNode* detectCycle(struct ListNode* head) {
+    struct ListNode* slow = head;
+    struct ListNode* fast = head;
+
+    // 第一阶段：判环，找到快慢指针的相遇点。
+    while (fast != NULL &amp;&amp; fast-&gt;next != NULL) {
+        slow = slow-&gt;next;
+        fast = fast-&gt;next-&gt;next;
+        if (slow == fast) {
+            // 第二阶段：slow 回到头，两者等速前进，重合点即入环点。
+            slow = head;
+            while (slow != fast) {
+                slow = slow-&gt;next;
+                fast = fast-&gt;next;
+            }
+            return slow;
+        }
+    }
+    return NULL;
+}
+</code></pre>
+<pre><code class="language-cpp">struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+
+class Solution {
+public:
+    ListNode* detectCycle(ListNode* head) {
+        ListNode* slow = head;
+        ListNode* fast = head;
+
+        while (fast != nullptr &amp;&amp; fast-&gt;next != nullptr) {
+            slow = slow-&gt;next;
+            fast = fast-&gt;next-&gt;next;
+            if (slow == fast) {
+                // 相遇后 slow 回到头，等速推进直到重合。
+                slow = head;
+                while (slow != fast) {
+                    slow = slow-&gt;next;
+                    fast = fast-&gt;next;
+                }
+                return slow;
+            }
+        }
+        return nullptr;
+    }
+};
+</code></pre>
+<pre><code class="language-java">class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int x) { val = x; }
+}
+
+class Solution {
+    public ListNode detectCycle(ListNode head) {
+        ListNode slow = head;
+        ListNode fast = head;
+
+        while (fast != null &amp;&amp; fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+            if (slow == fast) {
+                // a == c：头到入口的距离等于相遇点绕回入口的距离。
+                slow = head;
+                while (slow != fast) {
+                    slow = slow.next;
+                    fast = fast.next;
+                }
+                return slow;
+            }
+        }
+        return null;
+    }
+}
+</code></pre>
+<pre><code class="language-python">class ListNode:
+    def __init__(self, x):
+        self.val = x
+        self.next = None
+
+class Solution:
+    def detectCycle(self, head):
+        slow = head
+        fast = head
+
+        while fast is not None and fast.next is not None:
+            slow = slow.next
+            fast = fast.next.next
+
+            if slow is fast:
+                # a == c，slow 回到头后等速前进，重合点即入环点。
+                slow = head
+                while slow is not fast:
+                    slow = slow.next
+                    fast = fast.next
+                return slow
+
+        return None
+</code></pre>
+<pre><code class="language-javascript">var detectCycle = function(head) {
+    let slow = head;
+    let fast = head;
+
+    while (fast !== null &amp;&amp; fast.next !== null) {
+        slow = slow.next;
+        fast = fast.next.next;
+
+        if (slow === fast) {
+            // 相遇后 slow 回到头，等速推进直到重合即入环点。
+            slow = head;
+            while (slow !== fast) {
+                slow = slow.next;
+                fast = fast.next;
+            }
+            return slow;
+        }
+    }
+    return null;
+};
+</code></pre>
+<h3>4.5 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。第一阶段相遇、第二阶段同步推进各不超过链表规模。</li><li><strong>额外空间复杂度：</strong> <code>O(1)</code>。只使用两个指针。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>哈希集合</td>
+<td>记录访问，首个重复节点即入口</td>
+<td><code>O(n)</code></td>
+<td><code>O(n)</code></td>
+<td>直观、直接返回入口</td>
+<td>需要额外空间</td>
+</tr>
+<tr>
+<td>快慢指针</td>
+<td>判圈相遇 + <code>a==c</code> 二次等速推进</td>
+<td><code>O(n)</code></td>
+<td><code>O(1)</code></td>
+<td>空间常数级，标准做法</td>
+<td>需要理解距离关系推导</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 面试与生产环境优先快慢指针，它把空间降到 <code>O(1)</code>；哈希集合适合作为正确性基线和快速实现。</p>
+<p><strong>题型识别信号：</strong> 需要定位环的入口、或在常数空间下处理循环链表结构——用「快慢指针相遇」+「一头一相遇点等速推进」的组合，核心依据是 <code>a = c</code> 的距离恒等式。</p>

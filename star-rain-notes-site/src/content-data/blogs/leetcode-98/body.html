@@ -1,0 +1,333 @@
+<h2>一、题目描述</h2>
+<p><strong>题目：</strong> 验证二叉搜索树（Validate Binary Search Tree）</p>
+<p><strong>题目来源：</strong> <a href="https://leetcode.cn/problems/validate-binary-search-tree/description/">LeetCode 98. 验证二叉搜索树</a> <strong>题目难度：</strong> 中等 <strong>所属专题：</strong> 二叉树 / 二叉搜索树 / 递归 / 中序遍历</p>
+<p>给定一个二叉树的根节点 <code>root</code>，判断其是否为有效的二叉搜索树。有效 BST 的定义：左子树所有节点的值严格小于根节点值，右子树所有节点的值严格大于根节点值，且左右子树也分别是 BST。</p>
+<p><strong>输入：</strong> 二叉树根节点 <code>root</code>。节点数 <code>1 &lt;= n &lt;= 10^4</code>，<code>-2^31 &lt;= Node.val &lt;= 2^31 - 1</code>。</p>
+<p><strong>输出：</strong> 有效返回 <code>true</code>，否则 <code>false</code>。</p>
+<p><strong>官方示例一：</strong></p>
+<pre><code class="language-text">输入：root = [2,1,3]
+输出：true
+</code></pre>
+<p><strong>官方示例二：</strong></p>
+<pre><code class="language-text">输入：root = [5,1,4,null,null,3,6]
+输出：false
+解释：根节点值是 5，但右子节点值为 4。
+</code></pre>
+<p><strong>容易误解的地方：</strong></p>
+<ol><li>不能只比较「左孩子 &lt; 根 &lt; 右孩子」，必须保证「左子树的所有节点 &lt; 根 &lt; 右子树的所有节点」。例如 <code>[5,1,6,null,null,3,7]</code> 中 3 在右子树却小于 5，是非法 BST。</li><li>节点值可能取到 int 边界，用上下界判断时要小心溢出。</li><li>中序遍历严格递增是 BST 的充要条件，可据此判定。</li></ol>
+<h2>二、测试用例</h2>
+<h3>2.1 黑盒测试</h3>
+<table>
+<thead><tr>
+<th>编号</th>
+<th>输入树</th>
+<th>期望输出</th>
+<th>测试目的</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>B01</td>
+<td><code>[2,1,3]</code></td>
+<td><code>true</code></td>
+<td>官方示例一</td>
+</tr>
+<tr>
+<td>B02</td>
+<td><code>[5,1,4,null,null,3,6]</code></td>
+<td><code>false</code></td>
+<td>官方示例二（右子小于根）</td>
+</tr>
+<tr>
+<td>B03</td>
+<td><code>[1]</code></td>
+<td><code>true</code></td>
+<td>单节点</td>
+</tr>
+<tr>
+<td>B04</td>
+<td><code>[2,2,2]</code></td>
+<td><code>false</code></td>
+<td>严格性：相等不算合法</td>
+</tr>
+<tr>
+<td>B05</td>
+<td><code>[5,1,6,null,null,3,7]</code></td>
+<td><code>false</code></td>
+<td>跨层比较（右子树含小于根的值）</td>
+</tr>
+</tbody></table>
+<h3>2.2 白盒测试</h3>
+<table>
+<thead><tr>
+<th>关键分支 / 状态</th>
+<th>触发输入</th>
+<th>应观察的行为</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>空节点</td>
+<td>任意</td>
+<td>返回 true</td>
+</tr>
+<tr>
+<td>值超上界/下界</td>
+<td>非法节点</td>
+<td>返回 false</td>
+</tr>
+<tr>
+<td>递归收紧上下界</td>
+<td>每层</td>
+<td>左子树收紧上界、右子树收紧下界</td>
+</tr>
+<tr>
+<td>中序严格递增</td>
+<td>中序序列</td>
+<td>后者必须严格大于前者</td>
+</tr>
+</tbody></table>
+<h2>三、解法一：递归传递上下界</h2>
+<h3>3.1 核心思想</h3>
+<p>对每个节点维护一个合法值区间 <code>(low, high)</code>，要求 <code>low &lt; node.val &lt; high</code>。根节点区间为 <code>(-∞, +∞)</code>；进入左子树时，把上界收紧为当前节点值；进入右子树时，把下界收紧为当前节点值。这样「整个左子树小于根、整个右子树大于根」的约束被逐层传递下去。</p>
+<h3>3.2 执行步骤</h3>
+<ol><li>定义 <code>valid(node, low, high)</code>。</li><li>若 <code>node == null</code>，返回 <code>true</code>。</li><li>若 <code>node.val &lt;= low</code> 或 <code>node.val &gt;= high</code>，返回 <code>false</code>。</li><li>返回 <code>valid(node.left, low, node.val) &amp;&amp; valid(node.right, node.val, high)</code>。</li></ol>
+<h3>3.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;limits.h&gt;
+
+struct TreeNode {
+    int val;
+    struct TreeNode* left;
+    struct TreeNode* right;
+};
+
+static bool valid(struct TreeNode* node, long low, long high) {
+    if (node == NULL) return true;
+    if (node-&gt;val &lt;= low || node-&gt;val &gt;= high) return false;
+    // 左子树收紧上界，右子树收紧下界。
+    return valid(node-&gt;left, low, node-&gt;val) &amp;&amp; valid(node-&gt;right, node-&gt;val, high);
+}
+
+bool isValidBST(struct TreeNode* root) {
+    return valid(root, LONG_MIN, LONG_MAX);
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;limits&gt;
+
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+
+class Solution {
+public:
+    bool isValidBST(TreeNode* root) {
+        return valid(root, std::numeric_limits&lt;long&gt;::min(), std::numeric_limits&lt;long&gt;::max());
+    }
+
+private:
+    bool valid(TreeNode* node, long low, long high) {
+        if (node == nullptr) return true;
+        if (node-&gt;val &lt;= low || node-&gt;val &gt;= high) return false;
+        // 左子树收紧上界，右子树收紧下界。
+        return valid(node-&gt;left, low, node-&gt;val) &amp;&amp; valid(node-&gt;right, node-&gt;val, high);
+    }
+};
+</code></pre>
+<pre><code class="language-java">class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode(int x) { val = x; }
+}
+
+class Solution {
+    public boolean isValidBST(TreeNode root) {
+        return valid(root, Long.MIN_VALUE, Long.MAX_VALUE);
+    }
+
+    private boolean valid(TreeNode node, long low, long high) {
+        if (node == null) return true;
+        if (node.val &lt;= low || node.val &gt;= high) return false;
+        // 左子树收紧上界，右子树收紧下界。
+        return valid(node.left, low, node.val) &amp;&amp; valid(node.right, node.val, high);
+    }
+}
+</code></pre>
+<pre><code class="language-python">class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def isValidBST(self, root):
+        def valid(node, low, high):
+            if node is None:
+                return True
+            if node.val &lt;= low or node.val &gt;= high:
+                return False
+            # 左子树收紧上界，右子树收紧下界。
+            return valid(node.left, low, node.val) and valid(node.right, node.val, high)
+
+        return valid(root, float('-inf'), float('inf'))
+</code></pre>
+<pre><code class="language-javascript">var isValidBST = function(root) {
+    const valid = (node, low, high) =&gt; {
+        if (node === null) return true;
+        if (node.val &lt;= low || node.val &gt;= high) return false;
+        // 左子树收紧上界，右子树收紧下界。
+        return valid(node.left, low, node.val) &amp;&amp; valid(node.right, node.val, high);
+    };
+    return valid(root, -Infinity, Infinity);
+};
+</code></pre>
+<h3>3.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。每个节点访问一次。</li><li><strong>额外空间复杂度：</strong> <code>O(h)</code>。递归栈深度为树高。</li></ul>
+<h2>四、解法二：中序遍历检查严格递增</h2>
+<h3>4.1 核心思想</h3>
+<p>BST 的中序遍历序列是严格递增的。因此可以中序遍历，维护「上一个访问的值」，每访问一个新节点就检查它是否严格大于上一个值；一旦违反即不是 BST。</p>
+<h3>4.2 执行步骤</h3>
+<ol><li>维护变量 <code>prev</code> 记录上一个访问值（初始为无穷小）。</li><li>中序遍历：先左子树、再当前节点、后右子树。</li><li>访问当前节点时，若 <code>prev &gt;= node.val</code>，返回 <code>false</code>；否则令 <code>prev = node.val</code>。</li><li>遍历完成返回 <code>true</code>。</li></ol>
+<h3>4.3 代码实现</h3>
+<pre><code class="language-c">#include &lt;stddef.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;limits.h&gt;
+
+struct TreeNode {
+    int val;
+    struct TreeNode* left;
+    struct TreeNode* right;
+};
+
+static bool inorder(struct TreeNode* node, long* prev) {
+    if (node == NULL) return true;
+    if (!inorder(node-&gt;left, prev)) return false;
+    if (*prev &gt;= node-&gt;val) return false;   // 必须严格递增
+    *prev = node-&gt;val;
+    return inorder(node-&gt;right, prev);
+}
+
+bool isValidBST(struct TreeNode* root) {
+    long prev = LONG_MIN;
+    return inorder(root, &amp;prev);
+}
+</code></pre>
+<pre><code class="language-cpp">#include &lt;limits&gt;
+
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+
+class Solution {
+public:
+    bool isValidBST(TreeNode* root) {
+        long prev = std::numeric_limits&lt;long&gt;::min();
+        return inorder(root, prev);
+    }
+
+private:
+    bool inorder(TreeNode* node, long&amp; prev) {
+        if (node == nullptr) return true;
+        if (!inorder(node-&gt;left, prev)) return false;
+        if (prev &gt;= node-&gt;val) return false;   // 必须严格递增
+        prev = node-&gt;val;
+        return inorder(node-&gt;right, prev);
+    }
+};
+</code></pre>
+<pre><code class="language-java">class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode(int x) { val = x; }
+}
+
+class Solution {
+    private long prev = Long.MIN_VALUE;
+
+    public boolean isValidBST(TreeNode root) {
+        return inorder(root);
+    }
+
+    private boolean inorder(TreeNode node) {
+        if (node == null) return true;
+        if (!inorder(node.left)) return false;
+        if (prev &gt;= node.val) return false;   // 必须严格递增
+        prev = node.val;
+        return inorder(node.right);
+    }
+}
+</code></pre>
+<pre><code class="language-python">class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def isValidBST(self, root):
+        prev = float('-inf')
+
+        def inorder(node):
+            nonlocal prev
+            if node is None:
+                return True
+            if not inorder(node.left):
+                return False
+            if prev &gt;= node.val:       # 必须严格递增
+                return False
+            prev = node.val
+            return inorder(node.right)
+
+        return inorder(root)
+</code></pre>
+<pre><code class="language-javascript">var isValidBST = function(root) {
+    let prev = -Infinity;
+    const inorder = (node) =&gt; {
+        if (node === null) return true;
+        if (!inorder(node.left)) return false;
+        if (prev &gt;= node.val) return false;   // 必须严格递增
+        prev = node.val;
+        return inorder(node.right);
+    };
+    return inorder(root);
+};
+</code></pre>
+<h3>4.4 复杂度分析</h3>
+<ul><li><strong>时间复杂度：</strong> <code>O(n)</code>。每个节点访问一次。</li><li><strong>额外空间复杂度：</strong> <code>O(h)</code>。递归栈深度为树高。</li></ul>
+<h2>五、总结：不同解法如何选择？</h2>
+<table>
+<thead><tr>
+<th>解法</th>
+<th>核心思想</th>
+<th>时间复杂度</th>
+<th>额外空间</th>
+<th>优点</th>
+<th>局限 / 适用场景</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>递归上下界</td>
+<td>逐层收紧合法区间</td>
+<td><code>O(n)</code></td>
+<td><code>O(h)</code></td>
+<td>直接体现 BST 定义</td>
+<td>需处理边界溢出</td>
+</tr>
+<tr>
+<td>中序递增</td>
+<td>检查中序严格递增</td>
+<td><code>O(n)</code></td>
+<td><code>O(h)</code></td>
+<td>直观、易扩展</td>
+<td>需要维护上一个值</td>
+</tr>
+</tbody></table>
+<p><strong>推荐选择：</strong> 两者等价；上下界法更贴合定义，中序法更直观。任选其一即可。</p>
+<p><strong>题型识别信号：</strong> 判断 BST 用「上下界递归」或「中序严格递增」；二者都源于 BST 的递归定义与中序有序性质。</p>

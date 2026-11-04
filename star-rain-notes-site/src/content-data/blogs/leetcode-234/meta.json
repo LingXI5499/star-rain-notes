@@ -1,0 +1,21 @@
+{
+  "slug": "leetcode-234",
+  "title": "LeetCode 234. 回文链表：快慢指针、链表反转与结构恢复",
+  "description": "单链表无法从尾部反向遍历。本文先用数组与对撞双指针建立直观基准，再使用快慢指针定位中点、原地反转右半段并完成比较，实现 O(n) 时间、O(1) 额外空间。特别说明奇偶长度处理、节点连接恢复以及不匹配时不能提前返回的原因。",
+  "publishedAt": "2026-11-04",
+  "updatedAt": "2026-11-04",
+  "wordCount": 12334,
+  "tags": [
+    {
+      "slug": "tag-33783a",
+      "name": "LeetCode、Hot 100、数据结构、链表、快慢指针、对撞双指针、链表反转、Java、算法题解"
+    }
+  ],
+  "topics": [
+    {
+      "slug": "leetcode",
+      "name": "力扣"
+    }
+  ],
+  "path": "/blog/posts/leetcode-234/"
+}

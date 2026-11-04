@@ -1,3 +1,5 @@
+> 当前实现已于 2026-10-30 移除浏览器草稿备份与恢复；本文保留为历史实施记录。当前流程见 [编辑器与管理交互调整](../development/editor-and-admin-interactions.md)。
+
 # Markdown 编辑器 V3 实施报告
 
 日期：2026-10-14。需求来源：用户提供的《md文档编辑.md》。用户补充约束优先：Markdown 支持导入和导出，PDF、Word 仅导出。
