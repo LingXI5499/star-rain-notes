@@ -47,6 +47,11 @@
       "name": "企业软件"
     }
   ],
-  "topics": [],
+  "topics": [
+    {
+      "slug": "design-pattern",
+      "name": "设计模式"
+    }
+  ],
   "path": "/blog/posts/977489733375/"
 }

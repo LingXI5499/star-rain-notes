@@ -7,8 +7,40 @@
   "wordCount": 10819,
   "tags": [
     {
-      "slug": "tag-482de2",
-      "name": "LeetCode、Hot 100、数据结构、链表、虚拟头节点、快慢指针、双指针、Java、算法题解"
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "hot-100",
+      "name": "Hot 100"
+    },
+    {
+      "slug": "tag-0fea7c",
+      "name": "数据结构"
+    },
+    {
+      "slug": "tag-777cc6",
+      "name": "链表"
+    },
+    {
+      "slug": "tag-1ff518",
+      "name": "虚拟头节点"
+    },
+    {
+      "slug": "tag-95fbf8",
+      "name": "快慢指针"
+    },
+    {
+      "slug": "tag-d30f3ac2398e",
+      "name": "双指针"
+    },
+    {
+      "slug": "java",
+      "name": "Java"
+    },
+    {
+      "slug": "tag-966837",
+      "name": "算法题解"
     }
   ],
   "topics": [

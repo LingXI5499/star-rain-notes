@@ -24,7 +24,7 @@ export const essays = essaysData.articles as EnglishArticle[];
 export { site, profile, themes, grammar, topics };
 export const home = homeData as { code:string; title:string; items:{ slug?:string; title:string; path?:string; publishedAt:string; type?:string }[] }[];
 export const catalog = catalogData;
-export type Blog = typeof catalog.blogs[number];
+export type Blog = typeof catalog.blogs[number] & { pinned?: boolean };
 export type Course = typeof catalog.courses[number];
 export type Work = typeof catalog.works[number];
 export type Chapter = Course['groups'][number]['chapters'][number];

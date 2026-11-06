@@ -1,16 +1,27 @@
 ---
 interface Props {
   title:string; description:string; path:string; tags:string[];
-  publishedAt:string; updatedAt?:string|null; locale?:'zh'|'en';
+  publishedAt:string; updatedAt?:string|null; locale?:'zh'|'en'; pinned?:boolean;
 }
-const {title,description,path,tags,publishedAt,updatedAt,locale='zh'}=Astro.props;
+const {title,description,path,tags,publishedAt,updatedAt,locale='zh',pinned=false}=Astro.props;
 const date=updatedAt||publishedAt;
 const label=locale==='en'?new Intl.DateTimeFormat('en',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(date)):date.replaceAll('-','/');
 ---
 <a href={path} class="timeline-card public-interactive">
   <div class="timeline-card__content">
-    <div class="timeline-card__tags">{tags.map(tag=><span>{tag}</span>)}</div>
+    <div class="timeline-card__tags">{pinned&&<span class="timeline-card__pinned" aria-label="置顶">置顶</span>}{tags.map(tag=><span>{tag}</span>)}</div>
     <h2>{title}</h2><p>{description}</p>
     <footer><time datetime={date}>{label}</time><strong>{locale==='en'?'Read essay':'阅读全文'} <i aria-hidden="true">→</i></strong></footer>
   </div>
 </a>
+<style>
+/* 置顶徽标：与标签同排，用主色与普通标签区分。 */
+.timeline-card__tags .timeline-card__pinned {
+  padding: 2px 7px;
+  border-radius: 999px;
+  color: var(--bg-surface);
+  background: var(--primary);
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+</style>

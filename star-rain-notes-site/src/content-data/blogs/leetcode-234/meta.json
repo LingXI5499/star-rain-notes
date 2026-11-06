@@ -7,8 +7,40 @@
   "wordCount": 12334,
   "tags": [
     {
-      "slug": "tag-33783a",
-      "name": "LeetCode、Hot 100、数据结构、链表、快慢指针、对撞双指针、链表反转、Java、算法题解"
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "hot-100",
+      "name": "Hot 100"
+    },
+    {
+      "slug": "tag-0fea7c",
+      "name": "数据结构"
+    },
+    {
+      "slug": "tag-777cc6",
+      "name": "链表"
+    },
+    {
+      "slug": "tag-95fbf8",
+      "name": "快慢指针"
+    },
+    {
+      "slug": "tag-ea2c7b",
+      "name": "对撞双指针"
+    },
+    {
+      "slug": "tag-216ea1",
+      "name": "链表反转"
+    },
+    {
+      "slug": "java",
+      "name": "Java"
+    },
+    {
+      "slug": "tag-966837",
+      "name": "算法题解"
     }
   ],
   "topics": [

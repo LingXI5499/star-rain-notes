@@ -86,7 +86,7 @@ def main():
         'applicationVersion': '2.0.1', 'accountStatus': 'Freeze Candidate',
         'repository': 'https://github.com/LingXI5499/star-rain-notes',
         'commit': commit, 'builtAtUtc': now.isoformat(),
-        'latestFlywayMigration': '2.047',
+        'latestFlywayMigration': '2.053',
         'backend': backend_identity, 'frontend': frontend_identity,
         'verification': 'See docs/account; this packaging run does not repeat the test suite.',
         'productionAcceptance': 'Pending actual HTTPS, SMTP, backup recovery and hardware acceptance.',

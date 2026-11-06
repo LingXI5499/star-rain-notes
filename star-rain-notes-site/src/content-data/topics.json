@@ -1,18 +1,13 @@
 [
   {
-    "slug": "topic-g2e8or",
-    "name": "软件开发",
-    "description": "软件开发相关技术文章与学习笔记"
-  },
-  {
-    "slug": "web",
-    "name": "Web 前端界面设计与交互体系",
-    "description": "Web 前端界面设计与交互体系相关技术文章与学习笔记"
-  },
-  {
     "slug": "java-web",
     "name": "Java Web 系统架构原理与演进",
     "description": "Java Web 系统架构原理与演进相关技术文章与学习笔记"
+  },
+  {
+    "slug": "topic-g2e8or",
+    "name": "软件开发",
+    "description": "软件开发相关技术文章与学习笔记"
   },
   {
     "slug": "data-structure",

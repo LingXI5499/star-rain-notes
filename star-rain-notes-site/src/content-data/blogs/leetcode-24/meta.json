@@ -7,8 +7,40 @@
   "wordCount": 9949,
   "tags": [
     {
-      "slug": "tag-bd7462",
-      "name": "LeetCode、Hot 100、数据结构、链表、虚拟头节点、指针重连、递归、Java、算法题解"
+      "slug": "leetcode",
+      "name": "LeetCode"
+    },
+    {
+      "slug": "hot-100",
+      "name": "Hot 100"
+    },
+    {
+      "slug": "tag-0fea7c",
+      "name": "数据结构"
+    },
+    {
+      "slug": "tag-777cc6",
+      "name": "链表"
+    },
+    {
+      "slug": "tag-1ff518",
+      "name": "虚拟头节点"
+    },
+    {
+      "slug": "tag-8f0b68",
+      "name": "指针重连"
+    },
+    {
+      "slug": "tag-099427",
+      "name": "递归"
+    },
+    {
+      "slug": "java",
+      "name": "Java"
+    },
+    {
+      "slug": "tag-966837",
+      "name": "算法题解"
     }
   ],
   "topics": [

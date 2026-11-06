@@ -7,8 +7,8 @@
   "wordCount": 36748,
   "tags": [
     {
-      "slug": "ai-agent-2",
-      "name": "AI Agent"
+      "slug": "ai-agent",
+      "name": "AI agent"
     },
     {
       "slug": "ci-cd",
@@ -23,7 +23,7 @@
       "name": "Linux"
     },
     {
-      "slug": "mysql-2",
+      "slug": "mysql",
       "name": "MySQL"
     },
     {
@@ -35,7 +35,7 @@
       "name": "PostgreSQL"
     },
     {
-      "slug": "redis-2",
+      "slug": "redis",
       "name": "Redis"
     },
     {

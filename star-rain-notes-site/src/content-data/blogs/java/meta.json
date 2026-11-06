@@ -1,0 +1,40 @@
+{
+  "slug": "java",
+  "title": "Java 集合框架完全指南：从场景选择到常用方法与决策流程图",
+  "description": "Java 集合框架是 Java 开发中最常用的基础设施之一。无论是保存用户列表、实现去重、建立用户 ID 与用户对象的映射关系，还是构建任务队列、实现优先级调度，都离不开集合。",
+  "publishedAt": "2026-10-27",
+  "updatedAt": "2026-10-27",
+  "wordCount": 20238,
+  "tags": [
+    {
+      "slug": "arraylist",
+      "name": "ArrayList"
+    },
+    {
+      "slug": "tag-063a5b",
+      "name": "HashMap"
+    },
+    {
+      "slug": "java",
+      "name": "Java"
+    },
+    {
+      "slug": "tag-a518b8",
+      "name": "Java 后端开发"
+    },
+    {
+      "slug": "tag-a40038",
+      "name": "Java 集合框架"
+    },
+    {
+      "slug": "tag-0fea7c",
+      "name": "数据结构"
+    },
+    {
+      "slug": "tag-eaeae5",
+      "name": "编程基础"
+    }
+  ],
+  "topics": [],
+  "path": "/blog/posts/java/"
+}

@@ -22,3 +22,14 @@ test('standalone static server returns 404, preserves query during redirect and 
   const base=`http://127.0.0.1:${server.address().port}`;
   try{const home=await fetch(base+'/',{headers:{'Accept-Encoding':'gzip'}});assert.equal(home.status,200);assert.equal(home.headers.get('content-encoding'),'gzip');assert.equal(await home.text(),'<h1>首页</h1>');const missing=await fetch(base+'/missing/');assert.equal(missing.status,404);assert.match(await missing.text(),/404/);const redirect=await fetch(base+'/blog?q=java',{redirect:'manual'});assert.equal(redirect.status,301);assert.equal(redirect.headers.get('location'),'/blog/?q=java');assert.equal((await fetch(base+'/',{method:'POST'})).status,405);assert.equal((await fetch(base+'/%E0%A4%A')).status,400);}finally{await new Promise(resolve=>server.close(resolve));fs.rmSync(root,{recursive:true,force:true});}
 });
+test('derived blog metadata stays consistent with the article catalog',()=>{
+  const read=name=>JSON.parse(fs.readFileSync(new URL(`../src/content-data/${name}`,import.meta.url),'utf8'));
+  const catalog=read('catalog.json'),tags=read('tags.json'),stats=read('blog-stats.json');
+  const tagCounts=new Map();
+  for(const post of catalog.blogs){for(const tag of post.tags)tagCounts.set(tag.slug,(tagCounts.get(tag.slug)||0)+1);assert.ok(fs.existsSync(new URL(`../src/content-data/blogs/${post.slug}/body.html`,import.meta.url)),`missing body for ${post.slug}`);}
+  assert.equal(tags.length,tagCounts.size);
+  for(const tag of tags)assert.equal(tag.postCount,tagCounts.get(tag.slug),`postCount mismatch for ${tag.slug}`);
+  assert.equal(stats.postCount,catalog.blogs.length);
+  assert.equal(stats.wordCount,catalog.blogs.reduce((sum,post)=>sum+post.wordCount,0));
+  assert.equal(catalog.blogs.filter(post=>post.pinned).length,1);
+});

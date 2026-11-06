@@ -4,11 +4,14 @@ export_leetcode_to_static.py
 ----------------------------
 把力扣 Hot 100 全部题解（99 篇 + 1 篇置顶索引）导出到静态站 star-rain-notes-site：
 - 每篇生成 src/content-data/blogs/<slug>/meta.json 与 body.html
-- 追加注册到 src/content-data/catalog.json 的 blogs 数组
+- 更新 src/content-data/catalog.json 中的 blogs 数组（按 slug 覆盖，置顶优先排序）
 
 正文来源与主站一致：算法/batch-*/ 的 Markdown 题解 + gen_leetcode_seed.py 的索引生成逻辑。
 Markdown → HTML：标题/粗体/行内代码/链接/表格/列表/引用/代码围栏（交给静态站 shiki 高亮）。
-leetcode-20（有效的括号）已在静态站存在，跳过。
+标签来自发布信息中的「标签」行（同时支持半角逗号与中文顿号分隔），短名复用静态站已有
+tags.json / 文章 meta 中的映射，未知标签才由固定规则生成，保证重复导出稳定。
+置顶索引文章带 pinned: true，静态站列表按置顶优先展示。
+leetcode-20（有效的括号）已在静态站存在，跳过正文，保留其既有标签。
 """
 import json
 import os
@@ -23,9 +26,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "star-rain-notes-site", "src", "content-data")
 BLOGS_DIR = os.path.join(SITE, "blogs")
 CATALOG = os.path.join(SITE, "catalog.json")
+TAGS = os.path.join(SITE, "tags.json")
 
 PUBLISHED = "2026-11-04"
 TOPIC = {"slug": "leetcode", "name": "力扣"}
+
+# 文章正文中的图片地址到静态站本地资源的映射，由 md_to_html 的 image_map 参数设置。
+_IMAGE_MAP = {}
 
 
 def esc_html(s):
@@ -33,8 +40,13 @@ def esc_html(s):
 
 
 def inline_html(md):
-    """行内元素转换：先转义，再处理行内代码、粗体、链接。"""
+    """行内元素转换：先转义，再处理图片、行内代码、粗体、链接。"""
     s = esc_html(md)
+    s = re.sub(
+        r"!\[([^\]]*)\]\(([^)]+)\)",
+        lambda m: '<img src="%s" alt="%s">' % (_IMAGE_MAP.get(m.group(2), m.group(2)), m.group(1)),
+        s,
+    )
     s = re.sub(r"`([^`]+)`", r"<code>\1</code>", s)
     s = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", s)
     s = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', s)
@@ -57,8 +69,10 @@ def render_table(rows):
     return "\n".join(out)
 
 
-def md_to_html(md):
-    """把题解 Markdown 转为静态站可用的干净 HTML。"""
+def md_to_html(md, image_map=None):
+    """把题解 Markdown 转为静态站可用的干净 HTML。image_map 用于把正文图片换成本地静态资源。"""
+    global _IMAGE_MAP
+    _IMAGE_MAP = dict(image_map or {})
     lines = md.split("\n")
     out = []
     para = []          # 当前段落
@@ -199,6 +213,32 @@ def tag_slug(name):
     return f"tag-{h}"
 
 
+def load_tag_slugs():
+    """已有标签名称到短名的映射：优先 tags.json，其次现有文章 meta。"""
+    mapping = {}
+    if os.path.exists(TAGS):
+        with open(TAGS, encoding="utf-8") as f:
+            for tag in json.load(f):
+                mapping.setdefault(tag["name"], tag["slug"])
+    if os.path.isdir(BLOGS_DIR):
+        for slug in sorted(os.listdir(BLOGS_DIR)):
+            meta_path = os.path.join(BLOGS_DIR, slug, "meta.json")
+            if not os.path.exists(meta_path):
+                continue
+            with open(meta_path, encoding="utf-8") as f:
+                meta = json.load(f)
+            for tag in meta.get("tags", []):
+                mapping.setdefault(tag["name"], tag["slug"])
+    return mapping
+
+
+def resolve_tag(name, tag_slugs):
+    slug = tag_slugs.get(name)
+    if slug:
+        return {"slug": slug, "name": name}
+    return {"slug": tag_slug(name), "name": name}
+
+
 def read_meta_tags(batch_dir, stem):
     meta_path = os.path.join(seed.ALGO_DIR, batch_dir, stem + "-发布信息.md")
     tags = []
@@ -207,14 +247,15 @@ def read_meta_tags(batch_dir, stem):
             text = f.read()
         m = re.search(r"\*\*标签[：:]\*\*\s*(.+)", text)
         if m:
-            tags = [t.strip() for t in m.group(1).split(",") if t.strip()]
+            # 发布信息里同时出现半角逗号与中文顿号，两种都要拆分。
+            tags = [t.strip() for t in re.split(r"[,，、]", m.group(1)) if t.strip()]
     return tags
 
 
-def make_entry(slug, title, summary, body_md, tag_names):
+def make_entry(slug, title, summary, body_md, tag_names, tag_slugs, pinned=False):
     body_html = md_to_html(body_md)
     word_count = len(re.sub(r"\s", "", body_md))
-    tags = [{"slug": tag_slug(name), "name": name} for name in tag_names]
+    tags = [resolve_tag(name, tag_slugs) for name in tag_names]
     entry = {
         "slug": slug,
         "title": title,
@@ -226,15 +267,16 @@ def make_entry(slug, title, summary, body_md, tag_names):
         "topics": [TOPIC],
         "path": f"/blog/posts/{slug}/",
     }
+    if pinned:
+        entry["pinned"] = True
     return entry, body_html
 
 
 def main():
-    # 读取现有 catalog
+    # 读取现有 catalog 与已有标签短名映射
     with open(CATALOG, encoding="utf-8") as f:
         catalog = json.load(f)
-    existing_slugs = {b["slug"] for b in catalog["blogs"]}
-
+    tag_slugs = load_tag_slugs()
     entries = []
     written = 0
 
@@ -244,7 +286,8 @@ def main():
                      "链表、二叉树、图论、回溯、二分查找、栈、堆、贪心、动态规划等专题收录全部 100 题，"
                      "每题同时给出力扣原题与本站题解入口。")
     index_tags = ["LeetCode", "数据结构与算法", "算法", "复杂度分析", "多语言实现"]
-    entries.append(make_entry("leetcode-hot-100", index_title, index_summary, seed.index_body(seed.PROBLEMS), index_tags))
+    entries.append(make_entry("leetcode-hot-100", index_title, index_summary,
+                              seed.index_body(seed.PROBLEMS), index_tags, tag_slugs, pinned=True))
 
     # 2) 99 篇题解（跳过 leetcode-20 已存在）
     for p in seed.PROBLEMS:
@@ -259,26 +302,36 @@ def main():
         tag_names = read_meta_tags(batch_dir, stem)
         if not tag_names:
             tag_names = ["LeetCode", "数据结构与算法", p["cat"], "复杂度分析"]
-        entries.append(make_entry(slug, title, summary, body, tag_names))
+        entries.append(make_entry(slug, title, summary, body, tag_names, tag_slugs))
 
+    by_slug = {post["slug"]: index for index, post in enumerate(catalog["blogs"])}
     for entry, body_html in entries:
         slug = entry["slug"]
         out_dir = os.path.join(BLOGS_DIR, slug)
         os.makedirs(out_dir, exist_ok=True)
         with open(os.path.join(out_dir, "meta.json"), "w", encoding="utf-8") as f:
             json.dump(entry, f, ensure_ascii=False, indent=2)
+            f.write("\n")
         with open(os.path.join(out_dir, "body.html"), "w", encoding="utf-8") as f:
             f.write(body_html)
-        if slug not in existing_slugs:
+        if slug in by_slug:
+            catalog["blogs"][by_slug[slug]] = entry
+        else:
+            by_slug[slug] = len(catalog["blogs"])
             catalog["blogs"].append(entry)
-            existing_slugs.add(slug)
         written += 1
 
+    # 与 static 站 sync-catalog.mjs 相同的顺序：置顶优先，其次发布时间倒序。
+    catalog["blogs"].sort(key=lambda post: (post["title"], post["slug"]))
+    catalog["blogs"].sort(key=lambda post: post["publishedAt"], reverse=True)
+    catalog["blogs"].sort(key=lambda post: 0 if post.get("pinned") else 1)
     with open(CATALOG, "w", encoding="utf-8") as f:
         json.dump(catalog, f, ensure_ascii=False, indent=2)
+        f.write("\n")
 
-    print(f"导出完成：{written} 篇（含索引）")
+    print(f"导出完成：{written} 篇（含置顶索引）")
     print(f"catalog.json 当前博客数：{len(catalog['blogs'])}")
+    print("提示：静态站构建前仍会执行 scripts/sync-catalog.mjs 统一生成标签与统计文件。")
 
 
 if __name__ == "__main__":

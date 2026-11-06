@@ -39,6 +39,11 @@
       "name": "软件生态"
     }
   ],
-  "topics": [],
+  "topics": [
+    {
+      "slug": "design-pattern",
+      "name": "设计模式"
+    }
+  ],
   "path": "/blog/posts/362382304709/"
 }

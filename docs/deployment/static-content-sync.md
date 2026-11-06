@@ -2,6 +2,8 @@
 
 独立静态网站位于 `star-rain-notes-site/`，当前主应用前后端位于根目录的 `frontend/` 和 `backend/`。两套前端在同一个 `main` 分目录维护，分别构建部署。历史源码、旧工作区、数据库备份、旧报告和发布包归入本地 `history/`，不进入版本库。
 
+力扣热题 100、博客置顶以及 2026-11 的博客数据对齐见 [博客置顶与静态站数据对齐](blog-static-alignment.md)。该轮改动新增 `V2_052`、`V2_053` 两个数据迁移，静态站列表与专题页按置顶优先展示。
+
 ## 内容范围
 
 `backend/content/static-site-content.json` 保存已整理的公开内容：31 门教程、2,659 个章节、16 篇博客，包含课程分类、分组、标题、摘要、Markdown 正文及博客标签、专题。正文引用的 9 张图片位于 `frontend/public/images/content/`。
