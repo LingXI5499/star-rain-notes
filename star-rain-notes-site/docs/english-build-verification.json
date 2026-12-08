@@ -1,13 +1,12 @@
 {
   "status": "PASS",
-  "generatedTaxonomyPages": 345,
-  "legacyPages": 60,
+  "generatedTaxonomyPages": 160,
+  "vocabularyPages": 186,
   "grammarLessons": 42,
-  "emptyNoindexPages": 175,
+  "emptyNoindexPages": 67,
   "searchCounts": {
-    "英语词汇": 185,
-    "英语阅读": 161,
-    "英语旧词汇": 60,
+    "英语词汇": 186,
+    "英语阅读": 275,
     "英语随笔": 1,
     "英语语法": 42
   },
