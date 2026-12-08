@@ -1,0 +1,28 @@
+<h3>4.1 RabbitMQ 模型与 Spring AMQP</h3>
+<p><strong>要学什么</strong></p>
+<ul>
+<li>Exchange、Queue、Binding、Routing Key、vhost；direct/fanout/topic/headers。</li>
+<li><code>RabbitTemplate</code> 发送，<code>@RabbitListener</code> 消费，<code>@QueueBinding</code> 声明。</li>
+<li>JSON 消息转换器、消息持久化、消费者并发与 prefetch。</li>
+</ul>
+<p><strong>要知道什么</strong></p>
+<ul>
+<li>交换机不存消息，队列才存；绑定关系决定路由。</li>
+<li>消息持久化要 exchange/queue/message 三者配合。</li>
+<li>消费者 ack 时机决定“至少一次/至多一次”；业务成功后再 ack。</li>
+</ul>
+<h3>4.2 可靠性、幂等与延迟</h3>
+<p><strong>要学什么</strong></p>
+<ul>
+<li>生产者重试、publisher confirm、return callback。</li>
+<li>消费者手动 ack、失败重试、死信队列、最大重试次数。</li>
+<li>延迟消息：DLX + TTL、DelayExchange 插件。</li>
+<li>幂等：唯一消息 ID + 数据库唯一约束/状态机。</li>
+</ul>
+<p><strong>要知道什么</strong></p>
+<ul>
+<li>MQ 只能保证“至少一次”或“至多一次”，业务幂等必须自己做。</li>
+<li>重试不是越多越好；毒消息要进死信并告警。</li>
+<li>延迟消息有精度与最大延迟限制；不要当通用调度器。</li>
+<li>积压先看生产/消费速率、消费者数量、下游耗时与 prefetch。</li>
+</ul>

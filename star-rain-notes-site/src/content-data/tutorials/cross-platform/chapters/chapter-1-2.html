@@ -1,0 +1,90 @@
+<h3>1.1 什么叫「跨端」</h3>
+<p>一份代码，运行在：</p>
+<ul>
+<li>iOS / Android App</li>
+<li>微信小程序</li>
+<li>H5 网页</li>
+<li>Windows / macOS 桌面</li>
+<li>车机、TV、手表</li>
+</ul>
+<p><strong>跨端的代价</strong>：平台差异永远存在。能跨 80%，剩下 20% 还是要写原生。</p>
+<h3>1.2 三种渲染方式对比</h3>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>原理</th>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WebView</td>
+<td>原生容器加载网页</td>
+<td>成本低、热更新</td>
+<td>性能差、体验割裂</td>
+</tr>
+<tr>
+<td>桥接原生</td>
+<td>JS 调原生组件</td>
+<td>性能接近原生</td>
+<td>桥接有延迟、双端要适配</td>
+</tr>
+<tr>
+<td>自绘引擎</td>
+<td>自己绘制像素</td>
+<td>性能最好、UI 一致</td>
+<td>包大、原生能力要插件</td>
+</tr>
+</tbody>
+</table>
+<h3>1.3 主流方案速览</h3>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>语言</th>
+<th>端</th>
+<th>学习成本</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>React Native</td>
+<td>JS/TS + React</td>
+<td>iOS/Android</td>
+<td>中（会 React 就能上手）</td>
+</tr>
+<tr>
+<td>Flutter</td>
+<td>Dart</td>
+<td>iOS/Android/Web/桌面</td>
+<td>中（要学 Dart 和 Widget）</td>
+</tr>
+<tr>
+<td>Electron</td>
+<td>HTML/CSS/JS</td>
+<td>桌面</td>
+<td>低</td>
+</tr>
+<tr>
+<td>Tauri</td>
+<td>前端 + Rust</td>
+<td>桌面</td>
+<td>中（Rust 只是配置层）</td>
+</tr>
+<tr>
+<td>uni-app</td>
+<td>Vue</td>
+<td>小程序/H5/App</td>
+<td>低</td>
+</tr>
+<tr>
+<td>Taro</td>
+<td>React/Vue</td>
+<td>小程序/H5/RN</td>
+<td>中</td>
+</tr>
+</tbody>
+</table>

@@ -85,12 +85,6 @@ const catalogStats = computed(() => ({
   words: categoryTutorials.value.reduce((sum, item) => sum + Number(item.wordCount || 0), 0),
 }))
 
-/*
- * 与 V1 TutorialsView 一致地分成两层：
- *   categoryTutorials —— 只按左侧分类过滤，用于顶部数字与「共 N 门可学习教程」；
- *   displayed         —— 再叠加搜索关键字，只决定网格里显示哪些卡片。
- * 混成一层会让「输入关键字」时顶部总数也跟着变小，与 V1 的观感不同。
- */
 /**
  * 分类Tutorials；通过 computed 建立。
  * 该值由依赖自动重新计算，不作为独立可写状态维护。
@@ -99,22 +93,7 @@ const categoryTutorials = computed(() => selectedCategory.value
   ? allTutorials.value.filter((item) => item.categoryId === selectedCategory.value.id)
   : allTutorials.value)
 
-/**
- * filtered；通过 computed 建立。
- * 该值由依赖自动重新计算，不作为独立可写状态维护。
- */
-const filtered = computed(() => {
-  const keyword = String(route.query.q || '').trim().toLocaleLowerCase()
-  return keyword
-    ? categoryTutorials.value.filter((item) => `${item.title} ${item.summary || ''}`.toLocaleLowerCase().includes(keyword))
-    : categoryTutorials.value
-})
-
-/**
- * displayed；通过 computed 建立。
- * 该值由依赖自动重新计算，不作为独立可写状态维护。
- */
-const displayed = computed(() => filtered.value.slice((page.value - 1) * pageSize.value, page.value * pageSize.value))
+const displayed = computed(() => categoryTutorials.value.slice((page.value - 1) * pageSize.value, page.value * pageSize.value))
 /**
  * change分页的处理函数。
  * 主要协作：router.push。
@@ -178,7 +157,9 @@ watch(() => route.query, () => { selectedSlug.value = String(route.query.categor
 /**
  * 监听指定依赖的变化，并执行回调中的刷新或同步逻辑；监听源和选项决定触发时机。
  */
-watch([filtered, pageSize], () => { if (!loading.value && page.value > Math.max(1, Math.ceil(filtered.value.length / pageSize.value))) changePage(1) })
+watch([categoryTutorials, pageSize, loading], () => {
+  if (!loading.value && page.value > Math.max(1, Math.ceil(categoryTutorials.value.length / pageSize.value))) changePage(1)
+})
 /**
  * 组件挂载后执行初始化工作，依赖此时已存在的 DOM 或初始状态。
  */
@@ -278,7 +259,7 @@ onMounted(load)
             </div>
           </RouterLink>
         </div>
-        <PublicPagination :page="page" :page-size="pageSize" :total="filtered.length" :loading="loading" label="教程分页" unit="门" @change="changePage" @page-size="changeSize" />
+        <PublicPagination :page="page" :page-size="pageSize" :total="categoryTutorials.length" :loading="loading" label="教程分页" unit="门" @change="changePage" @page-size="changeSize" />
       </main>
     </div>
   </section>
@@ -491,23 +472,6 @@ onMounted(load)
  */
 .tutorial-catalog__content-head > div > p:last-child { color: var(--text-muted); font-size: 13px; }
 /**
- * 样式范围：.tutorial-catalog__search。
- * 使用弹性布局排列子项，方向为 默认水平方向；对齐及换行由本规则声明控制。
- * 颜色、字号或间距复用主题变量，变量取值由当前外壳与明暗主题决定。
- */
-.tutorial-catalog__search { width: min(280px,38vw); height: 42px; display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-3); border: 1px solid var(--border-strong); border-radius: 12px; color: var(--text-muted); background: var(--bg-surface); transition: border-color 170ms ease,box-shadow 170ms ease; }
-/**
- * 样式范围：.tutorial-catalog__search:focus-within。
- * 此段覆盖交互或选中状态；实际改变的属性由以下声明决定。
- * 颜色、字号或间距复用主题变量，变量取值由当前外壳与明暗主题决定。
- */
-.tutorial-catalog__search:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb,var(--primary) 12%,transparent); }
-/**
- * 样式范围：.tutorial-catalog__search input。
- * 颜色、字号或间距复用主题变量，变量取值由当前外壳与明暗主题决定。
- */
-.tutorial-catalog__search input { min-width: 0; flex: 1; border: 0; outline: 0; color: var(--text-primary); background: none; }
-/**
  * 样式范围：.tutorial-catalog__grid。
  * 使用网格布局组织内容；列定义为 repeat(auto-fill,minmax(min(280px,100%),1fr))，间距由 var(--space-5) 控制。
  * 颜色、字号或间距复用主题变量，变量取值由当前外壳与明暗主题决定。
@@ -601,9 +565,9 @@ onMounted(load)
  */
 @media (prefers-reduced-motion: reduce) {
   /**
-   * 样式范围：.tutorial-catalog__all,.tutorial-catalog__category,.tutorial-catalog__search,.tutorial-card,.tutorial-card__cta,.tutorial-card__cta span。
+   * 样式范围：.tutorial-catalog__all,.tutorial-catalog__category,.tutorial-card,.tutorial-card__cta,.tutorial-card__cta span。
    */
-  .tutorial-catalog__all,.tutorial-catalog__category,.tutorial-catalog__search,.tutorial-card,.tutorial-card__cta,.tutorial-card__cta span { transition: none; } }
+  .tutorial-catalog__all,.tutorial-catalog__category,.tutorial-card,.tutorial-card__cta,.tutorial-card__cta span { transition: none; } }
 /**
  * 响应式或设备条件：(max-width: 900px)；仅在该条件成立时覆盖基础样式。
  */
@@ -632,10 +596,6 @@ onMounted(load)
    * 样式范围：.tutorial-catalog__content-head。
    */
   .tutorial-catalog__content-head { align-items: stretch; flex-direction: column; }
-  /**
-   * 样式范围：.tutorial-catalog__search。
-   */
-  .tutorial-catalog__search { width: 100%; }
   /**
    * 样式范围：.tutorial-catalog__grid。
    */

@@ -1,0 +1,120 @@
+<h3>13.1 一切皆对象</h3>
+<p>Python 里整数、字符串、函数、类、模块都是对象，都有 <code>id</code>、<code>type</code>、<code>value</code> 三要素。</p>
+<pre><code class="language-python">x = 10
+print(id(x))        # 内存地址（CPython 中就是对象地址）
+print(type(x))      # &lt;class 'int'&gt;
+print(x)            # 10
+</code></pre>
+<p>小整数（-5 到 256）、短字符串会被**驻留（intern）**复用，所以 <code>a is b</code> 有时为 True。这也是为什么判断相等要用 <code>==</code>，<code>is</code> 只用来判断 <code>None</code> 和单例。</p>
+<h3>13.2 引用计数与垃圾回收</h3>
+<p>CPython 用<strong>引用计数</strong>为主：每多一个引用 +1，少一个 -1，归零立即回收。</p>
+<pre><code class="language-python">import sys
+a = []
+print(sys.getrefcount(a))    # 2（a 本身 + 传参临时引用）
+</code></pre>
+<p>引用计数解决不了<strong>循环引用</strong>（A 引用 B，B 引用 A），所以还有<strong>分代垃圾回收器</strong>定期扫描容器对象。</p>
+<h3>13.3 字节码与 dis</h3>
+<pre><code class="language-python">import dis
+dis.dis("x = 1 + 2")
+</code></pre>
+<p>输出类似：</p>
+<pre><code class="language-text">LOAD_CONST 1
+LOAD_CONST 2
+BINARY_OP +
+STORE_NAME x
+</code></pre>
+<p>看懂字节码的价值：知道 <code>a += 1</code> 和 <code>a = a + 1</code> 在底层是否等价、为什么某些写法更快、为什么 GIL 按字节码切换。</p>
+<h3>13.4 list 与 dict 的实现</h3>
+<ul>
+<li><code>list</code> 是动态数组：随机访问 O(1)，头部插入/删除 O(n)，尾部 append 摊还 O(1)。</li>
+<li><code>dict</code> 是哈希表：查找/插入平均 O(1)，最坏 O(n)；3.7+ 用紧凑布局，内存更省且保留插入顺序。</li>
+<li><code>set</code> 也是哈希表，只有键没有值。</li>
+</ul>
+<p><strong>复杂度速查</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>list</th>
+<th>dict</th>
+<th>set</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>按下标/键访问</td>
+<td>O(1)</td>
+<td>O(1)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>查找是否存在</td>
+<td>O(n)</td>
+<td>O(1)</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td>插入尾部</td>
+<td>O(1) 摊还</td>
+<td>O(1)</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td>头部插入</td>
+<td>O(n)</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>删除</td>
+<td>O(n)</td>
+<td>O(1)</td>
+<td>O(1)</td>
+</tr>
+</tbody>
+</table>
+<p>所以「判断元素在不在」要用 <code>set</code> 或 <code>dict</code>，不要用 <code>list</code>；频繁头部增删用 <code>collections.deque</code>。</p>
+<h3>13.5 性能工具</h3>
+<pre><code class="language-bash">python -m timeit -s "a=[1,2,3]" "1 in a"
+python -m cProfile -s cumtime app.py
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>timeit</code></td>
+<td>微基准，比较两种写法</td>
+</tr>
+<tr>
+<td><code>cProfile</code></td>
+<td>函数级耗时排序</td>
+</tr>
+<tr>
+<td><code>line_profiler</code></td>
+<td>行级耗时（第三方）</td>
+</tr>
+<tr>
+<td><code>memory_profiler</code></td>
+<td>内存占用（第三方）</td>
+</tr>
+<tr>
+<td><code>tracemalloc</code></td>
+<td>标准库内存快照</td>
+</tr>
+</tbody>
+</table>
+<p><strong>优化顺序</strong>：先测量 → 找瓶颈 → 改算法/数据结构 → 再考虑 C 扩展。凭感觉优化通常会把代码改丑还不提速。</p>
+<h3>13.6 本章验收</h3>
+<ol>
+<li>写一个生成器，逐行读大文件并过滤关键字。</li>
+<li>用推导式把一组字典转换成「姓名 → 分数」的字典。</li>
+<li>给一个函数加类型提示，用 mypy 检查通过。</li>
+<li>用线程池并发下载 10 个 URL，统计耗时。</li>
+<li>用多进程计算 1—100000 的平方和，和单进程对比时间。</li>
+<li>用 <code>timeit</code> 比较 <code>list</code> 和 <code>set</code> 的成员判断，解释差异。</li>
+</ol>

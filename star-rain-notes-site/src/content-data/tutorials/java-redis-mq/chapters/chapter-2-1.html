@@ -1,0 +1,24 @@
+<p>MySQL 的 <code>LIKE '%关键词%'</code> 有三个硬伤：不走索引、不支持分词、算不了相关度。ES 用倒排索引把「包含某个词的文档」直接查出来。</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>用什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>精确匹配、事务、关联</td>
+<td>MySQL</td>
+</tr>
+<tr>
+<td>全文检索、模糊匹配、相关度排序</td>
+<td>Elasticsearch</td>
+</tr>
+<tr>
+<td>海量日志检索与聚合</td>
+<td>Elasticsearch</td>
+</tr>
+</tbody>
+</table>
+<p>ES 不是数据库替代品：它近实时（默认 1 秒刷新）、不擅长事务、更新代价高。</p>

@@ -1,0 +1,91 @@
+{
+  "slug": "nodejs",
+  "title": "Node.js 服务端开发",
+  "description": "模块系统、事件循环、Express/NestJS、MySQL、JWT 与部署。",
+  "category": "前端开发",
+  "categorySlug": "546626728421",
+  "categoryId": "7",
+  "publishedAt": "2026-12-01",
+  "chapterCount": 9,
+  "wordCount": 9679,
+  "groups": [
+    {
+      "title": "Node.js服务端开发",
+      "chapters": [
+        {
+          "slug": "chapter-1-1",
+          "title": "导读：Java 开发者看 Node",
+          "description": "Java Node.js JVM V8 引擎 一个请求一个线程 单线程 + 事件循环 Spring Boot Expre…",
+          "path": "/tutorials/nodejs/chapter-1-1/",
+          "wordCount": 168,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-2",
+          "title": "一、Node.js 基础",
+          "description": "1.1 是什么 浏览器 JS：操作 DOM、发请求 Node JS：读写文件、起服务、连数据库、跑构建 同一个 V8 引…",
+          "path": "/tutorials/nodejs/chapter-1-2/",
+          "wordCount": 1377,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-3",
+          "title": "二、异步编程",
+          "description": "2.1 回调地狱 fs.readFile('a.txt', (err, a) = { if (err) return h…",
+          "path": "/tutorials/nodejs/chapter-1-3/",
+          "wordCount": 1020,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-4",
+          "title": "三、HTTP 服务开发",
+          "description": "3.1 最小服务器 import http from 'node:http' const server = http.c…",
+          "path": "/tutorials/nodejs/chapter-1-4/",
+          "wordCount": 1454,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-5",
+          "title": "四、数据库与持久化",
+          "description": "4.1 MySQL npm i mysql2 import mysql from 'mysql2/promise' co…",
+          "path": "/tutorials/nodejs/chapter-1-5/",
+          "wordCount": 1019,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-6",
+          "title": "五、NestJS 与架构",
+          "description": "5.1 为什么用 NestJS Express 太自由：路由、分层、校验全靠自己约定。NestJS 给了「Spring …",
+          "path": "/tutorials/nodejs/chapter-1-6/",
+          "wordCount": 1333,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-7",
+          "title": "六、认证与安全",
+          "description": "6.1 JWT npm i jsonwebtoken import jwt from 'jsonwebtoken' co…",
+          "path": "/tutorials/nodejs/chapter-1-7/",
+          "wordCount": 941,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-8",
+          "title": "七、实时通信与性能",
+          "description": "7.1 Socket.IO import { Server } from 'socket.io' const io = …",
+          "path": "/tutorials/nodejs/chapter-1-8/",
+          "wordCount": 1068,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-9",
+          "title": "八、测试与部署",
+          "description": "8.1 测试 npm i -D vitest supertest import { describe, it, expe…",
+          "path": "/tutorials/nodejs/chapter-1-9/",
+          "wordCount": 1299,
+          "hasBody": true
+        }
+      ]
+    }
+  ],
+  "path": "/tutorials/nodejs/"
+}

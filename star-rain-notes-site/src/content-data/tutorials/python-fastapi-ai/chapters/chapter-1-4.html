@@ -1,0 +1,13 @@
+<p>依赖注入解决三件事：复用、测试替换、按需鉴权。</p>
+<pre><code class="language-python">from fastapi import Depends, Header, HTTPException
+
+async def current_user(authorization: str = Header(...)) -&gt; str:
+    if not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="缺少令牌")
+    return authorization.removeprefix("Bearer ")
+
+@app.get("/me")
+async def me(user: str = Depends(current_user)):
+    return {"user": user}
+</code></pre>
+<p>数据库会话也这样注入，测试时用 <code>app.dependency_overrides</code> 换成内存实现，不必连真库。</p>

@@ -57,7 +57,7 @@
       "phoneticUk": "baɪ",
       "translation": "买，购买；买",
       "sceneMeaning": "购买",
-      "examples": "[]"
+      "examples": "[{\"en\":\"I want to buy a ticket for tomorrow.\",\"zh\":\"我想买一张明天的票。\"}]"
     },
     {
       "word": "care",
@@ -75,7 +75,7 @@
       "phoneticUk": "tʃeɪn(d)ʒ",
       "translation": "改变，变化；零钱",
       "sceneMeaning": "零钱；变化",
-      "examples": "[]"
+      "examples": "[{\"en\":\"The village has changed a lot in ten years.\",\"zh\":\"十年间这个村子变化很大。\"}]"
     },
     {
       "word": "check",
@@ -102,7 +102,7 @@
       "phoneticUk": "kɒst",
       "translation": "价格，代价；成本",
       "sceneMeaning": "花费；值",
-      "examples": "[]"
+      "examples": "[{\"en\":\"The trip cost less than we expected.\",\"zh\":\"这次旅行花的钱比我们预想的少。\"}]"
     },
     {
       "word": "deal",
@@ -192,7 +192,7 @@
       "phoneticUk": "praɪs",
       "translation": "价格，价钱；代价",
       "sceneMeaning": "价格",
-      "examples": "[]"
+      "examples": "[{\"en\":\"The price of vegetables went up this week.\",\"zh\":\"这周蔬菜价格上涨了。\"}]"
     },
     {
       "word": "product",

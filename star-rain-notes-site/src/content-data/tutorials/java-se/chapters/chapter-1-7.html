@@ -1,0 +1,124 @@
+<h3>6.1 方法的定义、调用与返回（提纲 1—3、6）</h3>
+<pre><code class="language-java">修饰符 返回值类型 方法名(形参列表) {
+    方法体;
+    return 返回值;
+}
+</code></pre>
+<pre><code class="language-java">public static int max(int a, int b) {
+    return a &gt; b ? a : b;
+}
+
+public static void printHello() {
+    System.out.println("Hello");
+    // void 方法可以用 return; 提前结束
+}
+</code></pre>
+<ul>
+<li>方法必须被调用才执行；</li>
+<li><code>return</code> 立即结束方法，返回值类型必须匹配；</li>
+<li><code>void</code> 方法不能 <code>return 值</code>，但可以 <code>return;</code> 做卫语句；</li>
+<li>实参按顺序、按类型传给形参。</li>
+</ul>
+<h3>6.2 值传递（提纲 4—5）</h3>
+<p>Java <strong>只有值传递</strong>：基本类型传的是值的副本，引用类型传的是地址的副本。</p>
+<pre><code class="language-java">public static void swap(int a, int b) {
+    int temp = a;
+    a = b;
+    b = temp;
+}
+
+int x = 1, y = 2;
+swap(x, y);
+System.out.println(x + "," + y); // 1,2，方法内的交换不影响外部
+</code></pre>
+<p>想交换数组元素，要传数组（地址），改的是堆上的内容：</p>
+<pre><code class="language-java">public static void swap(int[] arr, int i, int j) {
+    int temp = arr[i];
+    arr[i] = arr[j];
+    arr[j] = temp;
+}
+</code></pre>
+<h3>6.3 方法重载与可变参数（提纲 8—9）</h3>
+<p><strong>重载</strong>：同一个类中，方法名相同、形参列表不同（类型、个数、顺序不同），与返回值无关。</p>
+<pre><code class="language-java">public static void print(int a) { }
+public static void print(String s) { }
+public static void print(int a, String s) { }
+</code></pre>
+<p><strong>可变参数</strong>：<code>类型... 参数名</code>，本质是数组，必须是参数列表最后一个，且只能有一个。</p>
+<pre><code class="language-java">public static int sum(int... nums) {
+    int total = 0;
+    for (int n : nums) {
+        total += n;
+    }
+    return total;
+}
+
+sum(1, 2, 3);       // 6
+sum(new int[]{1, 2}); // 也支持传数组
+</code></pre>
+<h3>6.4 递归（提纲 10—11）</h3>
+<p>递归 = 方法调用自己。三要素：</p>
+<ol>
+<li>递归公式：<code>f(n) = f(n-1) * n</code>；</li>
+<li>终止条件：<code>f(1) = 1</code>；</li>
+<li>每次递归都向终止条件靠近。</li>
+</ol>
+<pre><code class="language-java">public static int factorial(int n) {
+    if (n == 1) {
+        return 1;
+    }
+    return n * factorial(n - 1);
+}
+
+public static int fibonacci(int n) {
+    if (n &lt;= 2) {
+        return 1;
+    }
+    return fibonacci(n - 1) + fibonacci(n - 2);
+}
+</code></pre>
+<p><strong>递归的代价</strong>：每次调用都压栈，深了会 <code>StackOverflowError</code>；斐波那契这种重复子问题要用循环或记忆化。文件搜索是递归的典型场景：</p>
+<pre><code class="language-java">import java.io.File;
+
+public static void searchFile(File dir, String name) {
+    if (dir == null || !dir.exists() || dir.isFile()) {
+        return;
+    }
+    File[] files = dir.listFiles();
+    if (files == null) {
+        return;
+    }
+    for (File file : files) {
+        if (file.isFile() &amp;&amp; file.getName().contains(name)) {
+            System.out.println(file.getAbsolutePath());
+        } else if (file.isDirectory()) {
+            searchFile(file, name);
+        }
+    }
+}
+</code></pre>
+<h3>6.5 方法设计规范（提纲 12—13）</h3>
+<ul>
+<li><strong>单一职责</strong>：一个方法只做一件事，方法名能准确表达这件事；</li>
+<li><strong>短</strong>：超过 50 行就该拆；嵌套超过 3 层就该抽方法；</li>
+<li><strong>卫语句</strong>：先处理异常/边界，再走主流程，减少 <code>else</code> 嵌套；</li>
+<li><strong>参数少</strong>：超过 4 个参数考虑封装成对象；</li>
+<li><strong>别返回 <code>null</code> 集合</strong>：返回空集合，调用方不用判空。</li>
+</ul>
+<pre><code class="language-java">public static double average(int[] scores) {
+    if (scores == null || scores.length == 0) {
+        return 0.0;                 // 卫语句：先处理边界
+    }
+    int sum = 0;
+    for (int score : scores) {
+        sum += score;
+    }
+    return (double) sum / scores.length;
+}
+</code></pre>
+<p><strong>自测三问</strong></p>
+<ol>
+<li>Java 的值传递在引用类型上传递的是什么？“传引用”这个说法为什么不准确？</li>
+<li>重载和重写的区别是什么？重载能不能只靠返回值区分？</li>
+<li>递归为什么容易栈溢出？什么场景不适合递归？</li>
+</ol>

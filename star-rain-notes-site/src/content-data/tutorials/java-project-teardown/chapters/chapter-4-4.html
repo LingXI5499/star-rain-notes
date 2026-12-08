@@ -1,0 +1,74 @@
+<h3>3.1 权限系统与 RBAC</h3>
+<p><strong>是什么</strong>：用户-角色-菜单的权限模型；用户关联角色，角色关联菜单/按钮权限。</p>
+<p><strong>为什么</strong>：后台系统不能让每个人都看到所有菜单和按钮；RBAC 用角色做中间层，授权可复用。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li>核心表：<code>sys_user</code>、<code>sys_role</code>、<code>sys_menu</code>、<code>sys_user_role</code>、<code>sys_role_menu</code>，数据权限还会用到 <code>sys_dept</code>。</li>
+<li>菜单分三级：一级目录、二级页面、三级按钮。</li>
+<li>权限字符串统一 <code>模块:资源:动作</code>，例如 <code>system:user:list</code>。</li>
+<li>后端接口加 <code>@PreAuthorize("@ss.hasPermi('...')")</code>。</li>
+<li>前端按钮加 <code>v-hasPermi="['...']"</code>。</li>
+<li>新增权限的步骤：建菜单 → 建角色并分配 → 建用户并关联角色。</li>
+</ul>
+<p><strong>边界</strong>：</p>
+<ul>
+<li>前端指令只控制显示，不能防直接调接口；后端必须校验。</li>
+<li>菜单路径/组件路径配错，页面会 404 或空白。</li>
+<li>数据权限是另一套机制，见 25B。</li>
+</ul>
+<h3>3.2 数据字典</h3>
+<p><strong>是什么</strong>：维护系统静态数据，如状态、类型、性别；分字典类型与字典数据两级。</p>
+<p><strong>为什么</strong>：把“文字”变成“值 + 标签”，避免前端硬编码，减少存储与维护成本。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li>表：<code>sys_dict_type</code>、<code>sys_dict_data</code>。</li>
+<li>新增字典类型 → 新增字典数据（标签、键值、排序、状态）。</li>
+<li>代码生成里把字段的“显示类型”设为下拉/单选，并配“字典类型”。</li>
+<li>前端用 <code>proxy.useDict('dict_type')</code> 取字典，用 <code>dict-tag</code> 展示，用 <code>el-select</code> 选择。</li>
+</ul>
+<p><strong>常见坑</strong>：</p>
+<ul>
+<li>页面用了 <code>dict-tag</code> 但脚本没声明字典变量，表格会空白/报错。</li>
+<li>Vue3 页面用 <code>proxy.useDict</code>，不要直接裸调 <code>useDict</code>。</li>
+<li>数据库存的是字典值，不是标签；历史文本数据要迁移。</li>
+</ul>
+<h3>3.3 参数设置</h3>
+<p><strong>是什么</strong>：<code>sys_config</code> 维护系统参数，改配置不用改代码。</p>
+<p><strong>为什么</strong>：验证码开关、默认主题、上传限制等运营参数需要动态调整。</p>
+<p><strong>怎么做</strong>：系统管理 → 参数设置 → 新增/修改 → 清缓存或重启生效。</p>
+<p><strong>边界</strong>：参数是“配置”，不是“业务数据”；不要把业务规则塞进参数表。</p>
+<h3>3.4 通知公告</h3>
+<p><strong>是什么</strong>：系统内的公告发布与查看。</p>
+<p><strong>为什么</strong>：后台需要统一的消息触达入口。</p>
+<p><strong>怎么做</strong>：系统管理 → 通知公告 → 新增/发布；前端布局顶部展示。</p>
+<p><strong>边界</strong>：公告是轻量通知，不是消息中心；复杂消息走站内信/MQ。</p>
+<h3>3.5 日志管理</h3>
+<p><strong>是什么</strong>：登录日志 <code>sys_logininfor</code> 与操作日志 <code>sys_oper_log</code>。</p>
+<p><strong>为什么</strong>：审计“谁在什么时间做了什么”，排障与安全溯源都需要。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li>登录日志记录 IP、时间、结果。</li>
+<li>操作日志用 <code>@Log</code> + AOP 切面 + 异步落库。</li>
+<li>日志页面支持条件查询、详情、删除/清空。</li>
+</ul>
+<p><strong>边界</strong>：日志要脱敏，密码/token 不能落库；日志量大要归档。</p>
+<h3>3.6 系统监控与定时任务</h3>
+<p><strong>是什么</strong>：在线用户、服务器/缓存监控、定时任务管理。</p>
+<p><strong>为什么</strong>：后台需要看运行状态、清理会话、动态管理任务。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li>监控页看 CPU/内存/磁盘、Redis 信息、在线会话。</li>
+<li>定时任务：建任务类 → 配 cron/调用目标/并发策略 → 启动/暂停/立即执行。</li>
+<li>任务类放在框架约定的包下，方法要能被反射调用。</li>
+</ul>
+<p><strong>边界</strong>：定时任务要幂等、可观测；集群下要避免重复执行（见 25B 的 Quartz 集群）。</p>
+<h3>3.7 系统工具</h3>
+<p><strong>是什么</strong>：表单构建、代码生成、系统接口（Swagger）。</p>
+<p><strong>为什么</strong>：把重复的表单、CRUD、接口文档自动化。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li>表单构建：拖拽设计 → 导出 → 复制到前端 <code>views</code> → 建动态菜单。</li>
+<li>代码生成：单表、树表、主子表三种模板。</li>
+<li>系统接口：Swagger 在线文档与调试。</li>
+</ul>
+<p><strong>边界</strong>：表单构建产物是页面骨架，校验、权限、接口仍要自己接。</p>

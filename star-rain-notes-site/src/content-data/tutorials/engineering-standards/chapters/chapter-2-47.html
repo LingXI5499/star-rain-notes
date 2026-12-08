@@ -1,0 +1,23 @@
+<p>典型问题：</p>
+<p>订单已经提交数据库，但消息发送到 MQ 失败。</p>
+<p>可以使用 Outbox Pattern：</p>
+<pre><code class="language-text">同一个数据库事务
+  ├── INSERT orders
+  └── INSERT outbox_event
+          ↓
+       事务提交
+          ↓
+后台任务扫描未发布事件
+          ↓
+发布到 RabbitMQ
+          ↓
+收到 Publisher Confirm
+          ↓
+标记事件已发布
+          ↓
+消费者处理事件
+          ↓
+消费者幂等
+</code></pre>
+<p>Outbox
+可以解决本地数据库提交与消息发送之间的双写窗口问题，但仍然需要处理重复发布、消费者重复投递和失败补偿。</p>

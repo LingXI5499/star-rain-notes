@@ -1,0 +1,28 @@
+{
+  "slug": "english-study",
+  "title": "ENGLISstudy · 英语阅读与记忆平台",
+  "description": "面向四级备考的英语阅读与记忆平台，词汇按主题组织，配合间隔重复（SRS）安排复习节奏，配套需求规格说明书与前端实现。",
+  "category": "工具",
+  "format": "学习工具",
+  "techStack": [
+    "Vue 3",
+    "TypeScript",
+    "IndexedDB",
+    "Vite"
+  ],
+  "status": "BUILDING",
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-01",
+  "startedOn": null,
+  "endedOn": null,
+  "featured": false,
+  "screenshots": [],
+  "links": [
+    {
+      "label": "查看代码",
+      "url": "https://github.com/LingXI5499/ai-coding-portfolio/tree/main/ENGLISstudy",
+      "type": "GITHUB"
+    }
+  ],
+  "path": "/portfolio/english-study/"
+}

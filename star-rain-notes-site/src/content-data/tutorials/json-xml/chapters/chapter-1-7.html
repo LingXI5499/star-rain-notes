@@ -1,0 +1,254 @@
+<h3>6.1 Maven pom.xml</h3>
+<pre><code class="language-xml">&lt;project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         https://maven.apache.org/xsd/maven-4.0.0.xsd"&gt;
+
+  &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+
+  &lt;groupId&gt;com.example&lt;/groupId&gt;
+  &lt;artifactId&gt;demo&lt;/artifactId&gt;
+  &lt;version&gt;1.0.0&lt;/version&gt;
+  &lt;packaging&gt;jar&lt;/packaging&gt;
+
+  &lt;parent&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-parent&lt;/artifactId&gt;
+    &lt;version&gt;3.2.0&lt;/version&gt;
+  &lt;/parent&gt;
+
+  &lt;properties&gt;
+    &lt;java.version&gt;17&lt;/java.version&gt;
+  &lt;/properties&gt;
+
+  &lt;dependencies&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+      &lt;artifactId&gt;spring-boot-starter-web&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+  &lt;/dependencies&gt;
+
+  &lt;build&gt;
+    &lt;plugins&gt;
+      &lt;plugin&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-maven-plugin&lt;/artifactId&gt;
+      &lt;/plugin&gt;
+    &lt;/plugins&gt;
+  &lt;/build&gt;
+&lt;/project&gt;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>元素</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>groupId</code> / <code>artifactId</code> / <code>version</code></td>
+<td>坐标，唯一确定一个构件</td>
+</tr>
+<tr>
+<td><code>packaging</code></td>
+<td><code>jar</code> / <code>war</code> / <code>pom</code></td>
+</tr>
+<tr>
+<td><code>parent</code></td>
+<td>继承父 POM 的依赖版本</td>
+</tr>
+<tr>
+<td><code>properties</code></td>
+<td>版本变量</td>
+</tr>
+<tr>
+<td><code>dependencies</code></td>
+<td>依赖列表</td>
+</tr>
+<tr>
+<td><code>build/plugins</code></td>
+<td>构建插件</td>
+</tr>
+<tr>
+<td><code>profiles</code></td>
+<td>多环境配置</td>
+</tr>
+</tbody>
+</table>
+<p><strong>依赖冲突排查</strong>：</p>
+<pre><code class="language-bash">mvn dependency:tree
+</code></pre>
+<p>看到同一个包出现多个版本，用 <code>&lt;exclusions&gt;</code> 排除，或 <code>&lt;dependencyManagement&gt;</code> 锁定版本。</p>
+<h3>6.2 MyBatis Mapper XML</h3>
+<pre><code class="language-xml">&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd"&gt;
+
+&lt;mapper namespace="com.example.mapper.UserMapper"&gt;
+
+  &lt;select id="selectById" resultType="com.example.entity.User"&gt;
+    SELECT id, name, age
+    FROM user
+    WHERE id = #{id}
+  &lt;/select&gt;
+
+  &lt;insert id="insert" useGeneratedKeys="true" keyProperty="id"&gt;
+    INSERT INTO user (name, age)
+    VALUES (#{name}, #{age})
+  &lt;/insert&gt;
+
+  &lt;update id="update"&gt;
+    UPDATE user
+    SET name = #{name}, age = #{age}
+    WHERE id = #{id}
+  &lt;/update&gt;
+
+  &lt;delete id="deleteById"&gt;
+    DELETE FROM user WHERE id = #{id}
+  &lt;/delete&gt;
+
+&lt;/mapper&gt;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>元素</th>
+<th>对应 SQL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;select&gt;</code></td>
+<td>查询</td>
+</tr>
+<tr>
+<td><code>&lt;insert&gt;</code></td>
+<td>插入</td>
+</tr>
+<tr>
+<td><code>&lt;update&gt;</code></td>
+<td>更新</td>
+</tr>
+<tr>
+<td><code>&lt;delete&gt;</code></td>
+<td>删除</td>
+</tr>
+<tr>
+<td><code>namespace</code></td>
+<td>绑定哪个 Mapper 接口</td>
+</tr>
+<tr>
+<td><code>resultType</code></td>
+<td>返回类型</td>
+</tr>
+<tr>
+<td><code>useGeneratedKeys</code> / <code>keyProperty</code></td>
+<td>自增主键回填</td>
+</tr>
+</tbody>
+</table>
+<h3>6.3 动态 SQL</h3>
+<pre><code class="language-xml">&lt;select id="search" resultType="User"&gt;
+  SELECT * FROM user
+  &lt;where&gt;
+    &lt;if test="name != null and name != ''"&gt;
+      AND name LIKE CONCAT('%', #{name}, '%')
+    &lt;/if&gt;
+    &lt;if test="age != null"&gt;
+      AND age = #{age}
+    &lt;/if&gt;
+  &lt;/where&gt;
+  ORDER BY id DESC
+&lt;/select&gt;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>标签</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;if&gt;</code></td>
+<td>条件拼接</td>
+</tr>
+<tr>
+<td><code>&lt;where&gt;</code></td>
+<td>自动加 <code>WHERE</code>，并去掉开头多余的 <code>AND</code></td>
+</tr>
+<tr>
+<td><code>&lt;set&gt;</code></td>
+<td>更新时自动处理逗号</td>
+</tr>
+<tr>
+<td><code>&lt;foreach&gt;</code></td>
+<td>遍历集合，常用于 <code>IN</code></td>
+</tr>
+<tr>
+<td><code>&lt;choose&gt;/&lt;when&gt;/&lt;otherwise&gt;</code></td>
+<td>多选一</td>
+</tr>
+</tbody>
+</table>
+<p><code>&lt;foreach&gt;</code> 示例：</p>
+<pre><code class="language-xml">&lt;select id="selectByIds" resultType="User"&gt;
+  SELECT * FROM user
+  WHERE id IN
+  &lt;foreach collection="ids" item="id" open="(" separator="," close=")"&gt;
+    #{id}
+  &lt;/foreach&gt;
+&lt;/select&gt;
+</code></pre>
+<p><strong>动态 SQL 的两个坑</strong>：</p>
+<ol>
+<li><code>&lt;where&gt;</code> 里第一个条件不要自己写 <code>AND</code> 以外的连接词，交给标签处理。</li>
+<li><code>#{}</code> 是预编译占位符，<code>${}</code> 是字符串拼接。<strong>能用 <code>#{}</code> 就不要用 <code>${}</code></strong>，后者有 SQL 注入风险。</li>
+</ol>
+<h3>6.4 Spring 的历史 XML 配置</h3>
+<p>Spring Boot 之前，一个 <code>applicationContext.xml</code> 要写几十行：</p>
+<pre><code class="language-xml">&lt;beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:context="http://www.springframework.org/schema/context"&gt;
+
+  &lt;context:component-scan base-package="com.example"/&gt;
+
+  &lt;bean id="dataSource" class="com.alibaba.druid.pool.DruidDataSource"&gt;
+    &lt;property name="url" value="jdbc:mysql://localhost:3306/demo"/&gt;
+    &lt;property name="username" value="root"/&gt;
+    &lt;property name="password" value="123456"/&gt;
+  &lt;/bean&gt;
+&lt;/beans&gt;
+</code></pre>
+<p>现在用注解 + <code>application.yml</code> 替代。看老项目时知道「<code>&lt;bean&gt;</code> 等于一个 <code>@Bean</code> 方法」就够了。</p>
+<h3>6.5 XML 配置排错</h3>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Element type must be declared</code></td>
+<td>缺少 DTD/Schema 声明</td>
+</tr>
+<tr>
+<td><code>The prefix "xxx" for element "xxx" is not bound</code></td>
+<td>命名空间前缀没声明</td>
+</tr>
+<tr>
+<td>IDEA 标红但能运行</td>
+<td>Schema 没下载/没配</td>
+</tr>
+<tr>
+<td><code>Could not resolve placeholder</code></td>
+<td>属性占位符找不到</td>
+</tr>
+<tr>
+<td><code>mapper.xml</code> 不生效</td>
+<td>没放在 <code>resources/mapper</code> 或没配 <code>mapper-locations</code></td>
+</tr>
+</tbody>
+</table>

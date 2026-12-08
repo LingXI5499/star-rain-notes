@@ -1,0 +1,207 @@
+<h3>4.1 三种基本结构</h3>
+<table>
+<thead>
+<tr>
+<th>结构</th>
+<th>关键字</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>顺序</td>
+<td>无</td>
+<td>自上而下执行</td>
+</tr>
+<tr>
+<td>分支</td>
+<td><code>if</code>、<code>switch</code></td>
+<td>按条件选择执行</td>
+</tr>
+<tr>
+<td>循环</td>
+<td><code>for</code>、<code>while</code>、<code>do-while</code></td>
+<td>重复执行一段代码</td>
+</tr>
+</tbody>
+</table>
+<h3>4.2 if 分支（提纲 1—3）</h3>
+<pre><code class="language-java">if (score &gt;= 90) {
+    System.out.println("优秀");
+} else if (score &gt;= 60) {
+    System.out.println("及格");
+} else {
+    System.out.println("不及格");
+}
+</code></pre>
+<ul>
+<li>条件必须是 <code>boolean</code>，不能写 <code>if (1)</code>；</li>
+<li><code>if (条件);</code> 后面多写分号，会把分支变成空语句；</li>
+<li>只有一行代码时可以省略 <code>{}</code>，但工程里建议永远写，防“悬空 else”；</li>
+<li>区间判断用 <code>if</code>，等值枚举用 <code>switch</code>。</li>
+</ul>
+<h3>4.3 switch 分支（提纲 4—5）</h3>
+<pre><code class="language-java">switch (week) {
+    case "周六", "周日" -&gt; System.out.println("休息");
+    case "周一" -&gt; System.out.println("写周报");
+    default -&gt; System.out.println("正常上班");
+}
+</code></pre>
+<p>传统写法：</p>
+<pre><code class="language-java">switch (week) {
+    case "周六":
+    case "周日":
+        System.out.println("休息");
+        break;
+    default:
+        System.out.println("正常上班");
+}
+</code></pre>
+<ul>
+<li>JDK 14+ 支持箭头 <code>-&gt;</code>，不会穿透，不需要 <code>break</code>；</li>
+<li>JDK 14+ 的 <code>switch</code> 表达式可以返回值，用 <code>yield</code> 返回：</li>
+</ul>
+<pre><code class="language-java">String type = switch (score / 10) {
+    case 10, 9 -&gt; "优秀";
+    case 8 -&gt; "良好";
+    case 7, 6 -&gt; "及格";
+    default -&gt; "不及格";
+};
+</code></pre>
+<ul>
+<li>支持的类型：<code>byte</code>、<code>short</code>、<code>int</code>、<code>char</code>、枚举、<code>String</code>（JDK 7+）；不支持 <code>long</code>、<code>float</code>、<code>double</code>；</li>
+<li><code>case</code> 值不能重复，必须是常量；</li>
+<li>忘记 <code>break</code> 会“穿透”到下一个 case，可利用穿透合并相同逻辑。</li>
+</ul>
+<h3>4.4 循环结构（提纲 6—11）</h3>
+<pre><code class="language-java">// for：知道次数
+for (int i = 1; i &lt;= 5; i++) {
+    sum += i;
+}
+
+// while：不知道次数，靠条件停
+while (balance &lt; target) {
+    balance += balance * rate;
+    years++;
+}
+
+// do-while：至少执行一次
+do {
+    System.out.println("至少执行一次");
+    i++;
+} while (i &lt; 3);
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>循环</th>
+<th>先判断还是先执行</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>for</code></td>
+<td>先判断</td>
+<td>次数明确、遍历数组/集合</td>
+</tr>
+<tr>
+<td><code>while</code></td>
+<td>先判断</td>
+<td>次数不明确、靠条件退出</td>
+</tr>
+<tr>
+<td><code>do-while</code></td>
+<td>先执行</td>
+<td>至少执行一次，如菜单</td>
+</tr>
+</tbody>
+</table>
+<p><strong>死循环</strong>：<code>for (;;)</code>、<code>while (true)</code>、<code>do {} while (true)</code>。死循环本身不是错，服务端、菜单、游戏主循环都需要，但必须有退出条件或 <code>break</code>。</p>
+<p><strong>循环嵌套</strong>：外层每走一次，内层完整跑一轮。九九乘法表：</p>
+<pre><code class="language-java">for (int i = 1; i &lt;= 9; i++) {
+    for (int j = 1; j &lt;= i; j++) {
+        System.out.printf("%d×%d=%-3d", j, i, i * j);
+    }
+    System.out.println();
+}
+</code></pre>
+<h3>4.5 break、continue 与标签（提纲 9）</h3>
+<pre><code class="language-java">outer:
+for (int i = 0; i &lt; 3; i++) {
+    for (int j = 0; j &lt; 3; j++) {
+        if (i == 1 &amp;&amp; j == 1) {
+            break outer;   // 跳出外层循环
+        }
+        if (j == 1) {
+            continue;      // 跳过本次内层循环
+        }
+        System.out.println(i + "," + j);
+    }
+}
+</code></pre>
+<ul>
+<li><code>break</code>：结束当前循环或 <code>switch</code> 分支；</li>
+<li><code>continue</code>：跳过本次，进入下一次；</li>
+<li>标签（<code>outer:</code>）用于跳出多层循环，工程里少用，能拆方法就拆方法。</li>
+</ul>
+<h3>4.6 流程控制综合案例（提纲 12）</h3>
+<table>
+<thead>
+<tr>
+<th>案例</th>
+<th>关键点</th>
+<th>参考实现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>简单计算器</td>
+<td><code>switch</code> 分流、除零判断</td>
+<td><code>case "+" -&gt; a + b;</code>，除法前判断 <code>b == 0</code></td>
+</tr>
+<tr>
+<td>猜数字</td>
+<td><code>Random</code> + <code>while(true)</code> + 大小提示</td>
+<td><code>r.nextInt(100) + 1</code>，<code>break</code> 猜中退出</td>
+</tr>
+<tr>
+<td>验证码</td>
+<td>随机 3 类字符 + <code>StringBuilder</code></td>
+<td><code>r.nextInt(3)</code> 选类型，<code>(char)('A' + r.nextInt(26))</code></td>
+</tr>
+<tr>
+<td>找素数</td>
+<td>双重循环 + <code>boolean</code> 标记</td>
+<td>从 2 到 <code>Math.sqrt(n)</code> 试除</td>
+</tr>
+<tr>
+<td>水仙花数</td>
+<td>拆位 + 立方和</td>
+<td><code>i</code> 的百/十/个位分别为 <code>i/100</code>、<code>i/10%10</code>、<code>i%10</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>猜数字核心代码</strong></p>
+<pre><code class="language-java">Random r = new Random();
+int target = r.nextInt(100) + 1;
+Scanner sc = new Scanner(System.in);
+while (true) {
+    System.out.print("猜一个 1—100 的数：");
+    int guess = sc.nextInt();
+    if (guess &gt; target) {
+        System.out.println("大了");
+    } else if (guess &lt; target) {
+        System.out.println("小了");
+    } else {
+        System.out.println("猜中了！");
+        break;
+    }
+}
+</code></pre>
+<p><strong>自测三问</strong></p>
+<ol>
+<li><code>switch</code> 的穿透是怎么产生的？什么时候可以故意利用它？</li>
+<li><code>for</code>、<code>while</code>、<code>do-while</code> 各自最适合什么场景？</li>
+<li><code>break outer</code> 和 <code>return</code> 都能结束循环，区别是什么？</li>
+</ol>

@@ -1,0 +1,32 @@
+<p>需要掌握的数据结构：</p>
+<p>Redis 类型    常见用途</p>
+<hr />
+<p>String        Token 辅助状态、验证码、计数器
+Hash          购物车、对象属性
+List          简单队列、列表
+Set           去重集合、标签
+Sorted Set    排行榜、按分数排序
+Stream        消息流场景
+Bitmap        签到、状态位
+HyperLogLog   基数估算</p>
+<p>缓存必须掌握：</p>
+<ul>
+<li>Cache Aside。</li>
+<li>缓存穿透。</li>
+<li>缓存击穿。</li>
+<li>缓存雪崩。</li>
+<li>TTL。</li>
+<li>缓存更新与删除。</li>
+<li>热点 Key。</li>
+<li>缓存与数据库一致性。</li>
+</ul>
+<p>Spring Cache 常用注解：</p>
+<ul>
+<li><code>@Cacheable</code></li>
+<li><code>@CachePut</code></li>
+<li><code>@CacheEvict</code></li>
+<li><code>@Caching</code></li>
+</ul>
+<p>注意：Spring Cache 默认代理模式下，自调用同样可能绕过缓存增强。</p>
+<p>官方资料：<a href="https://docs.spring.io/spring-framework/reference/integration/cache.html">Spring Cache
+Abstraction</a></p>

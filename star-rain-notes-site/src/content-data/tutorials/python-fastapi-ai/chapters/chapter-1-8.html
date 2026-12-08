@@ -1,0 +1,8 @@
+<pre><code class="language-text">用户问题
+  → 改写（可选）
+  → 向量检索 top_k 片段
+  → 拼装上下文（控制 token）
+  → 调用模型
+  → 返回答案 + 引用片段
+</code></pre>
+<p>接口至少两个：<code>/search</code> 只返回片段（方便前端高亮），<code>/ask</code> 返回答案与引用。把检索和生成拆开，调优时才知道是召回差还是生成差。</p>

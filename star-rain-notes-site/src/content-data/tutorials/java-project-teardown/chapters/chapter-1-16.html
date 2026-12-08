@@ -1,0 +1,188 @@
+<p>这一节不重复前面的大纲，只给每个技术点一段可以直接改造的最小代码。读项目源码时，拿这些片段去对照，会更快定位。</p>
+<h3>14.1 多模块依赖方向</h3>
+<pre><code class="language-xml">&lt;!-- 父工程 pom.xml --&gt;
+&lt;modules&gt;
+  &lt;module&gt;tj-common&lt;/module&gt;
+  &lt;module&gt;tj-api&lt;/module&gt;
+  &lt;module&gt;tj-service&lt;/module&gt;
+  &lt;module&gt;tj-gateway&lt;/module&gt;
+&lt;/modules&gt;
+
+&lt;dependencyManagement&gt;
+  &lt;dependencies&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;com.tianji&lt;/groupId&gt;
+      &lt;artifactId&gt;tj-common&lt;/artifactId&gt;
+      &lt;version&gt;${project.version}&lt;/version&gt;
+    &lt;/dependency&gt;
+  &lt;/dependencies&gt;
+&lt;/dependencyManagement&gt;
+</code></pre>
+<pre><code class="language-text">tj-common  通用工具、统一响应、异常、常量
+tj-api      Feign 接口 + DTO，供服务间调用
+tj-service  业务服务，依赖 common/api
+tj-gateway  网关，依赖 common，不依赖 service 实现
+</code></pre>
+<p><strong>规则</strong>：<code>api</code> 只放契约，不放实现；<code>common</code> 不依赖任何业务模块；服务之间只通过 <code>api</code> 调用，不直接依赖对方的 <code>service</code>。</p>
+<h3>14.2 高频计数：Redis + 定时落库</h3>
+<pre><code class="language-java">public void incrLike(Long userId, Long postId) {
+    String key = "like:count:" + postId;
+    redis.opsForHash().increment(key, userId.toString(), 1);
+    redis.opsForSet().add("like:dirty:" + postId, userId.toString());
+}
+</code></pre>
+<pre><code class="language-java">@XxlJob("flushLikeCount")
+public void flush() {
+    Set&lt;String&gt; dirtyKeys = redis.keys("like:dirty:*"); // 生产用 SCAN
+    for (String key : dirtyKeys) {
+        Long postId = Long.valueOf(key.substring("like:dirty:".length()));
+        Map&lt;Object, Object&gt; counts = redis.opsForHash().entries("like:count:" + postId);
+        likeMapper.batchUpsert(postId, counts);
+        redis.delete(key);
+    }
+}
+</code></pre>
+<p><strong>注意</strong>：<code>keys</code> 在生产会阻塞，改用 <code>SCAN</code>；刷盘要加分布式锁，避免多实例重复执行；批次大小控制在 500~1000。</p>
+<h3>14.3 ZSet 排行榜</h3>
+<pre><code class="language-java">public void addScore(Long userId, int score) {
+    redis.opsForZSet().add("rank:week:2026-12", userId.toString(), score);
+}
+
+public List&lt;RankItem&gt; top(int n) {
+    Set&lt;ZSetOperations.TypedTuple&lt;String&gt;&gt; tuples =
+        redis.opsForZSet().reverseRangeWithScores("rank:week:2026-12", 0, n - 1);
+    return tuples.stream()
+        .map(t -&gt; new RankItem(Long.valueOf(t.getValue()), t.getScore().intValue()))
+        .toList();
+}
+</code></pre>
+<p><strong>并列处理</strong>：score 相同按 member 字典序；需要「先到先得」时，把时间戳拼进 score 的小数位，或者用 <code>ZADD</code> 后再按业务规则重排。</p>
+<h3>14.4 BitMap 签到</h3>
+<pre><code class="language-java">public boolean sign(Long userId, LocalDate date) {
+    String key = "sign:" + userId + ":" + date.getYear() + "-" + date.getMonthValue();
+    int offset = date.getDayOfMonth() - 1;
+    return redis.opsForValue().setBit(key, offset, true);
+}
+
+public long signCount(Long userId, YearMonth month) {
+    String key = "sign:" + userId + ":" + month;
+    return redis.execute((RedisCallback&lt;Long&gt;) conn -&gt; conn.bitCount(key.getBytes()));
+}
+</code></pre>
+<p><strong>注意</strong>：BitMap 的 offset 是二进制位，一个月最多 31 位，很省内存；跨月要换 key；<code>BITCOUNT</code> 统计总数，连续签到要用 <code>BITFIELD</code> 或逐位判断。</p>
+<h3>14.5 Lua 原子扣减</h3>
+<pre><code class="language-java">private static final DefaultRedisScript&lt;Long&gt; SECKILL_SCRIPT = new DefaultRedisScript&lt;&gt;("""
+    local stock = tonumber(redis.call('get', KEYS[1]))
+    if stock == nil or stock &lt;= 0 then return -1 end
+    if redis.call('sismember', KEYS[2], ARGV[1]) == 1 then return -2 end
+    redis.call('decr', KEYS[1])
+    redis.call('sadd', KEYS[2], ARGV[1])
+    return stock - 1
+    """, Long.class);
+
+public long seckill(Long activityId, Long userId) {
+    return redis.execute(SECKILL_SCRIPT,
+        List.of("seckill:stock:" + activityId, "seckill:users:" + activityId),
+        userId.toString());
+}
+</code></pre>
+<p><strong>返回值约定</strong>：<code>-1</code> 库存不足，<code>-2</code> 重复下单，<code>&gt;=0</code> 成功。调用方按返回值给前端不同提示，不要一律抛异常。</p>
+<h3>14.6 RabbitMQ 可靠消费</h3>
+<pre><code class="language-yaml">spring:
+  rabbitmq:
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    listener:
+      simple:
+        acknowledge-mode: manual
+        prefetch: 20
+        retry:
+          enabled: true
+          max-attempts: 3
+</code></pre>
+<pre><code class="language-java">@RabbitListener(queues = "order.paid.queue")
+public void onMessage(OrderPaidMessage msg, Channel channel,
+                      @Header(AmqpHeaders.DELIVERY_TAG) long tag) throws IOException {
+    try {
+        orderService.handlePaid(msg);
+        channel.basicAck(tag, false);
+    } catch (BizException e) {
+        channel.basicReject(tag, false); // 业务异常不重试，进死信
+    } catch (Exception e) {
+        channel.basicNack(tag, false, true); // 系统异常重试
+    }
+}
+</code></pre>
+<p><strong>语法解析</strong>：手动 ACK 必须覆盖成功/失败所有分支；<code>basicNack</code> 的第三个参数 <code>requeue=true</code> 会重回队列，可能死循环，生产要配重试次数与死信交换机。</p>
+<h3>14.7 XXL-JOB 分片任务</h3>
+<pre><code class="language-java">@XxlJob("syncUserScore")
+public void syncUserScore() {
+    int shardIndex = XxlJobHelper.getShardIndex();
+    int shardTotal = XxlJobHelper.getShardTotal();
+    List&lt;Long&gt; userIds = userMapper.selectIdsByShard(shardIndex, shardTotal);
+    for (Long userId : userIds) {
+        scoreService.rebuild(userId);
+    }
+    XxlJobHelper.log("shard {}/{} done, {} users", shardIndex, shardTotal, userIds.size());
+}
+</code></pre>
+<p><strong>原理</strong>：调度中心把任务分给多个执行器，每个执行器拿 <code>shardIndex/shardTotal</code>，只处理自己那一份。分片键要均匀，否则某个分片会很慢。</p>
+<h3>14.8 通用分布式锁：注解 + AOP + SpEL</h3>
+<pre><code class="language-java">@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface DistributedLock {
+    String key();
+    long waitTime() default 3;
+    long leaseTime() default 30;
+}
+</code></pre>
+<pre><code class="language-java">@Aspect
+@Component
+@RequiredArgsConstructor
+public class LockAspect {
+
+    private final RedissonClient redisson;
+    private final ExpressionParser parser = new SpelExpressionParser();
+
+    @Around("@annotation(lock)")
+    public Object around(ProceedingJoinPoint pjp, DistributedLock lock) throws Throwable {
+        String key = evaluate(lock.key(), pjp);
+        RLock rLock = redisson.getLock(key);
+        boolean ok = rLock.tryLock(lock.waitTime(), lock.leaseTime(), TimeUnit.SECONDS);
+        if (!ok) throw new BusinessException("操作太频繁，请稍后再试");
+        try {
+            return pjp.proceed();
+        } finally {
+            if (rLock.isHeldByCurrentThread()) rLock.unlock();
+        }
+    }
+
+    private String evaluate(String expr, ProceedingJoinPoint pjp) {
+        MethodSignature sig = (MethodSignature) pjp.getSignature();
+        EvaluationContext ctx = new StandardEvaluationContext();
+        String[] names = sig.getParameterNames();
+        Object[] args = pjp.getArgs();
+        for (int i = 0; i &lt; names.length; i++) ctx.setVariable(names[i], args[i]);
+        return parser.parseExpression(expr).getValue(ctx, String.class);
+    }
+}
+</code></pre>
+<pre><code class="language-java">@DistributedLock(key = "'order:' + #orderId")
+public void createOrder(Long orderId) { ... }
+</code></pre>
+<p><strong>注意</strong>：SpEL 表达式不要直接拼用户输入；锁的粒度要按业务键，不要一把大锁锁全表。</p>
+<h3>14.9 CompletableFuture 并发聚合</h3>
+<pre><code class="language-java">public CourseDetail detail(Long courseId) {
+    CompletableFuture&lt;Course&gt; course = CompletableFuture
+        .supplyAsync(() -&gt; courseMapper.selectById(courseId), executor);
+    CompletableFuture&lt;List&lt;Chapter&gt;&gt; chapters = CompletableFuture
+        .supplyAsync(() -&gt; chapterMapper.selectByCourse(courseId), executor);
+    CompletableFuture&lt;Teacher&gt; teacher = CompletableFuture
+        .supplyAsync(() -&gt; teacherClient.getByCourse(courseId), executor);
+
+    return CompletableFuture.allOf(course, chapters, teacher)
+        .thenApply(v -&gt; new CourseDetail(course.join(), chapters.join(), teacher.join()))
+        .join();
+}
+</code></pre>
+<p><strong>注意</strong>：必须用自定义线程池，不要用默认 <code>ForkJoinPool.commonPool()</code>；每个 future 都要配超时，否则一个慢调用会拖住整个聚合。</p>

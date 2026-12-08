@@ -1,7 +1,83 @@
-<p><strong>核心：</strong> <code>let</code> 声明可重新赋值变量，<code>const</code> 声明不可重新赋值绑定；二者都是块级作用域。</p>
-<p><strong>最小示例：</strong></p>
-<pre><code class="language-js">let score = 90;
-score = 95;
-const name = '小明';
+<pre><code class="language-text">ECMAScript     语言本身：变量、类型、运算符、流程、函数、对象、类
+DOM            操作页面：找元素、改内容、改样式、增删节点
+BOM            操作浏览器：地址、历史、定时器、本地存储、窗口尺寸
 </code></pre>
-<p><strong>学完能做：</strong> 用 let 和 const 声明变量并区分可重新赋值性。</p>
+<table>
+<thead>
+<tr>
+<th>层次</th>
+<th>解决什么问题</th>
+<th>本篇章节</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ECMAScript</td>
+<td>数据怎么存、怎么算、怎么判断、怎么循环</td>
+<td>二—八</td>
+</tr>
+<tr>
+<td>DOM</td>
+<td>点击按钮后页面怎么变</td>
+<td>九—十</td>
+</tr>
+<tr>
+<td>BOM</td>
+<td>跳转、刷新、定时、记住数据</td>
+<td>十一</td>
+</tr>
+<tr>
+<td>正则</td>
+<td>校验手机号、邮箱、密码</td>
+<td>十二</td>
+</tr>
+</tbody>
+</table>
+<p><strong>与 Java 的最大差异</strong>（对你来说最需要先建立的直觉）：</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Java</th>
+<th>JavaScript</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>类型</td>
+<td>静态，编译期检查</td>
+<td>动态，运行时才知道</td>
+</tr>
+<tr>
+<td>变量声明</td>
+<td><code>int x = 1</code></td>
+<td><code>let x = 1</code></td>
+</tr>
+<tr>
+<td>函数</td>
+<td>必须属于类</td>
+<td>一等公民，可赋值、可传参</td>
+</tr>
+<tr>
+<td>对象</td>
+<td>必须 new 类</td>
+<td>字面量 <code>{}</code> 直接写</td>
+</tr>
+<tr>
+<td><code>this</code></td>
+<td>编译期绑定</td>
+<td>调用时决定</td>
+</tr>
+<tr>
+<td>相等</td>
+<td><code>==</code> 比较值</td>
+<td><code>===</code> 才安全，<code>==</code> 会隐式转换</td>
+</tr>
+<tr>
+<td>空值</td>
+<td><code>null</code></td>
+<td><code>null</code> + <code>undefined</code> 两个</td>
+</tr>
+</tbody>
+</table>
+<p>一句话：<strong>JS 很自由，自由意味着坑多</strong>。这一篇的重点之一就是把这些坑提前标出来。</p>

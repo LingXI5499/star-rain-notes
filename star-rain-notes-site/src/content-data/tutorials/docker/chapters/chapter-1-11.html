@@ -1,0 +1,53 @@
+<h3>10.1 仓库选择</h3>
+<table>
+<thead>
+<tr>
+<th>仓库</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Docker Hub</td>
+<td>公共免费，私有仓库收费；国内拉取慢</td>
+</tr>
+<tr>
+<td>阿里云 ACR</td>
+<td>国内快，按量付费</td>
+</tr>
+<tr>
+<td>Harbor</td>
+<td>开源自建，带 RBAC、镜像扫描、复制策略，企业常用</td>
+</tr>
+<tr>
+<td>GitHub Container Registry</td>
+<td>与 Actions 集成好</td>
+</tr>
+</tbody>
+</table>
+<h3>10.2 Harbor 最简部署</h3>
+<pre><code class="language-bash">wget https://github.com/goharbor/harbor/releases/download/v2.9.0/harbor-offline-installer-v2.9.0.tgz
+tar xf harbor-offline-installer-v2.9.0.tgz &amp;&amp; cd harbor
+cp harbor.yml.tmpl harbor.yml
+# 改 hostname、harbor_admin_password，注释掉 https 段先用 http 跑通
+./install.sh
+</code></pre>
+<p>推送前要信任私有仓库地址（HTTP 场景）：</p>
+<pre><code class="language-json">{ "insecure-registries": ["192.168.1.10:80"] }
+</code></pre>
+<pre><code class="language-bash">docker login 192.168.1.10
+docker tag myapp:1.0 192.168.1.10/library/myapp:1.0
+docker push 192.168.1.10/library/myapp:1.0
+</code></pre>
+<h3>10.3 CI 里的标准三步</h3>
+<pre><code class="language-yaml"># GitHub Actions 片段
+- name: Build image
+  run: docker build -t $REGISTRY/myapp:${{ github.sha }} .
+- name: Login
+  run: echo "${{ secrets.REG_PASSWORD }}" | docker login $REGISTRY -u ${{ secrets.REG_USER }} --password-stdin
+- name: Push
+  run: docker push $REGISTRY/myapp:${{ github.sha }}
+</code></pre>
+<p>Jenkins 里同理，用 <code>docker build</code> + <code>docker push</code>，凭据放 Jenkins Credentials，不要写在 Jenkinsfile 里。</p>
+<p>镜像 tag 规范建议：<code>服务名:分支-短commit</code>（如 <code>blog:master-a1b2c3d</code>），再额外打一个 <code>latest</code> 指向当前主干。回滚时按 commit 找 tag。</p>
+<hr />

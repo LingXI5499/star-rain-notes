@@ -1,0 +1,28 @@
+<p>多轮对话不要把整段历史无限拼接：token 会爆，成本会涨。</p>
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th>做法</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>截断</td>
+<td>只保留最近 N 轮</td>
+<td>早期信息丢失</td>
+</tr>
+<tr>
+<td>摘要</td>
+<td>把旧对话压成一段摘要</td>
+<td>多一次模型调用</td>
+</tr>
+<tr>
+<td>检索</td>
+<td>历史入向量库按需召回</td>
+<td>架构复杂</td>
+</tr>
+</tbody>
+</table>
+<p>生产上常用「摘要 + 最近 N 轮」组合。</p>

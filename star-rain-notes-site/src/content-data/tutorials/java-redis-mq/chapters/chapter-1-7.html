@@ -1,0 +1,91 @@
+<h3>6.1 缓存三大问题</h3>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>现象</th>
+<th>解法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>穿透</td>
+<td>查不存在的数据，每次都打库</td>
+<td>缓存空值、布隆过滤器</td>
+</tr>
+<tr>
+<td>击穿</td>
+<td>热点 key 过期，瞬间全打库</td>
+<td>互斥锁、逻辑过期</td>
+</tr>
+<tr>
+<td>雪崩</td>
+<td>大量 key 同时过期</td>
+<td>过期时间加随机值、多级缓存</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">// 穿透：缓存空值
+String value = redis.get(key);
+if (value == null) {
+    value = db.query(key);
+    if (value == null) {
+        redis.set(key, "", 60, TimeUnit.SECONDS);  // 空值也缓存
+        return null;
+    }
+}
+</code></pre>
+<h3>6.2 缓存一致性</h3>
+<pre><code class="language-text">方案一：先更新数据库，再删缓存（推荐）
+方案二：先删缓存，再更新数据库（并发下容易脏）
+方案三：延迟双删
+</code></pre>
+<p><strong>为什么是「删缓存」不是「更新缓存」</strong>：</p>
+<ol>
+<li>删除简单，不会写错值。</li>
+<li>更新缓存要处理并发写顺序，容易脏。</li>
+<li>缓存可能没人读，更新浪费。</li>
+</ol>
+<p><strong>仍有短暂不一致</strong>：用「canal 订阅 binlog 异步删」能做到近实时。</p>
+<h3>6.3 分布式锁</h3>
+<pre><code class="language-java">// 加锁
+String uuid = UUID.randomUUID().toString();
+Boolean ok = redis.opsForValue().setIfAbsent("lock:order:1", uuid, 30, TimeUnit.SECONDS);
+
+// 解锁：必须校验是自己的锁
+String script = "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end";
+redis.execute(new DefaultRedisScript&lt;&gt;(script, Long.class), List.of("lock:order:1"), uuid);
+</code></pre>
+<p><strong>三个必须</strong>：</p>
+<ol>
+<li><code>NX</code>：不存在才设。</li>
+<li><code>EX</code>：必须有过期时间。</li>
+<li>解锁用 Lua 校验 value，防止误删别人的锁。</li>
+</ol>
+<p><strong>Redlock 的争议</strong>：多节点投票，理论更安全，但实现复杂、时钟依赖。<strong>一般业务用单机 Redis 锁 + 数据库唯一约束兜底</strong>。</p>
+<h3>6.4 限流</h3>
+<pre><code class="language-java">// 固定窗口
+String key = "limit:" + userId + ":" + LocalDate.now();
+Long count = redis.opsForValue().increment(key);
+if (count == 1) redis.expire(key, 1, TimeUnit.DAYS);
+if (count &gt; 100) throw new RuntimeException("今日次数已用完");
+</code></pre>
+<pre><code class="language-lua">-- 滑动窗口（简化）
+local key = KEYS[1]
+local now = tonumber(ARGV[1])
+local window = tonumber(ARGV[2])
+local limit = tonumber(ARGV[3])
+redis.call('ZREMRANGEBYSCORE', key, 0, now - window)
+local count = redis.call('ZCARD', key)
+if count &gt;= limit then return 0 end
+redis.call('ZADD', key, now, now)
+redis.call('EXPIRE', key, window)
+return 1
+</code></pre>
+<h3>6.5 排行榜与计数器</h3>
+<pre><code class="language-bash">ZINCRBY rank:weekly 1 "user1001"
+ZREVRANGE rank:weekly 0 9 WITHSCORES
+</code></pre>
+<pre><code class="language-java">// 点赞数
+redis.opsForValue().increment("like:article:" + id);
+</code></pre>

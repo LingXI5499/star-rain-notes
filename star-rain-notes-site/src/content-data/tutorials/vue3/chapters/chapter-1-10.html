@@ -1,0 +1,96 @@
+<h3>9.1 分层</h3>
+<pre><code class="language-text">views/          页面：组装组件、处理路由参数
+components/business/   业务组件：用户卡片、订单表格
+components/base/       基础组件：按钮、输入框
+api/            接口：请求 + 数据转换
+composables/    逻辑：useRequest、useTable
+stores/         全局状态：用户、权限、购物车
+utils/          纯函数
+</code></pre>
+<p><strong>依赖方向</strong>：views → business → base → utils。<strong>不能反向</strong>。</p>
+<h3>9.2 接口层封装</h3>
+<pre><code class="language-js">// api/request.js
+import axios from 'axios'
+
+const request = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE,
+  timeout: 10000
+})
+
+request.interceptors.request.use(config =&gt; {
+  const token = localStorage.getItem('token')
+  if (token) config.headers.Authorization = `Bearer ${token}`
+  return config
+})
+
+request.interceptors.response.use(
+  res =&gt; {
+    const { code, msg, data } = res.data
+    if (code === 200) return data
+    if (code === 401) {
+      localStorage.removeItem('token')
+      location.href = '/login'
+    }
+    return Promise.reject(new Error(msg))
+  },
+  err =&gt; Promise.reject(err)
+)
+
+export default request
+</code></pre>
+<pre><code class="language-js">// api/user.js
+import request from './request'
+
+export function getUserList(params) {
+  return request.get('/user/list', { params })
+}
+
+export function createUser(data) {
+  return request.post('/user', data)
+}
+</code></pre>
+<p><strong>拦截器统一处理</strong>：token、错误提示、401 跳登录。组件里不用每个请求都写一遍。</p>
+<h3>9.3 XSS 与 v-html</h3>
+<pre><code class="language-vue">&lt;!-- 危险：用户输入直接渲染 --&gt;
+&lt;div v-html="comment"&gt;&lt;/div&gt;
+</code></pre>
+<pre><code class="language-js">import DOMPurify from 'dompurify'
+
+const safeHtml = computed(() =&gt; DOMPurify.sanitize(comment.value))
+</code></pre>
+<pre><code class="language-vue">&lt;div v-html="safeHtml"&gt;&lt;/div&gt;
+</code></pre>
+<p><strong>默认用 <code>{{ }}</code></strong>，它会转义。只有富文本才用 <code>v-html</code>，且必须过滤。</p>
+<h3>9.4 CSR、SSR、SSG 与 Nuxt</h3>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>首屏</th>
+<th>SEO</th>
+<th>复杂度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CSR</td>
+<td>慢（等 JS）</td>
+<td>差</td>
+<td>低</td>
+</tr>
+<tr>
+<td>SSR</td>
+<td>快</td>
+<td>好</td>
+<td>中</td>
+</tr>
+<tr>
+<td>SSG</td>
+<td>最快</td>
+<td>好</td>
+<td>低（内容静态）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Nuxt</strong> 是 Vue 的 SSR/SSG 框架，提供文件路由、数据预取、服务端 API。</p>
+<p><strong>什么时候需要</strong>：内容站、电商、需要被搜索引擎收录的页面。后台管理系统完全不需要。</p>

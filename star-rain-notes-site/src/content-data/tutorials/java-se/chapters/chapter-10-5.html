@@ -1,11 +1,31 @@
-<h2>本章知识点</h2>
+<h3>4.1 ServiceLoader 与 SPI（提纲 1）</h3>
+<p>SPI（Service Provider Interface）：接口方只定义接口，实现方在 <code>META-INF/services/接口全名</code> 文件里写实现类全名，运行时由 <code>ServiceLoader</code> 发现。</p>
+<pre><code class="language-text">src/main/resources/META-INF/services/com.itheima.PayService
+内容：com.itheima.alipay.AlipayService
+</code></pre>
+<pre><code class="language-java">public interface PayService {
+    void pay(double amount);
+}
+
+public class AlipayService implements PayService {
+    public void pay(double amount) { System.out.println("支付宝支付 " + amount); }
+}
+
+ServiceLoader&lt;PayService&gt; loader = ServiceLoader.load(PayService.class);
+for (PayService service : loader) {
+    service.pay(100);
+}
+</code></pre>
+<h3>4.2 应用与注意（提纲 1）</h3>
 <ul>
-<li>TCP 是字节流而不是消息队列</li>
-<li>一次 write 与一次 read 不必对应</li>
-<li>粘包/拆包的工程表现</li>
-<li>定长协议</li>
-<li>分隔符协议</li>
-<li>长度字段协议</li>
-<li>文本协议与二进制协议</li>
-<li>编码与网络字节数据</li>
+<li>JDBC 4.0 起，Driver 就是 SPI：<code>META-INF/services/java.sql.Driver</code>；</li>
+<li>SLF4J、Dubbo、Spring Boot 自动配置都用了 SPI 思想；</li>
+<li>优点：接口与实现解耦，换实现只改配置文件；</li>
+<li>注意：<code>ServiceLoader</code> 用线程上下文类加载器，模块化/多 ClassLoader 环境要小心；配置文件路径和类名不能写错，否则静默找不到。</li>
 </ul>
+<p><strong>自测三问</strong></p>
+<ol>
+<li>SPI 和普通接口实现有什么区别？</li>
+<li><code>META-INF/services</code> 文件名必须是什么？</li>
+<li>为什么 JDBC 驱动不用手动 <code>Class.forName</code> 也能加载？</li>
+</ol>

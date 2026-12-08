@@ -1,0 +1,121 @@
+<h3>5.1 User Store 完整版</h3>
+<pre><code class="language-js">export const useUserStore = defineStore('user', () =&gt; {
+  const token = ref(localStorage.getItem('token') || '')
+  const userInfo = ref(null)
+  const roles = ref([])
+  const permissions = ref([])
+
+  const isLogin = computed(() =&gt; !!token.value)
+
+  async function login(form) {
+    const data = await loginApi(form)
+    setToken(data.token)
+    userInfo.value = data.user
+    roles.value = data.roles
+    permissions.value = data.permissions
+  }
+
+  async function getUserInfo() {
+    const data = await getUserInfoApi()
+    userInfo.value = data
+    roles.value = data.roles
+    permissions.value = data.permissions
+  }
+
+  function setToken(t) {
+    token.value = t
+    localStorage.setItem('token', t)
+  }
+
+  function logout() {
+    token.value = ''
+    userInfo.value = null
+    roles.value = []
+    permissions.value = []
+    localStorage.removeItem('token')
+  }
+
+  function hasPermission(code) {
+    return permissions.value.includes(code)
+  }
+
+  return { token, userInfo, roles, permissions, isLogin, login, getUserInfo, logout, hasPermission }
+})
+</code></pre>
+<h3>5.2 持久化</h3>
+<p><strong>手动版</strong>：</p>
+<pre><code class="language-js">watch(token, (val) =&gt; {
+  val ? localStorage.setItem('token', val) : localStorage.removeItem('token')
+})
+</code></pre>
+<p><strong>插件版</strong>：</p>
+<pre><code class="language-bash">npm i pinia-plugin-persistedstate
+</code></pre>
+<pre><code class="language-js">// main.js
+import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
+pinia.use(piniaPluginPersistedstate)
+
+// store
+defineStore('user', () =&gt; {}, {
+  persist: {
+    key: 'user',
+    storage: localStorage,
+    pick: ['token']       // 只持久化 token
+  }
+})
+</code></pre>
+<p><strong>原则</strong>：<strong>只持久化必要的</strong>。token 要存，用户信息可以重新拉。存太多会导致「改了后端字段，本地还是旧数据」。</p>
+<h3>5.3 多 Store 拆分</h3>
+<pre><code class="language-text">stores/
+├── user.js       # 用户、权限
+├── app.js        # 侧边栏折叠、主题、语言
+├── cart.js       # 购物车
+└── order.js      # 订单
+</code></pre>
+<p><strong>按业务域拆，不要按「数据/方法」拆</strong>。</p>
+<p><strong>循环依赖</strong>：</p>
+<pre><code class="language-js">// a.js 里用 b，b.js 里用 a → 报错
+</code></pre>
+<p><strong>解决</strong>：把公共逻辑抽到第三个 store，或在函数内部再 <code>useXxxStore()</code>（延迟调用）。</p>
+<pre><code class="language-js">// 对：在 action 内部调用
+function doSomething() {
+  const other = useOtherStore()
+}
+</code></pre>
+<h3>5.4 Pinia Plugin</h3>
+<pre><code class="language-js">// 给所有 store 加日志
+pinia.use(({ store }) =&gt; {
+  store.$subscribe((mutation, state) =&gt; {
+    console.log(`[${store.$id}]`, mutation.type, state)
+  })
+})
+</code></pre>
+<p><strong>用途</strong>：持久化、日志、埋点、重置。</p>
+<h3>5.5 调试</h3>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vue DevTools</td>
+<td>看 store 的 state、时间线</td>
+</tr>
+<tr>
+<td><code>$subscribe</code></td>
+<td>监听变化</td>
+</tr>
+<tr>
+<td><code>$onAction</code></td>
+<td>监听 action 调用</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-js">store.$onAction(({ name, args, after }) =&gt; {
+  console.log('action:', name, args)
+  after(result =&gt; console.log('result:', result))
+})
+</code></pre>

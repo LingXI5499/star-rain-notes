@@ -1,0 +1,26 @@
+<pre><code class="language-text">MySQL：数据放磁盘，可靠，但慢（毫秒级）
+Redis：数据放内存，快（微秒级），但贵、可能丢
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>定位</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>缓存</td>
+<td>挡住 80% 的读请求，保护数据库</td>
+</tr>
+<tr>
+<td>分布式共享</td>
+<td>多台服务器共享的「内存变量」</td>
+</tr>
+<tr>
+<td>中间件</td>
+<td>锁、限流、队列、排行榜</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一句话</strong>：Redis 不是「更好的数据库」，是「让数据库少干活的缓冲层」。</p>

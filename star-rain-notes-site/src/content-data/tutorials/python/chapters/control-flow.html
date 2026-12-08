@@ -1,0 +1,352 @@
+<h2>条件判断</h2>
+<p><strong>布尔类型与比较运算符</strong>是判断的基础：</p>
+<pre><code class="language-python">age = 18
+print(age &gt;= 18)     # True
+print(age == 18)     # True
+print(age != 18)     # False
+</code></pre>
+<h3>if 基本格式</h3>
+<pre><code class="language-python">age = 18
+if age &gt;= 18:
+    print("已成年")
+</code></pre>
+<p>三个硬性要求：</p>
+<ol>
+<li>条件表达式的结果必须是布尔值（或能隐式转布尔的值）。</li>
+<li>条件后面必须有英文冒号 <code>:</code>。</li>
+<li>属于 if 的代码块必须缩进 4 个空格。</li>
+</ol>
+<p><strong>案例：成年人判断</strong>（对应 <code>03_Python判断语句/02_2_成年人判断练习题.py</code>）</p>
+<pre><code class="language-python">age = int(input("请输入您的年龄："))
+if age &gt;= 18:
+    print("您已成年，需要补票的信息输出，来自if判断")
+</code></pre>
+<h3>if-else</h3>
+<pre><code class="language-python">age = int(input("请输入您的年龄："))
+if age &gt;= 18:
+    print("您已成年，游玩需要补票10元")
+else:
+    print("您未成年，可以免费游玩")
+</code></pre>
+<p><code>else</code> 后面不写条件、也要冒号和缩进。</p>
+<h3>if-elif-else：多条件、互斥、有序</h3>
+<pre><code class="language-python">score = int(input("请输入成绩："))
+if score &gt;= 90:
+    print("优秀")
+elif score &gt;= 80:
+    print("良好")
+elif score &gt;= 60:
+    print("及格")
+else:
+    print("不及格")
+</code></pre>
+<p><strong>关键规则</strong>：从上到下判断，<strong>命中一个就不再往后走</strong>。所以条件的顺序决定结果，把大范围写前面会吞掉小范围。</p>
+<p><strong>案例：猜心里数字</strong>（对应 <code>03_Python判断语句/04_2_猜猜心里数字练习题.py</code>）</p>
+<pre><code class="language-python">num = 5
+guess = int(input("请输入你猜的数字："))
+if guess == num:
+    print("恭喜你，猜对了")
+elif guess &gt; num:
+    print("猜大了")
+else:
+    print("猜小了")
+</code></pre>
+<h3>判断嵌套</h3>
+<pre><code class="language-python">age = int(input("请输入年龄："))
+if age &gt;= 18:
+    if age &lt; 30:
+        print("青年")
+    else:
+        print("中年")
+else:
+    print("未成年")
+</code></pre>
+<p>嵌套靠缩进表达层级：内层 if 只有在外层条件满足时才会执行。</p>
+<p><strong>案例：公司发礼物</strong>（课程 03 第 45 页）</p>
+<pre><code class="language-python">age = int(input("请输入年龄："))
+years = int(input("请输入入职年限："))
+level = int(input("请输入级别："))
+
+if 18 &lt;= age &lt; 30:
+    if years &gt; 2 or level &gt; 3:
+        print("可以领取礼物")
+    else:
+        print("入职年限或级别不满足")
+else:
+    print("年龄不符合")
+</code></pre>
+<p><code>18 &lt;= age &lt; 30</code> 是 Python 特有的链式比较，等价于 <code>18 &lt;= age and age &lt; 30</code>。</p>
+<p><strong>案例：三次机会猜数字（嵌套版）</strong>（对应 <code>03_Python判断语句/06_判断语句实战案例.py</code>）</p>
+<pre><code class="language-python">import random
+
+num = random.randint(1, 10)
+guess = int(input("请输入第一次猜想的数字："))
+
+if guess == num:
+    print("恭喜你，第一次就猜对了")
+else:
+    if guess &gt; num:
+        print("猜大了")
+    else:
+        print("猜小了")
+
+    guess = int(input("请输入第二次猜想的数字："))
+    if guess == num:
+        print("恭喜你，第二次猜对了")
+    else:
+        if guess &gt; num:
+            print("猜大了")
+        else:
+            print("猜小了")
+
+        guess = int(input("请输入第三次猜想的数字："))
+        if guess == num:
+            print("恭喜你，第三次猜对了")
+        else:
+            print(f"很遗憾，数字是：{num}")
+</code></pre>
+<blockquote>
+<p>这种「手写三层嵌套」是为了练缩进和分支。真实项目里会用循环 + <code>break</code>，见 3.11 的猜数字案例。</p>
+</blockquote>
+<h2>循环</h2>
+<h3>while 基本语法</h3>
+<pre><code class="language-python">i = 0
+while i &lt; 100:
+    print("小美，我喜欢你")
+    i += 1
+</code></pre>
+<p>三要素缺一不可：</p>
+<table>
+<thead>
+<tr>
+<th>要素</th>
+<th>作用</th>
+<th>漏掉的后果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>初值</td>
+<td><code>i = 0</code></td>
+<td><code>NameError</code></td>
+</tr>
+<tr>
+<td>条件</td>
+<td><code>i &lt; 100</code></td>
+<td>语法错</td>
+</tr>
+<tr>
+<td>更新</td>
+<td><code>i += 1</code></td>
+<td>死循环，程序卡死</td>
+</tr>
+</tbody>
+</table>
+<p><strong>案例：1—100 求和</strong>（对应 <code>04_Python循环语句/01_2_while循环练习题_求1-100的和.py</code>）</p>
+<pre><code class="language-python">i = 1
+total = 0
+while i &lt;= 100:
+    total += i
+    i += 1
+print(f"1-100的和是：{total}")
+</code></pre>
+<p><strong>案例：猜数字（无限次 + 计数）</strong>（对应 <code>04_Python循环语句/02_while循环的基础案例-猜数字.py</code>）</p>
+<pre><code class="language-python">import random
+
+num = random.randint(1, 100)
+count = 0
+while True:
+    guess = int(input("请输入你猜的数字："))
+    count += 1
+    if guess == num:
+        print(f"恭喜你，猜对了！你一共猜了{count}次")
+        break
+    elif guess &gt; num:
+        print("猜大了")
+    else:
+        print("猜小了")
+</code></pre>
+<p><code>while True</code> 是「无限循环」，靠 <code>break</code> 退出。这是 Python 里最常见的写法之一。</p>
+<h3>while 嵌套</h3>
+<pre><code class="language-python">i = 1
+while i &lt;= 9:
+    j = 1
+    while j &lt;= i:
+        print(f"{j}*{i}={j * i}", end="\t")
+        j += 1
+    print()
+    i += 1
+</code></pre>
+<p>这是课程源码 <code>04_while循环的嵌套案例-九九乘法表.py</code> 的结构。</p>
+<p>两个关键细节：</p>
+<ul>
+<li><code>print(..., end="")</code> 让输出不换行；默认 <code>end="\n"</code>。</li>
+<li><code>\t</code> 是制表符，用来让各列对齐。</li>
+<li>内层循环走完一轮，外层才走一步。理解嵌套就看「谁控制行、谁控制列」。</li>
+</ul>
+<h3>for 基本语法</h3>
+<pre><code class="language-python">name = "itheima"
+for x in name:
+    print(x)
+</code></pre>
+<p><code>for 变量 in 可迭代对象:</code> 会依次取出每个元素。for 不能自定义循环条件，只能被动遍历。</p>
+<p><strong>range 三种写法</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>序列</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>range(n)</code></td>
+<td><code>0, 1, ..., n-1</code></td>
+<td>不含 n</td>
+</tr>
+<tr>
+<td><code>range(a, b)</code></td>
+<td><code>a, ..., b-1</code></td>
+<td>左闭右开</td>
+</tr>
+<tr>
+<td><code>range(a, b, step)</code></td>
+<td><code>a, a+step, ...</code></td>
+<td>step 可为负</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-python">for i in range(1, 6):
+    print(i)          # 1 2 3 4 5
+
+for i in range(0, 10, 2):
+    print(i)          # 0 2 4 6 8
+
+for i in range(10, 0, -1):
+    print(i)          # 10 9 8 ... 1
+</code></pre>
+<p><strong>案例：数一数有几个 a</strong>（对应 <code>04_Python循环语句/05_2_for循环练习题-数一数有几个a.py</code>）</p>
+<pre><code class="language-python">name = "itheima is a brand of itcast"
+count = 0
+for x in name:
+    if x == "a":
+        count += 1
+print(f"一共有{count}个字母a")
+</code></pre>
+<h3>for 的变量作用域</h3>
+<pre><code class="language-python">for i in range(3):
+    pass
+print(i)    # 2
+</code></pre>
+<p>循环结束后，<code>i</code> 仍然存在（Python 没有块级作用域），但规范上不应依赖循环变量。需要保留就提前定义。</p>
+<h3>循环中断：break 与 continue</h3>
+<table>
+<thead>
+<tr>
+<th>关键字</th>
+<th>作用</th>
+<th>类比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>break</code></td>
+<td>立刻结束整个所在循环</td>
+<td>掀桌子不干了</td>
+</tr>
+<tr>
+<td><code>continue</code></td>
+<td>跳过本次，进入下一次</td>
+<td>这次请假，下次还来</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-python">for i in range(1, 6):
+    if i == 3:
+        break
+    print(i)        # 1 2
+
+for i in range(1, 6):
+    if i == 3:
+        continue
+    print(i)        # 1 2 4 5
+</code></pre>
+<p><strong>嵌套循环里的作用范围</strong>：break/continue 只影响它所在的那一层，不会跳出外层。</p>
+<pre><code class="language-python">for i in range(3):
+    for j in range(3):
+        if j == 1:
+            break      # 只结束内层
+        print(i, j)
+</code></pre>
+<p><strong>案例：发工资</strong>（对应 <code>04_Python循环语句/08_for循环的嵌套使用.py</code> 后的综合案例）</p>
+<pre><code class="language-python">import random
+
+money = 10000
+for i in range(1, 21):
+    score = random.randint(1, 10)
+    if score &lt; 5:
+        print(f"员工{i}绩效分{score}，不发工资，下一位")
+        continue
+    if money &lt;= 0:
+        print("工资发完了，下个月再领吧")
+        break
+    money -= 1000
+    print(f"员工{i}绩效分{score}，发放工资1000元，账户余额{money}元")
+</code></pre>
+<p><strong>while vs for 对比</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>while</th>
+<th>for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>循环条件</td>
+<td>自己定义，灵活</td>
+<td>由容器决定，不能自定义</td>
+</tr>
+<tr>
+<td>无限循环</td>
+<td>可以 <code>while True</code></td>
+<td>理论上不行</td>
+</tr>
+<tr>
+<td>适用场景</td>
+<td>不知道循环次数、靠条件停</td>
+<td>遍历容器、固定次数</td>
+</tr>
+<tr>
+<td>取元素方式</td>
+<td>用下标 <code>list[i]</code></td>
+<td>直接取元素</td>
+</tr>
+</tbody>
+</table>
+<h2>练习与验收</h2>
+<p><strong>必须独立完成的 6 个小项目</strong>：</p>
+<ol>
+<li>钱包余额：50 元买 10 元冰淇淋、5 元可乐，输出余额。</li>
+<li>股价计算：19.99 元股价，1.2 系数涨 7 天，保留两位小数。</li>
+<li>成年判断 + 买票：输入年龄和身高，输出是否补票。</li>
+<li>三次机会猜数字：嵌套 if 实现。</li>
+<li>九九乘法表：while 嵌套和 for 嵌套各写一遍。</li>
+<li>发工资：20 人、每人 1000、绩效低于 5 跳过、钱发完 break。</li>
+</ol>
+<p><strong>自测题（不查教程作答）</strong>：</p>
+<ol>
+<li><code>int(3.99)</code> 和 <code>round(3.99)</code> 分别得到什么？</li>
+<li><code>-7 // 2</code> 等于多少？为什么和 Java 不一样？</li>
+<li><code>"" or "默认"</code> 返回什么？<code>"a" and "b"</code> 返回什么？</li>
+<li><code>range(5, 0, -2)</code> 会产出哪些数字？</li>
+<li>为什么 <code>bool("0")</code> 是 <code>True</code>？</li>
+<li>for 循环里 <code>i</code> 在循环结束后还能访问吗？规范上该不该用？</li>
+<li><code>"1" + 1</code> 会怎样？怎么改？</li>
+<li>嵌套循环里的 <code>break</code> 会跳出几层？</li>
+<li><code>f"{3.14159:.2f}"</code> 输出什么？</li>
+<li><code>input()</code> 返回的类型是什么？要整数怎么办？</li>
+</ol>
+<p>答案都能在前文找到。做不出来就回到对应小节手敲一遍，不要看答案抄。</p>

@@ -1,0 +1,146 @@
+<h3>8.1 Vue 3 类型写法</h3>
+<pre><code class="language-ts">// props
+interface Props {
+  title: string
+  list?: User[]
+  count?: number
+}
+
+const props = withDefaults(defineProps&lt;Props&gt;(), {
+  list: () =&gt; [],
+  count: 0
+})
+
+// emits
+const emit = defineEmits&lt;{
+  (e: 'change', value: string): void
+  (e: 'delete', id: number): void
+}&gt;()
+
+// ref
+const user = ref&lt;User | null&gt;(null)
+const list = ref&lt;User[]&gt;([])
+
+// reactive
+interface Form {
+  name: string
+  age: number
+}
+const form = reactive&lt;Form&gt;({ name: '', age: 0 })
+</code></pre>
+<h3>8.2 接口类型</h3>
+<pre><code class="language-ts">interface LoginDTO {
+  username: string
+  password: string
+}
+
+interface LoginVO {
+  token: string
+  user: UserVO
+}
+
+interface Result&lt;T&gt; {
+  code: number
+  msg: string
+  data: T
+}
+
+async function login(data: LoginDTO): Promise&lt;Result&lt;LoginVO&gt;&gt; {
+  const res = await axios.post&lt;Result&lt;LoginVO&gt;&gt;('/api/login', data)
+  return res.data
+}
+</code></pre>
+<p><strong>axios 泛型写的是「响应体类型」</strong>，不是 <code>AxiosResponse</code>。写错了会多一层 <code>.data.data</code>。</p>
+<h3>8.3 静态类型与运行时校验的边界</h3>
+<p>类型只在编译期存在，接口返回的东西<strong>运行时可能是任何形状</strong>。</p>
+<pre><code class="language-ts">// 类型说这是 User，但后端可能返回 null 或字段缺失
+const user = (await res.json()) as User
+console.log(user.name.toUpperCase())   // 可能崩
+</code></pre>
+<p><strong>正确做法</strong>：</p>
+<pre><code class="language-ts">function isUser(v: unknown): v is User {
+  return typeof v === 'object' &amp;&amp; v !== null &amp;&amp; 'name' in v
+}
+
+const data: unknown = await res.json()
+if (!isUser(data)) throw new Error('数据格式错误')
+</code></pre>
+<p>表单校验、接口校验用 <strong>Zod / Valibot</strong> 这类库，一次定义同时得到类型和运行时校验：</p>
+<pre><code class="language-ts">import { z } from 'zod'
+
+const UserSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  age: z.number().optional()
+})
+
+type User = z.infer&lt;typeof UserSchema&gt;
+
+const user = UserSchema.parse(data)   // 运行时校验 + 类型推导
+</code></pre>
+<h3>8.4 常见编译错误</h3>
+<table>
+<thead>
+<tr>
+<th>报错</th>
+<th>原因</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Object is possibly 'null'</code></td>
+<td>strictNullChecks</td>
+<td>加 <code>if</code> 判断或 <code>?.</code></td>
+</tr>
+<tr>
+<td><code>Property 'x' does not exist on type</code></td>
+<td>类型没定义该字段</td>
+<td>补 interface 或用索引签名</td>
+</tr>
+<tr>
+<td><code>Type 'string' is not assignable to type 'number'</code></td>
+<td>类型不匹配</td>
+<td>转换或改类型</td>
+</tr>
+<tr>
+<td><code>Cannot find module</code></td>
+<td>缺声明/路径错</td>
+<td>装 @types、配 paths</td>
+</tr>
+<tr>
+<td><code>implicitly has an 'any' type</code></td>
+<td>没写参数类型</td>
+<td>显式注解</td>
+</tr>
+<tr>
+<td><code>'xxx' is declared but never read</code></td>
+<td>未使用</td>
+<td>删除或关 <code>noUnusedLocals</code></td>
+</tr>
+</tbody>
+</table>
+<h3>8.5 高频面试题</h3>
+<ol>
+<li><code>interface</code> 和 <code>type</code> 的区别？</li>
+<li><code>any</code> 和 <code>unknown</code> 的区别？</li>
+<li><code>never</code> 有什么用？</li>
+<li>泛型约束 <code>extends</code> 怎么用？</li>
+<li><code>keyof</code>、<code>typeof</code>、<code>infer</code> 分别是什么？</li>
+<li><code>Partial</code>、<code>Pick</code>、<code>Omit</code> 的实现原理？</li>
+<li>联合类型怎么收窄？类型谓词怎么写？</li>
+<li>可辨识联合为什么适合建模业务状态？</li>
+<li><code>tsc</code> 和 Vite 的关系？为什么 Vite 不报类型错？</li>
+<li>类型和运行时校验的边界在哪？</li>
+</ol>
+<h3>8.6 本篇验收</h3>
+<p><strong>必须完成的练习</strong>：</p>
+<ol>
+<li>给一个 <code>User</code> 接口加可选字段和只读字段，写一个 <code>createUser</code> 函数并返回 <code>User</code>。</li>
+<li>用联合类型建模「订单状态」：待支付、已支付、已发货、已完成、已取消，每个状态带自己的字段。</li>
+<li>写一个泛型 <code>request&lt;T&gt;</code> 函数，返回 <code>Promise&lt;Result&lt;T&gt;&gt;</code>。</li>
+<li>用 <code>Omit</code> 从 <code>UserDTO</code> 推导 <code>UserVO</code>，去掉 <code>password</code>。</li>
+<li>写一个 <code>isUser</code> 类型谓词，校验 <code>unknown</code> 数据。</li>
+<li>配置一份开启 <code>strict</code> 的 tsconfig，并用 <code>vue-tsc --noEmit</code> 跑通一个 Vue 组件。</li>
+</ol>
+<p>能做到「接口数据先定义类型，再写代码，编译不报错，运行时也校验」，TypeScript 这一关就过了。下一篇 <a href="/tutorials/frontend-engineering/">前端工程化</a> 讲项目怎么从「一堆文件」变成「可构建、可部署的工程」。</p>

@@ -1,0 +1,81 @@
+<h3>6.1 同源与 CORS</h3>
+<p><strong>同源</strong>：协议 + 域名 + 端口全相同。</p>
+<pre><code class="language-text">前端 http://localhost:5173
+后端 http://localhost:8080
+→ 端口不同，跨域
+</code></pre>
+<p><strong>三种解决方式</strong>：</p>
+<ol>
+<li>后端配 CORS（生产常用）。</li>
+<li>开发用 Vite proxy（本地常用）。</li>
+<li>Nginx 反代（生产最常用，同源）。</li>
+</ol>
+<h3>6.2 Vite Proxy</h3>
+<pre><code class="language-js">server: {
+  proxy: {
+    '/api': {
+      target: 'http://localhost:8080',
+      changeOrigin: true,
+      rewrite: path =&gt; path.replace(/^\/api/, '')
+    }
+  }
+}
+</code></pre>
+<p><strong>原理</strong>：浏览器请求 <code>localhost:5173/api/user</code>，Vite 服务器转发到 <code>localhost:8080/user</code>。浏览器看来是同源，没有跨域。</p>
+<h3>6.3 Nginx 反代</h3>
+<pre><code class="language-nginx">location /api/ {
+    proxy_pass http://backend:8080/;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+}
+</code></pre>
+<p>前后端同域，彻底没有 CORS 问题。</p>
+<h3>6.4 三层错误</h3>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>例子</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>网络层</td>
+<td>断网、DNS 失败、超时</td>
+<td>提示「网络异常」+ 重试</td>
+</tr>
+<tr>
+<td>HTTP 层</td>
+<td>404、500、502</td>
+<td>按状态码提示</td>
+</tr>
+<tr>
+<td>业务层</td>
+<td><code>code: 5001</code> 余额不足</td>
+<td>展示后端 <code>msg</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>不要把所有错误都提示成「请求失败」</strong>，用户不知道发生了什么。</p>
+<pre><code class="language-js">function handleError(err) {
+  if (!err.response) return '网络异常，请检查网络'
+  const { status, data } = err.response
+  if (data?.msg) return data.msg
+  return statusMap[status] || `请求失败（${status}）`
+}
+</code></pre>
+<h3>6.5 重试、超时、幂等</h3>
+<pre><code class="language-js">// 只对幂等请求重试
+async function retry(fn, times = 3) {
+  for (let i = 0; i &lt; times; i++) {
+    try {
+      return await fn()
+    } catch (e) {
+      if (i === times - 1) throw e
+      await new Promise(r =&gt; setTimeout(r, 1000 * (i + 1)))
+    }
+  }
+}
+</code></pre>
+<p><strong>幂等设计</strong>：创建订单时前端生成 <code>requestId</code>，后端用唯一索引去重。这样重试不会产生两条数据。</p>

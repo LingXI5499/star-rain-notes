@@ -1,0 +1,39 @@
+<h3>8.1 Nacos 与 OpenFeign</h3>
+<p><strong>要学什么</strong></p>
+<ul>
+<li>Nacos 服务注册/发现、命名空间、分组、集群；配置中心与热更新。</li>
+<li>OpenFeign 声明式客户端、<code>@EnableFeignClients</code>、接口抽到 <code>tj-api</code>、连接池、日志、fallback。</li>
+</ul>
+<p><strong>要知道什么</strong></p>
+<ul>
+<li>服务名是调用契约；改服务名等于改接口。</li>
+<li>Feign 默认连接池能力有限；生产要换 HttpClient/OkHttp 并配超时。</li>
+<li>远程调用要设置连接超时、读超时、重试；重试只重试安全操作。</li>
+<li>服务间异常要能透传错误码，不能一律变成 500。</li>
+</ul>
+<h3>8.2 负载均衡、容错与事务</h3>
+<p><strong>要学什么</strong></p>
+<ul>
+<li>LoadBalancer 的轮询/随机/权重；Nacos 集群优先。</li>
+<li>Sentinel 流控、线程隔离、熔断、降级。</li>
+<li>Seata 的 TC/TM/RM、AT/XA/TCC；跨服务事务边界。</li>
+</ul>
+<p><strong>要知道什么</strong></p>
+<ul>
+<li>负载均衡不解决慢 SQL、线程池耗尽与所有实例共同故障。</li>
+<li>熔断是“停止调用”，重试是“再试一次”，不要混用。</li>
+<li>跨服务不能用本地事务包住；优先本地事务 + 可靠消息/补偿，再考虑 Seata。</li>
+<li>分布式事务越强一致，性能与运维成本越高。</li>
+</ul>
+<h3>8.3 接入层</h3>
+<p><strong>要学什么</strong></p>
+<ul>
+<li>Nginx 反向代理、静态资源、<code>try_files</code>、<code>proxy_pass</code>、负载均衡。</li>
+<li>CDN 缓存静态资源；身份认证、请求路由、限流放在接入层。</li>
+</ul>
+<p><strong>要知道什么</strong></p>
+<ul>
+<li>Nginx 是网络层代理，Gateway 是应用层网关；职责不同。</li>
+<li>认证放网关不等于内部服务安全；内部服务仍要校验。</li>
+<li>CDN 缓存要处理刷新与灰度，不能把旧版本长期发出去。</li>
+</ul>

@@ -1,0 +1,255 @@
+<h3>3.1 快速入门</h3>
+<p><strong>（1）依赖与 Mapper</strong></p>
+<ul>
+<li><strong>starter</strong>：用 <code>mybatis-plus-boot-starter</code> 替代 <code>mybatis-spring-boot-starter</code>；两者不要同时引入，否则自动配置冲突。</li>
+<li><strong>Mapper</strong>：自定义 Mapper <code>extends BaseMapper&lt;T&gt;</code>，加 <code>@Mapper</code>，或在启动类上用 <code>@MapperScan("com.xxx.mapper")</code>。</li>
+<li><strong>泛型 T</strong>：就是 PO（Persistent Object）。MP 通过反射读取 PO 的类名、字段、主键，生成单表 CRUD SQL。</li>
+</ul>
+<p><strong>（2）默认映射规则</strong></p>
+<ul>
+<li>类名驼峰转下划线 = 表名，如 <code>UserInfo</code> → <code>user_info</code>。</li>
+<li>属性名驼峰转下划线 = 字段名，如 <code>userName</code> → <code>user_name</code>。</li>
+<li>名为 <code>id</code> 的属性 = 主键。</li>
+<li>默认规则不满足时，用注解显式声明，不要靠“猜”。</li>
+</ul>
+<p><strong>（3）常见注解</strong></p>
+<table>
+<thead>
+<tr>
+<th>注解</th>
+<th>作用</th>
+<th>关键属性 / 使用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@TableName</code></td>
+<td>声明 PO 对应的表</td>
+<td><code>value</code> 表名；<code>schema</code>；<code>autoResultMap=true</code>（JSON/复杂类型映射）</td>
+</tr>
+<tr>
+<td><code>@TableId</code></td>
+<td>声明主键字段</td>
+<td><code>value</code> 主键列名；<code>type</code> 主键策略</td>
+</tr>
+<tr>
+<td><code>@TableField</code></td>
+<td>声明普通字段映射</td>
+<td><code>value</code> 列名；<code>exist=false</code> 非表字段；<code>fill</code> 自动填充；<code>typeHandler</code> 类型处理器；<code>select=false</code> 不参与查询</td>
+</tr>
+</tbody>
+</table>
+<p><strong>IdType 常用值</strong></p>
+<table>
+<thead>
+<tr>
+<th>值</th>
+<th>含义</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AUTO</code></td>
+<td>数据库自增</td>
+<td>单库单表、自增主键</td>
+</tr>
+<tr>
+<td><code>INPUT</code></td>
+<td>插入前手动 set</td>
+<td>外部传入 ID</td>
+</tr>
+<tr>
+<td><code>ASSIGN_ID</code></td>
+<td>雪花算法生成 Long</td>
+<td>分布式、默认策略</td>
+</tr>
+<tr>
+<td><code>ASSIGN_UUID</code></td>
+<td>32 位 UUID 字符串</td>
+<td>无序唯一标识</td>
+</tr>
+<tr>
+<td><code>NONE</code></td>
+<td>跟随全局配置</td>
+<td>不显式指定时</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>注意：注解默认是 <code>NONE</code>，全局默认策略是 <code>ASSIGN_ID</code>；数据库自增时，<code>@TableId</code> 要显式写 <code>IdType.AUTO</code>。</p>
+</blockquote>
+<p><strong>（4）常见配置</strong></p>
+<table>
+<thead>
+<tr>
+<th>配置项</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mybatis-plus.configuration.map-underscore-to-camel-case</code></td>
+<td>下划线转驼峰</td>
+</tr>
+<tr>
+<td><code>mybatis-plus.global-config.db-config.id-type</code></td>
+<td>全局主键策略</td>
+</tr>
+<tr>
+<td><code>mybatis-plus.global-config.db-config</code> 下的 <code>logic-delete-field/value/not-delete-value</code></td>
+<td>逻辑删除字段与值</td>
+</tr>
+<tr>
+<td><code>mybatis-plus.configuration.default-enum-type-handler</code></td>
+<td>枚举类型处理器</td>
+</tr>
+<tr>
+<td><code>mybatis-plus.mapper-locations</code></td>
+<td>XML 映射文件位置</td>
+</tr>
+<tr>
+<td><code>mybatis-plus.type-aliases-package</code></td>
+<td>实体别名包</td>
+</tr>
+</tbody>
+</table>
+<h3>3.2 条件构造器</h3>
+<ul>
+<li><strong>Wrapper 体系</strong>：<code>Wrapper</code> → <code>AbstractWrapper</code> → <code>QueryWrapper</code> / <code>UpdateWrapper</code>；Lambda 版本对应 <code>LambdaQueryWrapper</code> / <code>LambdaUpdateWrapper</code>。</li>
+<li><strong>QueryWrapper</strong>：构建 WHERE；<code>select</code> 指定查询字段；<code>eq/ne/gt/ge/lt/le/like/in/between/isNull/orderBy</code> 对应 SQL 条件。</li>
+<li><strong>UpdateWrapper</strong>：多出 <code>set/setSql</code>，用于 UPDATE 的 SET 部分；<code>setSql("balance = balance - 200")</code> 可做基于原值的运算。</li>
+<li><strong>entity + wrapper 更新</strong>：<code>update(entity, wrapper)</code> 会把 entity 非 null 字段拼进 SET；<code>update(null, wrapper)</code> 完全依赖 wrapper 的 <code>setSql</code>。</li>
+<li><strong>Lambda 写法</strong>：用 <code>User::getUsername</code> 方法引用代替 <code>"username"</code> 字符串，编译期可校验，避免魔法值。</li>
+<li><strong>动态条件</strong>：条件方法支持 <code>boolean condition</code> 重载，如 <code>like(username != null, User::getUsername, username)</code>，等价 XML 的 <code>&lt;if&gt;</code>。</li>
+<li><strong>使用边界</strong>：Wrapper 只适合单表条件拼接；多表、复杂聚合、窗口函数仍写 XML/自定义 SQL。</li>
+</ul>
+<h3>3.3 自定义 SQL 与多表</h3>
+<ul>
+<li><strong>注解 SQL</strong>：<code>@Select/@Insert/@Update/@Delete</code> 直接写 SQL；多参数用 <code>@Param</code> 起名。</li>
+<li><strong>XML</strong>：<code>namespace</code> 指向 Mapper 全限定名；<code>resultMap</code> 处理列名与属性名不一致、复杂对象、一对一/一对多。</li>
+<li><strong>多表关联</strong>：<code>BaseMapper</code> 只覆盖单表 CRUD；JOIN、子查询、聚合要自己写 SQL，结果映射到 VO/DTO。</li>
+<li><strong>自定义分页</strong>：Mapper 方法第一个参数传 <code>IPage&lt;T&gt;</code>，返回 <code>IPage&lt;T&gt;</code>；MP 分页插件会改写 SQL。</li>
+<li><strong>N+1</strong>：循环里逐条查关联表会放大 SQL 次数；能用 JOIN 或批量查询就不要 N+1。</li>
+</ul>
+<h3>3.4 Service 接口</h3>
+<ul>
+<li><strong>IService</strong>：通用 Service 接口，提供 <code>save/remove/update/get/list/count/page</code> 模板方法。</li>
+<li><strong>ServiceImpl</strong>：<code>ServiceImpl&lt;M, T&gt;</code>，M 是 Mapper、T 是实体；<code>baseMapper</code> 字段就是 M 类型的 Mapper，可直接调用自定义 SQL。</li>
+<li><strong>标准写法</strong>：<code>IUserService extends IService&lt;User&gt;</code>；<code>UserServiceImpl extends ServiceImpl&lt;UserMapper, User&gt; implements IUserService</code>。</li>
+</ul>
+<p><strong>常用方法分组</strong></p>
+<table>
+<thead>
+<tr>
+<th>分组</th>
+<th>方法</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>save</td>
+<td><code>save</code> / <code>saveBatch</code> / <code>saveOrUpdate</code> / <code>saveOrUpdateBatch</code></td>
+<td>单条、批量、存在则更新</td>
+</tr>
+<tr>
+<td>remove</td>
+<td><code>removeById</code> / <code>removeByIds</code> / <code>removeByMap</code> / <code>remove(Wrapper)</code></td>
+<td>按 ID、批量 ID、Map 条件、Wrapper 条件</td>
+</tr>
+<tr>
+<td>update</td>
+<td><code>updateById</code> / <code>update(entity, Wrapper)</code> / <code>update(Wrapper)</code> / <code>updateBatchById</code></td>
+<td>按 ID、按条件、批量</td>
+</tr>
+<tr>
+<td>get</td>
+<td><code>getById</code> / <code>getOne(Wrapper)</code> / <code>getBaseMapper</code></td>
+<td>单条查询；<code>getBaseMapper</code> 取 Mapper 调自定义 SQL</td>
+</tr>
+<tr>
+<td>list</td>
+<td><code>list</code> / <code>listByIds</code> / <code>list(Wrapper)</code></td>
+<td>全部、批量 ID、条件</td>
+</tr>
+<tr>
+<td>count</td>
+<td><code>count</code> / <code>count(Wrapper)</code></td>
+<td>统计</td>
+</tr>
+<tr>
+<td>page</td>
+<td><code>page(Page, Wrapper)</code></td>
+<td>分页</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>lambdaQuery / lambdaUpdate</strong>：<code>userService.lambdaQuery().eq(...).list()</code>；<code>userService.lambdaUpdate().set(...).eq(...).update()</code>。</li>
+<li><strong>链式终点</strong>：<code>.one()</code> 单条、<code>.list()</code> 集合、<code>.count()</code> 计数、<code>.page()</code> 分页；不写终点方法，条件不会执行。</li>
+<li><strong>业务方法</strong>：通用 CRUD 直接用 IService；有业务判断（状态、余额、权限）时在 Service 自定义方法，Controller 只调用。</li>
+<li><strong>批量新增</strong>：<code>saveBatch(list, batchSize)</code> 底层是“逐条 SQL + 批量提交”，不是一条多值 INSERT；要开启 JDBC URL 的 <code>rewriteBatchedStatements=true</code> 才能让驱动重写成多值 INSERT。</li>
+<li><strong>事务</strong>：Service 方法上加 <code>@Transactional</code>；批量操作注意批次大小与事务长度。</li>
+</ul>
+<h3>3.5 扩展功能</h3>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>是什么</th>
+<th>关键做法 / 注意点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>代码生成</td>
+<td>根据表结构生成 Entity/Mapper/Service/Controller</td>
+<td><code>FastAutoGenerator</code> 配数据源、包名、策略、模板</td>
+</tr>
+<tr>
+<td>静态工具 <code>Db</code></td>
+<td>不注入 Mapper/Service 也能 CRUD</td>
+<td><code>Db.lambdaQuery(User.class).eq(...).list()</code>；适合工具类/静态方法</td>
+</tr>
+<tr>
+<td>逻辑删除</td>
+<td>删除只改标记，查询自动过滤</td>
+<td>字段加 <code>@TableLogic</code>；配 <code>logic-delete-field/value/not-delete-value</code>；只对 MP 生成的 SQL 生效，自定义 SQL 要手写条件</td>
+</tr>
+<tr>
+<td>通用枚举</td>
+<td>枚举 ↔ 数据库值自动转换</td>
+<td>枚举字段加 <code>@EnumValue</code>；配 <code>default-enum-type-handler</code>；前后端展示用 <code>@JsonValue</code></td>
+</tr>
+<tr>
+<td>JSON 类型处理器</td>
+<td>JSON 字符串 ↔ Java 对象</td>
+<td><code>@TableName(autoResultMap = true)</code> + <code>@TableField(typeHandler = JacksonTypeHandler.class)</code></td>
+</tr>
+<tr>
+<td>配置加密（选学）</td>
+<td>加密数据源密码等敏感配置</td>
+<td>生成密钥 → 替换密文 → 启动时解密；密钥不要进 Git</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>逻辑删除的代价</strong>：表里垃圾数据变多、每条查询都多一个条件；数据重要且不能物理删除时，也可以考虑归档表。</li>
+<li><strong>乐观锁思路</strong>：更新时用 <code>.eq(User::getBalance, oldBalance)</code> 做“读到的值没变才更新”；影响行数为 0 要按失败处理，否则会出现“以为扣了实际没扣”。</li>
+</ul>
+<h3>3.6 分页插件</h3>
+<ul>
+<li><strong>插件配置</strong>：注册 <code>MybatisPlusInterceptor</code>，内部加 <code>PaginationInnerInterceptor(DbType.MYSQL)</code>；不配插件，<code>Page</code> 不会真正分页。</li>
+<li><strong>Page</strong>：<code>Page&lt;T&gt;</code> 承载 <code>current</code>、<code>size</code>、<code>total</code>、<code>records</code>；<code>page(Page, Wrapper)</code> 返回 <code>IPage&lt;T&gt;</code>。</li>
+<li><strong>PageQuery / PageDTO</strong>：<code>PageQuery</code> 放 <code>pageNum/pageSize</code>，<code>PageDTO</code> 放 <code>total/list</code>；Controller 收 Query、Service 转 Page、返回 DTO。</li>
+<li><strong>边界</strong>：设置 <code>maxLimit</code> 防止超大页；<code>overflow</code> 处理页码越界；复杂 SQL 的 count 语句要能正确执行。</li>
+</ul>
+<h3>3.7 使用边界（重要）</h3>
+<ul>
+<li>MP 只解决单表 CRUD 的重复代码，不替代 SQL、索引、执行计划。</li>
+<li>复杂查询（多表 JOIN、聚合、窗口函数）写 XML/自定义 SQL，不要硬拼 Wrapper。</li>
+<li>Wrapper 在 Service 层组织，不要散落在 Controller。</li>
+<li>逻辑删除不是“免费删除”；高频查询表要评估索引与数据量。</li>
+<li>批量插入先确认 <code>rewriteBatchedStatements</code> 是否生效，再谈性能。</li>
+</ul>

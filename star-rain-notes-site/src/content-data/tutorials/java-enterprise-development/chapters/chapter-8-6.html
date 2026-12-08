@@ -1,0 +1,38 @@
+<h3>5.1 密钥管理</h3>
+<table>
+<thead>
+<tr>
+<th>做法</th>
+<th>评价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>写死在代码/yml</td>
+<td>最差，提交后全网可见</td>
+</tr>
+<tr>
+<td>环境变量</td>
+<td>基本可用</td>
+</tr>
+<tr>
+<td>配置中心 + 权限控制</td>
+<td>推荐</td>
+</tr>
+<tr>
+<td>KMS / Vault</td>
+<td>生产推荐</td>
+</tr>
+</tbody>
+</table>
+<p>密钥要能轮换。JWT 密钥轮换时用 <code>kid</code> 标识版本，新旧密钥并存一段时间，避免全量用户掉线。</p>
+<h3>5.2 日志脱敏</h3>
+<pre><code class="language-java">log.info("用户 {} 登录，手机号 {}", userId, MaskUtil.mobile(phone));
+</code></pre>
+<p>必须脱敏：密码（永不打印）、手机号中间四位、身份证、银行卡、Token。</p>
+<h3>5.3 依赖漏洞</h3>
+<pre><code class="language-bash">mvn dependency:tree
+mvn org.owasp:dependency-check-maven:check
+</code></pre>
+<p>发现高危依赖（如 Log4j2、Fastjson 老版本）要升级。别等到被扫出来才处理。</p>
+<hr />

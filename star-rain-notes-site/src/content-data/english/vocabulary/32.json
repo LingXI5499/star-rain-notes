@@ -93,7 +93,7 @@
       "phoneticUk": "dɪ'saɪd",
       "translation": "决定，决心；解决",
       "sceneMeaning": "决定",
-      "examples": "[]"
+      "examples": "[{\"en\":\"We decided to leave early.\",\"zh\":\"我们决定早点出发。\"}]"
     },
     {
       "word": "decision",
@@ -165,7 +165,7 @@
       "phoneticUk": "'miːtɪŋ",
       "translation": "聚集，会合，会见",
       "sceneMeaning": "会议；会面",
-      "examples": "[]"
+      "examples": "[{\"en\":\"The meeting lasted only fifteen minutes.\",\"zh\":\"会议只开了十五分钟。\"}]"
     },
     {
       "word": "point",
@@ -183,7 +183,7 @@
       "phoneticUk": "'kwestʃ(ə)n",
       "translation": "发问；问题；疑问",
       "sceneMeaning": "问题",
-      "examples": "[]"
+      "examples": "[{\"en\":\"That is a good question, but I do not know the answer.\",\"zh\":\"这是个好问题，但我不知道答案。\"}]"
     },
     {
       "word": "relationship",
@@ -210,7 +210,7 @@
       "phoneticUk": "'ɑːnsə",
       "translation": "回答；响应；适应",
       "sceneMeaning": "回答；答案",
-      "examples": "[]"
+      "examples": "[{\"en\":\"Her answer was short but correct.\",\"zh\":\"她的回答简短但正确。\"}]"
     },
     {
       "word": "conflict",

@@ -1,10 +1,67 @@
-<h2>本章知识点</h2>
-<ul>
-<li>FileReader</li>
-<li>FileWriter</li>
-<li>Reader / Writer 的字符语义</li>
-<li>字符数组读写</li>
-<li>文本文件读取与写入</li>
-<li>字符流与默认编码</li>
-<li>何时不应该用字符流处理文件</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>是什么</th>
+<th>为什么</th>
+<th>怎么做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–3 同步/异步、Future、FutureTask</td>
+<td>同步等结果，异步先拿 Future 占位；FutureTask 既是 Runnable 又是 Future</td>
+<td>Future 的 <code>get()</code> 阻塞、不能回调、不能组合，多个任务只能逐个等</td>
+<td>简单场景用 Future；需要编排用 CompletableFuture</td>
+</tr>
+<tr>
+<td>4–6 CompletableFuture 创建、thenApply/thenAccept/thenRun</td>
+<td><code>supplyAsync</code> 有返回值，<code>runAsync</code> 无返回值；<code>thenApply</code> 转换结果，<code>thenAccept</code> 消费结果，<code>thenRun</code> 不关心结果</td>
+<td>把回调式异步变成链式调用，避免阻塞等待</td>
+<td>必须传自定义线程池，别用默认 commonPool；<code>thenApply</code> 是同步转换，不要在里面做阻塞 IO</td>
+</tr>
+<tr>
+<td>7 thenCompose 与 thenCombine</td>
+<td><code>thenCompose</code> 把“返回 CompletableFuture 的函数”展平（串行依赖）；<code>thenCombine</code> 合并两个独立结果（并行）</td>
+<td>串行依赖不能用 <code>thenApply</code>，会得到嵌套 Future；并行聚合用 combine 才能同时跑</td>
+<td>查 ID→查详情用 thenCompose；商品+库存+价格用 thenCombine</td>
+</tr>
+<tr>
+<td>8 allOf 与 anyOf</td>
+<td><code>allOf</code> 等全部完成；<code>anyOf</code> 任一完成</td>
+<td>批量并行聚合；超时竞速</td>
+<td><code>allOf(f1,f2,f3).join()</code>；anyOf 注意取第一个成功结果</td>
+</tr>
+<tr>
+<td>9 exceptionally/handle/whenComplete</td>
+<td><code>exceptionally</code> 只处理异常并给降级值；<code>handle</code> 同时处理结果和异常；<code>whenComplete</code> 只观察，不改变结果</td>
+<td>不处理异常会静默丢失；<code>whenComplete</code> 里吞异常仍然会传播</td>
+<td>对外接口用 <code>exceptionally</code> 降级；清理资源用 <code>whenComplete</code>；需要转换用 <code>handle</code></td>
+</tr>
+<tr>
+<td>10–14 自定义线程池、超时/取消、串行/并行/依赖、线程切换、常见问题</td>
+<td>CF 默认用 <code>ForkJoinPool.commonPool()</code>；<code>orTimeout</code> 只让 Future 异常完成，不中断任务；回调默认在完成线程执行</td>
+<td>commonPool 并行度有限，阻塞任务会拖垮全局；超时不取消会继续占用资源；线程切换导致 ThreadLocal 丢失</td>
+<td>每个业务传自己的池；超时后用 <code>cancel(true)</code> 或任务内部检查中断；上下文用 TaskDecorator 包装；不要嵌套 <code>join</code> 同一个池</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">ExecutorService pool = Executors.newFixedThreadPool(8);
+
+CompletableFuture&lt;String&gt; product = CompletableFuture.supplyAsync(() -&gt; queryProduct(), pool);
+CompletableFuture&lt;Integer&gt; stock = CompletableFuture.supplyAsync(() -&gt; queryStock(), pool);
+CompletableFuture&lt;Double&gt; price = CompletableFuture.supplyAsync(() -&gt; queryPrice(), pool);
+
+ProductView view = product.thenCombine(stock, (p, s) -&gt; new ProductView(p, s, 0))
+        .thenCombine(price, (v, pr) -&gt; new ProductView(v.name(), v.stock(), pr))
+        .orTimeout(600, TimeUnit.MILLISECONDS)
+        .exceptionally(ex -&gt; new ProductView("降级商品", 0, -1))
+        .join();
+</code></pre>
+<p>实测：三个查询分别 300/500/400ms，并行聚合约 527ms；串行需要 1200ms。<code>allOf</code> 三个任务 200/300/400ms，总耗时约 408ms。</p>
+<p><strong>自测三问</strong></p>
+<ol>
+<li><code>thenApply</code>、<code>thenCompose</code>、<code>thenCombine</code> 的区别？</li>
+<li>CompletableFuture 默认用哪个线程池？为什么不推荐？</li>
+<li><code>orTimeout</code> 会取消任务吗？超时后应该怎么做？</li>
+</ol>

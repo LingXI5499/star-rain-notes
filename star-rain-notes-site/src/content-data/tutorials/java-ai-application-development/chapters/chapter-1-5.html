@@ -1,0 +1,17 @@
+<pre><code class="language-java">public record WeatherRequest(String city) {}
+
+@Service
+public class WeatherTools {
+    @Tool(description = "查询城市当天天气")
+    public String weather(WeatherRequest req) {
+        return req.city() + " 今天多云，18~26℃";
+    }
+}
+
+String answer = chatClient.prompt()
+    .user("北京今天要带伞吗")
+    .tools(new WeatherTools())
+    .call()
+    .content();
+</code></pre>
+<p>工具方法要幂等、参数要校验、失败要返回可读错误（而不是抛 500），否则模型无法自我纠正。</p>

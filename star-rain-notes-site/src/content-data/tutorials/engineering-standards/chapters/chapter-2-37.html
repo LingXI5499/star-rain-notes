@@ -1,0 +1,32 @@
+<p>需要掌握：</p>
+<ul>
+<li>JUnit 5。</li>
+<li>Mockito。</li>
+<li>MockMvc。</li>
+<li>Spring Boot Test。</li>
+<li>Testcontainers。</li>
+<li>单元测试。</li>
+<li>Web 层测试。</li>
+<li>数据访问集成测试。</li>
+<li>第三方接口 Mock。</li>
+<li>并发测试。</li>
+<li>回归测试。</li>
+</ul>
+<p>测试目标不是只验证接口返回
+200，而是验证业务规则、数据状态、异常处理、权限边界和重复请求行为。</p>
+<hr />
+<h1>5. 业务模块与技术能力映射</h1>
+<p>业务模块     必须能力                         常见扩展能力</p>
+<hr />
+<p>账户与组织   认证、授权、校验、审计           Redis 限流、第三方登录
+商品目录     CRUD、分页、事务、文件           Redis、Elasticsearch、对象存储
+库存         事务、原子 SQL、并发控制、流水   Redis Lua、消息队列
+购物车       数据结构、价格校验、用户隔离     Redis、缓存过期
+订单         事务、状态机、幂等、金额计算     MQ、Outbox、定时任务
+支付退款     外部 API、签名、Webhook、幂等    MQ、对账 Batch
+配送物流     状态机、外部 API、任务分配       WebSocket、地图 API
+营销会员     规则计算、事务、并发、幂等       Redis、规则引擎
+通知         异步、消息消费、重试、幂等       RabbitMQ、WebSocket
+售后审批     状态机、RBAC、审计               Flowable、SLA 调度
+报表分析     SQL 聚合、分页、导出             Spring Batch、Elasticsearch
+系统集成     REST Client、配置、日志          Resilience4j、OpenTelemetry</p>

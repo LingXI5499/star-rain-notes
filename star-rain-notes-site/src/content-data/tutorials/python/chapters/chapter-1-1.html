@@ -1,9 +1,74 @@
-<h2>本章知识点</h2>
+<h2>一、学习目标</h2>
 <ul>
-<li>课程定位：语言基础、Pythonic 编程、工程基础与 CPython 运行机制</li>
-<li>教学基线：Python 3.14 系列；当前核验维护版本为 3.14.7</li>
-<li>学习路径：基础语法 → 内置类型 → 函数 → 模块 → 异常/IO → OOP → 迭代器/生成器 → 类型系统 → 并发 → 工程与运行时</li>
-<li>Python 语言、CPython 实现、标准库、PyPI 第三方生态的边界</li>
-<li>Python 与数据结构算法、Web 框架、数据分析、AI/Agent 课程的边界</li>
-<li>学习方法：解释器实验、单元测试、类型检查、调试、性能测量与源码阅读</li>
+<li>按依赖关系选择章节，知道每一阶段要交付什么。</li>
+<li>把课程练习放在独立工作目录，从终端运行和核对结果。</li>
+<li>根据目标选择可视化或 Web API 的后续路线。</li>
 </ul>
+<h2>二、核心知识</h2>
+<h3>2.1 从一个脚本学起</h3>
+<p>初学时用熟悉的编辑器和终端即可。课程示例以 Python 3.12 为环境基准。先在 <a href="/tutorials/python/chapter-1-3/">解释器与开发环境</a> 核对解释器，再用 <a href="/tutorials/python/chapter-1-4/">语法与对象</a> 和 <a href="/tutorials/python/control-flow/">分支与循环</a> 处理一小组输入。写分支前先列出正常值和边界值。比如统计本周有没有达标时，明确 120 分钟是否算达标，并分别试跑 119、120 和 121。</p>
+<h3>2.2 按成果检查学习进度</h3>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>建议学习内容</th>
+<th>阶段成果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>入门与基础</td>
+<td>环境、变量、流程控制、容器</td>
+<td>能从一组记录选出指定主题、计算合计</td>
+</tr>
+<tr>
+<td>函数、模块与数据</td>
+<td>函数、导入、异常、文本与 JSON/CSV</td>
+<td>能把输入、计算、输出分别写成函数</td>
+</tr>
+<tr>
+<td>进阶与工程实践</td>
+<td>对象、迭代、类型、并发、标准库与性能</td>
+<td>能为脚本选择合适的数据结构和验证方法</td>
+</tr>
+<tr>
+<td>综合项目</td>
+<td>学习时长周报和数据可视化</td>
+<td>能从一份数据生成可核对的报告</td>
+</tr>
+<tr>
+<td>参考与下一步</td>
+<td>常见报错、内置函数及后续课程</td>
+<td>能独立定位常见的输入、路径和导入错误</td>
+</tr>
+</tbody>
+</table>
+<p>先完成 <a href="/tutorials/python/study-log/">学习时长统计</a> 再进入图表。周报只用标准库，可以用自己的学习记录验证。第三方依赖用虚拟环境安装。图表和 Web 服务各建一个环境，日后更新某个库时，另一项练习的依赖还能保持原版本。</p>
+<h3>2.3 从已有语言经验迁移</h3>
+<p>从 Java 切换到 Python 时，保留拆分方法、写测试和检查边界的习惯。Python 的名字指向对象，多个名字可能同时引用同一个列表。先运行下面两行修改，再比较赋值与复制的结果。</p>
+<pre><code class="language-python">original = [&quot;Python&quot;]
+shared = original
+separate = original.copy()
+shared.append(&quot;Git&quot;)
+print(original)
+print(separate)
+</code></pre>
+<p>第一行输出含有 Python 和 Git，第二行只有 Python。<code>copy()</code> 返回浅拷贝，其中的嵌套可变对象仍然可能被共享。容器章会用更完整的例子解释这一点。类型提示也值得从已有语言习惯中迁移过来，运行时的数据校验则由程序在输入边界进行。</p>
+<h3>2.4 选择下一条路线</h3>
+<ul>
+<li>想做自动化或个人数据处理，完成 <a href="/tutorials/python/study-log/">学习时长统计</a> 后再做 <a href="/tutorials/python/chapter-1-15/">可视化项目</a>。</li>
+<li>想为应用提供 HTTP 接口，先练文件处理和异常，再学 <a href="/tutorials/python-fastapi-ai/">FastAPI 与 AI 应用开发</a>。</li>
+<li>想理解线程或事件循环，先完成迭代器和测试，再看 <a href="/tutorials/python/chapter-1-12/">并发、并行与 asyncio</a>。在实验中对比运行时间和输出，保留输入规模一致。</li>
+</ul>
+<h2>三、问题</h2>
+<ol>
+<li>第一次汇总学习时间时，哪些章节是前置？有哪些进阶章节可以留到项目完成后再看？</li>
+<li>同一份脚本在编辑器里正常，在终端提示文件不存在。先检查当前目录，还是先改脚本里的编码？说明依据。</li>
+</ol>
+<h2>四、练习题</h2>
+<ol>
+<li>新建一个 Python 练习目录，记录 <code>python --version</code> 的输出。创建 <code>hello.py</code> 打印自己的第一个学习目标，在该目录的终端运行并核对输出。</li>
+<li>用三条学习记录做一组手算结果。把记录保存在练习目录，读到综合项目时，用这三条记录检验周报的排序和合计。</li>
+</ol>
+<p>参考 <a href="https://docs.python.org/3.12/tutorial/">Python 3.12 教程</a> 和 <a href="https://docs.python.org/3.12/tutorial/venv.html">Python 虚拟环境文档</a>。</p>

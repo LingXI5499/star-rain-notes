@@ -1,0 +1,14 @@
+<pre><code class="language-cpp">std::vector&lt;int&gt; v{3, 1, 2};
+std::sort(v.begin(), v.end());
+auto it = std::lower_bound(v.begin(), v.end(), 2);
+
+std::string s = "hello";
+s += " world";
+auto pos = s.find("world");
+
+std::unordered_map&lt;std::string, int&gt; freq;
+for (char c : s) freq[std::string(1, c)]++;
+
+std::optional&lt;int&gt; parse(const std::string&amp; t);   // 可能没有值
+</code></pre>
+<p><code>std::optional</code> 替代「用 -1 表示失败」的坏习惯，<code>std::variant</code> 替代 union + 标签。</p>

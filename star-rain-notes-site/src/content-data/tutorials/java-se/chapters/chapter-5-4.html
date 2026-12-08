@@ -1,10 +1,142 @@
-<h2>本章知识点</h2>
+<h3>3.1 List 特点与 API（提纲 1—2）</h3>
+<p>有序、可重复、有索引。特有方法：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>add(int index, E e)</code></td>
+<td>指定位置插入</td>
+</tr>
+<tr>
+<td><code>get(int index)</code></td>
+<td>按索引取</td>
+</tr>
+<tr>
+<td><code>set(int index, E e)</code></td>
+<td>替换，返回旧值</td>
+</tr>
+<tr>
+<td><code>remove(int index)</code></td>
+<td>按索引删，返回被删元素</td>
+</tr>
+<tr>
+<td><code>indexOf(Object o)</code></td>
+<td>第一次出现位置</td>
+</tr>
+<tr>
+<td><code>lastIndexOf(Object o)</code></td>
+<td>最后一次出现位置</td>
+</tr>
+<tr>
+<td><code>subList(from, to)</code></td>
+<td>截取视图，包前不包后</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>坑：<code>list.remove(1)</code> 删的是索引 1；想删元素 <code>1</code> 要写 <code>list.remove(Integer.valueOf(1))</code>。</p>
+</blockquote>
+<h3>3.2 ArrayList 底层（提纲 3—6）</h3>
 <ul>
-<li>为什么需要自定义异常</li>
-<li>继承 Exception 与 RuntimeException 的选择</li>
-<li>异常类的构造器</li>
-<li>业务规则与异常类型</li>
-<li>错误信息设计</li>
-<li>异常与返回状态码的边界</li>
-<li>异常类型颗粒度</li>
+<li>底层是 <code>Object[] elementData</code>；</li>
+<li>JDK 8+：无参构造默认空数组，<strong>第一次 add 时</strong>扩容到 10；</li>
+<li>扩容规则：<code>newCapacity = oldCapacity + (oldCapacity &gt;&gt; 1)</code>，即约 <strong>1.5 倍</strong>；</li>
+<li>扩容用 <code>Arrays.copyOf</code>，有拷贝成本；</li>
+<li>查：<code>O(1)</code>；尾部 add 均摊 <code>O(1)</code>；中间插入/删除 <code>O(n)</code>。</li>
 </ul>
+<pre><code class="language-java">List&lt;Integer&gt; list = new ArrayList&lt;&gt;();
+for (int i = 0; i &lt; 100; i++) {
+    list.add(i);          // 10 → 15 → 22 → 33 ... 多次扩容
+}
+
+List&lt;Integer&gt; preset = new ArrayList&lt;&gt;(100);  // 预估容量，避免扩容
+</code></pre>
+<h3>3.3 LinkedList 底层（提纲 7—9）</h3>
+<ul>
+<li>双向链表，节点 <code>Node&lt;E&gt;</code> 存 <code>prev</code>、<code>item</code>、<code>next</code>；</li>
+<li>查：<code>O(n)</code>，需要从头/尾遍历；</li>
+<li>头尾增删：<code>O(1)</code>；中间增删：先找到位置 <code>O(n)</code>；</li>
+<li>实现了 <code>Deque</code>，可当队列/栈。</li>
+</ul>
+<pre><code class="language-java">LinkedList&lt;String&gt; deque = new LinkedList&lt;&gt;();
+deque.addFirst("a");
+deque.addLast("b");
+System.out.println(deque.removeFirst()); // a
+System.out.println(deque.peekLast());    // b
+</code></pre>
+<h3>3.4 ArrayList vs LinkedList（提纲 10）</h3>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>ArrayList</th>
+<th>LinkedList</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>按索引查</td>
+<td><code>O(1)</code></td>
+<td><code>O(n)</code></td>
+</tr>
+<tr>
+<td>尾部追加</td>
+<td>均摊 <code>O(1)</code>（可能扩容）</td>
+<td><code>O(1)</code></td>
+</tr>
+<tr>
+<td>头部插入/删除</td>
+<td><code>O(n)</code></td>
+<td><code>O(1)</code></td>
+</tr>
+<tr>
+<td>中间插入/删除</td>
+<td><code>O(n)</code></td>
+<td>查找 <code>O(n)</code> + 改指针 <code>O(1)</code></td>
+</tr>
+<tr>
+<td>内存</td>
+<td>连续数组，有预留容量</td>
+<td>每个节点多两个指针，内存开销大</td>
+</tr>
+<tr>
+<td>缓存友好</td>
+<td>好</td>
+<td>差</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>实际项目 99% 用 <code>ArrayList</code>；<code>LinkedList</code> 只在“频繁头尾操作 + 不按索引查”时有优势，而这类场景 <code>ArrayDeque</code> 通常更好。</p>
+</blockquote>
+<h3>3.5 ListIterator、排序与去重（提纲 11—12）</h3>
+<p><code>ListIterator</code> 支持双向遍历、修改元素：</p>
+<pre><code class="language-java">ListIterator&lt;String&gt; it = list.listIterator();
+while (it.hasNext()) {
+    String s = it.next();
+    if (s.equals("b")) {
+        it.set("B");        // 替换
+        it.add("b2");       // 在当前位置后插入
+    }
+}
+</code></pre>
+<p>排序：</p>
+<pre><code class="language-java">List&lt;String&gt; names = new ArrayList&lt;&gt;(List.of("Tom", "Jerry", "Amy"));
+names.sort(Comparator.naturalOrder());          // 字典序
+names.sort(Comparator.comparing(String::length)); // 按长度
+names.sort(Comparator.comparing(String::length).reversed());
+</code></pre>
+<p>去重（保持顺序）：</p>
+<pre><code class="language-java">List&lt;String&gt; unique = new ArrayList&lt;&gt;(new LinkedHashSet&lt;&gt;(names));
+</code></pre>
+<p><strong>自测三问</strong></p>
+<ol>
+<li><code>ArrayList</code> 第一次 add 时容量是多少？扩容为什么是 1.5 倍？</li>
+<li><code>LinkedList</code> 查中间元素为什么慢？增删真的比 <code>ArrayList</code> 快吗？</li>
+<li><code>remove(int)</code> 和 <code>remove(Object)</code> 怎么区分？</li>
+</ol>

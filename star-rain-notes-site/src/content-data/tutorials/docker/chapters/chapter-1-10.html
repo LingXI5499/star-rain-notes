@@ -1,0 +1,88 @@
+<h3>9.1 为什么需要</h3>
+<p>一个后端要连 MySQL、Redis、Nginx，手工 <code>docker run</code> 四条命令、还要记住网络和卷，改一次错一次。Compose 用一个 YAML 描述整组服务，<code>docker compose up -d</code> 一键拉起。</p>
+<h3>9.2 文件结构</h3>
+<pre><code class="language-yaml">services:
+  mysql:
+    image: mysql:8.0
+    container_name: blog-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: blog
+      TZ: Asia/Shanghai
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot123"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes --requirepass redis123
+    volumes:
+      - redis-data:/data
+
+  app:
+    build: .
+    image: blog-app:1.0
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/blog?useUnicode=true&amp;characterEncoding=utf8
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root123
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PASSWORD: redis123
+      TZ: Asia/Shanghai
+    ports:
+      - "8080:8080"
+
+  nginx:
+    image: nginx:1.25-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+
+volumes:
+  mysql-data:
+  redis-data:
+</code></pre>
+<h3>9.3 常用命令</h3>
+<pre><code class="language-bash">docker compose up -d              # 后台启动全部
+docker compose ps                 # 状态
+docker compose logs -f app        # 看某个服务日志
+docker compose restart app        # 只重启一个
+docker compose down               # 停并删容器（保留卷）
+docker compose down -v            # 连卷一起删（数据没了，慎用）
+docker compose build --no-cache   # 重新构建
+docker compose exec app sh        # 进容器
+</code></pre>
+<h3>9.4 关键细节</h3>
+<ul>
+<li><strong>服务名就是主机名</strong>：<code>app</code> 里连 <code>mysql:3306</code>，不要写 <code>localhost</code>。</li>
+<li><strong><code>depends_on</code> 不保证「服务可用」</strong>，只保证「启动顺序」。所以 MySQL 要配 <code>healthcheck</code> 并用 <code>condition: service_healthy</code>，否则应用启动时数据库还没初始化完，直接报连接失败。</li>
+<li><strong>环境变量不要写死在 compose 里</strong>：用 <code>.env</code> 文件 + <code>${VAR}</code> 插值，<code>.env</code> 加进 <code>.gitignore</code>。</li>
+<li><strong>生产不建议在 compose 里 <code>build</code></strong>：镜像应当在 CI 里构建并推到仓库，服务器只 <code>pull + up</code>。</li>
+</ul>
+<pre><code class="language-yaml">environment:
+  MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+</code></pre>
+<pre><code># .env
+MYSQL_ROOT_PASSWORD=root123
+</code></pre>
+<hr />

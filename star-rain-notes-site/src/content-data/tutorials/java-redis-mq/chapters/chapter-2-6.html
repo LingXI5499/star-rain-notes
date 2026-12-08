@@ -1,0 +1,17 @@
+<pre><code class="language-json">GET /articles/_search
+{
+  "size": 0,
+  "aggs": {
+    "by_tag": {
+      "terms": { "field": "tags", "size": 10 },
+      "aggs": {
+        "avg_views": { "avg": { "field": "views" } }
+      }
+    },
+    "by_month": {
+      "date_histogram": { "field": "createdAt", "calendar_interval": "month" }
+    }
+  }
+}
+</code></pre>
+<p><code>size: 0</code> 表示只要聚合结果、不要文档。聚合字段必须是 <code>keyword</code> 或数值。</p>

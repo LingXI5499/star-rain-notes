@@ -1,0 +1,47 @@
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>工具</th>
+<th>回答什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>日志</td>
+<td>ELK / Loki</td>
+<td>发生了什么</td>
+</tr>
+<tr>
+<td>指标</td>
+<td>Prometheus + Grafana</td>
+<td>现在健不健康</td>
+</tr>
+<tr>
+<td>链路</td>
+<td>SkyWalking / Jaeger</td>
+<td>慢在哪一环</td>
+</tr>
+</tbody>
+</table>
+<p>Spring Boot 开 Actuator：</p>
+<pre><code class="language-yaml">management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when_authorized
+</code></pre>
+<h3>7.1 四个黄金指标</h3>
+<p>延迟、流量、错误率、饱和度。任何一个异常，都先看这四个。</p>
+<h3>7.2 日志规范</h3>
+<pre><code class="language-java">log.info("创建订单 orderId={} userId={} cost={}ms", orderId, userId, cost);
+</code></pre>
+<ul>
+<li>用占位符，不要字符串拼接。</li>
+<li>带 traceId，能串起一次请求。</li>
+<li>不打印密码、令牌、身份证号。</li>
+<li>错误日志必须带堆栈，但要防重复打印。</li>
+</ul>

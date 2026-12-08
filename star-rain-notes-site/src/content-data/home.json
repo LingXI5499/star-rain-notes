@@ -64,6 +64,11 @@
         "slug": "java-enterprise-development",
         "title": "Java 企业级开发",
         "publishedAt": "2026-10-26"
+      },
+      {
+        "slug": "engineering-standards",
+        "title": "工程规范与业务能力",
+        "publishedAt": "2026-12-01"
       }
     ]
   },
@@ -85,6 +90,21 @@
         "slug": "ai-intelligence-daily",
         "title": "AI Intelligence Daily · AI 情报日报",
         "publishedAt": "2026-10-16"
+      },
+      {
+        "slug": "poetry-galaxy",
+        "title": "Poetry Galaxy · 诗银河",
+        "publishedAt": "2026-12-01"
+      },
+      {
+        "slug": "history-river",
+        "title": "History River · 时间长河",
+        "publishedAt": "2026-12-01"
+      },
+      {
+        "slug": "starrain-studio",
+        "title": "StarRain Studio · 星雨工坊",
+        "publishedAt": "2026-12-01"
       }
     ]
   },

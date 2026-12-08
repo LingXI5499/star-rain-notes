@@ -1,24 +1,160 @@
-<h2>文本与二进制格式：JSON、XML、YAML、CSV、Protocol Buffers</h2>
-<h3>一句话核心</h3>
-<p>本章要解决的问题是：在「JSON 与 XML」的「结构化数据、序列化与格式生态」模块中，理解并能够实际使用 <strong>文本与二进制格式：JSON、XML、YAML、CSV、Protocol Buffers</strong>。</p>
-<h3>本章知识点</h3>
+<h3>1.1 什么是序列化</h3>
+<p>程序里的对象存在内存中，有指针、有类型信息，不能直接通过网络发出去，也不能直接写进文件。<strong>序列化</strong>就是把对象转成一段<strong>有规则的文本或二进制</strong>；<strong>反序列化</strong>是反过来。</p>
+<pre><code class="language-js">const user = { name: '小明', age: 18 }
+
+// 序列化
+const text = JSON.stringify(user)
+// '{"name":"小明","age":18}'
+
+// 反序列化
+const back = JSON.parse(text)
+// { name: '小明', age: 18 }
+</code></pre>
+<p>序列化必须解决三件事：<strong>类型怎么表示、结构怎么嵌套、特殊字符怎么转义</strong>。</p>
+<h3>1.2 常见格式对比</h3>
+<table>
+<thead>
+<tr>
+<th>格式</th>
+<th>可读性</th>
+<th>体积</th>
+<th>类型支持</th>
+<th>典型场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JSON</td>
+<td>高</td>
+<td>中</td>
+<td>对象、数组、字符串、数字、布尔、null</td>
+<td>Web API、配置</td>
+</tr>
+<tr>
+<td>XML</td>
+<td>中</td>
+<td>大</td>
+<td>文本 + 属性 + Schema</td>
+<td>Java 生态、企业接口</td>
+</tr>
+<tr>
+<td>YAML</td>
+<td>很高</td>
+<td>小</td>
+<td>近似 JSON，支持注释</td>
+<td>配置文件（K8s、CI）</td>
+</tr>
+<tr>
+<td>CSV</td>
+<td>高</td>
+<td>小</td>
+<td>只有表格</td>
+<td>数据导出、报表</td>
+</tr>
+<tr>
+<td>Protocol Buffers</td>
+<td>低</td>
+<td>很小</td>
+<td>强类型</td>
+<td>高性能 RPC、gRPC</td>
+</tr>
+<tr>
+<td>MessagePack</td>
+<td>低</td>
+<td>小</td>
+<td>近似 JSON</td>
+<td>移动端、缓存</td>
+</tr>
+</tbody>
+</table>
+<p><strong>选型直觉</strong>：</p>
 <ul>
-<li>明确 <strong>文本与二进制格式：JSON、XML、YAML、CSV、Protocol Buffers</strong> 是什么、解决什么问题，以及它在整个技术链中的位置。</li>
-<li>掌握该主题对应的核心语法、API、配置项、协议字段或运行机制，而不是只记操作步骤。</li>
-<li>能说明它与本课程前后知识点的依赖关系，并建立从浏览器前端到 Java / Spring Boot 后端的语义连接。</li>
-<li>能完成一个最小可运行示例，并把该能力迁移到星雨笔录、管理后台或苍穹外卖式业务场景。</li>
-<li>能识别至少一种常见错误，知道如何利用 DevTools、IDE、日志、Network 或后端日志定位问题。</li>
+<li>浏览器 ↔ 服务器：<strong>JSON</strong>。</li>
+<li>人写的配置：<strong>YAML</strong> 或 JSON。</li>
+<li>表格数据导出：<strong>CSV</strong>。</li>
+<li>高并发内部服务：<strong>Protobuf</strong>。</li>
+<li>对接老系统 / Java 传统项目：<strong>XML</strong>。</li>
 </ul>
-<h3>实战任务</h3>
-<ol>
-<li>用自己的语言解释本章概念，不看教程完成 1 次口述。</li>
-<li>独立完成一个最小代码 / 配置实验并运行验证。</li>
-<li>将本章能力接入一个真实业务场景，说明输入、处理过程和输出。</li>
-<li>制造一个常见错误，再完成定位与修复。</li>
-</ol>
-<h3>秋招验收</h3>
-<ul>
-<li>能回答：<strong>是什么？为什么需要？底层或关键机制是什么？怎么使用？什么时候不应该使用？</strong></li>
-<li>能结合 Java 全栈项目给出真实例子，而不是只背定义。</li>
-<li>优先级：<strong>P0</strong>。</li>
-</ul>
+<h3>1.3 字符集与转义</h3>
+<p>JSON 默认 UTF-8。中文可以直接出现，也可以写成 <code>\u4e2d\u6587</code>。</p>
+<pre><code class="language-json">{ "name": "小明", "name2": "\u5c0f\u660e" }
+</code></pre>
+<p><strong>必须转义的字符</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>字符</th>
+<th>转义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>双引号 <code>"</code></td>
+<td><code>\"</code></td>
+</tr>
+<tr>
+<td>反斜杠 <code>\</code></td>
+<td><code>\\</code></td>
+</tr>
+<tr>
+<td>换行</td>
+<td><code>\n</code></td>
+</tr>
+<tr>
+<td>回车</td>
+<td><code>\r</code></td>
+</tr>
+<tr>
+<td>制表符</td>
+<td><code>\t</code></td>
+</tr>
+<tr>
+<td>控制字符</td>
+<td><code>\u0000</code> 形式</td>
+</tr>
+</tbody>
+</table>
+<h3>1.4 Content-Type 与格式协商</h3>
+<p>HTTP 请求/响应靠 <code>Content-Type</code> 告诉对方「我发的是什么格式」：</p>
+<pre><code class="language-http">POST /api/users HTTP/1.1
+Content-Type: application/json
+
+{"name":"小明","age":18}
+</code></pre>
+<pre><code class="language-http">HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"code":200,"msg":"ok"}
+</code></pre>
+<p>常见值：</p>
+<table>
+<thead>
+<tr>
+<th>Content-Type</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>application/json</code></td>
+<td>JSON</td>
+</tr>
+<tr>
+<td><code>application/xml</code> / <code>text/xml</code></td>
+<td>XML</td>
+</tr>
+<tr>
+<td><code>application/x-www-form-urlencoded</code></td>
+<td>表单键值对</td>
+</tr>
+<tr>
+<td><code>multipart/form-data</code></td>
+<td>文件上传</td>
+</tr>
+<tr>
+<td><code>text/plain</code></td>
+<td>纯文本</td>
+</tr>
+</tbody>
+</table>
+<p><strong>排错第一招</strong>：接口报 415（Unsupported Media Type），先看请求头 <code>Content-Type</code> 对不对；报 400 且后端说「解析失败」，先看请求体是不是合法 JSON。</p>

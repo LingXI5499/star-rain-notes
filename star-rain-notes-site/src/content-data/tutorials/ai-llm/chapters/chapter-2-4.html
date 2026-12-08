@@ -1,0 +1,45 @@
+<pre><code class="language-text">1. 划分训练 / 验证（9:1）
+2. 选择基座与模板（对话模板必须匹配）
+3. 设超参：lr 1e-4 ~ 2e-4（LoRA）、epoch 2~3
+4. 训练并观察 loss 与验证集表现
+5. 早停，保存 checkpoint
+6. 评测：自动指标 + 人工抽检
+7. 合并权重，量化，部署
+</code></pre>
+<h3>4.1 常见故障</h3>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>loss 不降</td>
+<td>学习率太小 / 模板不匹配</td>
+<td>调 lr，检查 chat template</td>
+</tr>
+<tr>
+<td>loss 降到很低但答得差</td>
+<td>过拟合</td>
+<td>减 epoch、加数据、加 dropout</td>
+</tr>
+<tr>
+<td>输出重复</td>
+<td>数据里重复样本多</td>
+<td>去重、调 repetition penalty</td>
+</tr>
+<tr>
+<td>忘记原有能力</td>
+<td>灾难性遗忘</td>
+<td>混入通用数据、降低 lr</td>
+</tr>
+<tr>
+<td>显存爆</td>
+<td>batch 太大 / 序列太长</td>
+<td>梯度累积、减 max_len</td>
+</tr>
+</tbody>
+</table>

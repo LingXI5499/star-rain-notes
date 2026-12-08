@@ -1,0 +1,45 @@
+<h3>4.1 三个必须记住的概念</h3>
+<ul>
+<li><strong>互斥</strong>：同一时刻只允许一个执行者进入临界区。</li>
+<li><strong>同步</strong>：按约定的先后顺序执行（生产者要先生产）。</li>
+<li><strong>竞态条件</strong>：结果依赖执行时序，同样的输入可能得到不同输出。</li>
+</ul>
+<h3>4.2 死锁四条件</h3>
+<pre><code class="language-text">互斥 + 持有并等待 + 不可抢占 + 循环等待
+</code></pre>
+<p>四个同时成立才死锁。破坏任意一个即可：</p>
+<table>
+<thead>
+<tr>
+<th>条件</th>
+<th>破坏方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>持有并等待</td>
+<td>一次性申请全部资源</td>
+</tr>
+<tr>
+<td>不可抢占</td>
+<td>允许超时释放</td>
+</tr>
+<tr>
+<td>循环等待</td>
+<td>统一加锁顺序（最常用）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>工程上最有效的是「统一加锁顺序」</strong>：所有代码都先锁 A 再锁 B，就不会成环。</p>
+<h3>4.3 用代码说明问题</h3>
+<pre><code class="language-java">// 账户 A 转账给 B
+synchronized (lockA) {
+    synchronized (lockB) { ... }
+}
+
+// 另一处 B 转给 A，顺序相反 → 可能死锁
+synchronized (lockB) {
+    synchronized (lockA) { ... }
+}
+</code></pre>
+<p>修复：按账户 id 大小决定加锁顺序。</p>

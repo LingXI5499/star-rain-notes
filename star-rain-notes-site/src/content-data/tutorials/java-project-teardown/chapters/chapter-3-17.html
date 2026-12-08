@@ -1,0 +1,155 @@
+<h3>15.1 多模块依赖</h3>
+<pre><code class="language-xml">&lt;!-- 父工程 --&gt;
+&lt;modules&gt;
+  &lt;module&gt;dk-admin&lt;/module&gt;
+  &lt;module&gt;dk-framework&lt;/module&gt;
+  &lt;module&gt;dk-system&lt;/module&gt;
+  &lt;module&gt;dk-common&lt;/module&gt;
+  &lt;module&gt;dk-quartz&lt;/module&gt;
+  &lt;module&gt;dk-generator&lt;/module&gt;
+&lt;/modules&gt;
+</code></pre>
+<pre><code class="language-text">dk-admin      启动、Controller、配置
+dk-framework  Security、Redis、拦截器、AOP
+dk-system     业务：设备、商品、订单、用户
+dk-common     工具、常量、统一响应、BaseEntity
+</code></pre>
+<p><strong>规则</strong>：<code>admin</code> 只做入口和装配，业务放 <code>system</code>；<code>framework</code> 提供横切能力，不写业务；<code>common</code> 不依赖任何业务模块。</p>
+<h3>15.2 MyBatis 嵌套查询</h3>
+<pre><code class="language-xml">&lt;resultMap id="skuMap" type="com.dk.entity.Sku"&gt;
+  &lt;id property="id" column="id"/&gt;
+  &lt;result property="name" column="name"/&gt;
+  &lt;association property="category" javaType="com.dk.entity.Category"&gt;
+    &lt;id property="id" column="category_id"/&gt;
+    &lt;result property="name" column="category_name"/&gt;
+  &lt;/association&gt;
+  &lt;collection property="attrs" ofType="com.dk.entity.SkuAttr"&gt;
+    &lt;id property="id" column="attr_id"/&gt;
+    &lt;result property="name" column="attr_name"/&gt;
+    &lt;result property="value" column="attr_value"/&gt;
+  &lt;/collection&gt;
+&lt;/resultMap&gt;
+
+&lt;select id="selectSkuDetail" resultMap="skuMap"&gt;
+  select s.id, s.name, s.category_id,
+         c.name as category_name,
+         a.id as attr_id, a.name as attr_name, a.value as attr_value
+  from sku s
+  left join category c on c.id = s.category_id
+  left join sku_attr a on a.sku_id = s.id
+  where s.id = #{id}
+&lt;/select&gt;
+</code></pre>
+<p><strong>N+1 规避</strong>：不要在 <code>association</code> 里写 <code>select</code> 子查询再循环调用；用 JOIN 一次查完，或批量 <code>in</code> 查询后在内存组装。</p>
+<h3>15.3 Redis 原子序列号</h3>
+<pre><code class="language-java">public String nextNo(String biz) {
+    String key = "seq:" + biz + ":" + LocalDate.now();
+    Long seq = redis.opsForValue().increment(key);
+    if (seq == 1) redis.expire(key, Duration.ofDays(2));
+    return biz + LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE)
+         + String.format("%06d", seq);
+}
+</code></pre>
+<p><strong>并发窗口</strong>：<code>INCR</code> 原子，但 <code>INCR</code> + <code>EXPIRE</code> 不是原子；第一次设置过期时间时如果进程崩溃，key 可能永不过期。用 Lua 把两步合并：</p>
+<pre><code class="language-lua">local n = redis.call('incr', KEYS[1])
+if n == 1 then redis.call('expire', KEYS[1], 172800) end
+return n
+</code></pre>
+<h3>15.4 x-file-storage 统一存储</h3>
+<pre><code class="language-yaml">dromara:
+  x-file-storage:
+    default-platform: aliyun-oss-1
+    aliyun-oss:
+      - platform: aliyun-oss-1
+        access-key: ${OSS_AK}
+        secret-key: ${OSS_SK}
+        bucket-name: ${OSS_BUCKET}
+        end-point: oss-cn-hangzhou.aliyuncs.com
+</code></pre>
+<pre><code class="language-java">@Autowired
+private FileStorageService fileStorageService;
+
+public String upload(MultipartFile file) {
+    FileInfo info = fileStorageService.of(file)
+        .setPath("sku/" + LocalDate.now())
+        .setObjectId(UUID.randomUUID().toString())
+        .upload();
+    return info.getUrl();
+}
+</code></pre>
+<p><strong>安全</strong>：AK/SK 走环境变量；bucket 不要公开写；上传要校验扩展名、MIME、大小；文件名要重命名，防路径穿越。</p>
+<h3>15.5 EasyExcel 导入</h3>
+<pre><code class="language-java">public class SkuImportListener extends ReadListener&lt;SkuRow&gt; {
+
+    private final List&lt;SkuRow&gt; buffer = new ArrayList&lt;&gt;(500);
+    private final SkuService skuService;
+
+    @Override
+    public void invoke(SkuRow row, AnalysisContext context) {
+        validate(row);
+        buffer.add(row);
+        if (buffer.size() &gt;= 500) flush();
+    }
+
+    private void flush() {
+        skuService.saveBatch(buffer);
+        buffer.clear();
+    }
+
+    @Override
+    public void doAfterAllAnalysed(AnalysisContext context) {
+        if (!buffer.isEmpty()) flush();
+    }
+}
+</code></pre>
+<pre><code class="language-java">EasyExcel.read(inputStream, SkuRow.class, new SkuImportListener(skuService))
+    .sheet()
+    .doRead();
+</code></pre>
+<p><strong>要点</strong>：<code>ReadListener</code> 流式读取，不会把整个文件加载进内存；每 500 条落库一次；导入要有唯一键幂等，失败行要能导出。</p>
+<h3>15.6 支付回调：验签 + 幂等 + 状态机</h3>
+<pre><code class="language-java">@PostMapping("/pay/notify")
+public String notify(@RequestBody String body, @RequestHeader Map&lt;String, String&gt; headers) {
+    if (!payService.verifySign(body, headers)) {
+        return "FAIL";
+    }
+    PayNotify notify = JSON.parseObject(body, PayNotify.class);
+
+    if (payService.isProcessed(notify.getOutTradeNo())) {
+        return "SUCCESS";
+    }
+    payService.handlePaid(notify);
+    return "SUCCESS";
+}
+</code></pre>
+<pre><code class="language-java">@Transactional
+public void handlePaid(PayNotify notify) {
+    int inserted = payLogMapper.insertIgnore(notify.getOutTradeNo(), notify.getTransactionId());
+    if (inserted == 0) return;
+    Order order = orderMapper.selectByNo(notify.getOutTradeNo());
+    if (order.getStatus() != OrderStatus.PENDING_PAY) {
+        throw new BizException("订单状态不允许支付");
+    }
+    orderMapper.updateStatus(order.getId(), OrderStatus.PAID);
+}
+</code></pre>
+<p><strong>三个必须</strong>：验签防伪造；唯一索引/幂等表防重复；状态机防非法迁移。回调必须返回支付平台约定的成功标识，否则会一直重试。</p>
+<h3>15.7 Knife4j 配置</h3>
+<pre><code class="language-java">@Bean
+public OpenAPI openAPI() {
+    return new OpenAPI()
+        .info(new Info()
+            .title("帝可得 API")
+            .version("1.0")
+            .description("后台管理接口"));
+}
+
+@Bean
+public GroupedOpenApi adminApi() {
+    return GroupedOpenApi.builder()
+        .group("admin")
+        .pathsToMatch("/admin/**")
+        .build();
+}
+</code></pre>
+<p><strong>注意</strong>：生产关闭 Swagger/Knife4j，或加权限；<code>AjaxResult</code> 这种统一返回要在注解里声明真实泛型，否则文档显示 <code>Object</code>。</p>

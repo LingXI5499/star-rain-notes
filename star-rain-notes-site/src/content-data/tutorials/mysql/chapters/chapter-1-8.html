@@ -1,0 +1,49 @@
+<h3>7.1 常用函数</h3>
+<pre><code class="language-sql">-- 字符串
+SELECT CONCAT(name, '-', age) FROM student;
+SELECT SUBSTRING(name, 1, 2) FROM student;
+SELECT LENGTH(name), CHAR_LENGTH(name) FROM student;
+SELECT UPPER(name), LOWER(name) FROM student;
+SELECT TRIM(name) FROM student;
+
+-- 日期
+SELECT NOW(), CURDATE(), CURTIME();
+SELECT DATE_FORMAT(NOW(), '%Y-%m-%d %H:%i:%s');
+SELECT DATEDIFF('2026-12-31', NOW());
+SELECT DATE_ADD(NOW(), INTERVAL 7 DAY);
+
+-- 数值
+SELECT ROUND(3.14159, 2);
+SELECT CEIL(3.2), FLOOR(3.8);
+SELECT ABS(-10);
+
+-- 流程控制
+SELECT IF(age &gt; 30, '中年', '青年') FROM student;
+SELECT CASE WHEN age &lt; 18 THEN '未成年'
+            WHEN age &lt; 60 THEN '成年'
+            ELSE '老年' END FROM student;
+</code></pre>
+<h3>7.2 视图</h3>
+<pre><code class="language-sql">CREATE VIEW v_student_class AS
+SELECT s.id, s.name, s.age, c.name AS class_name
+FROM student s LEFT JOIN class c ON s.class_id = c.id;
+
+SELECT * FROM v_student_class;
+
+DROP VIEW v_student_class;
+</code></pre>
+<p><strong>视图的价值</strong>：把复杂查询封装成一个「虚拟表」，简化调用、统一口径。</p>
+<p><strong>限制</strong>：含聚合、DISTINCT、UNION 的视图通常不能更新。</p>
+<h3>7.3 存储过程</h3>
+<pre><code class="language-sql">DELIMITER //
+
+CREATE PROCEDURE get_student_by_gender(IN g VARCHAR(10))
+BEGIN
+    SELECT * FROM student WHERE gender = g;
+END //
+
+DELIMITER ;
+
+CALL get_student_by_gender('男');
+</code></pre>
+<p><strong>现实建议</strong>：互联网项目少用存储过程，逻辑放应用层更好维护、更好测试、更好版本管理。传统企业/报表场景会用。</p>

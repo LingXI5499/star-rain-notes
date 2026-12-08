@@ -1,10 +1,61 @@
-<h2>本章知识点</h2>
-<ul>
-<li>Runnable 无返回值的限制</li>
-<li>Callable</li>
-<li>Future</li>
-<li>FutureTask</li>
-<li>get 的阻塞行为</li>
-<li>取消与完成状态</li>
-<li>异步任务结果与异常传播</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>是什么</th>
+<th>为什么</th>
+<th>怎么做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 API 体系总览</td>
+<td><code>InetAddress</code>/<code>URI</code>/<code>URL</code> 处理地址；<code>Socket</code>/<code>ServerSocket</code> 做 TCP；<code>DatagramSocket</code> 做 UDP；<code>SocketChannel</code>/<code>Selector</code> 做 NIO；<code>HttpClient</code> 做 HTTP；<code>WebSocket</code> 做全双工</td>
+<td>不同协议/IO 模型对应不同 API，选错会事倍功半</td>
+<td>先明确“TCP 还是 HTTP、阻塞还是非阻塞”，再选 API</td>
+</tr>
+<tr>
+<td>2 InetAddress</td>
+<td>表示 IP 地址，支持域名解析</td>
+<td>屏蔽 IPv4/IPv6 差异</td>
+<td><code>InetAddress.getByName("example.com")</code>；<code>getHostAddress()</code>；<code>isReachable(timeout)</code> 不可靠，别用它做健康检查</td>
+</tr>
+<tr>
+<td>3–4 URI 与 URL</td>
+<td>URI 是统一资源标识符（更抽象）；URL 是统一资源定位符（能定位）</td>
+<td>URL 带协议/主机/端口/路径/查询/片段；URI 可只表示名称</td>
+<td><code>URI.create("https://host:443/path?q=1#f")</code>；<code>url.getQuery()</code>；中文/特殊字符要编码</td>
+</tr>
+<tr>
+<td>5 URLConnection 与 HttpURLConnection</td>
+<td>早期 JDK 的 HTTP 客户端，<code>HttpURLConnection</code> 支持 GET/POST、Header、超时</td>
+<td>老项目/Android 常见；功能弱、API 难用、无 HTTP/2</td>
+<td><code>openConnection()</code>；<code>setConnectTimeout</code>/<code>setReadTimeout</code>；新项目优先 <code>HttpClient</code></td>
+</tr>
+<tr>
+<td>6 地址解析、端口与连接异常</td>
+<td><code>UnknownHostException</code>（DNS 失败）、<code>ConnectException</code>（拒绝连接）、<code>SocketTimeoutException</code>（超时）、<code>BindException</code>（端口占用）</td>
+<td>不同异常对应不同排查方向，别统一 catch 后只打印“网络错误”</td>
+<td>分别捕获并记录 host/port/超时；连接失败先 <code>telnet host port</code></td>
+</tr>
+<tr>
+<td>7 资源访问与超时控制</td>
+<td>连接超时=建立 TCP 的时间；读取超时=等响应数据的时间</td>
+<td>不设超时会导致线程永久挂起，拖垮线程池</td>
+<td>两个超时都要设；重试只对幂等请求做，且要退避</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">InetAddress address = InetAddress.getByName("www.example.com");
+System.out.println(address.getHostAddress());
+
+URI uri = URI.create("https://www.example.com/search?q=java");
+System.out.println(uri.getHost() + " " + uri.getPath() + " " + uri.getQuery());
+
+URL url = uri.toURL();
+HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+conn.setConnectTimeout(2000);
+conn.setReadTimeout(3000);
+conn.setRequestMethod("GET");
+int code = conn.getResponseCode();
+</code></pre>

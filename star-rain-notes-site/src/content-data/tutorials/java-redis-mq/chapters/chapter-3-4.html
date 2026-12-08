@@ -1,0 +1,169 @@
+<h3>3.1 架构</h3>
+<pre><code class="language-text">Producer → Topic（多个 Partition）→ Consumer Group
+                ↑
+          Broker 集群（每个 Partition 有 Leader + Follower）
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Partition</td>
+<td>分区，并行单位</td>
+</tr>
+<tr>
+<td>Offset</td>
+<td>每条消息在分区内的位置</td>
+</tr>
+<tr>
+<td>Leader</td>
+<td>读写主副本</td>
+</tr>
+<tr>
+<td>Follower</td>
+<td>同步副本</td>
+</tr>
+<tr>
+<td>ISR</td>
+<td>与 Leader 保持同步的副本集合</td>
+</tr>
+</tbody>
+</table>
+<h3>3.2 分区与顺序</h3>
+<pre><code class="language-text">同一 Partition 内严格有序
+不同 Partition 之间无序
+</code></pre>
+<pre><code class="language-java">// 指定 key，同 key 进同一分区
+producer.send(new ProducerRecord&lt;&gt;("orders", orderId, value));
+</code></pre>
+<p><strong>只要顺序，就要接受「单分区」的吞吐上限</strong>。</p>
+<h3>3.3 副本与 ISR</h3>
+<pre><code class="language-ini">replication.factor = 3
+min.insync.replicas = 2
+acks = all
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>acks=0</code></td>
+<td>不等确认，最快，可能丢</td>
+</tr>
+<tr>
+<td><code>acks=1</code></td>
+<td>Leader 确认，较快</td>
+</tr>
+<tr>
+<td><code>acks=all</code></td>
+<td>所有 ISR 确认，最安全</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>acks=all</code> + <code>min.insync.replicas=2</code></strong> 是「不丢消息」的标准组合。</p>
+<h3>3.4 Offset 管理</h3>
+<pre><code class="language-ini">enable.auto.commit = false     # 手动提交，防丢/防重
+auto.offset.reset = earliest   # 新组从最早开始
+</code></pre>
+<pre><code class="language-java">consumer.commitSync();
+</code></pre>
+<p><strong>自动提交的坑</strong>：先提交后处理，处理失败就丢了；先处理后提交，重复消费。<strong>业务要幂等</strong>。</p>
+<h3>3.5 三种语义</h3>
+<table>
+<thead>
+<tr>
+<th>语义</th>
+<th>怎么实现</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>至多一次</td>
+<td>先提交 offset 再处理</td>
+<td>可能丢</td>
+</tr>
+<tr>
+<td>至少一次</td>
+<td>先处理再提交</td>
+<td>可能重</td>
+</tr>
+<tr>
+<td>精确一次</td>
+<td>事务 + 幂等</td>
+<td>复杂、性能低</td>
+</tr>
+</tbody>
+</table>
+<p><strong>现实</strong>：绝大多数业务用「至少一次 + 幂等」。</p>
+<h3>3.6 高性能机制</h3>
+<table>
+<thead>
+<tr>
+<th>机制</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>顺序写</td>
+<td>追加到日志末尾，磁盘也快</td>
+</tr>
+<tr>
+<td>页缓存</td>
+<td>读写走 OS 缓存</td>
+</tr>
+<tr>
+<td>零拷贝</td>
+<td><code>sendfile</code>，不经过用户态</td>
+</tr>
+<tr>
+<td>批量 + 压缩</td>
+<td>减少网络和磁盘</td>
+</tr>
+<tr>
+<td>分区并行</td>
+<td>水平扩展</td>
+</tr>
+</tbody>
+</table>
+<h3>3.7 日志压缩与保留</h3>
+<pre><code class="language-ini">log.retention.hours = 168        # 保留 7 天
+log.cleanup.policy = delete      # 或 compact
+</code></pre>
+<p><strong><code>compact</code></strong>：相同 key 只保留最新值，适合「变更日志」场景（如 CDC）。</p>
+<h3>3.8 定位</h3>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>日志收集</td>
+<td>Filebeat → Kafka → ES</td>
+</tr>
+<tr>
+<td>埋点</td>
+<td>App 埋点 → Kafka → 数仓</td>
+</tr>
+<tr>
+<td>流计算</td>
+<td>Kafka → Flink → 结果</td>
+</tr>
+<tr>
+<td>CDC</td>
+<td>binlog → Kafka → 下游</td>
+</tr>
+</tbody>
+</table>

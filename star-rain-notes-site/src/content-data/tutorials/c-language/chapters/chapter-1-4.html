@@ -1,0 +1,63 @@
+<pre><code class="language-text">高地址
+  栈   局部变量、函数调用帧，自动回收，通常 8MB
+  堆   malloc 申请，手动释放
+  BSS  未初始化全局/静态变量
+  Data 已初始化全局/静态变量
+  常量区 字符串字面量、const
+低地址 代码段
+</code></pre>
+<h3>4.1 栈溢出</h3>
+<pre><code class="language-c">void recurse() { char buf[1024]; recurse(); }   // 很快栈溢出
+</code></pre>
+<p>递归不收敛、大数组放栈上，都会踩到这个问题。</p>
+<h3>4.2 堆的申请与释放</h3>
+<pre><code class="language-c">int *p = malloc(10 * sizeof(int));
+if (p == NULL) { /* 处理失败 */ }
+memset(p, 0, 10 * sizeof(int));
+free(p);
+p = NULL;      // 防止悬空指针
+</code></pre>
+<p>三条纪律：</p>
+<ol>
+<li><code>malloc</code> 必须判空。</li>
+<li><code>free</code> 之后把指针置 <code>NULL</code>。</li>
+<li><code>malloc</code> 与 <code>free</code> 必须成对，且不能重复释放。</li>
+</ol>
+<h3>4.3 常见内存错误</h3>
+<table>
+<thead>
+<tr>
+<th>错误</th>
+<th>现象</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>野指针</td>
+<td>随机崩溃</td>
+<td>指针未初始化</td>
+</tr>
+<tr>
+<td>悬空指针</td>
+<td>崩溃或读到脏数据</td>
+<td><code>free</code> 后继续用</td>
+</tr>
+<tr>
+<td>越界</td>
+<td>覆盖别的变量</td>
+<td>下标超范围</td>
+</tr>
+<tr>
+<td>内存泄漏</td>
+<td>进程内存持续增长</td>
+<td>忘记 <code>free</code></td>
+</tr>
+<tr>
+<td>重复释放</td>
+<td>堆损坏</td>
+<td>同一个指针 <code>free</code> 两次</td>
+</tr>
+</tbody>
+</table>
+<p><code>valgrind --leak-check=full ./main</code> 能查出大部分问题，也可以用 <code>-fsanitize=address</code>。</p>

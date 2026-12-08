@@ -1,0 +1,70 @@
+<h3>5.1 Actuator</h3>
+<pre><code class="language-yaml">management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>端点</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/actuator/health</code></td>
+<td>健康检查，K8s 探针用</td>
+</tr>
+<tr>
+<td><code>/actuator/metrics</code></td>
+<td>JVM、HTTP、连接池指标</td>
+</tr>
+<tr>
+<td><code>/actuator/prometheus</code></td>
+<td>Prometheus 抓取格式</td>
+</tr>
+</tbody>
+</table>
+<p>生产必须给 Actuator 加鉴权或限制访问来源，否则等于把内部信息暴露给公网。</p>
+<h3>5.2 日志</h3>
+<pre><code class="language-yaml">logging:
+  level:
+    root: info
+    com.example.demo: debug
+  file:
+    name: logs/app.log
+  logback:
+    rollingpolicy:
+      max-file-size: 100MB
+      max-history: 30
+</code></pre>
+<p>日志三原则：<strong>输出到 stdout（容器友好）、按天/大小滚动、绝不打印密码和完整身份证/手机号</strong>。</p>
+<h3>5.3 统一异常与校验</h3>
+<p>见 <a href="/tutorials/java-enterprise-development/"><code>17-SpringMVC.md</code></a> 第四章。Spring Boot 只是把它自动化，不需要重复实现。</p>
+<h3>5.4 异步与线程池</h3>
+<pre><code class="language-java">@Configuration
+@EnableAsync
+public class AsyncConfig {
+    @Bean("mailExecutor")
+    public Executor mailExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(2);
+        executor.setMaxPoolSize(4);
+        executor.setQueueCapacity(100);
+        executor.setThreadNamePrefix("mail-");
+        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
+        executor.initialize();
+        return executor;
+    }
+}
+</code></pre>
+<pre><code class="language-java">@Async("mailExecutor")
+public void sendMail(String to) { ... }
+</code></pre>
+<p>不要用默认的 <code>@Async</code> 线程池：默认队列无界，任务堆积会把内存吃光。</p>
+<hr />

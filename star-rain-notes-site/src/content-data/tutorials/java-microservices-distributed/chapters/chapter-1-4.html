@@ -1,0 +1,25 @@
+<h3>4.1 OpenFeign</h3>
+<pre><code class="language-java">@FeignClient(name = "stock-service", fallbackFactory = StockFallbackFactory.class)
+public interface StockClient {
+    @PostMapping("/stock/deduct")
+    Result&lt;Void&gt; deduct(@RequestBody DeductRequest req);
+}
+</code></pre>
+<pre><code class="language-java">@Component
+public class StockFallbackFactory implements FallbackFactory&lt;StockClient&gt; {
+    public StockClient create(Throwable cause) {
+        return req -&gt; Result.fail("库存服务不可用：" + cause.getMessage());
+    }
+}
+</code></pre>
+<p>超时三件套必须配：</p>
+<pre><code class="language-yaml">feign:
+  client:
+    config:
+      default:
+        connectTimeout: 1000
+        readTimeout: 3000
+</code></pre>
+<p>不配超时，默认可能等几十秒，线程池很快被拖死。</p>
+<h3>4.2 重试要谨慎</h3>
+<p>只有<strong>幂等</strong>接口才能自动重试。扣库存不幂等，重试会造成超卖；查询可以重试。</p>

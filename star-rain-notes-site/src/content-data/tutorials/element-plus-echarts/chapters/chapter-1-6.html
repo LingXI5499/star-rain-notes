@@ -1,0 +1,183 @@
+<h3>5.1 Admin Layout</h3>
+<pre><code class="language-vue">&lt;template&gt;
+  &lt;el-container class="layout"&gt;
+    &lt;el-aside :width="collapsed ? '64px' : '220px'"&gt;
+      &lt;Logo /&gt;
+      &lt;SideMenu :collapse="collapsed" /&gt;
+    &lt;/el-aside&gt;
+
+    &lt;el-container&gt;
+      &lt;el-header&gt;
+        &lt;Breadcrumb /&gt;
+        &lt;UserDropdown /&gt;
+      &lt;/el-header&gt;
+
+      &lt;el-tabs v-model="activeTab" closable @tab-remove="closeTab"&gt;
+        &lt;el-tab-pane
+          v-for="tab in tabs"
+          :key="tab.path"
+          :label="tab.title"
+          :name="tab.path"
+        /&gt;
+      &lt;/el-tabs&gt;
+
+      &lt;el-main&gt;
+        &lt;router-view v-slot="{ Component }"&gt;
+          &lt;keep-alive :include="cachedViews"&gt;
+            &lt;component :is="Component" /&gt;
+          &lt;/keep-alive&gt;
+        &lt;/router-view&gt;
+      &lt;/el-main&gt;
+    &lt;/el-container&gt;
+  &lt;/el-container&gt;
+&lt;/template&gt;
+</code></pre>
+<p><strong>多标签页</strong>是后台常见需求：点菜单开一个 tab，切换不丢状态。</p>
+<h3>5.2 菜单与路由</h3>
+<pre><code class="language-vue">&lt;el-menu
+  :default-active="route.path"
+  :collapse="collapsed"
+  router
+&gt;
+  &lt;el-menu-item index="/dashboard"&gt;
+    &lt;el-icon&gt;&lt;HomeFilled /&gt;&lt;/el-icon&gt;
+    &lt;span&gt;首页&lt;/span&gt;
+  &lt;/el-menu-item&gt;
+
+  &lt;el-sub-menu index="system"&gt;
+    &lt;template #title&gt;
+      &lt;el-icon&gt;&lt;Setting /&gt;&lt;/el-icon&gt;
+      &lt;span&gt;系统管理&lt;/span&gt;
+    &lt;/template&gt;
+    &lt;el-menu-item index="/user"&gt;用户管理&lt;/el-menu-item&gt;
+    &lt;el-menu-item index="/role"&gt;角色管理&lt;/el-menu-item&gt;
+  &lt;/el-sub-menu&gt;
+&lt;/el-menu&gt;
+</code></pre>
+<p><strong><code>router</code> 属性</strong>让 <code>index</code> 直接当路径跳转，不用手写 <code>@click</code>。</p>
+<h3>5.3 四种页面状态</h3>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>组件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>加载中</td>
+<td><code>v-loading</code> / <code>el-skeleton</code></td>
+</tr>
+<tr>
+<td>空数据</td>
+<td><code>el-empty</code></td>
+</tr>
+<tr>
+<td>出错</td>
+<td><code>el-result</code> + 重试按钮</td>
+</tr>
+<tr>
+<td>无权限</td>
+<td><code>el-result</code> + 返回按钮</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-vue">&lt;template v-if="loading"&gt;
+  &lt;el-skeleton :rows="5" animated /&gt;
+&lt;/template&gt;
+
+&lt;template v-else-if="error"&gt;
+  &lt;el-result icon="error" title="加载失败" :sub-title="error"&gt;
+    &lt;template #extra&gt;
+      &lt;el-button type="primary" @click="load"&gt;重试&lt;/el-button&gt;
+    &lt;/template&gt;
+  &lt;/el-result&gt;
+&lt;/template&gt;
+
+&lt;template v-else-if="!list.length"&gt;
+  &lt;el-empty description="暂无数据" /&gt;
+&lt;/template&gt;
+
+&lt;template v-else&gt;
+  &lt;UserTable :list="list" /&gt;
+&lt;/template&gt;
+</code></pre>
+<p><strong>只写「有数据」的分支，是最常见的不专业</strong>。</p>
+<h3>5.4 二次封装</h3>
+<pre><code class="language-vue">&lt;!-- components/base/ProTable.vue --&gt;
+&lt;script setup&gt;
+const props = defineProps({
+  columns: Array,
+  data: Array,
+  loading: Boolean,
+  total: Number,
+  page: Number,
+  size: Number
+})
+
+const emit = defineEmits(['update:page', 'update:size', 'change'])
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;el-table :data="data" v-loading="loading"&gt;
+    &lt;el-table-column
+      v-for="col in columns"
+      :key="col.prop"
+      :prop="col.prop"
+      :label="col.label"
+      :width="col.width"
+    &gt;
+      &lt;template #default="scope"&gt;
+        &lt;slot :name="col.slot" :row="scope.row"&gt;
+          {{ scope.row[col.prop] }}
+        &lt;/slot&gt;
+      &lt;/template&gt;
+    &lt;/el-table-column&gt;
+  &lt;/el-table&gt;
+
+  &lt;el-pagination
+    :current-page="page"
+    :page-size="size"
+    :total="total"
+    @update:current-page="emit('update:page', $event)"
+  /&gt;
+&lt;/template&gt;
+</code></pre>
+<p><strong>封装边界</strong>：</p>
+<ul>
+<li>通用能力（分页、loading、列配置）封装。</li>
+<li>业务逻辑（字段、按钮）不封装。</li>
+<li>封装太深，改一个需求要改组件库，不如不封。</li>
+</ul>
+<h3>5.5 可访问性</h3>
+<table>
+<thead>
+<tr>
+<th>检查</th>
+<th>做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>键盘可达</td>
+<td>Tab 能走完表单，Enter 能提交</td>
+</tr>
+<tr>
+<td>焦点可见</td>
+<td>不要 <code>outline: none</code> 全局干掉</td>
+</tr>
+<tr>
+<td>颜色对比</td>
+<td>文字与背景 ≥ 4.5:1</td>
+</tr>
+<tr>
+<td>图标按钮</td>
+<td>加 <code>aria-label</code></td>
+</tr>
+<tr>
+<td>错误提示</td>
+<td>不只靠红色，要有文字</td>
+</tr>
+</tbody>
+</table>
+<p>Element Plus 组件本身支持键盘操作，但<strong>自定义组件要自己补</strong>。</p>

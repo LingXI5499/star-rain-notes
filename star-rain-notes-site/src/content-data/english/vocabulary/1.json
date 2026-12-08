@@ -48,7 +48,7 @@
       "phoneticUk": "breɪn",
       "translation": "脑，脑髓；脑力",
       "sceneMeaning": "大脑；智力",
-      "examples": "[]"
+      "examples": "[{\"en\":\"The brain needs sleep to remember what you learned.\",\"zh\":\"大脑需要睡眠来记住你学过的内容。\"}]"
     },
     {
       "word": "cry",
@@ -66,7 +66,7 @@
       "phoneticUk": "aɪ",
       "translation": "眼睛；眼力；鉴赏力",
       "sceneMeaning": "眼睛；视力",
-      "examples": "[]"
+      "examples": "[{\"en\":\"She closed her eyes and listened to the rain.\",\"zh\":\"她闭上眼睛，听雨声。\"}]"
     },
     {
       "word": "face",
@@ -75,7 +75,7 @@
       "phoneticUk": "feɪs",
       "translation": "脸；表面；外表",
       "sceneMeaning": "脸；面部",
-      "examples": "[]"
+      "examples": "[{\"en\":\"His face turned red when the teacher called his name.\",\"zh\":\"老师点到他名字时，他的脸红了。\"}]"
     },
     {
       "word": "feel",
@@ -102,7 +102,7 @@
       "phoneticUk": "hed",
       "translation": "头；上端；率领",
       "sceneMeaning": "头；头部；首脑",
-      "examples": "[]"
+      "examples": "[{\"en\":\"He put his head on the desk and fell asleep.\",\"zh\":\"他把头靠在桌上睡着了。\"}]"
     },
     {
       "word": "health",
@@ -111,7 +111,7 @@
       "phoneticUk": "helθ",
       "translation": "健康，健康状况",
       "sceneMeaning": "健康；卫生",
-      "examples": "[]"
+      "examples": "[{\"en\":\"Health is more important than money.\",\"zh\":\"健康比金钱更重要。\"}]"
     },
     {
       "word": "healthy",
@@ -120,7 +120,7 @@
       "phoneticUk": "'helθɪ",
       "translation": "健康的；有益健康的",
       "sceneMeaning": "健康的；有益健康的",
-      "examples": "[]"
+      "examples": "[{\"en\":\"Vegetables and sleep keep you healthy.\",\"zh\":\"蔬菜和睡眠让你保持健康。\"}]"
     },
     {
       "word": "hear",
@@ -129,7 +129,7 @@
       "phoneticUk": "hɪə",
       "translation": "听见；审讯；听说",
       "sceneMeaning": "听见；得知",
-      "examples": "[]"
+      "examples": "[{\"en\":\"I can hear the birds outside the window.\",\"zh\":\"我能听见窗外的鸟叫。\"}]"
     },
     {
       "word": "heart",
@@ -138,7 +138,7 @@
       "phoneticUk": "hɑːt",
       "translation": "心，内心；勇气",
       "sceneMeaning": "心脏；内心",
-      "examples": "[]"
+      "examples": "[{\"en\":\"Running every morning is good for your heart.\",\"zh\":\"每天早上跑步对心脏有好处。\"}]"
     },
     {
       "word": "help",
@@ -147,7 +147,7 @@
       "phoneticUk": "help",
       "translation": "帮助；援助；帮手",
       "sceneMeaning": "帮助；援助；帮手；本场景常见用法：感谢您的帮助",
-      "examples": "[]"
+      "examples": "[{\"en\":\"Can you help me carry this box?\",\"zh\":\"你能帮我搬这个箱子吗？\"}]"
     },
     {
       "word": "look",
@@ -174,7 +174,7 @@
       "phoneticUk": "tʌtʃ",
       "translation": "触摸；触动；感动；触",
       "sceneMeaning": "触摸；感动",
-      "examples": "[]"
+      "examples": "[{\"en\":\"Do not touch the wet paint.\",\"zh\":\"不要碰还没干的油漆。\"}]"
     },
     {
       "word": "doctor",
@@ -219,7 +219,7 @@
       "phoneticUk": "hænd",
       "translation": "手；人手；指针",
       "sceneMeaning": "手；指针；帮助",
-      "examples": "[]"
+      "examples": "[{\"en\":\"Please wash your hands before dinner.\",\"zh\":\"晚饭前请洗手。\"}]"
     },
     {
       "word": "hardly",

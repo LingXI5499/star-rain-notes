@@ -93,7 +93,7 @@
       "phoneticUk": "hɑːd",
       "translation": "硬的；困难的",
       "sceneMeaning": "硬的；困难的；努力的",
-      "examples": "[]"
+      "examples": "[{\"en\":\"The ground is hard after a week without rain.\",\"zh\":\"一周没下雨，地面很硬。\"}]"
     },
     {
       "word": "huge",
@@ -255,7 +255,7 @@
       "phoneticUk": "'hevɪ",
       "translation": "重的；大的；充满的",
       "sceneMeaning": "重的；大量的",
-      "examples": "[]"
+      "examples": "[{\"en\":\"This box is too heavy to carry alone.\",\"zh\":\"这个箱子太重了，一个人搬不动。\"}]"
     },
     {
       "word": "light",
@@ -264,7 +264,7 @@
       "phoneticUk": "laɪt",
       "translation": "轻的，少量的",
       "sceneMeaning": "浅色的；轻的；明亮的",
-      "examples": "[]"
+      "examples": "[{\"en\":\"The bag is light enough for a child.\",\"zh\":\"这个包很轻，孩子也拿得动。\"}]"
     },
     {
       "word": "edge",
@@ -444,7 +444,7 @@
       "phoneticUk": "'kʌlə(r)",
       "translation": "颜色，彩色；颜料",
       "sceneMeaning": "给……着色；变色",
-      "examples": "[]"
+      "examples": "[{\"en\":\"What color is your new bag?\",\"zh\":\"你的新书包是什么颜色？\"}]"
     },
     {
       "word": "expand",

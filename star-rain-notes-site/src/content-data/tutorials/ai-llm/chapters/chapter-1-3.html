@@ -1,0 +1,36 @@
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>数据</th>
+<th>目标</th>
+<th>产出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>预训练</td>
+<td>万亿级 token 文本</td>
+<td>预测下一个词</td>
+<td>基座模型</td>
+</tr>
+<tr>
+<td>SFT</td>
+<td>数万到百万条指令问答</td>
+<td>学会按指令回答</td>
+<td>指令模型</td>
+</tr>
+<tr>
+<td>对齐</td>
+<td>人类偏好对比数据</td>
+<td>更有用、更安全</td>
+<td>对话模型</td>
+</tr>
+</tbody>
+</table>
+<h3>3.1 预训练的成本</h3>
+<pre><code class="language-text">算力 ≈ 6 × 参数量 × token 数
+</code></pre>
+<p>一个 70B 模型喂 2T token，量级在 10²⁴ FLOPs。这解释了为什么预训练只有少数机构能做，而微调与推理优化是多数团队的主战场。</p>
+<h3>3.2 Scaling Law</h3>
+<p>损失随参数量、数据量、算力呈幂律下降。实践含义：想显著变好，三者要同步扩，只加参数不加数据收益有限。</p>

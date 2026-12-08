@@ -1,0 +1,80 @@
+<h3>4.1 Deployment 清单</h3>
+<pre><code class="language-yaml">apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: blog-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: blog-app
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1          # 最多多起 1 个
+      maxUnavailable: 0    # 一个都不能少（零停机）
+  template:
+    metadata:
+      labels:
+        app: blog-app
+    spec:
+      containers:
+        - name: app
+          image: registry.example.com/blog-app:1.0
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: prod
+          resources:
+            requests: { cpu: "250m", memory: "512Mi" }
+            limits:   { cpu: "1",    memory: "1Gi" }
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: 8080 }
+            initialDelaySeconds: 20
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8080 }
+            initialDelaySeconds: 40
+            periodSeconds: 10
+</code></pre>
+<p><code>selector.matchLabels</code> 必须和 <code>template.labels</code> 对上，写错了 apply 会直接报错——这是新手第一个坑。</p>
+<h3>4.2 滚动更新与回滚</h3>
+<pre><code class="language-bash">kubectl set image deploy/blog-app app=registry.example.com/blog-app:1.1
+kubectl rollout status deploy/blog-app        # 观察进度
+kubectl rollout history deploy/blog-app
+kubectl rollout undo deploy/blog-app          # 回滚上一版
+kubectl rollout undo deploy/blog-app --to-revision=2
+kubectl rollout pause / resume deploy/blog-app  # 金丝雀：先暂停，验证再继续
+</code></pre>
+<p>滚动更新的实质：新建一个 ReplicaSet，逐步加新 Pod、减旧 Pod。旧 ReplicaSet 不会删（保留历史用于回滚），所以 <code>kubectl get rs</code> 会看到一堆。历史保留数由 <code>revisionHistoryLimit</code> 控制（默认 10）。</p>
+<h3>4.3 探针三兄弟</h3>
+<table>
+<thead>
+<tr>
+<th>探针</th>
+<th>回答的问题</th>
+<th>失败后果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>readinessProbe</td>
+<td>「现在能接流量吗」</td>
+<td>从 Service 端点摘掉，不重启</td>
+</tr>
+<tr>
+<td>livenessProbe</td>
+<td>「还活着吗」</td>
+<td>重启容器</td>
+</tr>
+<tr>
+<td>startupProbe</td>
+<td>「启动完了吗」</td>
+<td>启动期间抑制另外两个探针，失败则重启</td>
+</tr>
+</tbody>
+</table>
+<p>Java 应用启动慢，最常见的错误是 <code>livenessProbe</code> 的 <code>initialDelaySeconds</code> 太短，应用还没起完就被判死、反复重启。解法：用 <code>startupProbe</code> 给它最多 3—5 分钟，通过后再交给存活探针。</p>
+<p>Spring Boot Actuator 提供 <code>/actuator/health/liveness</code> 和 <code>/actuator/health/readiness</code>，需要 <code>management.endpoint.health.probes.enabled=true</code>。</p>
+<hr />

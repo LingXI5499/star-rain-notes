@@ -1,0 +1,135 @@
+<h3>8.1 进程模型</h3>
+<pre><code class="language-text">PID 1（systemd）
+ ├── sshd
+ ├── nginx（master）
+ │    └── worker × N
+ └── java（你的应用）
+</code></pre>
+<p>每个进程有 PID、PPID（父进程）、用户、状态。</p>
+<h3>8.2 ps</h3>
+<pre><code class="language-bash">ps -ef                    # 所有进程，完整格式
+ps aux                    # BSD 风格
+ps -ef | grep java        # 找 Java 进程
+ps -p 1234 -o pid,ppid,cmd,%cpu,%mem
+</code></pre>
+<h3>8.3 top / htop</h3>
+<pre><code class="language-bash">top
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>区域</th>
+<th>看什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一行</td>
+<td>当前时间、运行时长、负载</td>
+</tr>
+<tr>
+<td>第二行</td>
+<td>进程数</td>
+</tr>
+<tr>
+<td>第三行</td>
+<td>CPU 使用率（us/sy/id/wa）</td>
+</tr>
+<tr>
+<td>第四行</td>
+<td>内存</td>
+</tr>
+<tr>
+<td>第五行</td>
+<td>Swap</td>
+</tr>
+<tr>
+<td>列表</td>
+<td>按 CPU 或内存排序</td>
+</tr>
+</tbody>
+</table>
+<p>交互键：<code>P</code> 按 CPU 排、<code>M</code> 按内存排、<code>1</code> 展开每核、<code>q</code> 退出。</p>
+<pre><code class="language-bash">top -p 1234               # 只看某个进程
+</code></pre>
+<h3>8.4 前后台与作业控制</h3>
+<pre><code class="language-bash">java -jar app.jar &amp;       # 后台运行
+jobs                      # 查看后台任务
+fg %1                     # 调回前台
+bg %1                     # 后台继续
+Ctrl + Z                  # 挂起
+</code></pre>
+<p><strong>关掉终端就没了</strong>：用 <code>nohup</code> 或 <code>systemd</code>。</p>
+<pre><code class="language-bash">nohup java -jar app.jar &gt; app.log 2&gt;&amp;1 &amp;
+</code></pre>
+<h3>8.5 信号</h3>
+<pre><code class="language-bash">kill -15 1234             # SIGTERM，优雅退出（默认）
+kill -9 1234              # SIGKILL，强杀
+kill -1 1234              # SIGHUP，重载配置
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>信号</th>
+<th>编号</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SIGHUP</td>
+<td>1</td>
+<td>重载配置</td>
+</tr>
+<tr>
+<td>SIGINT</td>
+<td>2</td>
+<td>Ctrl+C 中断</td>
+</tr>
+<tr>
+<td>SIGKILL</td>
+<td>9</td>
+<td>强杀，不可捕获</td>
+</tr>
+<tr>
+<td>SIGTERM</td>
+<td>15</td>
+<td>优雅退出</td>
+</tr>
+</tbody>
+</table>
+<p><strong>先 <code>-15</code> 再 <code>-9</code></strong>：<code>-9</code> 不给程序清理机会，可能丢数据。</p>
+<pre><code class="language-bash">pkill -f "app.jar"        # 按命令行匹配杀
+killall java              # 按名字杀全部（危险）
+</code></pre>
+<h3>8.6 /proc</h3>
+<pre><code class="language-bash">cat /proc/1234/cmdline     # 启动命令
+cat /proc/1234/status      # 状态、内存
+ls -l /proc/1234/cwd       # 工作目录
+ls -l /proc/1234/fd        # 打开的文件描述符
+</code></pre>
+<p><strong>用途</strong>：进程「到底在读哪个文件、连哪个端口」，看 <code>fd</code> 最直接。</p>
+<h3>8.7 僵尸与孤儿</h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>特征</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>僵尸进程</td>
+<td>状态 <code>Z</code>，父进程没回收</td>
+<td>杀掉父进程</td>
+</tr>
+<tr>
+<td>孤儿进程</td>
+<td>父进程死了，被 PID 1 收养</td>
+<td>正常，无需处理</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-bash">ps -ef | awk '$8 == "Z" {print}'
+</code></pre>

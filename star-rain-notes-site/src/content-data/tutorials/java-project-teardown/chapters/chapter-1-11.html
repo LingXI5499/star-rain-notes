@@ -1,0 +1,66 @@
+<table>
+<thead>
+<tr>
+<th>技术模式</th>
+<th>核心技术</th>
+<th>关键知识点</th>
+<th>对应文档</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>高频计数与状态缓存</td>
+<td>Redis String/Hash + MQ + 定时落库 + Caffeine</td>
+<td>计数原子性、缓存与 DB 一致性、批量刷盘、幂等</td>
+<td>20、21</td>
+</tr>
+<tr>
+<td>实时/历史榜单</td>
+<td>Redis ZSet + 分片/分区 + XXL-JOB + 动态表名</td>
+<td>score 设计、并列处理、榜单持久化、任务分片</td>
+<td>20、22</td>
+</tr>
+<tr>
+<td>位图状态统计</td>
+<td>Redis BitMap + <code>BITCOUNT</code></td>
+<td>offset 设计、按周期分 key、连续状态统计</td>
+<td>20</td>
+</tr>
+<tr>
+<td>唯一码生成与校验</td>
+<td>唯一编码 + 校验位 + 异步生成</td>
+<td>防猜测、唯一性、批量生成、可校验</td>
+<td>15、21</td>
+</tr>
+<tr>
+<td>资格预校验与异步处理</td>
+<td>Redis 预校验 + Lua + MQ + 幂等</td>
+<td>原子扣减、超卖防护、异步解耦、失败补偿</td>
+<td>20、21</td>
+</tr>
+<tr>
+<td>组合规则计算</td>
+<td>规则模型 + 全排列组合 + CompletableFuture/CountDownLatch</td>
+<td>规则抽象、组合爆炸、并发聚合、最优解</td>
+<td>07、12</td>
+</tr>
+<tr>
+<td>合并写与异步持久化</td>
+<td>Redis 缓冲 + 定时任务 + DelayQueue</td>
+<td>吞吐换实时性、丢失窗口、重复执行、补偿</td>
+<td>20、21</td>
+</tr>
+<tr>
+<td>树形结构分页</td>
+<td>邻接表/路径枚举 + 分页 + Feign</td>
+<td>树查询、可见性、分页性能、跨服务用户信息</td>
+<td>14、22</td>
+</tr>
+<tr>
+<td>通用分布式锁组件</td>
+<td>注解 + AOP + SpEL + Redisson + 工厂</td>
+<td>动态锁名、锁类型、失败策略、误删防护</td>
+<td>20、22</td>
+</tr>
+</tbody>
+</table>

@@ -1,0 +1,88 @@
+<h3>6.1 默认插槽</h3>
+<pre><code class="language-vue">&lt;!-- Card.vue --&gt;
+&lt;template&gt;
+  &lt;div class="card"&gt;
+    &lt;slot&gt;默认内容&lt;/slot&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+</code></pre>
+<pre><code class="language-vue">&lt;Card&gt;
+  &lt;p&gt;放进去的内容&lt;/p&gt;
+&lt;/Card&gt;
+</code></pre>
+<h3>6.2 具名插槽</h3>
+<pre><code class="language-vue">&lt;!-- Layout.vue --&gt;
+&lt;template&gt;
+  &lt;header&gt;&lt;slot name="header" /&gt;&lt;/header&gt;
+  &lt;main&gt;&lt;slot /&gt;&lt;/main&gt;
+  &lt;footer&gt;&lt;slot name="footer" /&gt;&lt;/footer&gt;
+&lt;/template&gt;
+</code></pre>
+<pre><code class="language-vue">&lt;Layout&gt;
+  &lt;template #header&gt;
+    &lt;h1&gt;标题&lt;/h1&gt;
+  &lt;/template&gt;
+
+  &lt;p&gt;主体&lt;/p&gt;
+
+  &lt;template #footer&gt;
+    &lt;p&gt;页脚&lt;/p&gt;
+  &lt;/template&gt;
+&lt;/Layout&gt;
+</code></pre>
+<h3>6.3 作用域插槽</h3>
+<pre><code class="language-vue">&lt;!-- List.vue --&gt;
+&lt;template&gt;
+  &lt;ul&gt;
+    &lt;li v-for="item in list" :key="item.id"&gt;
+      &lt;slot :item="item" :index="index"&gt;{{ item.name }}&lt;/slot&gt;
+    &lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/template&gt;
+</code></pre>
+<pre><code class="language-vue">&lt;List :list="users"&gt;
+  &lt;template #default="{ item }"&gt;
+    &lt;strong&gt;{{ item.name }}&lt;/strong&gt; - {{ item.age }}
+  &lt;/template&gt;
+&lt;/List&gt;
+</code></pre>
+<p><strong>用途</strong>：组件负责「逻辑和结构」，父组件决定「每项怎么渲染」。表格、下拉框、树都用这个模式。</p>
+<h3>6.4 动态组件</h3>
+<pre><code class="language-vue">&lt;component :is="currentView" /&gt;
+</code></pre>
+<pre><code class="language-js">const currentView = computed(() =&gt; {
+  return { home: Home, user: User }[tab.value]
+})
+</code></pre>
+<p><strong>注意</strong>：<code>:is</code> 传组件对象或组件名。传字符串时只认全局注册的组件。</p>
+<h3>6.5 KeepAlive</h3>
+<pre><code class="language-vue">&lt;KeepAlive&gt;
+  &lt;component :is="currentView" /&gt;
+&lt;/KeepAlive&gt;
+</code></pre>
+<p>保留组件状态，切走再切回不重建。适合 Tab 切换、列表页返回详情页。</p>
+<pre><code class="language-vue">&lt;KeepAlive :max="5" include="UserList" exclude="Login" /&gt;
+</code></pre>
+<h3>6.6 Teleport</h3>
+<pre><code class="language-vue">&lt;Teleport to="body"&gt;
+  &lt;div class="modal"&gt;弹窗内容&lt;/div&gt;
+&lt;/Teleport&gt;
+</code></pre>
+<p><strong>解决什么问题</strong>：弹窗放在深层组件里，会被父级的 <code>overflow: hidden</code>、<code>transform</code>、<code>z-index</code> 影响。Teleport 把 DOM 挪到 <code>body</code>，但组件关系不变。</p>
+<h3>6.7 异步组件与 Suspense</h3>
+<pre><code class="language-js">import { defineAsyncComponent } from 'vue'
+
+const HeavyChart = defineAsyncComponent(() =&gt;
+  import('./HeavyChart.vue')
+)
+</code></pre>
+<pre><code class="language-vue">&lt;Suspense&gt;
+  &lt;template #default&gt;
+    &lt;HeavyChart /&gt;
+  &lt;/template&gt;
+  &lt;template #fallback&gt;
+    &lt;div&gt;加载中...&lt;/div&gt;
+  &lt;/template&gt;
+&lt;/Suspense&gt;
+</code></pre>
+<p><strong>用途</strong>：大组件按需加载，减小首屏体积。</p>

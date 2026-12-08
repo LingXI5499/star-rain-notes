@@ -1,0 +1,40 @@
+<p>目标：一台空 Linux 服务器，只装 Docker，把 Spring Boot + MySQL + Redis + Nginx 跑起来。</p>
+<p><strong>步骤 1：准备目录</strong></p>
+<pre><code class="language-bash">mkdir -p /opt/blog/{nginx,sql,logs} &amp;&amp; cd /opt/blog
+</code></pre>
+<p><strong>步骤 2：写 <code>docker-compose.yml</code></strong>（内容用第九章的模板，把 <code>build: .</code> 改成 <code>image: blog-app:1.0</code>）</p>
+<p><strong>步骤 3：Nginx 反代配置</strong></p>
+<pre><code class="language-nginx">server {
+    listen 80;
+    server_name _;
+    location / {
+        proxy_pass http://app:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_read_timeout 60s;
+    }
+}
+</code></pre>
+<p><strong>步骤 4：本地构建镜像并传到服务器</strong></p>
+<pre><code class="language-bash">docker build -t blog-app:1.0 .
+docker save blog-app:1.0 | gzip &gt; blog-app.tar.gz
+scp blog-app.tar.gz root@server:/opt/blog/
+# 服务器上
+docker load &lt; blog-app.tar.gz
+</code></pre>
+<p>有私有仓库时直接 <code>push/pull</code>，比 <code>save/load</code> 优雅。</p>
+<p><strong>步骤 5：启动</strong></p>
+<pre><code class="language-bash">cd /opt/blog &amp;&amp; docker compose up -d
+docker compose ps
+curl -I http://127.0.0.1/
+</code></pre>
+<p><strong>步骤 6：验收</strong></p>
+<ul>
+<li><code>docker compose ps</code> 四个服务全部 <code>Up</code>，mysql 显示 <code>healthy</code>。</li>
+<li>浏览器访问服务器 IP 能看到页面。</li>
+<li><code>docker compose logs app | grep -i error</code> 无异常。</li>
+<li>重启服务器后 <code>docker compose ps</code> 自动恢复（<code>restart: unless-stopped</code> 生效）。</li>
+<li><code>docker stats</code> 内存占用在预期内，没有持续上涨。</li>
+</ul>
+<hr />

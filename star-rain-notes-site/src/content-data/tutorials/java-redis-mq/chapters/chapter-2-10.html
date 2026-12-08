@@ -1,0 +1,8 @@
+<ul>
+<li>批量写入用 <code>_bulk</code>，每批 1000~5000 条。</li>
+<li>写多读少时把 <code>refresh_interval</code> 调大（如 30s）。</li>
+<li>只查需要的字段，用 <code>_source</code> 过滤。</li>
+<li>避免前导通配符与深度分页。</li>
+<li>用 <code>_cat/indices?v</code>、<code>_cluster/health</code> 观察状态。</li>
+<li>磁盘水位超过 85% 会阻止写入，要提前扩容或清理。</li>
+</ul>

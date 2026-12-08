@@ -1,0 +1,107 @@
+<h3>4.1 Electron 架构</h3>
+<pre><code class="language-text">主进程（Node）           渲染进程（浏览器）
+  窗口管理                页面 UI
+  系统 API  ←──IPC──→     调用主进程能力
+</code></pre>
+<pre><code class="language-js">// main.js
+const { app, BrowserWindow, ipcMain } = require('electron')
+
+function createWindow() {
+  const win = new BrowserWindow({
+    width: 1200,
+    height: 800,
+    webPreferences: { preload: __dirname + '/preload.js' }
+  })
+  win.loadFile('index.html')
+}
+
+ipcMain.handle('read-file', async (e, path) =&gt; {
+  return fs.readFileSync(path, 'utf8')
+})
+
+app.whenReady().then(createWindow)
+</code></pre>
+<pre><code class="language-js">// preload.js
+const { contextBridge, ipcRenderer } = require('electron')
+
+contextBridge.exposeInMainWorld('api', {
+  readFile: (path) =&gt; ipcRenderer.invoke('read-file', path)
+})
+</code></pre>
+<pre><code class="language-js">// 渲染进程
+const content = await window.api.readFile('/tmp/a.txt')
+</code></pre>
+<p><strong>为什么要有 preload</strong>：直接开 <code>nodeIntegration</code> 太危险，页面里的恶意脚本能读文件。<code>contextBridge</code> 只暴露白名单方法。</p>
+<h3>4.2 窗口管理</h3>
+<pre><code class="language-js">const win = new BrowserWindow({
+  width: 1200,
+  height: 800,
+  minWidth: 900,
+  frame: false,              // 无边框
+  transparent: true,         // 透明
+  alwaysOnTop: true
+})
+
+win.maximize()
+win.setFullScreen(true)
+</code></pre>
+<h3>4.3 Tauri</h3>
+<pre><code class="language-bash">npm create tauri-app@latest
+</code></pre>
+<pre><code class="language-rust">// src-tauri/src/main.rs
+#[tauri::command]
+fn greet(name: &amp;str) -&gt; String {
+    format!("Hello, {}!", name)
+}
+</code></pre>
+<pre><code class="language-js">// 前端
+import { invoke } from '@tauri-apps/api/core'
+const msg = await invoke('greet', { name: '小明' })
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>Electron</th>
+<th>Tauri</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>包体积</td>
+<td>100MB+</td>
+<td>5—10MB</td>
+</tr>
+<tr>
+<td>内存</td>
+<td>高</td>
+<td>低</td>
+</tr>
+<tr>
+<td>后端</td>
+<td>Node</td>
+<td>Rust</td>
+</tr>
+<tr>
+<td>生态</td>
+<td>成熟</td>
+<td>成长中</td>
+</tr>
+<tr>
+<td>适合</td>
+<td>复杂桌面应用</td>
+<td>轻量工具</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tauri 用系统自带 WebView</strong>（Windows 是 WebView2），不打包 Chromium，所以小。代价是不同系统渲染有差异。</p>
+<h3>4.4 自动更新</h3>
+<pre><code class="language-js">// Electron：electron-updater
+autoUpdater.checkForUpdatesAndNotify()
+</code></pre>
+<pre><code class="language-json">// Tauri：tauri.conf.json
+"updater": {
+  "endpoints": ["https://releases.example.com/{{target}}/{{arch}}/{{current_version}}"]
+}
+</code></pre>
+<p><strong>自动更新必须有签名</strong>，否则会被当成恶意软件。</p>

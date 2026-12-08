@@ -60,7 +60,7 @@ class StrictTutorialSourceTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'in review'):
             PRUNE.plan_prune(self.db, self.bundle)
         self.db.rollback()
-        self.assertEqual(31, SYNC.rows(self.db, 'SELECT COUNT(*) n FROM sr_tutorial')[0]['n'])
+        self.assertEqual(len(self.bundle['courses']), SYNC.rows(self.db, 'SELECT COUNT(*) n FROM sr_tutorial')[0]['n'])
 
     def test_unrelated_data_and_remaining_history_are_preserved(self):
         digest = lambda v: hashlib.sha256(json.dumps(v, sort_keys=True, default=str, ensure_ascii=False).encode()).hexdigest()
@@ -74,7 +74,7 @@ class StrictTutorialSourceTest(unittest.TestCase):
             self.assertEqual([r['id'] for r in before], [r['id'] for r in after])
             for left, right in zip(before, after):
                 self.assertEqual({k:v for k,v in left.items() if k not in ('status','updated_at')}, {k:v for k,v in right.items() if k not in ('status','updated_at')})
-                if left['status'] != right['status']:
+                if left.get('status') != right.get('status'):
                     self.assertIn(right['status'], ('CANCELLED','SKIPPED'))
 
 

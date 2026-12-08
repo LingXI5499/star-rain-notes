@@ -57,7 +57,7 @@
       "phoneticUk": "'æŋgrɪ",
       "translation": "愤怒的，生气的",
       "sceneMeaning": "愤怒的，生气的",
-      "examples": "[]"
+      "examples": "[{\"en\":\"He was angry for a minute, then laughed.\",\"zh\":\"他生气了一分钟，然后笑了。\"}]"
     },
     {
       "word": "attention",
@@ -174,7 +174,7 @@
       "phoneticUk": "fə'get",
       "translation": "忘记，遗忘",
       "sceneMeaning": "忘记",
-      "examples": "[]"
+      "examples": "[{\"en\":\"Do not forget to bring your notebook.\",\"zh\":\"别忘了带笔记本。\"}]"
     },
     {
       "word": "happy",
@@ -183,7 +183,7 @@
       "phoneticUk": "'hæpɪ",
       "translation": "快乐的；幸福的",
       "sceneMeaning": "快乐的；幸福的",
-      "examples": "[]"
+      "examples": "[{\"en\":\"She was happy to see her old friends.\",\"zh\":\"见到老朋友她很高兴。\"}]"
     },
     {
       "word": "hope",
@@ -192,7 +192,7 @@
       "phoneticUk": "həʊp",
       "translation": "希望",
       "sceneMeaning": "希望",
-      "examples": "[]"
+      "examples": "[{\"en\":\"I hope the rain stops before noon.\",\"zh\":\"我希望中午前雨停。\"}]"
     },
     {
       "word": "idea",
@@ -372,7 +372,7 @@
       "phoneticUk": "ə'freɪd",
       "translation": "害怕的；担心的",
       "sceneMeaning": "害怕的；担心的",
-      "examples": "[]"
+      "examples": "[{\"en\":\"I am afraid of speaking in front of the class.\",\"zh\":\"我害怕在全班面前说话。\"}]"
     },
     {
       "word": "behavior",
@@ -543,7 +543,7 @@
       "phoneticUk": "praʊd",
       "translation": "骄傲的；自豪的",
       "sceneMeaning": "骄傲的；自豪的",
-      "examples": "[]"
+      "examples": "[{\"en\":\"His parents were proud of his work.\",\"zh\":\"他父母为他的工作感到骄傲。\"}]"
     },
     {
       "word": "rational",
@@ -1263,7 +1263,7 @@
       "phoneticUk": "kɑːm",
       "translation": "静的，平静的",
       "sceneMeaning": "平静",
-      "examples": "[]"
+      "examples": "[{\"en\":\"He stayed calm when the machine stopped.\",\"zh\":\"机器停下时他很镇定。\"}]"
     },
     {
       "word": "concentrate",
@@ -1461,7 +1461,7 @@
       "phoneticUk": "'nɜːvəs",
       "translation": "神经的；易激动的",
       "sceneMeaning": "紧张的",
-      "examples": "[]"
+      "examples": "[{\"en\":\"She was nervous before the interview.\",\"zh\":\"面试前她很紧张。\"}]"
     },
     {
       "word": "passive",
@@ -1632,7 +1632,7 @@
       "phoneticUk": "breɪv",
       "translation": "勇敢的，华丽的",
       "sceneMeaning": "勇敢的，华丽的",
-      "examples": "[]"
+      "examples": "[{\"en\":\"It was brave of her to say no.\",\"zh\":\"她敢说不，很勇敢。\"}]"
     },
     {
       "word": "certainty",
@@ -1947,7 +1947,7 @@
       "phoneticUk": "'greɪtfʊl; -f(ə)l",
       "translation": "感激的；令人愉快的",
       "sceneMeaning": "感激的；令人愉快的",
-      "examples": "[]"
+      "examples": "[{\"en\":\"I am grateful for your help.\",\"zh\":\"我很感激你的帮助。\"}]"
     },
     {
       "word": "grieve",

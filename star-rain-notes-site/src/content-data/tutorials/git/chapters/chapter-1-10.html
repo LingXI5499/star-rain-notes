@@ -1,0 +1,36 @@
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>命令</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>这行代码谁改的</td>
+<td><code>git blame file</code></td>
+</tr>
+<tr>
+<td>哪个提交引入的 bug</td>
+<td><code>git bisect start</code> + good/bad</td>
+</tr>
+<tr>
+<td>某文件的历史</td>
+<td><code>git log -p -- file</code></td>
+</tr>
+<tr>
+<td>两分支差异</td>
+<td><code>git diff main..feature --stat</code></td>
+</tr>
+<tr>
+<td>找回删除的分支</td>
+<td><code>git reflog</code> → <code>git switch -c name &lt;sha&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>git bisect</code> 是二分查找提交，几十个提交里定位问题提交非常快：</p>
+<pre><code class="language-bash">git bisect start
+git bisect bad
+git bisect good v1.0
+# 每次测试后标记 good/bad，最后 reset
+</code></pre>

@@ -1,0 +1,101 @@
+<h3>6.1 最小可用例子</h3>
+<pre><code class="language-dockerfile">FROM eclipse-temurin:17-jre
+WORKDIR /app
+COPY target/app.jar app.jar
+EXPOSE 8080
+ENV TZ=Asia/Shanghai JAVA_OPTS="-Xms256m -Xmx512m"
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]
+</code></pre>
+<h3>6.2 指令表</h3>
+<table>
+<thead>
+<tr>
+<th>指令</th>
+<th>作用</th>
+<th>注意点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FROM</code></td>
+<td>基础镜像</td>
+<td>必须是第一条；<code>FROM x AS build</code> 用于多阶段</td>
+</tr>
+<tr>
+<td><code>WORKDIR</code></td>
+<td>工作目录</td>
+<td>不存在会自动创建，后续指令都在此目录</td>
+</tr>
+<tr>
+<td><code>COPY</code></td>
+<td>复制文件进镜像</td>
+<td>源路径相对构建上下文，不能是上级目录</td>
+</tr>
+<tr>
+<td><code>ADD</code></td>
+<td>同 COPY，还支持 URL 和自动解压 tar</td>
+<td>除非要解压，一律用 COPY</td>
+</tr>
+<tr>
+<td><code>RUN</code></td>
+<td>构建时执行命令</td>
+<td>每条 RUN 生成一层，尽量合并</td>
+</tr>
+<tr>
+<td><code>ENV</code></td>
+<td>环境变量</td>
+<td>构建期和运行期都生效</td>
+</tr>
+<tr>
+<td><code>ARG</code></td>
+<td>构建参数</td>
+<td>只在构建期有效，<code>--build-arg</code> 传入</td>
+</tr>
+<tr>
+<td><code>EXPOSE</code></td>
+<td>声明端口</td>
+<td>只是文档作用，不真的映射</td>
+</tr>
+<tr>
+<td><code>VOLUME</code></td>
+<td>声明匿名卷</td>
+<td>声明后该目录数据不写进镜像层</td>
+</tr>
+<tr>
+<td><code>USER</code></td>
+<td>切换运行用户</td>
+<td>生产必须用非 root</td>
+</tr>
+<tr>
+<td><code>ENTRYPOINT</code></td>
+<td>固定启动命令</td>
+<td>exec 形式 <code>["java","-jar","app.jar"]</code> 能正确接收信号</td>
+</tr>
+<tr>
+<td><code>CMD</code></td>
+<td>默认参数</td>
+<td>与 ENTRYPOINT 搭配：ENTRYPOINT 定程序，CMD 定默认参数</td>
+</tr>
+<tr>
+<td><code>HEALTHCHECK</code></td>
+<td>健康检查</td>
+<td>与 K8s 探针二选一，别重复</td>
+</tr>
+<tr>
+<td><code>ONBUILD</code></td>
+<td>子镜像触发指令</td>
+<td>少用，隐式行为难排查</td>
+</tr>
+</tbody>
+</table>
+<h3>6.3 ENTRYPOINT 与 CMD 的区别</h3>
+<pre><code class="language-dockerfile">ENTRYPOINT ["java", "-jar"]
+CMD ["app.jar"]
+</code></pre>
+<ul>
+<li><code>docker run myapp</code> → <code>java -jar app.jar</code></li>
+<li><code>docker run myapp other.jar</code> → <code>java -jar other.jar</code>（CMD 被覆盖）</li>
+<li><code>docker run --entrypoint sh myapp</code> → 整个入口被换掉</li>
+</ul>
+<p>用 shell 形式（不带中括号）会导致 PID 1 是 <code>/bin/sh</code>，<code>docker stop</code> 的 SIGTERM 传不到 Java 进程，只能等 10 秒后被强杀，优雅停机失效。<strong>Java 应用必须用 exec 形式。</strong></p>
+<hr />

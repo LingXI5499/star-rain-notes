@@ -1,0 +1,58 @@
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>职责</th>
+<th>关键内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ruoyi-admin</code></td>
+<td>Web 入口</td>
+<td>启动类、Controller、登录/路由接口</td>
+</tr>
+<tr>
+<td><code>ruoyi-framework</code></td>
+<td>框架核心</td>
+<td>Spring Security 配置、JWT 过滤器、AOP 切面、异步管理器、全局异常</td>
+</tr>
+<tr>
+<td><code>ruoyi-system</code></td>
+<td>系统领域</td>
+<td>用户/角色/菜单/部门等领域服务与 Mapper</td>
+</tr>
+<tr>
+<td><code>ruoyi-common</code></td>
+<td>公共能力</td>
+<td><code>BaseEntity</code>、自定义注解、工具类、常量、统一响应、异常</td>
+</tr>
+<tr>
+<td><code>ruoyi-quartz</code></td>
+<td>定时任务</td>
+<td>Quartz 配置、任务执行、集群支持</td>
+</tr>
+<tr>
+<td><code>ruoyi-generator</code></td>
+<td>代码生成</td>
+<td>表导入、模板渲染、ZIP 输出</td>
+</tr>
+<tr>
+<td><code>ruoyi-ui</code></td>
+<td>前端</td>
+<td>Vue、Element UI/Plus、路由、权限指令、请求封装</td>
+</tr>
+</tbody>
+</table>
+<p><strong>要学什么</strong></p>
+<ul>
+<li>能画出依赖方向：<code>admin → framework/system → common</code>；<code>quartz/generator</code> 按需依赖。</li>
+<li>能说出新增一个模块时，Controller、Service、Mapper、DTO/PO/VO 分别放哪。</li>
+<li>能说出 <code>common</code> 为什么不放业务逻辑。</li>
+</ul>
+<p><strong>要知道什么</strong></p>
+<ul>
+<li>分层不是目的，依赖方向清晰才是；不要让 <code>common</code> 反向依赖业务模块。</li>
+<li>若依的模块划分是“按职责”，不是“按页面”。</li>
+<li>二次开发优先新建模块/扩展点，少直接改框架核心。</li>
+</ul>

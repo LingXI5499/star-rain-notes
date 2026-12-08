@@ -1,0 +1,18 @@
+<p><strong>实现内容</strong></p>
+<ul>
+<li>用户注册、登录、退出。</li>
+<li>修改密码和个人资料。</li>
+<li>用户分页查询。</li>
+<li>角色分配。</li>
+<li>权限校验。</li>
+<li>登录日志与操作审计。</li>
+</ul>
+<p><strong>技术</strong>：Spring Security、JWT、PasswordEncoder、RBAC、MyBatis。</p>
+<p><strong>验收</strong></p>
+<ul>
+<li>未登录请求返回 401。</li>
+<li>已登录但权限不足返回 403。</li>
+<li>密码不以明文存储。</li>
+<li>不同角色访问不同接口。</li>
+<li>账户禁用后不能继续正常认证。</li>
+</ul>

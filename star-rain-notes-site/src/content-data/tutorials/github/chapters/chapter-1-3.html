@@ -1,0 +1,22 @@
+<pre><code class="language-text">1. fork 或建功能分支
+2. 小步提交，说明清晰
+3. 推送并开 PR，写清「改了什么、为什么、怎么验证」
+4. CI 跑通，Reviewer 提意见
+5. 按意见修改（追加提交，不要 force push 掉评审记录）
+6. 合并（Squash / Merge / Rebase）
+</code></pre>
+<p>PR 描述模板：</p>
+<pre><code class="language-markdown">## 改了什么
+- 部门列表增加人数统计
+
+## 为什么
+- 运营需要一眼看到各部门规模
+
+## 怎么验证
+- [ ] 本地启动，访问 /depts
+- [ ] 新增员工后人数 +1
+- [ ] 空部门显示 0
+
+## 影响范围
+- 只涉及 DeptController / DeptService
+</code></pre>

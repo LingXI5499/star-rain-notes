@@ -1,11 +1,156 @@
-<h2>本章知识点</h2>
-<ul>
-<li>PrintStream</li>
-<li>PrintWriter</li>
-<li>print、println、printf</li>
-<li>DataInputStream</li>
-<li>DataOutputStream</li>
-<li>基本类型的二进制读写</li>
-<li>写入顺序与读取顺序一致性</li>
-<li>文本格式与二进制格式的选择</li>
-</ul>
+<h3>10.1 调试与诊断</h3>
+<table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>是什么</th>
+<th>为什么</th>
+<th>怎么做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–3 jstack、jcmd、JFR</td>
+<td>jstack 打印线程栈；jcmd 是万能诊断命令；JFR 是低开销飞行记录器</td>
+<td>线程问题不改代码就能看现场；JFR 能回放锁竞争、GC、IO</td>
+<td><code>jstack &lt;pid&gt; &gt; dump.txt</code>；<code>jcmd &lt;pid&gt; Thread.print</code>；<code>jcmd &lt;pid&gt; JFR.start</code></td>
+</tr>
+<tr>
+<td>4–6 VisualVM、CPU 高/阻塞/死锁排查、线程池堆积</td>
+<td>VisualVM 图形化看线程/堆/CPU；CPU 高看热点线程；BLOCKED 看锁；线程池看队列和拒绝</td>
+<td>先定位“是 CPU、锁、IO 还是池满”，再改代码</td>
+<td>CPU 高：<code>top -Hp</code> 找线程 → <code>printf %x</code> 转十六进制 → jstack 搜 nid；死锁：jstack 末尾 <code>Found one Java-level deadlock</code></td>
+</tr>
+</tbody>
+</table>
+<h3>10.2 综合实践</h3>
+<table>
+<thead>
+<tr>
+<th>练习</th>
+<th>关键点</th>
+<th>验收</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>synchronized 计数器</td>
+<td>锁对象私有、范围最小</td>
+<td>8 线程×20 万结果准确</td>
+</tr>
+<tr>
+<td>ReentrantLock 资源竞争</td>
+<td>tryLock 超时、finally 释放</td>
+<td>拿不到锁能降级</td>
+</tr>
+<tr>
+<td>BlockingQueue 生产者消费者</td>
+<td>有界队列、put/take、停止信号</td>
+<td>不丢消息、能退出</td>
+</tr>
+<tr>
+<td>Semaphore 限流</td>
+<td>公平/非公平、release 在 finally</td>
+<td>同时执行数不超过许可</td>
+</tr>
+<tr>
+<td>ThreadPoolExecutor 自定义执行器</td>
+<td>七参数、命名、拒绝策略</td>
+<td>能看到拒绝日志和指标</td>
+</tr>
+<tr>
+<td>CompletableFuture 并行编排</td>
+<td>自定义池、超时降级</td>
+<td>聚合耗时接近最慢任务</td>
+</tr>
+<tr>
+<td>虚拟线程高并发 IO</td>
+<td>不池化、Semaphore 控下游</td>
+<td>万级任务不 OOM</td>
+</tr>
+<tr>
+<td>可监控任务调度器</td>
+<td>指标、拒绝、优雅关闭</td>
+<td>队列/活跃/耗时可观测</td>
+</tr>
+</tbody>
+</table>
+<p><strong>可监控任务调度器（核心代码）</strong></p>
+<pre><code class="language-java">public class TaskScheduler {
+    private final ThreadPoolExecutor pool;
+    private final LongAdder submitted = new LongAdder();
+    private final LongAdder completed = new LongAdder();
+    private final LongAdder failed = new LongAdder();
+    private final LongAdder rejected = new LongAdder();
+    private final LongAdder totalCostMs = new LongAdder();
+    private final AtomicLong maxCostMs = new AtomicLong();
+
+    public TaskScheduler(int core, int max, int queueCapacity) {
+        this.pool = new ThreadPoolExecutor(core, max, 60, TimeUnit.SECONDS,
+                new ArrayBlockingQueue&lt;&gt;(queueCapacity),
+                new NamedThreadFactory("task"),
+                (r, e) -&gt; {
+                    rejected.increment();
+                    System.out.println("[拒绝] 队列已满，线程数=" + e.getPoolSize());
+                });
+    }
+
+    public void submit(String name, Runnable task) {
+        submitted.increment();
+        pool.execute(() -&gt; {
+            long start = System.currentTimeMillis();
+            try {
+                task.run();
+                completed.increment();
+            } catch (Throwable t) {
+                failed.increment();
+                System.out.println("[失败] " + name + ": " + t);
+            } finally {
+                long cost = System.currentTimeMillis() - start;
+                totalCostMs.add(cost);
+                maxCostMs.accumulateAndGet(cost, Math::max);
+            }
+        });
+    }
+
+    public void report() {
+        long done = completed.sum();
+        System.out.printf("[指标] 提交=%d 完成=%d 失败=%d 拒绝=%d 队列=%d 活跃=%d 平均耗时=%dms 最大耗时=%dms%n",
+                submitted.sum(), done, failed.sum(), rejected.sum(),
+                pool.getQueue().size(), pool.getActiveCount(),
+                done == 0 ? 0 : totalCostMs.sum() / done, maxCostMs.get());
+    }
+
+    public void shutdown() throws InterruptedException {
+        pool.shutdown();
+        if (!pool.awaitTermination(5, TimeUnit.SECONDS)) {
+            pool.shutdownNow();
+        }
+    }
+
+    private static class NamedThreadFactory implements ThreadFactory {
+        private final String prefix;
+        private final AtomicLong seq = new AtomicLong(1);
+
+        NamedThreadFactory(String prefix) {
+            this.prefix = prefix;
+        }
+
+        @Override
+        public Thread newThread(Runnable r) {
+            return new Thread(r, prefix + "-" + seq.getAndIncrement());
+        }
+    }
+}
+</code></pre>
+<p>实测输出（2 核心、4 最大、队列 8，提交 20 个任务）：</p>
+<pre><code class="language-text">[指标] 提交=20 完成=7 失败=0 拒绝=8 队列=1 活跃=4 平均耗时=212ms 最大耗时=305ms
+[指标] 提交=20 完成=12 失败=0 拒绝=8 队列=0 活跃=0 平均耗时=217ms 最大耗时=313ms
+</code></pre>
+<p><strong>指标解读</strong>：20 个任务只完成 12 个、拒绝 8 个，说明队列容量和最大线程数撑不住当前流量；要么扩容，要么限流，要么把拒绝策略改为落库重试。<strong>不要只看平均耗时</strong>，P99 和队列长度更能反映问题。</p>
+<p><strong>自测三问</strong></p>
+<ol>
+<li>CPU 占用高，如何用 <code>top</code> + <code>jstack</code> 定位到具体代码？</li>
+<li>线程池队列持续增长，先加线程还是先查下游？</li>
+<li>为什么监控要看 P99、拒绝数和队列长度，而不是只看平均值？</li>
+</ol>

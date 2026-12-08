@@ -1,0 +1,35 @@
+<table>
+<thead>
+<tr>
+<th>指针</th>
+<th>语义</th>
+<th>开销</th>
+<th>场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>unique_ptr</code></td>
+<td>独占所有权</td>
+<td>零</td>
+<td>默认选择</td>
+</tr>
+<tr>
+<td><code>shared_ptr</code></td>
+<td>共享所有权，引用计数</td>
+<td>计数原子操作</td>
+<td>确实需要共享</td>
+</tr>
+<tr>
+<td><code>weak_ptr</code></td>
+<td>不增加计数，观察</td>
+<td>小</td>
+<td>打破循环引用</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-cpp">auto p = std::make_unique&lt;Connection&gt;(url);   // 推荐 make_*
+std::shared_ptr&lt;Node&gt; a = std::make_shared&lt;Node&gt;();
+std::weak_ptr&lt;Node&gt; w = a;                     // 不延长生命周期
+</code></pre>
+<p><code>shared_ptr</code> 循环引用会泄漏：A 持有 B，B 持有 A，计数永远不为 0。把其中一个改成 <code>weak_ptr</code> 即可。</p>

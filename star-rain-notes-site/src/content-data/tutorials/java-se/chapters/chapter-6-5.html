@@ -1,14 +1,36 @@
-<h2>本章知识点</h2>
-<ul>
-<li>ArrayList 的动态数组模型</li>
-<li>随机访问特性</li>
-<li>尾部添加与中间插入/删除</li>
-<li>容量与 size 的区别</li>
-<li>扩容的概念与成本</li>
-<li>ensureCapacity / trimToSize 的基本认识</li>
-<li>时间复杂度的工程级理解</li>
-<li>ArrayList 常见适用场景</li>
-<li>JDK 21 默认构造的延迟分配与首次扩容行为</li>
-<li>JDK 21 中扩容优先增长约 50% 的实现级理解</li>
-<li>ArrayList 源码结论属于 JDK 实现细节，不等同于 List 接口契约</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>练习</th>
+<th>知识点</th>
+<th>验收</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>用 Lambda 重写 Comparator</td>
+<td>函数式接口、方法引用</td>
+<td>学生按年龄/姓名排序</td>
+</tr>
+<tr>
+<td>集合过滤与映射</td>
+<td><code>filter</code>、<code>map</code>、<code>collect</code></td>
+<td>从用户列表提取成年人的姓名</td>
+</tr>
+<tr>
+<td>分组统计</td>
+<td><code>groupingBy</code> + <code>counting/summing</code></td>
+<td>按部门统计人数与平均分</td>
+</tr>
+<tr>
+<td>订单聚合</td>
+<td><code>reduce</code>、<code>max</code>、<code>sorted</code></td>
+<td>求总额、最大单、TopN</td>
+</tr>
+<tr>
+<td>空值处理</td>
+<td><code>Optional</code></td>
+<td>把三层 null 判断改成链式</td>
+</tr>
+</tbody>
+</table>

@@ -1,0 +1,97 @@
+<h3>3.1 为什么需要</h3>
+<p>每个 Service 方法都要记日志、算耗时、查权限，业务代码会被淹没。AOP 把这些「横切关注点」织入方法调用前后，业务类保持干净。</p>
+<p>核心概念：</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>切面 Aspect</td>
+<td>横切逻辑的类（<code>@Aspect</code>）</td>
+</tr>
+<tr>
+<td>连接点 JoinPoint</td>
+<td>可被织入的点（Spring 里就是方法执行）</td>
+</tr>
+<tr>
+<td>切点 Pointcut</td>
+<td>匹配哪些连接点的表达式</td>
+</tr>
+<tr>
+<td>通知 Advice</td>
+<td>前置、后置、环绕、异常、最终</td>
+</tr>
+</tbody>
+</table>
+<h3>3.2 一个能用的例子</h3>
+<pre><code class="language-java">@Aspect
+@Component
+public class TimingAspect {
+    @Around("execution(* com.example.service..*.*(..))")
+    public Object around(ProceedingJoinPoint pjp) throws Throwable {
+        long start = System.currentTimeMillis();
+        try {
+            return pjp.proceed();
+        } finally {
+            long cost = System.currentTimeMillis() - start;
+            if (cost &gt; 500) {
+                log.warn("慢方法 {} 耗时 {}ms", pjp.getSignature().toShortString(), cost);
+            }
+        }
+    }
+}
+</code></pre>
+<p>切点表达式常用写法：</p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>execution(* com.example.service..*.*(..))</code></td>
+<td>service 包及子包所有方法</td>
+</tr>
+<tr>
+<td><code>@annotation(com.example.Log)</code></td>
+<td>带某注解的方法</td>
+</tr>
+<tr>
+<td><code>within(com.example.service.*)</code></td>
+<td>某包内所有类</td>
+</tr>
+<tr>
+<td><code>bean(orderService)</code></td>
+<td>指定 bean</td>
+</tr>
+</tbody>
+</table>
+<p>自定义注解 + 切面是最实用的组合：</p>
+<pre><code class="language-java">@Target(ElementType.METHOD) @Retention(RetentionPolicy.RUNTIME)
+public @interface RateLimit { int permits() default 10; }
+</code></pre>
+<pre><code class="language-java">@Aspect @Component
+public class RateLimitAspect {
+    @Around("@annotation(limit)")
+    public Object limit(ProceedingJoinPoint pjp, RateLimit limit) throws Throwable {
+        // 用 Redis 计数，超过 permits 抛异常
+        return pjp.proceed();
+    }
+}
+</code></pre>
+<h3>3.3 AOP 失效的四种情况</h3>
+<p>这是面试和实战的高频问题：</p>
+<ol>
+<li><strong>同类内部调用</strong>：<code>this.methodB()</code> 不走代理，切面不生效。</li>
+<li><strong>private / final 方法</strong>：CGLIB 无法代理。</li>
+<li><strong>非 Spring 管理的对象</strong>：自己 <code>new</code> 出来的类没有代理。</li>
+<li><strong>切点写错</strong>：包名、返回类型不匹配，静默不生效。</li>
+</ol>
+<p>解法：内部调用改成注入自身代理（<code>AopContext.currentProxy()</code> 或注入自己），或把方法拆到另一个 bean。</p>
+<hr />

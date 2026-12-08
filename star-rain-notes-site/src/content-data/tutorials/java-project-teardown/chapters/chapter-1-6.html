@@ -1,0 +1,39 @@
+<h3>5.1 XXL-JOB</h3>
+<p><strong>要学什么</strong></p>
+<ul>
+<li>会装 Admin/Executor，配置执行器、任务、Cron、路由策略、阻塞策略。</li>
+<li>会用任务分片、任务链、失败重试、告警。</li>
+<li>会用 XXL-JOB 做定时建表、定时持久化、缓存清理。</li>
+</ul>
+<p><strong>要知道什么</strong></p>
+<ul>
+<li>分布式调度解决“多实例重复执行”；本地 <code>@Scheduled</code> 在多实例下会重复。</li>
+<li>分片任务要能幂等、可重入；失败分片要能重试。</li>
+<li>任务链适合有依赖的步骤；不要让一个任务无限长。</li>
+<li>调度平台本身要高可用，否则所有定时任务停摆。</li>
+</ul>
+<h3>5.2 DelayQueue 与本地调度</h3>
+<p><strong>要学什么</strong></p>
+<ul>
+<li>会用 <code>DelayQueue</code> + <code>Delayed</code> 接口做单机延迟任务；<code>take()</code> 阻塞取到期元素。</li>
+<li>会用 <code>ScheduledExecutorService</code> 做周期任务。</li>
+</ul>
+<p><strong>要知道什么</strong></p>
+<ul>
+<li>DelayQueue 在内存里，重启即丢；不适合关键持久任务。</li>
+<li>多实例部署会重复消费；要配分布式锁或只在一台执行。</li>
+<li>任务量大时要注意堆内存与取任务线程的公平性。</li>
+<li>本地调度适合短延迟、可丢失、单机可承受的场景。</li>
+</ul>
+<h3>5.3 线程池与任务边界</h3>
+<p><strong>要学什么</strong></p>
+<ul>
+<li>会配核心线程数、最大线程数、队列、拒绝策略、线程工厂、关闭钩子。</li>
+<li>会给任务加超时、重试、幂等、日志与指标。</li>
+</ul>
+<p><strong>要知道什么</strong></p>
+<ul>
+<li>无界队列会掩盖过载，最后 OOM；有界队列 + 拒绝策略才是保护。</li>
+<li>线程池不是越大越好；要看 CPU/IO 比例与下游容量。</li>
+<li>定时任务与业务线程池要隔离，避免互相拖垮。</li>
+</ul>

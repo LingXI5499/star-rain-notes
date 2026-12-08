@@ -1,0 +1,96 @@
+<h3>7.1 四种方案对比</h3>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>方向</th>
+<th>实时性</th>
+<th>复杂度</th>
+<th>场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>轮询</td>
+<td>客户端拉</td>
+<td>差（有间隔）</td>
+<td>低</td>
+<td>低频状态</td>
+</tr>
+<tr>
+<td>长轮询</td>
+<td>客户端拉，服务端 hold</td>
+<td>较好</td>
+<td>中</td>
+<td>兼容老环境</td>
+</tr>
+<tr>
+<td>SSE</td>
+<td>服务端推（单向）</td>
+<td>好</td>
+<td>低</td>
+<td>AI 流式输出、通知</td>
+</tr>
+<tr>
+<td>WebSocket</td>
+<td>双向</td>
+<td>最好</td>
+<td>高</td>
+<td>聊天、协同编辑</td>
+</tr>
+</tbody>
+</table>
+<h3>7.2 SSE</h3>
+<pre><code class="language-js">const es = new EventSource('/api/chat/stream')
+
+es.onmessage = (e) =&gt; {
+  content.value += e.data
+}
+
+es.onerror = () =&gt; {
+  es.close()
+}
+</code></pre>
+<pre><code class="language-java">@GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+public SseEmitter stream() {
+    SseEmitter emitter = new SseEmitter(0L);
+    // 异步写入
+    return emitter;
+}
+</code></pre>
+<p><strong>AI 流式输出的标准做法</strong>：SSE + <code>text/event-stream</code>。比 WebSocket 简单，单向够用。</p>
+<h3>7.3 WebSocket</h3>
+<pre><code class="language-js">const ws = new WebSocket('ws://localhost:8080/ws')
+
+ws.onopen = () =&gt; console.log('已连接')
+ws.onmessage = (e) =&gt; console.log(JSON.parse(e.data))
+ws.onclose = () =&gt; console.log('已断开')
+
+ws.send(JSON.stringify({ type: 'chat', content: '你好' }))
+</code></pre>
+<h3>7.4 心跳与重连</h3>
+<pre><code class="language-js">let ws = null
+let heartbeatTimer = null
+let reconnectTimer = null
+
+function connect() {
+  ws = new WebSocket(WS_URL)
+
+  ws.onopen = () =&gt; {
+    heartbeatTimer = setInterval(() =&gt; {
+      ws.send(JSON.stringify({ type: 'ping' }))
+    }, 30000)
+  }
+
+  ws.onclose = () =&gt; {
+    clearInterval(heartbeatTimer)
+    reconnectTimer = setTimeout(connect, 3000)   // 3 秒后重连
+  }
+}
+</code></pre>
+<p><strong>要点</strong>：</p>
+<ul>
+<li>心跳防「假连接」（网络断了但 TCP 没感知）。</li>
+<li>重连要退避（3s、6s、12s），不要死循环猛连。</li>
+<li>消息要带序号，断线后能补。</li>
+</ul>

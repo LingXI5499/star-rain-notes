@@ -1,0 +1,23 @@
+<pre><code class="language-text">validate → compile → test → package → verify → install → deploy
+</code></pre>
+<p><code>mvn package</code> 会依次执行前面的阶段；<code>mvn install</code> 额外把产物装进本地仓库；<code>mvn deploy</code> 推到私服。</p>
+<p>常用插件：</p>
+<pre><code class="language-xml">&lt;plugin&gt;
+  &lt;groupId&gt;org.apache.maven.plugins&lt;/groupId&gt;
+  &lt;artifactId&gt;maven-compiler-plugin&lt;/artifactId&gt;
+  &lt;configuration&gt;
+    &lt;release&gt;17&lt;/release&gt;
+  &lt;/configuration&gt;
+&lt;/plugin&gt;
+&lt;plugin&gt;
+  &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+  &lt;artifactId&gt;spring-boot-maven-plugin&lt;/artifactId&gt;
+&lt;/plugin&gt;
+</code></pre>
+<p><code>spring-boot-maven-plugin</code> 负责打可执行 fat jar（内含依赖与启动器）。</p>
+<h3>5.1 常用参数</h3>
+<pre><code class="language-bash">mvn clean package -DskipTests       # 跳过测试打包
+mvn -pl web -am package             # 只构建 web 及其依赖模块
+mvn -T 4 clean install              # 4 线程并行构建
+mvn dependency:purge-local-repository  # 清理并重下依赖
+</code></pre>

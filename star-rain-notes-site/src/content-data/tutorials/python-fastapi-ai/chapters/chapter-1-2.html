@@ -1,0 +1,53 @@
+<h2>一、学习目标</h2>
+<ul>
+<li>创建 FastAPI 应用并从终端启动开发服务。</li>
+<li>描述请求与响应结构，用 Pydantic 校验输入。</li>
+<li>在浏览器里验证一条合法请求和两条错误请求。</li>
+</ul>
+<h2>二、核心知识</h2>
+<h3>2.1 安装依赖</h3>
+<p>先建一个空的练习目录。以下命令以 Windows PowerShell 和 Python 3.12 为例，直接使用虚拟环境里的解释器，因此能明确知道包安装到哪里。</p>
+<pre><code class="language-powershell">python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install fastapi uvicorn httpx pytest
+</code></pre>
+<p>在 macOS 或 Linux，将 <code>.\.venv\Scripts\python.exe</code> 换成 <code>.venv/bin/python</code>。FastAPI 负责路由、校验和文档，Uvicorn 提供运行应用的 ASGI 服务，HTTPX 与 pytest 在后面的测试章使用。</p>
+<h3>2.2 编写请求与响应</h3>
+<p>把下面的代码保存为 <code>main.py</code>。问答服务先返回确定的文本，以便核对 HTTP 契约和测试。后续接入模型时，请求校验与响应模型可以继续使用。</p>
+<pre><code class="language-python">from fastapi import FastAPI
+from pydantic import BaseModel, ConfigDict, Field
+
+app = FastAPI(title=&quot;学习笔记问答练习&quot;)
+
+
+class AskRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    question: str = Field(min_length=1, max_length=500)
+    top_k: int = Field(default=5, ge=1, le=10, strict=True)
+
+
+class AskResponse(BaseModel):
+    answer: str
+    sources: list[str] = Field(default_factory=list)
+
+
+@app.post(&quot;/ask&quot;, response_model=AskResponse)
+async def ask(request: AskRequest) -&gt; AskResponse:
+    return AskResponse(answer=f&quot;收到：{request.question}&quot;)
+</code></pre>
+<p>请求模型先去掉字符串两端的空白，再执行长度和范围校验。<code>top_k</code> 预留给后续知识片段检索，当前回显接口仍返回空来源列表。<code>default_factory=list</code> 为每个响应创建自己的列表。开发时先把真实响应和约定字段对齐，再引入上游服务。</p>
+<h3>2.3 启动并检查接口</h3>
+<pre><code class="language-powershell">.\.venv\Scripts\python.exe -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
+</code></pre>
+<p>打开 <a href="http://127.0.0.1:8000/docs">本地接口文档</a>。展开 <code>POST /ask</code> 并执行 <code>{&quot;question&quot;:&quot;你好&quot;}</code>，应返回 HTTP 200 和 <code>{&quot;answer&quot;:&quot;收到：你好&quot;,&quot;sources&quot;:[]}</code>。再测试问题全由空格组成或 <code>top_k</code> 为 11 的请求，两种情况都应返回 HTTP 422，响应体中的 <code>detail</code> 会标明校验失败的位置。终端提示找不到 <code>main</code> 时，先确认当前目录中有 <code>main.py</code>。结束练习时用 Ctrl+C 停止监听。</p>
+<h2>三、问题</h2>
+<ol>
+<li>请求字段 <code>question</code> 缺失时会在哪一步失败？处理函数是否会收到请求？</li>
+<li>为什么响应模型仍需要声明 <code>sources</code>？客户端怎样知道它总是数组？</li>
+</ol>
+<h2>四、练习题</h2>
+<ol>
+<li>在文档页面再发两次请求，分别使用 <code>top_k: 1</code> 和 <code>top_k: 10</code>。确认边界值都能通过，而字符串 <code>&quot;5&quot;</code> 会返回 HTTP 422。</li>
+<li>为自己的笔记问答举出一个可用于单元测试的输入和精确预期响应，再在 <a href="/tutorials/python-fastapi-ai/chapter-1-10/">测试与部署</a> 中把它变成断言。</li>
+</ol>
+<p>参考 <a href="https://fastapi.tiangolo.com/tutorial/body/">FastAPI 请求体</a>。</p>

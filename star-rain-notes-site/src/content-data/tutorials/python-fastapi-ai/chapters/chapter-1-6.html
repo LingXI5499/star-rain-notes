@@ -1,0 +1,40 @@
+<h3>6.1 基本调用与超时</h3>
+<pre><code class="language-python">import httpx, os
+
+LLM_URL = os.environ["LLM_URL"]
+LLM_KEY = os.environ["LLM_KEY"]
+
+async def chat(messages: list[dict], timeout: float = 30.0) -&gt; str:
+    async with httpx.AsyncClient(timeout=timeout) as client:
+        resp = await client.post(
+            f"{LLM_URL}/chat/completions",
+            headers={"Authorization": f"Bearer {LLM_KEY}"},
+            json={"model": "default", "messages": messages, "temperature": 0.2},
+        )
+        resp.raise_for_status()
+        return resp.json()["choices"][0]["message"]["content"]
+</code></pre>
+<p>三点必须做：超时、<code>raise_for_status()</code>、把密钥放环境变量。少任何一条，线上都会出事故。</p>
+<h3>6.2 并发与限流</h3>
+<pre><code class="language-python">import asyncio
+
+sem = asyncio.Semaphore(8)   # 同时最多 8 个上游请求
+
+async def guarded_chat(messages):
+    async with sem:
+        return await chat(messages)
+</code></pre>
+<p><code>Semaphore</code> 是最简单的背压手段。上游有速率限制时，再加令牌桶或固定窗口计数，并给 429 单独的重试策略。</p>
+<h3>6.3 流式输出 SSE</h3>
+<pre><code class="language-python">from fastapi.responses import StreamingResponse
+
+async def event_stream(prompt: str):
+    async for token in stream_from_llm(prompt):
+        yield f"data: {token}\n\n"
+    yield "data: [DONE]\n\n"
+
+@app.get("/stream")
+async def stream(prompt: str):
+    return StreamingResponse(event_stream(prompt), media_type="text/event-stream")
+</code></pre>
+<p>SSE 的格式就是 <code>data: 内容\n\n</code>，浏览器用 <code>EventSource</code> 接收。注意关闭 Nginx 缓冲，否则前端会一次收到全部内容，看起来像没有流式。</p>

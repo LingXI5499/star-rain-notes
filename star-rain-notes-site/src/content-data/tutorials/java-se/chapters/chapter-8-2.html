@@ -1,11 +1,79 @@
-<h2>本章知识点</h2>
-<ul>
-<li>Path 的路径抽象</li>
-<li>Path.of / Paths.get</li>
-<li>resolve、relativize、normalize</li>
-<li>Files.exists / isRegularFile / isDirectory</li>
-<li>Files.createFile / createDirectories</li>
-<li>Files.copy / move / delete</li>
-<li>Path 与 File 的转换</li>
-<li>为什么现代文件操作优先使用 Path / Files</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>是什么</th>
+<th>为什么</th>
+<th>怎么做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–4 进程、线程、协程；并发与并行；同步/异步/阻塞/非阻塞；时间片与上下文切换</td>
+<td>进程是资源分配单位；线程是 CPU 调度单位；协程是用户态轻量任务。并发是交替推进，并行是同时执行；同步等结果，异步不等；阻塞时线程挂起不占 CPU</td>
+<td>线程共享堆、通信快，但共享可变状态就要同步；协程切换不陷内核，适合高并发 IO；上下文切换要保存/恢复寄存器，线程过多反而变慢</td>
+<td>平台线程用 <code>Thread</code>；协程可用 JDK 21 虚拟线程近似；CPU 密集按核数并行，IO 密集控制并发数；异步用 <code>Future</code>/<code>CompletableFuture</code> 表达</td>
+</tr>
+<tr>
+<td>5 Java 线程模型与操作系统线程</td>
+<td>平台线程与内核线程 1:1；虚拟线程是 M:N（多个虚拟线程复用少量载体线程）</td>
+<td>1:1 能真正利用多核，但创建/切换成本高；M:N 让阻塞不占内核线程，可支撑十万级并发</td>
+<td>普通业务用线程池；高并发 IO 用 <code>Executors.newVirtualThreadPerTaskExecutor()</code>（21+）</td>
+</tr>
+<tr>
+<td>6–9 Thread、Runnable、Callable、Future/FutureTask</td>
+<td>Thread 是线程对象；Runnable 是无返回值的任务；Callable 有返回值、可抛异常；Future 是异步结果占位，FutureTask 同时是 Runnable 和 Future</td>
+<td>任务与线程解耦后才能复用；需要结果或异常时必须用 Callable；Future 的 <code>get()</code> 会阻塞，适合“提交后稍后取”</td>
+<td>生产用 <code>pool.submit(callable)</code>；<code>FutureTask</code> 可 <code>new Thread(futureTask).start()</code>；注意 <code>submit</code> 的异常不 <code>get</code> 就看不到</td>
+</tr>
+<tr>
+<td>10–11 生命周期与常用 API</td>
+<td>NEW → RUNNABLE → BLOCKED/WAITING/TIMED_WAITING → TERMINATED；<code>sleep</code> 不释放锁，<code>join</code> 等另一个线程结束，<code>yield</code> 只是让出时间片</td>
+<td>状态决定排查方向：大量 BLOCKED 查锁，WAITING 查通知，TIMED_WAITING 查超时</td>
+<td><code>getState()</code> 观察；线上 <code>jstack</code> 看 <code>java.lang.Thread.State</code>；<code>join()</code> 用于保证顺序</td>
+</tr>
+<tr>
+<td>12–13 优先级与守护线程</td>
+<td>优先级 1–10；守护线程不阻止 JVM 退出</td>
+<td>优先级依赖操作系统，不能当同步手段；守护线程适合后台监控，但 <code>finally</code> 不保证执行</td>
+<td><code>setPriority()</code> 少用；<code>setDaemon(true)</code> 必须在 <code>start()</code> 前调用；收尾逻辑不要放守护线程</td>
+</tr>
+<tr>
+<td>14–15 中断机制与安全退出</td>
+<td><code>interrupt()</code> 设置中断标志；阻塞在 sleep/wait/join 时抛 <code>InterruptedException</code> 并清除标志。中断是协作式，不是强杀</td>
+<td><code>stop()</code> 会突然释放所有锁，导致数据不一致，已废弃；安全退出必须让线程自己检查标志、释放资源</td>
+<td>循环条件用 <code>!Thread.currentThread().isInterrupted()</code>；catch 后恢复标志或向上抛；阻塞 IO 要关闭流才能退出</td>
+</tr>
+</tbody>
+</table>
+<p><strong>怎么做：创建、中断、join</strong></p>
+<pre><code class="language-java">Runnable task = () -&gt; System.out.println("run in " + Thread.currentThread().getName());
+new Thread(task, "worker-1").start();
+
+Callable&lt;Integer&gt; callable = () -&gt; { Thread.sleep(300); return 1 + 2; };
+FutureTask&lt;Integer&gt; futureTask = new FutureTask&lt;&gt;(callable);
+new Thread(futureTask).start();
+System.out.println(futureTask.get());
+
+Thread worker = new Thread(() -&gt; {
+    while (!Thread.currentThread().isInterrupted()) {
+        try {
+            Thread.sleep(100);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();   // 恢复标志，交给上层
+            break;
+        }
+    }
+    System.out.println("worker exit");
+}, "worker");
+worker.start();
+Thread.sleep(300);
+worker.interrupt();
+worker.join(1000);
+</code></pre>
+<p><strong>自测三问</strong></p>
+<ol>
+<li>并发与并行的区别？单核能不能并发？</li>
+<li><code>start()</code> 和 <code>run()</code> 的区别？为什么同一个线程不能 <code>start()</code> 两次？</li>
+<li>为什么 <code>stop()</code> 被废弃？中断为什么叫“协作式”？</li>
+</ol>

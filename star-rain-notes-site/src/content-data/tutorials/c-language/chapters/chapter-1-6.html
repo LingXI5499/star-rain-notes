@@ -1,0 +1,39 @@
+<pre><code class="language-c">struct User {
+    char  name[16];   // 16
+    int   age;        // 4
+    double score;     // 8
+};
+</code></pre>
+<p>实际大小往往大于成员之和，因为要对齐：</p>
+<table>
+<thead>
+<tr>
+<th>成员</th>
+<th>起始偏移</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>name</td>
+<td>0</td>
+<td>16 字节</td>
+</tr>
+<tr>
+<td>age</td>
+<td>16</td>
+<td>int 需 4 字节对齐</td>
+</tr>
+<tr>
+<td>score</td>
+<td>24</td>
+<td>double 需 8 字节对齐，中间补 4 字节</td>
+</tr>
+<tr>
+<td>总大小</td>
+<td>32</td>
+<td>结构体按最大成员对齐</td>
+</tr>
+</tbody>
+</table>
+<p>调整顺序（大到小）能减少填充。跨平台传输结构体时要用 <code>#pragma pack</code> 或手动序列化。</p>

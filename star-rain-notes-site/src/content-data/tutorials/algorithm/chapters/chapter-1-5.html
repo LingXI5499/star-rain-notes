@@ -1,0 +1,55 @@
+<h3>5.1 四步法</h3>
+<pre><code class="language-text">1. 定义状态：dp[i] 表示什么
+2. 找转移：dp[i] 由哪些更小的状态推来
+3. 定初值：dp[0]、dp[1]
+4. 定顺序：保证依赖的先算
+</code></pre>
+<h3>5.2 两个入门例子</h3>
+<p><strong>爬楼梯</strong>：<code>dp[i] = dp[i-1] + dp[i-2]</code>，本质是斐波那契，空间可压到 O(1)。</p>
+<p><strong>最长递增子序列</strong>：</p>
+<pre><code class="language-text">dp[i] = max(dp[j]) + 1,  j &lt; i 且 nums[j] &lt; nums[i]
+时间 O(n²)，用「贪心 + 二分」可优化到 O(n log n)
+</code></pre>
+<h3>5.3 常见模型</h3>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>状态定义</th>
+<th>例题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>线性</td>
+<td>dp[i] 前 i 个</td>
+<td>打家劫舍、最大子数组</td>
+</tr>
+<tr>
+<td>区间</td>
+<td>dp[i][j] 区间</td>
+<td>最长回文子串、戳气球</td>
+</tr>
+<tr>
+<td>背包</td>
+<td>dp[i][w] 前 i 件容量 w</td>
+<td>0-1 背包、完全背包</td>
+</tr>
+<tr>
+<td>路径</td>
+<td>dp[i][j] 格子</td>
+<td>最小路径和</td>
+</tr>
+<tr>
+<td>状压</td>
+<td>dp[mask]</td>
+<td>旅行商、集合覆盖</td>
+</tr>
+</tbody>
+</table>
+<h3>5.4 0-1 背包的一维写法</h3>
+<pre><code class="language-java">for (int i = 0; i &lt; n; i++)
+    for (int w = capacity; w &gt;= weight[i]; w--)   // 必须倒序
+        dp[w] = Math.max(dp[w], dp[w - weight[i]] + value[i]);
+</code></pre>
+<p>倒序是为了保证每件物品只用一次；正序就变成完全背包。</p>

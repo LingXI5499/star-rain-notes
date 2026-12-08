@@ -1,0 +1,63 @@
+<table>
+<thead>
+<tr>
+<th>注解/接口</th>
+<th>作用</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@Component/@Service/@Repository</code></td>
+<td>注册 Bean</td>
+<td>语义不同，本质都是组件</td>
+</tr>
+<tr>
+<td><code>@Autowired</code></td>
+<td>注入</td>
+<td>推荐构造器注入</td>
+</tr>
+<tr>
+<td><code>@Configuration/@Bean</code></td>
+<td>配置类/方法</td>
+<td><code>@Bean</code> 方法返回对象</td>
+</tr>
+<tr>
+<td><code>@Scope</code></td>
+<td>作用域</td>
+<td>singleton/prototype</td>
+</tr>
+<tr>
+<td><code>@Aspect/@Around</code></td>
+<td>切面/环绕通知</td>
+<td>切点表达式要精确</td>
+</tr>
+<tr>
+<td><code>@Transactional</code></td>
+<td>事务</td>
+<td>同类自调用失效</td>
+</tr>
+<tr>
+<td><code>BeanPostProcessor</code></td>
+<td>Bean 初始化前后扩展</td>
+<td>框架底层常用</td>
+</tr>
+<tr>
+<td><code>ApplicationEventPublisher</code></td>
+<td>事件发布</td>
+<td>观察者模式</td>
+</tr>
+</tbody>
+</table>
+<p><strong>代码示例</strong>：</p>
+<pre><code class="language-java">@Service
+@RequiredArgsConstructor
+public class OrderService {
+    private final OrderMapper orderMapper;
+
+    @Transactional(rollbackFor = Exception.class)
+    public void create(Order order) {
+        orderMapper.insert(order);
+    }
+}
+</code></pre>

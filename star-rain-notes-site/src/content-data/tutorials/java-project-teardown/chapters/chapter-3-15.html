@@ -1,0 +1,10 @@
+<ul>
+<li><strong>无人零售/设备管理</strong>：设备、商品、库存、订单、支付、对账。</li>
+<li><strong>多端后台</strong>：Web 管理端、App、H5 共用一套领域服务。</li>
+<li><strong>复杂对象查询</strong>：商品 + SKU + 属性，用 MyBatis 嵌套映射。</li>
+<li><strong>文件与导入导出</strong>：商品图片、批量导入、报表导出。</li>
+<li><strong>支付接入</strong>：扫码支付、回调验签、幂等、对账。</li>
+<li><strong>接口文档</strong>：Knife4j 给前端/第三方看契约。</li>
+</ul>
+<p><strong>语法解析</strong>：<code>association</code> 映射一对一，<code>collection</code> 映射一对多；<code>ReadListener</code> 流式读 Excel；<code>FileStorageService.of(file).upload()</code> 统一存储；支付回调要验签 + 唯一索引 + 状态机。</p>
+<p><strong>学习建议</strong>：先跑通「商品 → SKU → 订单 → 支付回调」主链路，再补文件、Excel、文档。</p>

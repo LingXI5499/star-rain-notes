@@ -1,11 +1,94 @@
-<h2>本章知识点</h2>
+<h3>5.1 三种通配符（提纲 1—4）</h3>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>含义</th>
+<th>能读</th>
+<th>能写</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>?</code></td>
+<td>任意类型</td>
+<td>只能读成 <code>Object</code></td>
+<td>不能写（除 null）</td>
+</tr>
+<tr>
+<td><code>? extends T</code></td>
+<td>T 或 T 的子类（上界）</td>
+<td>能读成 T</td>
+<td>不能写</td>
+</tr>
+<tr>
+<td><code>? super T</code></td>
+<td>T 或 T 的父类（下界）</td>
+<td>只能读成 Object</td>
+<td>能写 T</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">List&lt;?&gt; any = List.of("a", 1);
+Object o = any.get(0);
+
+List&lt;? extends Number&gt; nums = List.of(1, 2.0);
+Number n = nums.get(0);
+// nums.add(1);   // 编译报错，不知道具体是 Integer 还是 Double
+
+List&lt;? super Integer&gt; sink = new ArrayList&lt;Number&gt;();
+sink.add(1);       // 可以写 Integer
+Object x = sink.get(0);  // 读出来只能是 Object
+</code></pre>
+<h3>5.2 PECS 原则（提纲 5—7）</h3>
+<p><strong>PECS = Producer Extends, Consumer Super</strong>：</p>
 <ul>
-<li>实例成员与静态成员</li>
-<li>static 成员变量</li>
-<li>static 方法</li>
-<li>类名访问静态成员</li>
-<li>静态上下文与实例上下文</li>
-<li>共享类级状态</li>
-<li>工具类的设计方式</li>
-<li>static 的适用场景与滥用风险</li>
+<li>只从集合<strong>读</strong>（生产数据给调用方）→ 用 <code>? extends T</code>；</li>
+<li>只往集合<strong>写</strong>（消费调用方数据）→ 用 <code>? super T</code>；</li>
+<li>既读又写 → 不用通配符，直接 <code>List&lt;T&gt;</code>。</li>
 </ul>
+<pre><code class="language-java">public static &lt;T&gt; void copy(List&lt;? super T&gt; dest, List&lt;? extends T&gt; src) {
+    for (T t : src) {
+        dest.add(t);
+    }
+}
+</code></pre>
+<p><code>Collections.copy</code> 就是这个签名：源是生产者（extends），目标是消费者（super）。</p>
+<h3>5.3 通配符 vs 类型参数（提纲 8—9）</h3>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>类型参数 <code>&lt;T&gt;</code></th>
+<th>通配符 <code>&lt;?&gt;</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>使用位置</td>
+<td>定义泛型类/方法</td>
+<td>使用已有泛型类型时</td>
+</tr>
+<tr>
+<td>能否声明变量</td>
+<td>能</td>
+<td>不能单独声明</td>
+</tr>
+<tr>
+<td>能否写入</td>
+<td>能按 T 写</td>
+<td>受上下界限制</td>
+</tr>
+<tr>
+<td>适用</td>
+<td>需要复用类型</td>
+<td>只读/只写、API 灵活</td>
+</tr>
+</tbody>
+</table>
+<p><strong>自测三问</strong></p>
+<ol>
+<li><code>? extends T</code> 为什么不能写？<code>? super T</code> 为什么能写？</li>
+<li>PECS 分别对应读还是写？</li>
+<li>什么时候不用通配符？</li>
+</ol>

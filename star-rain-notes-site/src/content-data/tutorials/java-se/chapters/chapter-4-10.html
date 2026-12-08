@@ -1,11 +1,51 @@
-<h2>本章知识点</h2>
-<ul>
-<li>Instant 与时间线上的时间点</li>
-<li>ZoneId 与时区</li>
-<li>ZonedDateTime</li>
-<li>本地时间与带时区时间的转换</li>
-<li>Duration 表示基于时间的间隔</li>
-<li>Period 表示基于日期的间隔</li>
-<li>DateTimeFormatter 格式化与解析</li>
-<li>时区、格式与业务时间语义的边界</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>一句话答案</th>
+<th>追问点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>String 为什么不可变</td>
+<td>线程安全、可缓存 hash、常量池复用</td>
+<td>反射改值、<code>intern()</code></td>
+</tr>
+<tr>
+<td><code>==</code> 与 <code>equals</code></td>
+<td>地址 vs 内容</td>
+<td>常量池、包装类缓存</td>
+</tr>
+<tr>
+<td>String、StringBuilder、StringBuffer</td>
+<td>不可变 / 可变非线程安全 / 可变线程安全</td>
+<td>循环拼接性能</td>
+</tr>
+<tr>
+<td>为什么 0.1+0.2 != 0.3</td>
+<td>二进制浮点无法精确表示十进制小数</td>
+<td>BigDecimal 构造、舍入</td>
+</tr>
+<tr>
+<td>BigDecimal 怎么比较</td>
+<td><code>compareTo</code>，不是 <code>equals</code></td>
+<td>scale 影响</td>
+</tr>
+<tr>
+<td><code>SimpleDateFormat</code> 线程安全吗</td>
+<td>不安全</td>
+<td><code>DateTimeFormatter</code></td>
+</tr>
+<tr>
+<td><code>Arrays.asList</code> 的坑</td>
+<td>固定长度、基本类型数组</td>
+<td><code>List.of</code> 区别</td>
+</tr>
+<tr>
+<td>正则 <code>matches</code> 与 <code>find</code></td>
+<td>全串匹配 vs 子串查找</td>
+<td>贪婪、回溯</td>
+</tr>
+</tbody>
+</table>

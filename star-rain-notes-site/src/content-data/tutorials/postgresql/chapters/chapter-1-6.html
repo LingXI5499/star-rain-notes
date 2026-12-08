@@ -1,0 +1,105 @@
+<h3>5.1 JSONB 查询与索引</h3>
+<pre><code class="language-sql">-- 建 GIN 索引
+CREATE INDEX idx_attrs ON product USING GIN (attrs);
+
+-- 包含查询（走索引）
+SELECT * FROM product WHERE attrs @&gt; '{"color": "red"}';
+
+-- 路径查询
+SELECT * FROM product WHERE attrs #&gt; '{spec, weight}' = '10';
+
+-- 展开数组
+SELECT id, jsonb_array_elements(attrs -&gt; 'tags') FROM product;
+</code></pre>
+<h3>5.2 全文搜索</h3>
+<pre><code class="language-sql">SELECT to_tsvector('english', 'The quick brown fox');
+SELECT to_tsquery('english', 'quick &amp; fox');
+
+SELECT * FROM article
+WHERE to_tsvector('english', content) @@ to_tsquery('english', 'quick &amp; fox');
+
+CREATE INDEX idx_fts ON article USING GIN (to_tsvector('english', content));
+</code></pre>
+<p><strong>用途</strong>：站内搜索、日志检索。复杂搜索还是上 Elasticsearch。</p>
+<h3>5.3 声明式分区</h3>
+<pre><code class="language-sql">CREATE TABLE orders (
+    id BIGINT,
+    created_at DATE NOT NULL
+) PARTITION BY RANGE (created_at);
+
+CREATE TABLE orders_2026_01 PARTITION OF orders
+FOR VALUES FROM ('2026-01-01') TO ('2026-02-01');
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>用法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RANGE</td>
+<td>按时间/数值范围（最常用）</td>
+</tr>
+<tr>
+<td>LIST</td>
+<td>按枚举值</td>
+</tr>
+<tr>
+<td>HASH</td>
+<td>按哈希均匀分布</td>
+</tr>
+</tbody>
+</table>
+<p><strong>好处</strong>：查询只扫对应分区、老数据直接 <code>DROP PARTITION</code> 归档。</p>
+<h3>5.4 扩展</h3>
+<pre><code class="language-sql">CREATE EXTENSION postgis;      -- 地理信息
+CREATE EXTENSION pg_trgm;      -- 模糊匹配（LIKE 走索引）
+CREATE EXTENSION uuid-ossp;    -- UUID 生成
+</code></pre>
+<pre><code class="language-sql">-- pg_trgm 让 LIKE '%xxx%' 走索引
+CREATE INDEX idx_name_trgm ON app.user USING GIN (name gin_trgm_ops);
+</code></pre>
+<p><strong>PostGIS</strong> 是 PG 的杀手锏：地理围栏、路径规划、空间分析。</p>
+<h3>5.5 逻辑复制</h3>
+<pre><code class="language-sql">-- 发布端
+CREATE PUBLICATION pub1 FOR TABLE orders;
+
+-- 订阅端
+CREATE SUBSCRIPTION sub1
+CONNECTION 'host=master dbname=shop user=repl password=xxx'
+PUBLICATION pub1;
+</code></pre>
+<p><strong>和流复制的区别</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>流复制</th>
+<th>逻辑复制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>复制单位</td>
+<td>整个实例</td>
+<td>表级</td>
+</tr>
+<tr>
+<td>跨版本</td>
+<td>受限</td>
+<td>可以</td>
+</tr>
+<tr>
+<td>可过滤</td>
+<td>否</td>
+<td>可以</td>
+</tr>
+<tr>
+<td>用途</td>
+<td>高可用</td>
+<td>数据同步、迁移</td>
+</tr>
+</tbody>
+</table>

@@ -1,0 +1,12 @@
+<pre><code class="language-gitignore">node_modules/
+dist/
+.env
+*.log
+.idea/
+target/
+</code></pre>
+<p>已经提交了才想忽略：</p>
+<pre><code class="language-bash">git rm -r --cached node_modules
+git commit -m "chore: 移除误提交的依赖目录"
+</code></pre>
+<p>密钥一旦推上远程，就算删掉也在历史里。正确做法是<strong>立即轮换密钥</strong>，再考虑用 <code>filter-repo</code> 清理历史。</p>

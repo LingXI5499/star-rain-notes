@@ -1,0 +1,105 @@
+<h3>4.1 镜像命令</h3>
+<pre><code class="language-bash">docker pull nginx:1.25              # 拉取，不写 tag 默认 latest（生产禁止 latest）
+docker images                       # 本地镜像
+docker image inspect nginx:1.25     # 看元数据：Env、Cmd、ExposedPorts
+docker tag nginx:1.25 myreg.com/lib/nginx:1.25   # 打标签（同一镜像多名字）
+docker push myreg.com/lib/nginx:1.25
+docker rmi nginx:1.25               # 删镜像（有容器引用时先删容器）
+docker image prune -a               # 清掉没被使用的镜像
+</code></pre>
+<p><code>latest</code> 是「默认标签」而不是「最新版」，谁 push 都能覆盖。生产必须写明确版本号，否则某天重启拉到的镜像可能已经换了个东西。</p>
+<h3>4.2 容器生命周期</h3>
+<pre><code class="language-bash"># 前台跑，Ctrl+C 停
+docker run -it ubuntu:22.04 bash
+# 后台跑 + 端口映射 + 名字 + 重启策略
+docker run -d --name web -p 8080:80 --restart=unless-stopped nginx:1.25
+docker ps                  # 运行中
+docker ps -a               # 含已停止
+docker stop web            # 优雅停止（SIGTERM，10 秒后 SIGKILL）
+docker start web
+docker restart web
+docker rm -f web           # 强制删除运行中的
+docker logs -f --tail=100 web
+docker exec -it web bash   # 进容器（比 attach 安全，退出不影响主进程）
+docker stats               # 实时资源占用
+</code></pre>
+<p><code>-p 8080:80</code> 是「宿主机端口:容器端口」。容器内部服务监听 80，外部通过 8080 访问。只写 <code>-p 80</code> 会让 Docker 随机分配宿主机端口，调试时容易找不到。</p>
+<p><code>--restart</code> 三种：<code>no</code>（默认）、<code>on-failure</code>（异常退出才重启）、<code>always</code> / <code>unless-stopped</code>（开机自启，后者手动 stop 后不再拉起）。服务器上部署用 <code>unless-stopped</code>。</p>
+<h3>4.3 数据卷</h3>
+<p>容器删了，里面写的文件也没了。要保住数据必须挂卷。</p>
+<pre><code class="language-bash"># 命名卷（Docker 管理，存在 /var/lib/docker/volumes）
+docker volume create mysql-data
+docker run -d --name mysql -v mysql-data:/var/lib/mysql -e MYSQL_ROOT_PASSWORD=123456 mysql:8.0
+
+# 绑定挂载（宿主机目录，改配置立刻生效，适合开发）
+docker run -d -v /opt/app/config:/app/config:ro myapp:1.0
+
+# 只读挂载，防止容器改宿主机文件
+-v /etc/localtime:/etc/localtime:ro
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>写法</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>匿名卷</td>
+<td><code>-v /var/lib/mysql</code></td>
+<td>临时测试</td>
+</tr>
+<tr>
+<td>命名卷</td>
+<td><code>-v mysql-data:/var/lib/mysql</code></td>
+<td>生产数据、数据库</td>
+</tr>
+<tr>
+<td>绑定挂载</td>
+<td><code>-v /opt/conf:/app/conf</code></td>
+<td>配置文件、开发热更新</td>
+</tr>
+</tbody>
+</table>
+<p>命名卷的数据在 <code>docker volume inspect</code> 给出的 Mountpoint 下，备份直接打包那个目录即可。</p>
+<h3>4.4 网络</h3>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>说明</th>
+<th>场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bridge</code>（默认）</td>
+<td>每个容器分配 172.17.x.x，通过 docker0 网桥 NAT 出去</td>
+<td>常规</td>
+</tr>
+<tr>
+<td><code>host</code></td>
+<td>直接用宿主机网络栈，无 NAT</td>
+<td>性能敏感、需要真实客户端 IP</td>
+</tr>
+<tr>
+<td><code>none</code></td>
+<td>只有 loopback</td>
+<td>纯计算任务</td>
+</tr>
+<tr>
+<td>自定义 bridge</td>
+<td>自己建网段，容器间用<strong>容器名</strong>互相访问</td>
+<td>多容器协作（推荐）</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-bash">docker network create app-net
+docker run -d --name mysql --network app-net mysql:8.0
+docker run -d --name app --network app-net -p 8080:8080 myapp:1.0
+# app 容器里连数据库：jdbc:mysql://mysql:3306/db （用容器名，不是 localhost）
+</code></pre>
+<p><strong>最容易踩的坑</strong>：容器里的 <code>localhost</code> 指容器自己，不是宿主机。要连宿主机的 MySQL 得用 <code>host.docker.internal</code>（Docker Desktop 支持）或宿主机网桥 IP（Linux 下 <code>ip addr show docker0</code>）。</p>
+<hr />

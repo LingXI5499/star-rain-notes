@@ -1,0 +1,93 @@
+<h3>6.1 四层职责</h3>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>该做</th>
+<th>不该做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Controller</td>
+<td>收参数、调用 Service、返回响应</td>
+<td>写业务判断、直接调 Mapper</td>
+</tr>
+<tr>
+<td>Service</td>
+<td>业务规则、事务边界、编排</td>
+<td>拼 SQL、处理 HTTP 细节</td>
+</tr>
+<tr>
+<td>Mapper</td>
+<td>SQL 与结果映射</td>
+<td>业务判断</td>
+</tr>
+<tr>
+<td>Domain</td>
+<td>数据结构与领域行为</td>
+<td>依赖 Spring 上下文</td>
+</tr>
+</tbody>
+</table>
+<p>判断标准：<strong>Controller 里出现 <code>if</code> 判断业务状态，就是分层错了。</strong></p>
+<h3>6.2 DTO / VO / Entity</h3>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>用途</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Entity</td>
+<td>与数据库表一一对应</td>
+<td>不要直接返回给前端</td>
+</tr>
+<tr>
+<td>DTO</td>
+<td>接收前端参数</td>
+<td>加校验注解</td>
+</tr>
+<tr>
+<td>VO</td>
+<td>返回给前端</td>
+<td>只包含需要的字段</td>
+</tr>
+</tbody>
+</table>
+<p>直接返回 Entity 的三个问题：暴露表结构、带出不该给的字段、改表就改接口。</p>
+<h3>6.3 状态机</h3>
+<p>订单、审批、工单都有状态。不要在 Service 里散落 <code>if (status == 1)</code>，用状态机：</p>
+<pre><code class="language-java">public enum OrderStatus {
+    CREATED, PAID, SHIPPED, COMPLETED, CANCELLED;
+
+    private static final Map&lt;OrderStatus, Set&lt;OrderStatus&gt;&gt; ALLOWED = Map.of(
+        CREATED, Set.of(PAID, CANCELLED),
+        PAID, Set.of(SHIPPED, CANCELLED),
+        SHIPPED, Set.of(COMPLETED),
+        COMPLETED, Set.of(),
+        CANCELLED, Set.of()
+    );
+
+    public boolean canGoTo(OrderStatus next) {
+        return ALLOWED.getOrDefault(this, Set.of()).contains(next);
+    }
+}
+</code></pre>
+<p>迁移前统一校验 <code>canGoTo</code>，非法迁移直接抛业务异常。这样并发重复请求也会被状态挡住。</p>
+<h3>6.4 幂等</h3>
+<p>三种做法按成本排序：</p>
+<ol>
+<li>数据库唯一索引（最可靠）。</li>
+<li>幂等表 + 请求号（适合跨服务）。</li>
+<li>状态机（天然幂等，重复请求状态不符）。</li>
+</ol>
+<h3>6.5 定时任务</h3>
+<pre><code class="language-java">@Scheduled(cron = "0 0 2 * * ?")     // 每天 2 点
+public void cleanExpiredOrders() { ... }
+</code></pre>
+<p>多实例部署时，<code>@Scheduled</code> 会在每台机器上都跑。要么加分布式锁，要么用调度中心（XXL-JOB）。</p>
+<hr />

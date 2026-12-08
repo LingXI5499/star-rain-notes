@@ -1,10 +1,132 @@
-<h2>本章知识点</h2>
+<h3>2.1 注解是什么（提纲 1）</h3>
+<p>注解（Annotation）是代码里的特殊标记，如 <code>@Override</code>、<code>@Test</code>、<code>@Deprecated</code>。它本身不改变程序逻辑，<strong>让其他程序读取标记后决定怎么执行</strong>。</p>
+<pre><code class="language-java">@Override
+public String toString() { ... }
+
+@Deprecated
+public void oldMethod() { ... }
+</code></pre>
+<p>注解可以放在类、构造器、方法、字段、参数、局部变量、包上。</p>
+<h3>2.2 自定义注解（提纲 1）</h3>
+<pre><code class="language-java">public @interface MyTest {
+    int count() default 1;
+    String value();
+}
+
+@MyTest(count = 3, value = "demo")
+public class Demo { }
+</code></pre>
 <ul>
-<li>UDP 的无连接数据报模型</li>
-<li>DatagramSocket</li>
-<li>DatagramPacket</li>
-<li>发送与接收数据报</li>
-<li>最大报文与数据截断意识</li>
-<li>丢包、乱序、重复的可能性</li>
-<li>UDP 适用场景与可靠性边界</li>
+<li>注解本质是接口，继承 <code>Annotation</code>；</li>
+<li>属性写法像方法：<code>类型 属性名() default 默认值;</code></li>
+<li>属性类型只能是基本类型、<code>String</code>、<code>Class</code>、枚举、注解、以及它们的数组；</li>
+<li>只有一个 <code>value</code> 属性时，使用可省略 <code>value =</code>：<code>@MyTest("demo")</code>。</li>
 </ul>
+<h3>2.3 元注解（提纲 1）</h3>
+<p>元注解 = 修饰注解的注解。</p>
+<table>
+<thead>
+<tr>
+<th>元注解</th>
+<th>作用</th>
+<th>常用值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@Target</code></td>
+<td>限制注解能用在哪</td>
+<td><code>TYPE</code>、<code>FIELD</code>、<code>METHOD</code>、<code>PARAMETER</code>、<code>CONSTRUCTOR</code>、<code>LOCAL_VARIABLE</code>、<code>ANNOTATION_TYPE</code></td>
+</tr>
+<tr>
+<td><code>@Retention</code></td>
+<td>注解保留到哪个阶段</td>
+<td><code>SOURCE</code>（源码）、<code>CLASS</code>（字节码，默认）、<code>RUNTIME</code>（运行期，框架必用）</td>
+</tr>
+<tr>
+<td><code>@Documented</code></td>
+<td>是否进 Javadoc</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>@Inherited</code></td>
+<td>子类是否继承父类注解</td>
+<td>仅类注解有效</td>
+</tr>
+<tr>
+<td><code>@Repeatable</code></td>
+<td>是否可重复标注</td>
+<td>JDK 8+</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">@Target({ElementType.METHOD, ElementType.TYPE})
+@Retention(RetentionPolicy.RUNTIME)
+@Documented
+public @interface MyTest {
+    int count() default 1;
+}
+</code></pre>
+<blockquote>
+<p>框架要读的注解，<code>@Retention</code> 必须是 <code>RUNTIME</code>；只给编译器看的（如 <code>@Override</code>）用 <code>SOURCE</code>。</p>
+</blockquote>
+<h3>2.4 注解解析（提纲 2）</h3>
+<p><code>Class</code>、<code>Method</code>、<code>Field</code>、<code>Constructor</code> 都实现 <code>AnnotatedElement</code>，可以读取注解：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>getDeclaredAnnotations()</code></td>
+<td>当前对象上的全部注解</td>
+</tr>
+<tr>
+<td><code>getDeclaredAnnotation(Class)</code></td>
+<td>指定注解对象</td>
+</tr>
+<tr>
+<td><code>isAnnotationPresent(Class)</code></td>
+<td>是否存在某注解</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">Class&lt;?&gt; clazz = Demo.class;
+if (clazz.isAnnotationPresent(MyTest.class)) {
+    MyTest myTest = clazz.getDeclaredAnnotation(MyTest.class);
+    System.out.println(myTest.value());
+    System.out.println(myTest.count());
+}
+</code></pre>
+<h3>2.5 注解 + 反射：简易 JUnit（提纲 2）</h3>
+<pre><code class="language-java">@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface MyTest { }
+
+public class TestRunner {
+    public static void run(Class&lt;?&gt; clazz) throws Exception {
+        Object instance = clazz.getDeclaredConstructor().newInstance();
+        for (Method method : clazz.getDeclaredMethods()) {
+            if (method.isAnnotationPresent(MyTest.class)) {
+                method.setAccessible(true);
+                try {
+                    method.invoke(instance);
+                    System.out.println(method.getName() + " PASS");
+                } catch (Exception e) {
+                    System.out.println(method.getName() + " FAIL: " + e.getCause());
+                }
+            }
+        }
+    }
+}
+</code></pre>
+<p>这就是 JUnit 的雏形：扫描 <code>@Test</code> 方法 → 创建实例 → 逐个调用 → 统计通过/失败。</p>
+<p><strong>自测三问</strong></p>
+<ol>
+<li>注解本身能改变程序行为吗？谁让它“生效”？</li>
+<li><code>@Retention</code> 的三个值分别什么时候用？</li>
+<li><code>getMethod</code> 和 <code>getDeclaredMethod</code> 在读注解时有什么区别？</li>
+</ol>

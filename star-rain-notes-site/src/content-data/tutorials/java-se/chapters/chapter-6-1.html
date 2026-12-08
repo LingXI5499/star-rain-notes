@@ -1,10 +1,52 @@
-<h2>本章知识点</h2>
-<ul>
-<li>集合框架解决的数据组织问题</li>
-<li>Collection 与 Map 两大体系</li>
-<li>List、Set、Queue、Deque</li>
-<li>Map 的键值模型</li>
-<li>接口、抽象实现与具体实现类</li>
-<li>元素顺序、重复、排序与 null 的几个核心维度</li>
-<li>集合与数组的选择边界</li>
-</ul>
+<p>传统写法：写一个循环，告诉程序“怎么一步步做”。
+函数式写法：写一个规则，告诉程序“要什么结果”。</p>
+<pre><code class="language-java">// 传统：怎么做
+List&lt;String&gt; result = new ArrayList&lt;&gt;();
+for (String name : names) {
+    if (name.startsWith("张") &amp;&amp; name.length() == 3) {
+        result.add(name);
+    }
+}
+
+// 函数式：做什么
+List&lt;String&gt; result2 = names.stream()
+        .filter(name -&gt; name.startsWith("张"))
+        .filter(name -&gt; name.length() == 3)
+        .toList();
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>本质</th>
+<th>解决的问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>函数式接口</td>
+<td>只有一个抽象方法的接口</td>
+<td>让方法能接收“一段行为”</td>
+</tr>
+<tr>
+<td>Lambda</td>
+<td>函数式接口的匿名实现语法糖</td>
+<td>少写一堆 <code>new Interface() { ... }</code></td>
+</tr>
+<tr>
+<td>方法引用</td>
+<td>Lambda 的再简化</td>
+<td>行为已经存在时直接复用</td>
+</tr>
+<tr>
+<td>Stream</td>
+<td>对集合的声明式流水线</td>
+<td>过滤、映射、分组、聚合不再手写循环</td>
+</tr>
+<tr>
+<td>Optional</td>
+<td>可能为空的容器</td>
+<td>减少多层 <code>null</code> 判断</td>
+</tr>
+</tbody>
+</table>

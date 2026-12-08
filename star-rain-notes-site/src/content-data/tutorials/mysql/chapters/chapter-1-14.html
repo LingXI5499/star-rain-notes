@@ -1,0 +1,76 @@
+<h3>13.1 pymysql</h3>
+<pre><code class="language-bash">pip install pymysql
+</code></pre>
+<pre><code class="language-python">from pymysql import Connection
+
+conn = Connection(
+    host='localhost',
+    port=3306,
+    user='root',
+    password='123456',
+    autocommit=True
+)
+
+cursor = conn.cursor()
+cursor.execute('SELECT * FROM student')
+rows = cursor.fetchall()
+
+conn.close()
+</code></pre>
+<h3>13.2 执行 SQL</h3>
+<pre><code class="language-python"># 非查询：返回影响行数
+cursor.execute("INSERT INTO student VALUES (10001, '周杰轮', 31)")
+print(cursor.rowcount)
+
+# 查询：fetchall 返回嵌套元组
+cursor.execute('SELECT id, name FROM student')
+for row in cursor.fetchall():
+    print(row)
+</code></pre>
+<h3>13.3 commit</h3>
+<p><strong>pymysql 默认不自动提交</strong>，改数据必须 <code>commit()</code>，否则连接关闭就丢。</p>
+<pre><code class="language-python">conn = Connection(..., autocommit=False)
+
+cursor.execute("INSERT ...")
+conn.commit()      # 不写这句，数据不落库
+</code></pre>
+<p><strong><code>autocommit=True</code></strong> 适合简单脚本；需要事务时用 <code>False</code> 手动控制。</p>
+<h3>13.4 综合案例</h3>
+<p>需求：读 1 月 CSV + 2 月 JSON，写入 MySQL <code>py_sql</code> 库。</p>
+<pre><code class="language-sql">CREATE DATABASE py_sql DEFAULT CHARSET utf8mb4;
+
+CREATE TABLE orders (
+    order_date DATE,
+    order_id   VARCHAR(20),
+    money      DECIMAL(10,2),
+    province   VARCHAR(20)
+);
+</code></pre>
+<pre><code class="language-python">import json
+from pymysql import Connection
+
+conn = Connection(host='localhost', port=3306, user='root',
+                  password='123456', database='py_sql', autocommit=True)
+cursor = conn.cursor()
+
+# 1 月：CSV
+with open('1月数据.txt', encoding='utf-8') as f:
+    for line in f:
+        date, oid, money, province = line.strip().split(',')
+        cursor.execute(
+            'INSERT INTO orders VALUES (%s, %s, %s, %s)',
+            (date, oid, money, province)
+        )
+
+# 2 月：JSON
+with open('2月数据.json', encoding='utf-8') as f:
+    data = json.load(f)
+    for item in data:
+        cursor.execute(
+            'INSERT INTO orders VALUES (%s, %s, %s, %s)',
+            (item['date'], item['order_id'], item['money'], item['province'])
+        )
+
+conn.close()
+</code></pre>
+<p><strong>必须用参数化 <code>%s</code></strong>，不要拼字符串，否则会被 SQL 注入。</p>

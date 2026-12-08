@@ -1,0 +1,55 @@
+<table>
+<thead>
+<tr>
+<th>框架</th>
+<th>强项</th>
+<th>适合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OpenAI Agents SDK</td>
+<td>Runner、Handoff、Guardrails 一体</td>
+<td>快速做多 Agent</td>
+</tr>
+<tr>
+<td>LangGraph</td>
+<td>显式状态图、持久化、人工介入</td>
+<td>复杂可控流程</td>
+</tr>
+<tr>
+<td>CrewAI</td>
+<td>角色化协作，写法直观</td>
+<td>内容生产类任务</td>
+</tr>
+<tr>
+<td>PydanticAI</td>
+<td>类型安全、依赖注入</td>
+<td>重视工程质量的团队</td>
+</tr>
+<tr>
+<td>Google ADK</td>
+<td>与 Gemini 生态结合</td>
+<td>GCP 场景</td>
+</tr>
+<tr>
+<td>smolagents</td>
+<td>极简、代码执行范式</td>
+<td>原型验证</td>
+</tr>
+<tr>
+<td>LlamaIndex</td>
+<td>数据接入与检索强</td>
+<td>RAG 为主</td>
+</tr>
+</tbody>
+</table>
+<p>选型看三件事：控制流复杂度、是否需要持久化与人工介入、团队已有技术栈。不要为了「先进」选一个团队维护不了的框架。</p>
+<h3>3.1 同一任务的不同写法</h3>
+<p>任务：查资料 → 写摘要 → 自检 → 输出。</p>
+<ul>
+<li><strong>LangGraph</strong>：四个节点 + 条件边回退。</li>
+<li><strong>Agents SDK</strong>：一个 Agent + 一个 reviewer handoff。</li>
+<li><strong>CrewAI</strong>：researcher 与 writer 两个角色串行。</li>
+</ul>
+<p>能力等价，差别在可控性与代码量。</p>

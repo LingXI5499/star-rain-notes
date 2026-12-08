@@ -34,6 +34,7 @@
 .theme-words__display>span:not(.__static_scope){margin-right:8px}
 .theme-words__display button:not(.__static_scope){border:0;min-height:30px;padding:5px 10px;background:transparent;color:var(--text-secondary);border-radius:7px;font-size:12px}
 .theme-words__display button.is-active:not(.__static_scope){color:var(--primary);background:var(--primary-soft)}
+:where(.theme-words) .theme-words__display button[aria-pressed=true]:not(.__static_scope):hover:not(:disabled){background:var(--primary);color:var(--on-primary)}
 .theme-words__batch:not(.__static_scope){position:relative;font-size:12px;color:var(--text-secondary)}
 .theme-words__batch summary:not(.__static_scope){cursor:pointer;list-style:none;padding:7px 0}
 .theme-words__batch summary:not(.__static_scope)::after{content:' ▾'}

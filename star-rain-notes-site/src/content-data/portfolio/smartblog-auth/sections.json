@@ -1,0 +1,60 @@
+[
+  {
+    "id": "900",
+    "title": "核心功能",
+    "type": "FEATURE_LIST",
+    "html": "",
+    "data": {
+      "items": [
+        {
+          "title": "注册与校验",
+          "description": "用户名/邮箱唯一性校验、密码强度与 BCrypt 加密存储。"
+        },
+        {
+          "title": "登录与令牌",
+          "description": "JWT 签发、刷新令牌轮换、过期与失效处理。"
+        },
+        {
+          "title": "账号生命周期",
+          "description": "资料修改、注销、异常状态处理。"
+        }
+      ]
+    },
+    "media": []
+  },
+  {
+    "id": "901",
+    "title": "技术栈",
+    "type": "TECH_STACK",
+    "html": "",
+    "data": {
+      "items": [
+        {
+          "name": "Spring Boot 3.3",
+          "group": ""
+        },
+        {
+          "name": "MyBatis",
+          "group": ""
+        },
+        {
+          "name": "MySQL",
+          "group": ""
+        },
+        {
+          "name": "JWT",
+          "group": ""
+        },
+        {
+          "name": "Vue 3",
+          "group": ""
+        },
+        {
+          "name": "Axios",
+          "group": ""
+        }
+      ]
+    },
+    "media": []
+  }
+]

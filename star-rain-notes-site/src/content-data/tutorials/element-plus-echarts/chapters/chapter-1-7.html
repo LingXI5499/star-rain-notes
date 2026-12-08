@@ -1,0 +1,206 @@
+<h3>6.1 初始化与销毁</h3>
+<pre><code class="language-js">import * as echarts from 'echarts'
+
+const chartRef = ref(null)
+let chart = null
+
+onMounted(() =&gt; {
+  chart = echarts.init(chartRef.value)
+  chart.setOption(option)
+})
+
+onUnmounted(() =&gt; {
+  chart?.dispose()
+})
+</code></pre>
+<p><strong>必须 dispose</strong>，否则切换页面会内存泄漏。</p>
+<p><strong>按需引入</strong>（减小体积）：</p>
+<pre><code class="language-js">import * as echarts from 'echarts/core'
+import { LineChart, BarChart, PieChart } from 'echarts/charts'
+import { GridComponent, TooltipComponent, LegendComponent } from 'echarts/components'
+import { CanvasRenderer } from 'echarts/renderers'
+
+echarts.use([
+  LineChart, BarChart, PieChart,
+  GridComponent, TooltipComponent, LegendComponent,
+  CanvasRenderer
+])
+</code></pre>
+<h3>6.2 折线图</h3>
+<pre><code class="language-js">const option = {
+  tooltip: { trigger: 'axis' },
+  legend: { data: ['营业额', '订单量'] },
+  xAxis: {
+    type: 'category',
+    data: ['周一', '周二', '周三', '周四', '周五']
+  },
+  yAxis: { type: 'value' },
+  series: [
+    {
+      name: '营业额',
+      type: 'line',
+      smooth: true,
+      data: [820, 932, 901, 934, 1290]
+    },
+    {
+      name: '订单量',
+      type: 'line',
+      data: [120, 132, 101, 134, 190]
+    }
+  ]
+}
+</code></pre>
+<h3>6.3 柱状图</h3>
+<pre><code class="language-js">const option = {
+  xAxis: { type: 'category', data: ['衬衫', '羊毛衫', '雪纺衫'] },
+  yAxis: { type: 'value' },
+  series: [{
+    type: 'bar',
+    data: [5, 20, 36],
+    itemStyle: { color: '#409eff', borderRadius: [4, 4, 0, 0] },
+    label: { show: true, position: 'top' }
+  }]
+}
+</code></pre>
+<p><strong>横向柱状图</strong>（TopN 排行）：</p>
+<pre><code class="language-js">const option = {
+  yAxis: { type: 'category', data: names, inverse: true },
+  xAxis: { type: 'value' },
+  series: [{ type: 'bar', data: values }]
+}
+</code></pre>
+<p><code>inverse: true</code> 让第一名在最上面。</p>
+<h3>6.4 饼图</h3>
+<pre><code class="language-js">const option = {
+  tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' },
+  legend: { orient: 'vertical', left: 'left' },
+  series: [{
+    type: 'pie',
+    radius: ['40%', '70%'],
+    data: [
+      { name: '直接访问', value: 335 },
+      { name: '邮件营销', value: 310 },
+      { name: '联盟广告', value: 234 }
+    ]
+  }]
+}
+</code></pre>
+<p><strong>环形图</strong>用 <code>radius: ['40%', '70%']</code>，中间留空放总数。</p>
+<h3>6.5 常用配置</h3>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tooltip</code></td>
+<td>鼠标悬浮提示</td>
+</tr>
+<tr>
+<td><code>legend</code></td>
+<td>图例，可点击隐藏系列</td>
+</tr>
+<tr>
+<td><code>grid</code></td>
+<td>图表边距</td>
+</tr>
+<tr>
+<td><code>xAxis</code> / <code>yAxis</code></td>
+<td>坐标轴</td>
+</tr>
+<tr>
+<td><code>dataset</code></td>
+<td>数据源，配合 <code>encode</code></td>
+</tr>
+<tr>
+<td><code>dataZoom</code></td>
+<td>缩放</td>
+</tr>
+<tr>
+<td><code>visualMap</code></td>
+<td>颜色映射</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-js">// dataset 写法：数据和配置分离
+const option = {
+  dataset: {
+    source: [
+      ['产品', '销量'],
+      ['A', 100],
+      ['B', 200]
+    ]
+  },
+  xAxis: { type: 'category' },
+  yAxis: { type: 'value' },
+  series: [{ type: 'bar', encode: { x: '产品', y: '销量' } }]
+}
+</code></pre>
+<h3>6.6 后端数据 → 图表</h3>
+<pre><code class="language-js">// 后端返回
+{
+  "dates": ["12-01", "12-02", "12-03"],
+  "revenue": [820, 932, 901],
+  "orders": [120, 132, 101]
+}
+</code></pre>
+<pre><code class="language-js">const data = await getDashboard()
+
+chart.setOption({
+  xAxis: { data: data.dates },
+  series: [
+    { name: '营业额', data: data.revenue },
+    { name: '订单量', data: data.orders }
+  ]
+})
+</code></pre>
+<p><strong>转换层</strong>：如果后端返回的是 <code>[{date, value}]</code>，前端先 <code>map</code> 成数组再喂给图表。不要在 <code>setOption</code> 里写复杂的 <code>map</code>。</p>
+<h3>6.7 图表组件封装</h3>
+<pre><code class="language-vue">&lt;!-- components/BaseChart.vue --&gt;
+&lt;script setup&gt;
+import * as echarts from 'echarts'
+import { ref, onMounted, onUnmounted, watch, shallowRef } from 'vue'
+
+const props = defineProps({
+  option: { type: Object, required: true }
+})
+
+const el = ref(null)
+const chart = shallowRef(null)
+let observer = null
+
+onMounted(() =&gt; {
+  chart.value = echarts.init(el.value)
+  chart.value.setOption(props.option)
+
+  observer = new ResizeObserver(() =&gt; chart.value?.resize())
+  observer.observe(el.value)
+})
+
+watch(() =&gt; props.option, (opt) =&gt; {
+  chart.value?.setOption(opt, { notMerge: true })
+}, { deep: true })
+
+onUnmounted(() =&gt; {
+  observer?.disconnect()
+  chart.value?.dispose()
+})
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;div ref="el" class="chart"&gt;&lt;/div&gt;
+&lt;/template&gt;
+
+&lt;style scoped&gt;
+.chart { width: 100%; height: 320px; }
+&lt;/style&gt;
+</code></pre>
+<p><strong>三个必须</strong>：</p>
+<ol>
+<li>容器有明确高度，否则图表不显示。</li>
+<li>监听容器尺寸变化 <code>resize()</code>。</li>
+<li>卸载时 <code>dispose()</code>。</li>
+</ol>

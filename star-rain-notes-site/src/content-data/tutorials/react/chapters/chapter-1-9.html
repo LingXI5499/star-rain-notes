@@ -1,0 +1,114 @@
+<h3>8.1 TypeScript</h3>
+<pre><code class="language-tsx">interface User {
+  id: number
+  name: string
+}
+
+interface UserCardProps {
+  user: User
+  onDelete?: (id: number) =&gt; void
+}
+
+function UserCard({ user, onDelete }: UserCardProps) {
+  return &lt;div onClick={() =&gt; onDelete?.(user.id)}&gt;{user.name}&lt;/div&gt;
+}
+</code></pre>
+<pre><code class="language-tsx">// 事件类型
+function onChange(e: React.ChangeEvent&lt;HTMLInputElement&gt;) {
+  console.log(e.target.value)
+}
+
+// useState 泛型
+const [user, setUser] = useState&lt;User | null&gt;(null)
+</code></pre>
+<h3>8.2 样式方案</h3>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CSS Modules</td>
+<td>局部作用域，零成本</td>
+</tr>
+<tr>
+<td>Tailwind</td>
+<td>原子类，快，但标签长</td>
+</tr>
+<tr>
+<td>Styled Components</td>
+<td>CSS in JS，运行时开销</td>
+</tr>
+<tr>
+<td>Ant Design</td>
+<td>组件库自带样式</td>
+</tr>
+</tbody>
+</table>
+<h3>8.3 测试</h3>
+<pre><code class="language-jsx">import { render, screen, fireEvent } from '@testing-library/react'
+
+test('点击后计数加一', () =&gt; {
+  render(&lt;Counter /&gt;)
+  const btn = screen.getByText('+1')
+  fireEvent.click(btn)
+  expect(screen.getByText('1')).toBeInTheDocument()
+})
+</code></pre>
+<p><strong>原则</strong>：测「用户能看到的行为」，不测实现细节。</p>
+<h3>8.4 Next.js</h3>
+<pre><code class="language-text">React 是库，Next.js 是框架
+Next.js = React + 路由 + SSR/SSG + API Routes + 优化
+</code></pre>
+<pre><code class="language-jsx">// app/page.tsx（App Router）
+export default function Page() {
+  return &lt;h1&gt;首页&lt;/h1&gt;
+}
+</code></pre>
+<p><strong>什么时候用 Next.js</strong>：需要 SEO、需要服务端渲染、要做全栈。</p>
+<h3>8.5 Vue 与 React 对比</h3>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Vue</th>
+<th>React</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>响应式</td>
+<td>Proxy 自动追踪</td>
+<td>手动 setState</td>
+</tr>
+<tr>
+<td>模板</td>
+<td>模板语法</td>
+<td>JSX</td>
+</tr>
+<tr>
+<td>更新</td>
+<td>精确到依赖</td>
+<td>默认子树重渲染</td>
+</tr>
+<tr>
+<td>生态</td>
+<td>官方全家桶</td>
+<td>社区选择多</td>
+</tr>
+<tr>
+<td>上手</td>
+<td>快</td>
+<td>慢</td>
+</tr>
+<tr>
+<td>大型项目</td>
+<td>够用</td>
+<td>更灵活</td>
+</tr>
+</tbody>
+</table>
+<p><strong>选型建议</strong>：团队会什么用什么。两者都能做出好产品，切换成本主要在思维，不在语法。</p>

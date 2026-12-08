@@ -1,0 +1,112 @@
+<h3>5.1 认证 vs 授权</h3>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>回答</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>认证（Authentication）</td>
+<td>你是谁</td>
+</tr>
+<tr>
+<td>授权（Authorization）</td>
+<td>你能做什么</td>
+</tr>
+</tbody>
+</table>
+<p>登录是认证，权限是授权。401 是没认证，403 是认证了但没权限。</p>
+<h3>5.2 Cookie + Session</h3>
+<pre><code class="language-text">登录成功 → 服务端创建 Session → 返回 Set-Cookie: JSESSIONID=xxx
+后续请求 → 浏览器自动带 Cookie → 服务端按 Session 找用户
+</code></pre>
+<pre><code class="language-js">// 跨域时要带 Cookie
+axios.defaults.withCredentials = true
+</code></pre>
+<p>服务端要配：</p>
+<pre><code class="language-java">http.cors().allowCredentials(true)
+</code></pre>
+<p><strong>注意</strong>：<code>allowCredentials(true)</code> 时，<code>allowedOrigins</code> 不能是 <code>*</code>，必须写具体域名。</p>
+<h3>5.3 JWT</h3>
+<pre><code class="language-text">登录 → 服务端签发 token（含 userId、过期时间、签名）
+前端存 token → 每次请求放 Authorization: Bearer xxx
+服务端验签 → 取出 userId
+</code></pre>
+<pre><code class="language-js">// 请求头
+headers: { Authorization: `Bearer ${token}` }
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>Session</th>
+<th>JWT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>存储</td>
+<td>服务端</td>
+<td>客户端</td>
+</tr>
+<tr>
+<td>扩展</td>
+<td>多机要共享</td>
+<td>天然无状态</td>
+</tr>
+<tr>
+<td>失效</td>
+<td>服务端可立即踢</td>
+<td>签发后难撤销</td>
+</tr>
+<tr>
+<td>大小</td>
+<td>一个 ID</td>
+<td>较大</td>
+</tr>
+</tbody>
+</table>
+<p><strong>JWT 的坑</strong>：无法主动失效。常见方案是「短期 access token + 长期 refresh token + 黑名单」。</p>
+<h3>5.4 Token 存储</h3>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>XSS 风险</th>
+<th>CSRF 风险</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>localStorage</td>
+<td>有（JS 可读）</td>
+<td>无</td>
+</tr>
+<tr>
+<td>Cookie（HttpOnly）</td>
+<td>无</td>
+<td>有（自动携带）</td>
+</tr>
+<tr>
+<td>内存</td>
+<td>低</td>
+<td>无</td>
+</tr>
+</tbody>
+</table>
+<p><strong>推荐</strong>：<code>HttpOnly + Secure + SameSite=Lax</code> 的 Cookie 存 token，配合 CSRF token。</p>
+<h3>5.5 401 / 403 与统一会话失效</h3>
+<pre><code class="language-js">// 响应拦截器
+if (code === 401 || status === 401) {
+  userStore.logout()
+  router.replace('/login')
+}
+</code></pre>
+<p><strong>要点</strong>：</p>
+<ul>
+<li>多个请求同时 401，只跳一次登录（加标志位）。</li>
+<li>跳转前保存当前路径，登录后回来。</li>
+<li>清空本地 token、用户信息、动态路由。</li>
+</ul>

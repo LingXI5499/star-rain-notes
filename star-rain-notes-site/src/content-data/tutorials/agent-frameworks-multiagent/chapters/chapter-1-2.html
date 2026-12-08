@@ -1,0 +1,53 @@
+<h3>2.1 LangChain 的定位</h3>
+<p>它是一组积木：模型封装、Prompt 模板、消息结构、工具定义、结构化输出、检索器。适合快速拼装，不适合表达复杂控制流。</p>
+<pre><code class="language-python">from langchain_openai import ChatOpenAI
+from langchain_core.prompts import ChatPromptTemplate
+
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "你是严谨的技术编辑，只回答有依据的内容。"),
+    ("human", "{question}"),
+])
+chain = prompt | ChatOpenAI(model="gpt-4o-mini")
+print(chain.invoke({"question": "什么是幂等"}).content)
+</code></pre>
+<h3>2.2 LangGraph 的核心</h3>
+<p><code>StateGraph</code> 把流程显式画成图，状态在节点间流转。</p>
+<pre><code class="language-python">from typing import TypedDict
+from langgraph.graph import StateGraph, START, END
+
+class State(TypedDict):
+    question: str
+    docs: list[str]
+    answer: str
+
+def retrieve(state: State):
+    return {"docs": search(state["question"])}
+
+def generate(state: State):
+    return {"answer": llm(state["question"], state["docs"])}
+
+g = StateGraph(State)
+g.add_node("retrieve", retrieve)
+g.add_node("generate", generate)
+g.add_edge(START, "retrieve")
+g.add_edge("retrieve", "generate")
+g.add_edge("generate", END)
+app = g.compile()
+</code></pre>
+<p>需要循环时加条件边：</p>
+<pre><code class="language-python">def enough(state: State) -&gt; str:
+    return "generate" if len(state["docs"]) &gt;= 3 else "retrieve"
+
+g.add_conditional_edges("retrieve", enough, {"generate": "generate", "retrieve": "retrieve"})
+</code></pre>
+<p><strong>一定要给循环加计数</strong>，否则条件永远不满足时会无限检索。</p>
+<h3>2.3 状态设计原则</h3>
+<ul>
+<li>只放必要字段，别把整个消息列表塞进状态。</li>
+<li>状态要可序列化，才能做 checkpoint。</li>
+<li>列表字段更新时明确是覆盖还是追加。</li>
+</ul>
+<h3>2.4 持久化与人工审批</h3>
+<pre><code class="language-python">app = g.compile(checkpointer=memory, interrupt_before=["approve"])
+</code></pre>
+<p><code>thread_id</code> 隔离不同会话；<code>interrupt_before</code> 在指定节点前暂停，人工确认后继续。</p>

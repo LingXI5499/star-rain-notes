@@ -1,0 +1,35 @@
+<pre><code class="language-java">// 雪花算法：1 位符号 + 41 位时间戳 + 10 位机器 ID + 12 位序列号
+long id = IdUtil.getSnowflake(workerId, datacenterId).nextId();
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据库自增</td>
+<td>简单、单调</td>
+<td>单点、扩容难</td>
+</tr>
+<tr>
+<td>Redis INCR</td>
+<td>快</td>
+<td>依赖 Redis、持久化风险</td>
+</tr>
+<tr>
+<td>雪花</td>
+<td>趋势递增、本地生成</td>
+<td>时钟回拨、机器 ID 分配</td>
+</tr>
+<tr>
+<td>号段</td>
+<td>批量取号、DB 压力小</td>
+<td>服务重启会浪费号段</td>
+</tr>
+</tbody>
+</table>
+<p><strong>选择</strong>：中小系统用号段或雪花；订单号不要用自增暴露业务量。</p>

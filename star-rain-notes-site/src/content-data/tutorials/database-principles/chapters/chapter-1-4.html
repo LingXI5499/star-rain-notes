@@ -1,0 +1,70 @@
+<h3>4.1 为什么是 B+ 树</h3>
+<table>
+<thead>
+<tr>
+<th>结构</th>
+<th>查找</th>
+<th>范围查询</th>
+<th>磁盘友好</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>哈希</td>
+<td>O(1)</td>
+<td>不支持</td>
+<td>一般</td>
+</tr>
+<tr>
+<td>二叉搜索树</td>
+<td>O(log n)</td>
+<td>中序可</td>
+<td>差（太高）</td>
+</tr>
+<tr>
+<td>B+ 树</td>
+<td>O(log n)</td>
+<td>叶子链表</td>
+<td>好（矮胖）</td>
+</tr>
+</tbody>
+</table>
+<p>B+ 树一个节点就是一页（16KB），三到四层能覆盖千万级数据；非叶子只存 key，扇出大。</p>
+<h3>4.2 联合索引与最左前缀</h3>
+<pre><code class="language-sql">KEY idx_a_b_c (a, b, c)
+</code></pre>
+<p>能命中：<code>a</code>、<code>a,b</code>、<code>a,b,c</code>。不能命中：<code>b</code>、<code>c</code>、<code>b,c</code>。</p>
+<p>原因是索引按 <code>a</code> 排序，<code>a</code> 相同再按 <code>b</code>，跳过 <code>a</code> 就无法二分。</p>
+<h3>4.3 覆盖索引</h3>
+<p>查询列全在索引里，不需要回表。<code>EXPLAIN</code> 的 <code>Extra</code> 出现 <code>Using index</code> 就是覆盖。</p>
+<h3>4.4 索引失效清单</h3>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>为什么失效</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WHERE DATE(t) = '2026-01-01'</code></td>
+<td>列上有函数</td>
+</tr>
+<tr>
+<td><code>WHERE name LIKE '%x'</code></td>
+<td>前导模糊</td>
+</tr>
+<tr>
+<td><code>WHERE a = 1 OR b = 2</code>（b 无索引）</td>
+<td>或条件</td>
+</tr>
+<tr>
+<td><code>WHERE phone = 138...</code>（varchar 列传数字）</td>
+<td>隐式转换</td>
+</tr>
+<tr>
+<td><code>WHERE a + 1 = 2</code></td>
+<td>列参与运算</td>
+</tr>
+</tbody>
+</table>

@@ -1,0 +1,61 @@
+<h3>4.1 MySQL</h3>
+<pre><code class="language-bash">npm i mysql2
+</code></pre>
+<pre><code class="language-js">import mysql from 'mysql2/promise'
+
+const pool = mysql.createPool({
+  host: 'localhost',
+  user: 'root',
+  password: '123456',
+  database: 'shop',
+  waitForConnections: true,
+  connectionLimit: 10
+})
+
+const [rows] = await pool.query('SELECT * FROM user WHERE id = ?', [1])
+</code></pre>
+<p><strong>用连接池</strong>，不要每次请求新建连接。</p>
+<h3>4.2 MongoDB</h3>
+<pre><code class="language-bash">npm i mongoose
+</code></pre>
+<pre><code class="language-js">import mongoose from 'mongoose'
+
+await mongoose.connect('mongodb://localhost:27017/shop')
+
+const User = mongoose.model('User', new mongoose.Schema({
+  name: String,
+  age: Number
+}))
+
+await User.create({ name: '小明', age: 18 })
+const users = await User.find({ age: { $gte: 18 } })
+</code></pre>
+<h3>4.3 Prisma</h3>
+<pre><code class="language-bash">npm i -D prisma
+npx prisma init
+</code></pre>
+<pre><code class="language-prisma">// schema.prisma
+model User {
+  id    Int    @id @default(autoincrement())
+  name  String
+  age   Int?
+}
+</code></pre>
+<pre><code class="language-js">const users = await prisma.user.findMany({ where: { age: { gte: 18 } } })
+</code></pre>
+<p><strong>Prisma 的优势</strong>：schema 定义模型，自动生成类型安全的客户端。</p>
+<h3>4.4 事务</h3>
+<pre><code class="language-js">const conn = await pool.getConnection()
+try {
+  await conn.beginTransaction()
+  await conn.query('UPDATE account SET balance = balance - 100 WHERE id = 1')
+  await conn.query('UPDATE account SET balance = balance + 100 WHERE id = 2')
+  await conn.commit()
+} catch (e) {
+  await conn.rollback()
+  throw e
+} finally {
+  conn.release()
+}
+</code></pre>
+<p><strong>转账必须用事务</strong>，否则一边扣了另一边没加。</p>

@@ -6,9 +6,9 @@
 
 ## 内容范围
 
-`backend/content/static-site-content.json` 保存已整理的公开内容：31 门教程、2,659 个章节、16 篇博客，包含课程分类、分组、标题、摘要、Markdown 正文及博客标签、专题。正文引用的 9 张图片位于 `frontend/public/images/content/`。
+`backend/content/static-site-content.json` 保存已整理的公开内容：50 门教程、996 个章节、16 篇既有博客，包含课程分类、分组、标题、摘要、Markdown 正文及博客标签、专题。正文引用的 9 张图片位于 `frontend/public/images/content/`。
 
-来源仍有 884 个章节正文为“待编写”，同步保留这一状态，不把它们计为完整教程。初次补充同步保留来源之外的旧课程；后续已按用户明确要求执行严格清理，当前教程目录只包含来源中的 6 个知识体系、31 门教程和 2,659 个章节。保留课程的原主键、学习事件、知识卡片、练习和历史版本仍保留。按课程 slug 和章节 slug 匹配，分组先按标题匹配，再用现有章节归属识别改名。
+教程来源覆盖 7 个知识体系。课程和章节按 slug 匹配，分组先按标题匹配，再用现有章节归属识别改名。保留课程的原主键、学习历史和不可变版本。严格清理在完整数据库备份后执行。
 
 静态源中 MySQL、Redis 和 AI Agent 存在同名或仅大小写不同、slug 不同的标签。主应用标签名有忽略大小写的唯一约束，导入时沿用已有标签 ID、名称和地址，保留全部文章关联，并在结果的 `tagAliases` 中记录源 slug 到已有 slug 的对应关系。
 
@@ -53,6 +53,19 @@ python tools/sync-static-content.py --apply
 维护类单独编译在 `.local/dev/content-maintenance/`，不打入后端 JAR。临时进程合并搜索与 SEO 的重复监听器处理，最后统一重建一次；主应用正常发布逻辑不变。
 
 工作区事务与发布事务分别提交。若发布失败，工作区写入、原公开版本、整库备份与 `pending-publication.json` 保留；检查同目录的 `publication.log`。修正后可以用 `backend/tools/publish-static-content.ps1 -Plan <待发布清单> -Config <本地配置>` 恢复发布，不需要再次导入工作区。不要删除原备份或清空数据库。
+
+## 仅同步教程
+
+在仓库根目录执行以下命令，以当前静态站课程和章节更新内容包。本次保留内容包中的既有博客。
+
+```powershell
+node star-rain-notes-site/scripts/sync-catalog.mjs
+node tools/export-static-content.mjs --tutorials-only --no-import-cache
+python tools/sync-static-content.py --tutorials-only
+python tools/sync-static-content.py --tutorials-only --apply
+```
+
+本地库的来源外目录以严格清理工具的预演结果为准。新数据库没有旧课程时，预演会显示没有需要删除的项目。
 
 ## 验证
 

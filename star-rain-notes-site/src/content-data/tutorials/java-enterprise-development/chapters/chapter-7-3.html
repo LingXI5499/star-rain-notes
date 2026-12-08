@@ -1,0 +1,60 @@
+<h3>2.1 它怎么生效</h3>
+<p>启动时 <code>@EnableAutoConfiguration</code> 会读取依赖里的 <code>META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports</code> 文件，拿到所有候选配置类，再按条件筛选：</p>
+<table>
+<thead>
+<tr>
+<th>条件注解</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@ConditionalOnClass</code></td>
+<td>classpath 里有某个类才生效</td>
+</tr>
+<tr>
+<td><code>@ConditionalOnMissingBean</code></td>
+<td>容器里没有这个 bean 才生效</td>
+</tr>
+<tr>
+<td><code>@ConditionalOnProperty</code></td>
+<td>配置项为某值才生效</td>
+</tr>
+<tr>
+<td><code>@ConditionalOnWebApplication</code></td>
+<td>是 Web 应用才生效</td>
+</tr>
+</tbody>
+</table>
+<p>例：<code>DataSourceAutoConfiguration</code> 只在 classpath 有 <code>DataSource</code> 且没有自定义 <code>DataSource</code> bean 时生效。</p>
+<h3>2.2 怎么看它到底配了什么</h3>
+<p>三种办法，按顺序用：</p>
+<ol>
+<li>启动时加 <code>--debug</code>，控制台会打印「生效/未生效」的自动配置报告。</li>
+<li>Actuator 的 <code>/actuator/conditions</code> 端点。</li>
+<li>直接点进源码看 <code>@ConditionalOnMissingBean</code>。</li>
+</ol>
+<h3>2.3 怎么覆盖默认配置</h3>
+<p>三种方式，优先级从高到低：</p>
+<pre><code class="language-java">// 1. 自己定义同类型 bean（@ConditionalOnMissingBean 会让默认失效）
+@Bean
+public ObjectMapper objectMapper() { ... }
+</code></pre>
+<pre><code class="language-yaml"># 2. application.yml 覆盖属性
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 20
+</code></pre>
+<pre><code class="language-java">// 3. 继承或实现自动配置的扩展点
+@Configuration
+public class MyConfig implements WebMvcConfigurer { ... }
+</code></pre>
+<h3>2.4 自定义一个 Starter</h3>
+<p>三步：</p>
+<ol>
+<li>写 <code>@Configuration</code> + <code>@Bean</code>。</li>
+<li>在 <code>META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports</code> 里写配置类全名。</li>
+<li>打包成普通 jar，别的项目引依赖即可。</li>
+</ol>
+<hr />

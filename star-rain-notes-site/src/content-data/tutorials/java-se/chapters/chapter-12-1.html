@@ -1,10 +1,15 @@
-<h2>本章知识点</h2>
-<ul>
-<li>Java 源代码</li>
-<li>javac 编译</li>
-<li>Class 文件与字节码</li>
-<li>类加载</li>
-<li>字节码解释执行与编译执行的高层关系</li>
-<li>JVM 与操作系统 / CPU</li>
-<li>Java 语言规范与 JVM 规范的边界</li>
-</ul>
+<pre><code class="language-text">Hello.java --javac--&gt; Hello.class（字节码） --类加载--&gt; JVM 内存中的类 --解释/JIT--&gt; 机器码执行
+</code></pre>
+<p>Java 的跨平台不是「一次编译到处运行」这么简单，准确说是：编译成统一字节码，由各平台的 JVM 负责翻译成本地指令。</p>
+<h3>1.1 看一眼字节码</h3>
+<pre><code class="language-bash">javac Hello.java
+javap -c -p Hello.class
+</code></pre>
+<pre><code class="language-text">public static void main(java.lang.String[]);
+  Code:
+     0: getstatic     #7   // Field java/lang/System.out
+     3: ldc           #13  // String hello
+     5: invokevirtual #19  // Method java/io/PrintStream.println
+     8: return
+</code></pre>
+<p>看懂 <code>invokevirtual</code>、<code>getstatic</code>、<code>ldc</code> 这几个指令，就能理解「方法调用」「静态字段」「常量入栈」在字节码层是什么样。</p>

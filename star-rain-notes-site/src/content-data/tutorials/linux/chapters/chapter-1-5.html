@@ -1,0 +1,138 @@
+<h3>4.1 查看与切换</h3>
+<pre><code class="language-bash">pwd                  # 当前目录
+ls                   # 列出
+ls -l                # 详细列表
+ls -lh               # 人性化大小
+ls -la               # 含隐藏文件
+ls -lt               # 按时间排序
+cd /var/log
+cd ~
+</code></pre>
+<p><code>ls -l</code> 输出怎么读：</p>
+<pre><code class="language-text">-rwxr-xr-x 1 root root 12345 Jan 1 10:00 nginx
+│└──┬──┘ │ └─┬─┘ └─┬─┘
+│  权限   │  属主   属组
+│        链接数
+└ 文件类型（- 普通，d 目录，l 链接）
+</code></pre>
+<h3>4.2 创建</h3>
+<pre><code class="language-bash">mkdir app                        # 建目录
+mkdir -p /opt/app/logs           # 建多级
+touch a.txt                      # 建空文件/更新时间
+</code></pre>
+<h3>4.3 复制与移动</h3>
+<pre><code class="language-bash">cp a.txt b.txt                   # 复制并改名
+cp a.txt /tmp/                   # 复制到目录
+cp -r conf conf.bak              # 复制目录
+cp -a data data.bak              # 保留权限、时间
+
+mv a.txt /tmp/                   # 移动
+mv a.txt b.txt                   # 改名
+</code></pre>
+<h3>4.4 删除</h3>
+<pre><code class="language-bash">rm a.txt
+rm -r logs                       # 删目录
+rm -rf /tmp/cache                # 强制删，不提示
+</code></pre>
+<p><strong><code>rm -rf</code> 是最高危命令</strong>。三条纪律：</p>
+<ol>
+<li>删之前先 <code>ls</code> 看一眼。</li>
+<li>变量路径先 <code>echo</code> 再执行。</li>
+<li>生产环境禁用 <code>rm -rf /</code>，用 <code>find ... -delete</code> 更可控。</li>
+</ol>
+<pre><code class="language-bash"># 危险：变量为空时等于 rm -rf /
+rm -rf $DIR/*
+
+# 安全：加引号 + 判断
+[ -n "$DIR" ] &amp;&amp; rm -rf "$DIR"/*
+</code></pre>
+<h3>4.5 链接</h3>
+<pre><code class="language-bash">ln -s /opt/app/current /opt/app/release-1.0    # 软链接
+ln a.txt hard.txt                              # 硬链接
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>软链接</th>
+<th>硬链接</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本质</td>
+<td>一个指向路径的文件</td>
+<td>多个文件名指向同一 inode</td>
+</tr>
+<tr>
+<td>跨分区</td>
+<td>可以</td>
+<td>不行</td>
+</tr>
+<tr>
+<td>删源文件</td>
+<td>链接失效</td>
+<td>数据还在</td>
+</tr>
+<tr>
+<td>目录</td>
+<td>可以</td>
+<td>不行</td>
+</tr>
+<tr>
+<td>用途</td>
+<td>版本切换、快捷方式</td>
+<td>备份、防误删</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>ls -l</code> 里软链接会显示 <code>-&gt;</code></strong>。Java 部署常用软链接做「版本切换」：</p>
+<pre><code class="language-bash">ln -sfn /opt/app/release-2.0 /opt/app/current
+systemctl restart app
+</code></pre>
+<h3>4.6 文件类型与 inode</h3>
+<pre><code class="language-bash">file a.txt           # 判断真实类型
+stat a.txt           # inode、权限、时间
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>标识</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>普通文件</td>
+<td><code>-</code></td>
+</tr>
+<tr>
+<td>目录</td>
+<td><code>d</code></td>
+</tr>
+<tr>
+<td>软链接</td>
+<td><code>l</code></td>
+</tr>
+<tr>
+<td>块设备</td>
+<td><code>b</code></td>
+</tr>
+<tr>
+<td>字符设备</td>
+<td><code>c</code></td>
+</tr>
+<tr>
+<td>管道</td>
+<td><code>p</code></td>
+</tr>
+<tr>
+<td>socket</td>
+<td><code>s</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>inode 是什么</strong>：文件的「身份证」，存权限、大小、数据块位置。<strong>文件名只是目录里的一条记录</strong>。</p>
+<p><strong>inode 满了会怎样</strong>：磁盘还有空间，但创建不了新文件。排查：</p>
+<pre><code class="language-bash">df -i
+</code></pre>

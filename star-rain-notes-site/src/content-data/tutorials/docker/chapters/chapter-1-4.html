@@ -1,0 +1,42 @@
+<pre><code>docker CLI  ──(REST API, /var/run/docker.sock)──►  dockerd  ──►  containerd  ──►  runc
+   │                                                  │
+   │                                                  ├─ 镜像管理（layers）
+   └─ build / pull / run                              └─ 网络、卷、日志
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>docker CLI</td>
+<td>你敲的命令，本质是发 HTTP 请求给守护进程</td>
+</tr>
+<tr>
+<td>dockerd</td>
+<td>守护进程，管镜像、容器、网络、卷</td>
+</tr>
+<tr>
+<td>containerd</td>
+<td>真正的容器运行时，负责生命周期</td>
+</tr>
+<tr>
+<td>runc</td>
+<td>按 OCI 标准创建 namespace/cgroup 并启动进程</td>
+</tr>
+<tr>
+<td>Registry</td>
+<td>存镜像，默认 Docker Hub</td>
+</tr>
+</tbody>
+</table>
+<p>理解这一层的意义：<strong>容器里的进程是宿主机上的真实进程</strong>。<code>docker ps</code> 看到容器，宿主机 <code>ps -ef</code> 也能看到对应进程（<code>containerd-shim</code> 的子进程）。所以排查「容器 CPU 高」时，宿主机 <code>top</code> 一样能看到。</p>
+<p>常用排查入口：</p>
+<pre><code class="language-bash">docker info                 # 全局状态
+docker system df           # 磁盘占用（镜像/容器/卷/缓存各占多少）
+docker system df -v        # 明细
+</code></pre>
+<hr />

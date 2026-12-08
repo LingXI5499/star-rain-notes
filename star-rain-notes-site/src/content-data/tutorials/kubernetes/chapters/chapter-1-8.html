@@ -1,0 +1,79 @@
+<h3>7.1 三个层次</h3>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>谁定义</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Volume</td>
+<td>Pod 内</td>
+<td>容器间共享目录，生命周期跟 Pod</td>
+</tr>
+<tr>
+<td>PV（PersistentVolume）</td>
+<td>管理员</td>
+<td>集群级存储资源，一块真实磁盘/NFS</td>
+</tr>
+<tr>
+<td>PVC（PersistentVolumeClaim）</td>
+<td>开发者</td>
+<td>「我要 10Gi 读写盘」，系统自动绑定 PV</td>
+</tr>
+</tbody>
+</table>
+<p>开发只需写 PVC，Pod 引用 PVC 即可；PV 由管理员或 StorageClass 动态创建。</p>
+<pre><code class="language-yaml">apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mysql-pvc
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests: { storage: 10Gi }
+  storageClassName: standard     # minikube 自带；云上用厂商的
+</code></pre>
+<pre><code class="language-yaml">volumes:
+  - name: data
+    persistentVolumeClaim:
+      claimName: mysql-pvc
+</code></pre>
+<h3>7.2 StatefulSet</h3>
+<p>数据库这类「每个副本数据不同、启动有顺序、名字要固定」的应用，用 StatefulSet 而不是 Deployment。它保证：</p>
+<ul>
+<li>Pod 名固定：<code>mysql-0</code>、<code>mysql-1</code>；</li>
+<li>有状态：每个 Pod 绑定自己的 PVC（<code>volumeClaimTemplates</code>）；</li>
+<li>有序：0 起来 Ready 了才起 1，缩容反序。</li>
+</ul>
+<pre><code class="language-yaml">apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mysql
+spec:
+  serviceName: mysql-headless
+  replicas: 1
+  selector: { matchLabels: { app: mysql } }
+  template:
+    metadata: { labels: { app: mysql } }
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.0
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom: { secretKeyRef: { name: db-secret, key: password } }
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/mysql }
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources: { requests: { storage: 10Gi } }
+</code></pre>
+<blockquote>
+<p>生产别自己在 K8s 里手搓 MySQL 主从，用云数据库或 Operator（如 Vitess、MySQL Operator）。K8s 管无状态应用很擅长，管有状态应用要额外成本。</p>
+</blockquote>
+<hr />

@@ -1,0 +1,33 @@
+<p>没有 Spring 时，写一个订单服务大概是这样：</p>
+<pre><code class="language-java">OrderDao dao = new OrderDaoImpl(new DataSourceImpl("jdbc:mysql://..."));
+OrderService service = new OrderServiceImpl(dao, new MailSenderImpl());
+</code></pre>
+<p>对象自己 <code>new</code> 依赖，改一个实现要改所有调用处，测试时没法换假实现，事务要手动 <code>begin/commit</code>。这就是「控制反转」要解决的问题：<strong>对象的创建和依赖装配交给容器，你只声明「我需要什么」。</strong></p>
+<p>Spring 干的三件事，记住这三件就够了：</p>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>解决什么</th>
+<th>你得到的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IoC 容器</td>
+<td>对象由容器创建、装配、管理生命周期</td>
+<td>不用 <code>new</code>，换实现只改配置</td>
+</tr>
+<tr>
+<td>AOP</td>
+<td>横切逻辑（日志、事务、权限）与业务代码分离</td>
+<td>业务类里不写重复代码</td>
+</tr>
+<tr>
+<td>事务管理</td>
+<td>声明式事务，方法级控制提交回滚</td>
+<td><code>@Transactional</code> 一行搞定</td>
+</tr>
+</tbody>
+</table>
+<hr />

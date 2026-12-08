@@ -1,0 +1,264 @@
+<h3>一、Maven 把工程管起来</h3>
+<pre><code class="language-xml">&lt;parent&gt;
+  &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+  &lt;artifactId&gt;spring-boot-starter-parent&lt;/artifactId&gt;
+  &lt;version&gt;3.5.0&lt;/version&gt;
+&lt;/parent&gt;
+
+&lt;dependencies&gt;
+  &lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-web&lt;/artifactId&gt;
+  &lt;/dependency&gt;
+  &lt;dependency&gt;
+    &lt;groupId&gt;org.mybatis.spring.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;mybatis-spring-boot-starter&lt;/artifactId&gt;
+    &lt;version&gt;3.0.3&lt;/version&gt;
+  &lt;/dependency&gt;
+  &lt;dependency&gt;
+    &lt;groupId&gt;com.mysql&lt;/groupId&gt;
+    &lt;artifactId&gt;mysql-connector-j&lt;/artifactId&gt;
+    &lt;scope&gt;runtime&lt;/scope&gt;
+  &lt;/dependency&gt;
+&lt;/dependencies&gt;
+</code></pre>
+<p><code>starter</code> 是依赖集合，引一个就带来一组协调好版本的库。版本交给父 POM 管，自己不要乱写。</p>
+<h4>1.1 三个常用命令</h4>
+<pre><code class="language-bash">mvn clean package -DskipTests   # 打包
+mvn spring-boot:run             # 直接运行
+mvn dependency:tree             # 看依赖冲突
+</code></pre>
+<h3>二、HTTP 接口的基本形状</h3>
+<table>
+<thead>
+<tr>
+<th>动作</th>
+<th>方法</th>
+<th>路径</th>
+<th>请求体</th>
+<th>响应</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>查列表</td>
+<td>GET</td>
+<td><code>/depts</code></td>
+<td>无</td>
+<td><code>Result&lt;List&lt;Dept&gt;&gt;</code></td>
+</tr>
+<tr>
+<td>查详情</td>
+<td>GET</td>
+<td><code>/depts/{id}</code></td>
+<td>无</td>
+<td><code>Result&lt;Dept&gt;</code></td>
+</tr>
+<tr>
+<td>新增</td>
+<td>POST</td>
+<td><code>/depts</code></td>
+<td>JSON</td>
+<td><code>Result&lt;Void&gt;</code></td>
+</tr>
+<tr>
+<td>修改</td>
+<td>PUT</td>
+<td><code>/depts</code></td>
+<td>JSON</td>
+<td><code>Result&lt;Void&gt;</code></td>
+</tr>
+<tr>
+<td>删除</td>
+<td>DELETE</td>
+<td><code>/depts/{id}</code></td>
+<td>无</td>
+<td><code>Result&lt;Void&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<p>路径用名词复数，动作用方法表达，这是最省沟通成本的约定。</p>
+<h3>三、第一个 Controller</h3>
+<pre><code class="language-java">@RestController
+@RequestMapping("/depts")
+public class DeptController {
+
+    private final DeptService service;
+
+    public DeptController(DeptService service) { this.service = service; }
+
+    @GetMapping
+    public Result&lt;List&lt;Dept&gt;&gt; list() {
+        return Result.ok(service.listAll());
+    }
+
+    @PostMapping
+    public Result&lt;Void&gt; add(@RequestBody @Valid DeptForm form) {
+        service.add(form);
+        return Result.ok(null);
+    }
+
+    @DeleteMapping("/{id}")
+    public Result&lt;Void&gt; delete(@PathVariable Long id) {
+        service.delete(id);
+        return Result.ok(null);
+    }
+}
+</code></pre>
+<h4>3.1 参数从哪来</h4>
+<table>
+<thead>
+<tr>
+<th>注解</th>
+<th>来源</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@PathVariable</code></td>
+<td>路径</td>
+<td><code>/depts/3</code></td>
+</tr>
+<tr>
+<td><code>@RequestParam</code></td>
+<td>查询串</td>
+<td><code>?page=1</code></td>
+</tr>
+<tr>
+<td><code>@RequestBody</code></td>
+<td>请求体 JSON</td>
+<td><code>{"name":"教研部"}</code></td>
+</tr>
+<tr>
+<td><code>@RequestHeader</code></td>
+<td>请求头</td>
+<td><code>Authorization</code></td>
+</tr>
+<tr>
+<td><code>@RequestPart</code></td>
+<td>文件</td>
+<td>头像上传</td>
+</tr>
+</tbody>
+</table>
+<h4>3.2 参数校验</h4>
+<pre><code class="language-java">public record DeptForm(@NotBlank(message = "部门名不能为空") String name) {}
+</code></pre>
+<p>配合 <code>@Valid</code>，校验失败自动抛 <code>MethodArgumentNotValidException</code>，在全局异常里统一转成 <code>Result.fail</code>。</p>
+<h3>四、三层怎么分</h3>
+<pre><code class="language-java">@Service
+public class DeptService {
+    private final DeptMapper mapper;
+    public DeptService(DeptMapper mapper) { this.mapper = mapper; }
+
+    public void add(DeptForm form) {
+        if (mapper.existsByName(form.name())) {
+            throw new BusinessException("部门已存在");
+        }
+        mapper.insert(form.name());
+    }
+}
+</code></pre>
+<p>判断「能不能加」属于业务，放 Service；「怎么插」属于数据访问，放 Mapper。混在一起后，换个存储就得重写业务。</p>
+<h3>五、配置与多环境</h3>
+<pre><code class="language-yaml"># application.yml
+spring:
+  profiles:
+    active: dev
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:mysql://localhost:3306/tlias?serverTimezone=Asia/Shanghai
+    username: root
+    password: ${DB_PASSWORD}
+  servlet:
+    multipart:
+      max-file-size: 10MB
+</code></pre>
+<p>密码走环境变量，不要提交到仓库。</p>
+<h3>六、Spring Boot 为什么能「开箱即用」</h3>
+<p>三件事：</p>
+<ol>
+<li><strong>起步依赖</strong>：<code>spring-boot-starter-web</code> 把 Spring MVC、Jackson、Tomcat 都带进来。</li>
+<li><strong>自动配置</strong>：根据类路径上的类，自动创建 Bean。看到 <code>DataSource</code> 相关类和配置，就自动配数据源。</li>
+<li><strong>条件注解</strong>：<code>@ConditionalOnClass</code>、<code>@ConditionalOnMissingBean</code> 决定「要不要配」「用户配了就不覆盖」。</li>
+</ol>
+<pre><code class="language-java">@Configuration
+@ConditionalOnClass(DataSource.class)
+public class DataSourceAutoConfiguration {
+    @Bean
+    @ConditionalOnMissingBean
+    public DataSource dataSource(...) { ... }
+}
+</code></pre>
+<p>理解这三条，就不会再问「为什么我没写配置它也能跑」。</p>
+<h3>七、启动类与包结构</h3>
+<pre><code class="language-java">@SpringBootApplication
+@MapperScan("com.tlias.mapper")
+public class TliasApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(TliasApplication.class, args);
+    }
+}
+</code></pre>
+<pre><code class="language-text">com.tlias
+├─ controller
+├─ service
+├─ mapper
+├─ entity      # 与表对应
+├─ dto         # 接收前端参数
+├─ vo          # 返回前端数据
+├─ common      # Result、异常、工具
+└─ config      # 拦截器、跨域、上传配置
+</code></pre>
+<h3>八、常见启动失败</h3>
+<table>
+<thead>
+<tr>
+<th>报错</th>
+<th>原因</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Port 8080 was already in use</code></td>
+<td>端口被占</td>
+<td>换端口或结束进程</td>
+</tr>
+<tr>
+<td><code>Failed to configure a DataSource</code></td>
+<td>没配数据源</td>
+<td>补 URL 或排除自动配置</td>
+</tr>
+<tr>
+<td><code>Invalid bound statement</code></td>
+<td>Mapper XML 没被扫描</td>
+<td>检查 <code>mapper-locations</code></td>
+</tr>
+<tr>
+<td>时区报错</td>
+<td>连接串缺时区</td>
+<td>加 <code>serverTimezone</code></td>
+</tr>
+<tr>
+<td>中文乱码</td>
+<td>编码不一致</td>
+<td>统一 UTF-8</td>
+</tr>
+</tbody>
+</table>
+<h3>九、本篇验收</h3>
+<ul>
+<li>[ ] 用 Maven 建一个 Spring Boot 项目，跑起 <code>/depts</code> 接口</li>
+<li>[ ] 说清 <code>@PathVariable</code> 与 <code>@RequestParam</code> 的适用场景</li>
+<li>[ ] 写出带校验的请求对象，并处理校验异常</li>
+<li>[ ] 解释自动配置的三个关键机制</li>
+<li>[ ] 用 profile 切换 dev 与 prod 配置</li>
+</ul>
+<hr />

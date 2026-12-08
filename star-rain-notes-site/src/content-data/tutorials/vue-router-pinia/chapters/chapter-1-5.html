@@ -1,24 +1,152 @@
-<h2>params、query、hash 与 URL 状态</h2>
-<h3>一句话核心</h3>
-<p>本章要解决的问题是：在「Vue Router 与 Pinia」的「Vue Router 基础」模块中，理解并能够实际使用 <strong>params、query、hash 与 URL 状态</strong>。</p>
-<h3>本章知识点</h3>
+<h3>4.1 三种状态</h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>例子</th>
+<th>放哪</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>局部状态</td>
+<td>弹窗开关、输入框内容</td>
+<td>组件 <code>ref</code></td>
+</tr>
+<tr>
+<td>全局状态</td>
+<td>用户信息、权限、购物车</td>
+<td>Pinia</td>
+</tr>
+<tr>
+<td>服务端状态</td>
+<td>列表数据、详情</td>
+<td>请求 + 缓存（可 Pinia 可组件）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>判断标准</strong>：<strong>只有「多个不相关页面都要用」的才进 Pinia</strong>。全塞 store 会让状态来源变乱。</p>
+<h3>4.2 defineStore</h3>
+<pre><code class="language-js">// stores/user.js
+import { defineStore } from 'pinia'
+import { ref, computed } from 'vue'
+
+export const useUserStore = defineStore('user', () =&gt; {
+  // state
+  const token = ref(localStorage.getItem('token') || '')
+  const userInfo = ref(null)
+  const roles = ref([])
+
+  // getters
+  const isLogin = computed(() =&gt; !!token.value)
+  const nickname = computed(() =&gt; userInfo.value?.name || '未登录')
+
+  // actions
+  async function login(form) {
+    const data = await apiLogin(form)
+    token.value = data.token
+    userInfo.value = data.user
+    roles.value = data.roles
+    localStorage.setItem('token', data.token)
+  }
+
+  function logout() {
+    token.value = ''
+    userInfo.value = null
+    roles.value = []
+    localStorage.removeItem('token')
+  }
+
+  return { token, userInfo, roles, isLogin, nickname, login, logout }
+})
+</code></pre>
+<p><strong>Setup 写法 vs Options 写法</strong>：</p>
+<pre><code class="language-js">// Options 写法
+defineStore('user', {
+  state: () =&gt; ({ token: '' }),
+  getters: {
+    isLogin: (state) =&gt; !!state.token
+  },
+  actions: {
+    async login() {}
+  }
+})
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>Setup</th>
+<th>Options</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>写法</td>
+<td>像组件</td>
+<td>像 Vuex</td>
+</tr>
+<tr>
+<td>类型推断</td>
+<td>好</td>
+<td>一般</td>
+</tr>
+<tr>
+<td>灵活性</td>
+<td>高</td>
+<td>中</td>
+</tr>
+</tbody>
+</table>
+<p><strong>推荐 Setup 写法</strong>，和 Vue 3 一致。</p>
+<h3>4.3 Getters</h3>
+<pre><code class="language-js">const vipUsers = computed(() =&gt; users.value.filter(u =&gt; u.isVip))
+
+const count = computed(() =&gt; users.value.length)
+</code></pre>
+<p><strong>getter 有缓存</strong>，依赖不变不重算。需要传参时返回函数：</p>
+<pre><code class="language-js">const getUserById = computed(() =&gt; {
+  return (id) =&gt; users.value.find(u =&gt; u.id === id)
+})
+</code></pre>
+<h3>4.4 Actions</h3>
+<pre><code class="language-js">async function fetchList(params) {
+  this.loading = true
+  try {
+    const res = await api.getList(params)
+    this.list = res.list
+    this.total = res.total
+  } finally {
+    this.loading = false
+  }
+}
+</code></pre>
+<p><strong>actions 里可以：</strong></p>
 <ul>
-<li>明确 <strong>params、query、hash 与 URL 状态</strong> 是什么、解决什么问题，以及它在整个技术链中的位置。</li>
-<li>掌握该主题对应的核心语法、API、配置项、协议字段或运行机制，而不是只记操作步骤。</li>
-<li>能说明它与本课程前后知识点的依赖关系，并建立从浏览器前端到 Java / Spring Boot 后端的语义连接。</li>
-<li>能完成一个最小可运行示例，并把该能力迁移到星雨笔录、管理后台或苍穹外卖式业务场景。</li>
-<li>能识别至少一种常见错误，知道如何利用 DevTools、IDE、日志、Network 或后端日志定位问题。</li>
+<li>改 state。</li>
+<li>调其他 store。</li>
+<li>发请求。</li>
+<li>返回 Promise。</li>
 </ul>
-<h3>实战任务</h3>
-<ol>
-<li>用自己的语言解释本章概念，不看教程完成 1 次口述。</li>
-<li>独立完成一个最小代码 / 配置实验并运行验证。</li>
-<li>将本章能力接入一个真实业务场景，说明输入、处理过程和输出。</li>
-<li>制造一个常见错误，再完成定位与修复。</li>
-</ol>
-<h3>秋招验收</h3>
-<ul>
-<li>能回答：<strong>是什么？为什么需要？底层或关键机制是什么？怎么使用？什么时候不应该使用？</strong></li>
-<li>能结合 Java 全栈项目给出真实例子，而不是只背定义。</li>
-<li>优先级：<strong>P0</strong>。</li>
-</ul>
+<p><strong>不要</strong>在 action 里操作 DOM、弹窗、跳路由。这些是组件的事。</p>
+<h3>4.5 storeToRefs 与 $reset</h3>
+<pre><code class="language-js">import { storeToRefs } from 'pinia'
+
+const userStore = useUserStore()
+
+// 保持响应式的解构
+const { token, userInfo } = storeToRefs(userStore)
+
+// 方法直接取
+const { logout } = userStore
+</code></pre>
+<p><strong>直接解构 <code>const { token } = userStore</code> 会丢响应式</strong>，必须用 <code>storeToRefs</code>。</p>
+<pre><code class="language-js">// 重置（Options 写法才有）
+userStore.$reset()
+</code></pre>
+<p>Setup 写法没有 <code>$reset</code>，自己写一个：</p>
+<pre><code class="language-js">function $reset() {
+  token.value = ''
+  userInfo.value = null
+}
+</code></pre>

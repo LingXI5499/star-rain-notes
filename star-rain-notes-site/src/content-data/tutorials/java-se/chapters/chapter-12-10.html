@@ -1,0 +1,113 @@
+<h3>10.1 常用字节码指令</h3>
+<table>
+<thead>
+<tr>
+<th>指令</th>
+<th>含义</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ldc</code></td>
+<td>把常量推入操作数栈</td>
+<td>字符串、int 常量</td>
+</tr>
+<tr>
+<td><code>getstatic</code></td>
+<td>读取类的静态字段</td>
+<td><code>System.out</code></td>
+</tr>
+<tr>
+<td><code>invokevirtual</code></td>
+<td>调用实例方法（虚分派）</td>
+<td><code>println</code></td>
+</tr>
+<tr>
+<td><code>invokespecial</code></td>
+<td>调用构造器、私有方法、父类方法</td>
+<td><code>new</code>、<code>super()</code></td>
+</tr>
+<tr>
+<td><code>invokestatic</code></td>
+<td>调用静态方法</td>
+<td>工具方法</td>
+</tr>
+<tr>
+<td><code>invokeinterface</code></td>
+<td>调用接口方法</td>
+<td><code>List.add</code></td>
+</tr>
+<tr>
+<td><code>new</code> / <code>dup</code> / <code>invokespecial</code></td>
+<td>创建对象的三步</td>
+<td><code>new User()</code></td>
+</tr>
+<tr>
+<td><code>areturn</code> / <code>ireturn</code></td>
+<td>返回引用/整数</td>
+<td>方法返回</td>
+</tr>
+</tbody>
+</table>
+<p><code>javap -c -p</code> 输出里的 <code>#7</code> 是常量池索引，<code>// Field java/lang/System.out</code> 是助记注释。看懂这些，就能理解「方法调用在字节码层到底做了什么」。</p>
+<h3>10.2 JVM 参数语法</h3>
+<pre><code class="language-bash">-Xms4g                  # 初始堆
+-Xmx4g                  # 最大堆
+-Xmn1g                  # 新生代大小（G1 不推荐强设）
+-XX:MetaspaceSize=256m  # 元空间初始阈值
+-XX:MaxMetaspaceSize=512m
+-XX:+UseG1GC
+-XX:MaxGCPauseMillis=200
+-XX:+HeapDumpOnOutOfMemoryError
+-XX:HeapDumpPath=/data/dump
+-Xlog:gc*:file=/data/logs/gc.log:time,uptime,level,tags
+</code></pre>
+<p><strong>语法规则</strong>：</p>
+<ul>
+<li><code>-X</code> 开头是标准参数，<code>-XX:</code> 开头是扩展参数。</li>
+<li><code>-XX:+Flag</code> 开启布尔参数，<code>-XX:-Flag</code> 关闭。</li>
+<li><code>-XX:Name=value</code> 设置数值或字符串。</li>
+<li><code>-Xms</code> 与 <code>-Xmx</code> 设成一样，避免堆动态扩容带来抖动。</li>
+<li>容器里必须让 JVM 感知内存限制：<code>-XX:MaxRAMPercentage=75.0</code> 比写死 <code>-Xmx</code> 更适合弹性环境。</li>
+</ul>
+<h3>10.3 三个能复现问题的代码</h3>
+<p><strong>堆溢出</strong>：</p>
+<pre><code class="language-java">List&lt;byte[]&gt; list = new ArrayList&lt;&gt;();
+while (true) {
+    list.add(new byte[1024 * 1024]); // -Xmx128m 很快 OOM
+}
+</code></pre>
+<p><strong>栈溢出</strong>：</p>
+<pre><code class="language-java">public static void recurse() {
+    recurse(); // StackOverflowError
+}
+</code></pre>
+<p><strong>死锁</strong>：</p>
+<pre><code class="language-java">Object a = new Object();
+Object b = new Object();
+
+new Thread(() -&gt; {
+    synchronized (a) {
+        sleep(100);
+        synchronized (b) { }
+    }
+}).start();
+
+new Thread(() -&gt; {
+    synchronized (b) {
+        sleep(100);
+        synchronized (a) { }
+    }
+}).start();
+</code></pre>
+<p>用 <code>jstack &lt;pid&gt;</code> 能看到 <code>Found one Java-level deadlock</code>，并打印两个线程各自持有的锁和等待的锁。</p>
+<h3>10.4 诊断命令的现代写法</h3>
+<pre><code class="language-bash">jcmd &lt;pid&gt; VM.flags                 # 查看最终生效参数
+jcmd &lt;pid&gt; GC.heap_info             # 堆使用情况
+jcmd &lt;pid&gt; Thread.print             # 线程栈，替代 jstack
+jcmd &lt;pid&gt; GC.class_histogram       # 类实例统计
+jcmd &lt;pid&gt; JFR.start duration=60s filename=app.jfr  # 飞行记录
+jcmd &lt;pid&gt; JFR.dump filename=app.jfr
+</code></pre>
+<p><code>jcmd</code> 是 JDK 7 以后统一入口，比分别记 <code>jmap/jstack/jstat</code> 更稳。JFR 对生产性能影响小，适合排查偶发卡顿。</p>

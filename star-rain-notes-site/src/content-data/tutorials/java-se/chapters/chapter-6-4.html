@@ -1,10 +1,56 @@
-<h2>本章知识点</h2>
+<h3>3.1 Optional 与空值处理（提纲 1）</h3>
+<p><code>Optional&lt;T&gt;</code> 是一个“可能包含值，也可能为空”的容器，用来<strong>明确表达返回值可能为空</strong>，减少调用方忘记判空。</p>
+<pre><code class="language-java">Optional&lt;String&gt; opt1 = Optional.of("Java");          // 不能为 null
+Optional&lt;String&gt; opt2 = Optional.ofNullable(null);     // 可以为 null
+Optional&lt;String&gt; opt3 = Optional.empty();              // 空
+</code></pre>
+<p>常用：</p>
+<pre><code class="language-java">opt2.isPresent();                 // false
+opt2.isEmpty();                   // true
+opt2.ifPresent(System.out::println);
+
+String value = opt2.orElse("默认值");
+String value2 = opt2.orElseGet(() -&gt; "懒加载默认值");
+String value3 = opt2.orElseThrow(() -&gt; new BizException(ErrorCode.PARAM_INVALID));
+
+Optional&lt;Integer&gt; len = opt1.map(String::length);
+Optional&lt;String&gt; upper = opt1.filter(s -&gt; s.length() &gt; 3).map(String::toUpperCase);
+</code></pre>
+<p><strong>不要这样用</strong>：</p>
+<pre><code class="language-java">// 反例：把 Optional 当 null 用
+if (opt.isPresent()) {
+    String s = opt.get();   // get() 仍然可能抛 NoSuchElementException
+}
+
+// 反例：字段/参数用 Optional
+class User { Optional&lt;String&gt; name; }
+</code></pre>
+<p>正确姿势：</p>
 <ul>
-<li>List 的有序与可重复语义</li>
-<li>基于索引的访问</li>
-<li>get、set、add(index)、remove(index)</li>
-<li>indexOf 与 lastIndexOf</li>
-<li>subList</li>
-<li>ListIterator 基础</li>
-<li>List 实现类选择维度</li>
+<li><code>Optional</code> 主要用于<strong>方法返回值</strong>；</li>
+<li>不要用于字段、方法参数、集合元素；</li>
+<li>不要用 <code>get()</code>，用 <code>orElse</code>/<code>orElseThrow</code>/<code>ifPresent</code>；</li>
+<li>链式处理用 <code>map</code>/<code>flatMap</code>/<code>filter</code>，不要层层嵌套 <code>isPresent</code>。</li>
 </ul>
+<p><strong>多层 null 判断改写</strong></p>
+<pre><code class="language-java">// 传统
+String city = null;
+if (user != null) {
+    Address address = user.getAddress();
+    if (address != null) {
+        city = address.getCity();
+    }
+}
+
+// Optional
+String city2 = Optional.ofNullable(user)
+        .map(User::getAddress)
+        .map(Address::getCity)
+        .orElse("未知");
+</code></pre>
+<p><strong>自测三问</strong></p>
+<ol>
+<li><code>Optional.of</code> 和 <code>ofNullable</code> 的区别？</li>
+<li>为什么 <code>Optional</code> 不适合做字段和参数？</li>
+<li><code>map</code> 和 <code>flatMap</code> 在 Optional 里有什么区别？</li>
+</ol>

@@ -1,0 +1,157 @@
+<h3>2.1 Java 是什么、能做什么（提纲 1—4）</h3>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>起源</td>
+<td>1995 年 Sun 公司推出；2009 年被 Oracle 收购；James Gosling 被称为 Java 之父</td>
+</tr>
+<tr>
+<td>为什么流行</td>
+<td>生态完善、可移植、安全、性能稳定；国内后端岗位使用极广</td>
+</tr>
+<tr>
+<td>能做什么</td>
+<td>Web 后端、企业系统、Android、大数据、云计算、游戏服务端、桌面工具</td>
+</tr>
+<tr>
+<td>三大平台</td>
+<td>Java SE（标准版，核心基础）、Java EE / Jakarta EE（企业版）、Java ME（小型版，移动设备）</td>
+</tr>
+</tbody>
+</table>
+<h3>2.2 JDK、JRE、JVM 与跨平台（提纲 4—5）</h3>
+<pre><code class="language-text">JDK（开发工具包）
+├── JRE（运行环境）
+│   ├── JVM（真正运行字节码的虚拟机）
+│   └── 核心类库（Java 自己写好的类）
+└── 开发工具：javac、java、jar、javadoc、jshell ...
+</code></pre>
+<ul>
+<li><strong>JDK ⊃ JRE ⊃ JVM</strong>：写代码装 JDK，只运行装 JRE，JVM 负责把字节码翻译成机器指令。</li>
+<li><strong>跨平台原理</strong>：<code>.java</code> 经 <code>javac</code> 编译成平台无关的 <code>.class</code> 字节码，各操作系统上的 JVM 负责执行。“一次编译，到处运行”靠的是 JVM，不是 Java 代码本身。</li>
+<li><strong>版本选择</strong>：LTS 版本为 JDK 8、11、17、21；本套笔记统一用 <strong>JDK 21</strong>。企业仍有大量 JDK 8/11 项目，语法差异要知道。</li>
+</ul>
+<h3>2.3 JDK 21 安装与验证（提纲 6）</h3>
+<ol>
+<li>到 Oracle 官网或 Adoptium 下载 JDK 21，安装路径不要带中文和空格（例如 <code>D:\develop\java\jdk-21</code>）。</li>
+<li>配置环境变量：
+<ul>
+<li><code>JAVA_HOME = D:\develop\java\jdk-21</code></li>
+<li><code>Path</code> 追加 <code>%JAVA_HOME%\bin</code></li>
+</ul>
+</li>
+<li>打开新的命令行窗口验证：</li>
+</ol>
+<pre><code class="language-bash">java -version
+javac -version
+</code></pre>
+<blockquote>
+<p>很多新版本 JDK 安装时会自动把 <code>javac</code>、<code>java</code> 写进 Path，但 <code>JAVA_HOME</code> 仍建议手动配置——Maven、Gradle、Tomcat 都靠它找 JDK。</p>
+</blockquote>
+<h3>2.4 常用命令行工具（提纲 7）</h3>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>作用</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>javac</code></td>
+<td>编译 <code>.java</code> 为 <code>.class</code></td>
+<td><code>javac HelloWorld.java</code></td>
+</tr>
+<tr>
+<td><code>java</code></td>
+<td>启动 JVM 运行类</td>
+<td><code>java HelloWorld</code></td>
+</tr>
+<tr>
+<td><code>jar</code></td>
+<td>打包/解包 jar</td>
+<td><code>jar -cvf app.jar com/</code></td>
+</tr>
+<tr>
+<td><code>javadoc</code></td>
+<td>从文档注释生成 HTML 文档</td>
+<td><code>javadoc -d doc -encoding UTF-8 X.java</code></td>
+</tr>
+<tr>
+<td><code>jshell</code></td>
+<td>JDK 9+ 交互式试验场</td>
+<td><code>jshell</code> 里直接敲 <code>1+2</code></td>
+</tr>
+</tbody>
+</table>
+<h3>2.5 IDEA 与第一个工程（提纲 8—10）</h3>
+<p>IDEA 的工程结构是四层：</p>
+<pre><code class="language-text">project（工程，如“学习笔记”）
+└── module（模块，如 java-basic）
+    └── package（包，如 com.itheima.basic）
+        └── class（类，如 HelloWorld）
+</code></pre>
+<p>创建顺序：<code>New Project</code>（空工程）→ <code>New Module</code> → <code>New Package</code> → <code>New Class</code> → 写代码 → 运行。IDEA 会自动编译，<code>.class</code> 文件在工程的 <code>out</code> 目录下。</p>
+<p><strong>常用快捷键</strong></p>
+<table>
+<thead>
+<tr>
+<th>快捷键</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>psvm</code> / <code>sout</code></td>
+<td>快速生成 main / <code>System.out.println()</code></td>
+</tr>
+<tr>
+<td><code>Ctrl + D</code></td>
+<td>复制当前行到下一行</td>
+</tr>
+<tr>
+<td><code>Ctrl + Y</code> / <code>Ctrl + X</code></td>
+<td>删除当前行 / 剪切当前行</td>
+</tr>
+<tr>
+<td><code>Ctrl + Alt + L</code></td>
+<td>格式化代码</td>
+</tr>
+<tr>
+<td><code>Alt + Shift + ↑/↓</code></td>
+<td>上下移动代码</td>
+</tr>
+<tr>
+<td><code>Ctrl + /</code>、<code>Ctrl + Shift + /</code></td>
+<td>单行注释、多行注释</td>
+</tr>
+<tr>
+<td><code>F8</code> / <code>F7</code> / <code>F9</code></td>
+<td>单步跳过 / 单步进入 / 继续运行</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Debug 的正确姿势</strong>：在怀疑出问题的行左侧点红点 → 右键 <code>Debug</code> → 看 Variables 里的值 → 用 F8 一步步走。不要靠 <code>System.out.println</code> 满地打印，那是最后手段。</p>
+<p><strong>HelloWorld 与命令行闭环</strong></p>
+<pre><code class="language-java">package com.itheima.basic;
+
+public class HelloWorld {
+    public static void main(String[] args) {
+        System.out.println("Hello World!");
+        System.out.println("args length = " + args.length);
+    }
+}
+</code></pre>
+<pre><code class="language-bash">javac -d out HelloWorld.java
+java -cp out com.itheima.basic.HelloWorld
+</code></pre>
+<blockquote>
+<p>三个铁律：文件名必须与 <code>public class</code> 类名一致；后缀必须是 <code>.java</code>；代码里的符号必须是英文半角。</p>
+</blockquote>

@@ -1,0 +1,80 @@
+[
+  {
+    "id": "1200",
+    "title": "核心功能",
+    "type": "FEATURE_LIST",
+    "html": "",
+    "data": {
+      "items": [
+        {
+          "title": "时间长河",
+          "description": "198 个事件沿三维曲线排布，滚轮推进、拖拽环视、空格播放，底部时间轴可快速穿越。"
+        },
+        {
+          "title": "十个时代",
+          "description": "宇宙黎明、原始地球、人类纪元、文明摇篮、古典世界、中世纪、大发现、革命时代、现代与当代。"
+        },
+        {
+          "title": "历史地图",
+          "description": "10 张图版，用海岸线加自绘疆域、迁徙与贸易路线呈现当时的世界。"
+        },
+        {
+          "title": "人物关系星图",
+          "description": "116 位人物、112 条关系，Canvas 力导向布局加标签避让，可拖拽缩放点选。"
+        },
+        {
+          "title": "检索与双语",
+          "description": "按人名、地名、年份、标签检索并跳转到河上的灯；中英界面一键切换。"
+        }
+      ]
+    },
+    "media": []
+  },
+  {
+    "id": "1201",
+    "title": "技术要点",
+    "type": "MARKDOWN",
+    "html": "<p>三维部分用 three.js：曲线河体、Torus 时代门、InstancedMesh 事件灯、河面流光 ShaderMaterial；地图不依赖第三方地图库，以 Natural Earth 1:110m 陆地为底叠加 SVG 自绘层；关系图用 Canvas 2D 做力导向与屏幕空间标签避让，避免「毛线球」式不可读。</p>",
+    "data": {},
+    "media": []
+  },
+  {
+    "id": "1202",
+    "title": "技术栈",
+    "type": "TECH_STACK",
+    "html": "",
+    "data": {
+      "items": [
+        {
+          "name": "three.js",
+          "group": ""
+        },
+        {
+          "name": "WebGL",
+          "group": ""
+        },
+        {
+          "name": "Canvas 2D",
+          "group": ""
+        },
+        {
+          "name": "ES Modules",
+          "group": ""
+        },
+        {
+          "name": "Natural Earth",
+          "group": ""
+        }
+      ]
+    },
+    "media": []
+  },
+  {
+    "id": "1203",
+    "title": "边界说明",
+    "type": "MARKDOWN",
+    "html": "<p>这是 198 个节点的策展式图谱，不是学术数据库；古代疆域、迁徙与贸易路线经过简化，现代史部分保持事实中性，争议评价留给外链资料。</p>",
+    "data": {},
+    "media": []
+  }
+]

@@ -1,0 +1,66 @@
+<h3>5.1 查看</h3>
+<pre><code class="language-bash">cat a.txt            # 全部输出（小文件）
+more a.txt           # 分页，空格翻页，q 退出
+less a.txt           # 更强，可上下翻、搜索
+head -n 20 a.txt     # 前 20 行
+tail -n 20 a.txt     # 后 20 行
+tail -f app.log      # 实时跟踪（排障必备）
+</code></pre>
+<h3>5.2 grep</h3>
+<pre><code class="language-bash">grep "error" app.log
+grep -n "error" app.log          # 带行号
+grep -i "error" app.log          # 忽略大小写
+grep -v "debug" app.log          # 排除
+grep -c "error" app.log          # 计数
+grep -r "TODO" ./src             # 递归目录
+grep -E "error|fail" app.log     # 扩展正则
+</code></pre>
+<p><strong>排障最常用</strong>：</p>
+<pre><code class="language-bash">grep -n "Exception" app.log | tail -n 20
+</code></pre>
+<h3>5.3 sed</h3>
+<p>流编辑器，按行处理：</p>
+<pre><code class="language-bash">sed 's/old/new/' a.txt           # 每行第一个替换
+sed 's/old/new/g' a.txt          # 全部替换
+sed -i 's/8080/9090/g' app.conf  # 直接改文件
+sed -n '10,20p' a.txt            # 打印 10—20 行
+sed '/^#/d' app.conf             # 删注释行
+</code></pre>
+<p><strong><code>-i</code> 会直接改文件</strong>，改之前先备份：</p>
+<pre><code class="language-bash">cp app.conf app.conf.bak
+sed -i 's/8080/9090/g' app.conf
+</code></pre>
+<h3>5.4 awk</h3>
+<p>按列处理：</p>
+<pre><code class="language-bash">awk '{print $1}' access.log              # 第一列
+awk '{print $1, $7}' access.log          # 第一、七列
+awk -F: '{print $1}' /etc/passwd         # 指定分隔符
+awk '$9 &gt; 500' access.log                # 条件过滤
+awk '{sum += $10} END {print sum}' access.log   # 求和
+</code></pre>
+<p><strong>典型用途</strong>：统计 Nginx 访问日志里访问量最大的 IP。</p>
+<pre><code class="language-bash">awk '{print $1}' access.log | sort | uniq -c | sort -rn | head -10
+</code></pre>
+<h3>5.5 sort、uniq、cut、wc</h3>
+<pre><code class="language-bash">sort a.txt                # 排序
+sort -n a.txt             # 按数字
+sort -rn a.txt            # 倒序数字
+
+uniq -c a.txt             # 去重并计数（要先 sort）
+cut -d: -f1 /etc/passwd   # 按分隔符取列
+wc -l a.txt               # 行数
+wc -c a.txt               # 字节
+</code></pre>
+<h3>5.6 find</h3>
+<pre><code class="language-bash">find /var/log -name "*.log"                  # 按名字
+find . -type f -size +100M                   # 大于 100M
+find . -mtime -7                             # 7 天内修改
+find /tmp -type f -mtime +30 -delete         # 删 30 天前的文件
+find . -name "*.log" -exec rm {} \;          # 对结果执行命令
+</code></pre>
+<p><strong><code>-delete</code> 比 <code>-exec rm</code> 安全</strong>（不会误删目录）。</p>
+<h3>5.7 which、whereis、locate</h3>
+<pre><code class="language-bash">which java           # 可执行文件路径
+whereis java         # 二进制、源码、手册
+locate nginx.conf    # 从数据库查（要先 updatedb）
+</code></pre>

@@ -1,0 +1,106 @@
+<h2>一、学习目标</h2>
+<ul>
+<li>用 CSV 记录每次学习的主题和分钟数，按累计时间生成周报。</li>
+<li>用函数隔离文件读取和命令行交互，便于独立测试计算逻辑。</li>
+<li>精确指出错误的输入行，验证遇到坏数据时程序的退出状态。</li>
+</ul>
+<h2>二、核心知识</h2>
+<h3>2.1 定义输入与输出</h3>
+<p>把一周的记录放在一个 CSV 文件里，每行是一笔学习记录。第一行的字段名固定为 <code>topic</code> 和 <code>minutes</code>。同一主题可以出现多次。分钟数接受非负整数，主题两端的空白会被清理，空白主题会报错。把下面的内容保存为 UTF-8 编码的 <code>study.csv</code>。</p>
+<pre><code class="language-csv">topic,minutes
+Python,25
+Git,30
+Python,20
+</code></pre>
+<p>预期输出按总用时从大到小排列。时间相同的主题按名称排序。这条规则让报告每次产生同样的顺序，也让测试可以直接比较结果。</p>
+<pre><code class="language-text">Python: 45 分钟
+Git: 30 分钟
+</code></pre>
+<h3>2.2 逐行解析和累计</h3>
+<p>将下面的代码保存为 <code>study_log.py</code>。<code>csv.DictReader</code> 用第一行的字段名为后续行建立字典。创建读取器时保留 <code>newline=&quot;&quot;</code>，由 CSV 模块处理记录换行。<code>utf-8-sig</code> 可以读普通 UTF-8，也能移除某些表格应用保存时附带的 BOM。</p>
+<pre><code class="language-python">import argparse
+import csv
+from pathlib import Path
+
+
+def summarize(path: Path) -&gt; list[tuple[str, int]]:
+    totals: dict[str, int] = {}
+    with path.open(encoding=&quot;utf-8-sig&quot;, newline=&quot;&quot;) as file:
+        rows = csv.DictReader(file, strict=True)
+        if rows.fieldnames != [&quot;topic&quot;, &quot;minutes&quot;]:
+            raise ValueError(&quot;表头应为 topic,minutes&quot;)
+
+        for row in rows:
+            topic = (row[&quot;topic&quot;] or &quot;&quot;).strip()
+            if not topic or None in row:
+                raise ValueError(f&quot;第 {rows.line_num} 行需要主题和分钟数两列&quot;)
+            try:
+                minutes = int(row[&quot;minutes&quot;] or &quot;&quot;)
+            except ValueError as exc:
+                raise ValueError(f&quot;第 {rows.line_num} 行的分钟数必须是整数&quot;) from exc
+            if minutes &lt; 0:
+                raise ValueError(f&quot;第 {rows.line_num} 行的分钟数不能为负&quot;)
+            totals[topic] = totals.get(topic, 0) + minutes
+
+    return sorted(totals.items(), key=lambda item: (-item[1], item[0]))
+
+
+def main() -&gt; None:
+    parser = argparse.ArgumentParser(description=&quot;汇总学习时间&quot;)
+    parser.add_argument(&quot;file&quot;, type=Path, help=&quot;UTF-8 CSV 文件&quot;)
+    args = parser.parse_args()
+    try:
+        totals = summarize(args.file)
+    except (OSError, ValueError, csv.Error) as exc:
+        parser.error(str(exc))
+
+    for topic, minutes in totals:
+        print(f&quot;{topic}: {minutes} 分钟&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+<p>在包含两个文件的目录运行 <code>python study_log.py study.csv</code>。输入文件只以读取模式打开。若一个文件含有坏数据，读取函数会在输出前报错，这样周报不会只显示前半部分。<code>parser.error()</code> 会把错误写到标准错误流并以状态码 2 退出，后续脚本可以据此判断汇总失败。</p>
+<h3>2.3 用临时文件测试</h3>
+<p>将下面的代码保存为 <code>test_study_log.py</code>。每个用例使用独立的临时目录，执行结果和电脑上原本有没有 <code>study.csv</code> 无关。用 <code>python -m unittest -v</code> 运行三个用例。</p>
+<pre><code class="language-python">from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+
+from study_log import summarize
+
+
+class StudyLogTest(TestCase):
+    def summarize_csv(self, text: str) -&gt; list[tuple[str, int]]:
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / &quot;study.csv&quot;
+            path.write_text(text, encoding=&quot;utf-8-sig&quot;)
+            return summarize(path)
+
+    def test_sums_topics_and_breaks_ties(self) -&gt; None:
+        self.assertEqual(
+            self.summarize_csv(&quot;topic,minutes\n  Python  ,25\nGit,45\nPython,20\n&quot;),
+            [(&quot;Git&quot;, 45), (&quot;Python&quot;, 45)],
+        )
+
+    def test_header_without_records(self) -&gt; None:
+        self.assertEqual(self.summarize_csv(&quot;topic,minutes\n&quot;), [])
+
+    def test_rejects_negative_minutes(self) -&gt; None:
+        with self.assertRaisesRegex(ValueError, &quot;第 2 行&quot;):
+            self.summarize_csv(&quot;topic,minutes\nPython,-1\n&quot;)
+</code></pre>
+<h2>三、问题</h2>
+<ol>
+<li>为什么要先完成全部计算，再打印一行行周报？如果最后一行格式有误，两种实现分别会输出什么？</li>
+<li><code>totals.get(topic, 0)</code> 处理了哪种情况？当同一个主题出现第二次时，读到的是哪个值？</li>
+<li>表头存在但没有记录时返回空列表。完全没有表头的文件为什么应该报错？</li>
+</ol>
+<h2>四、练习题</h2>
+<ol>
+<li>把 <code>Git,30</code> 改成 <code>Git,45</code>，确认累计用时相同的情况下 Git 排在 Python 前面。</li>
+<li>增加一条 <code>Python,abc</code>，在 PowerShell 检查 <code>$LASTEXITCODE</code>。验收时应看见出错行号和状态码 2，原 CSV 保持原样。</li>
+<li>加一个 <code>--min-minutes</code> 参数。在打印之前过滤累计时间低于阈值的主题。使用示例输入和阈值 40 时只输出 Python。另写一个不传参数的用例，确认原命令继续输出两行。</li>
+</ol>
+<p>参考资料见 <a href="https://docs.python.org/3.12/library/argparse.html">argparse</a>、<a href="https://docs.python.org/3.12/library/csv.html">csv</a> 和 <a href="https://docs.python.org/3.12/library/unittest.html">unittest</a>。</p>

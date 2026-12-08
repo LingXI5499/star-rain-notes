@@ -1,0 +1,106 @@
+<h3>2.1 它在哪一层</h3>
+<p>Spring Security 是一串 Servlet Filter，在 DispatcherServlet 之前执行：</p>
+<pre><code>请求 → SecurityFilterChain（认证、授权、CSRF、异常） → Spring MVC
+</code></pre>
+<p>核心过滤器：</p>
+<table>
+<thead>
+<tr>
+<th>过滤器</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SecurityContextHolderFilter</code></td>
+<td>加载/清空上下文</td>
+</tr>
+<tr>
+<td><code>UsernamePasswordAuthenticationFilter</code></td>
+<td>处理表单登录</td>
+</tr>
+<tr>
+<td><code>BearerTokenAuthenticationFilter</code></td>
+<td>解析 JWT（自定义时常用）</td>
+</tr>
+<tr>
+<td><code>AuthorizationFilter</code></td>
+<td>校验权限</td>
+</tr>
+<tr>
+<td><code>ExceptionTranslationFilter</code></td>
+<td>把异常转成 401/403</td>
+</tr>
+</tbody>
+</table>
+<h3>2.2 最小配置（Spring Boot 3）</h3>
+<pre><code class="language-java">@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+
+    @Bean
+    public SecurityFilterChain chain(HttpSecurity http, JwtFilter jwtFilter) throws Exception {
+        http.csrf(AbstractHttpConfigurer::disable)
+            .sessionManagement(s -&gt; s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .authorizeHttpRequests(auth -&gt; auth
+                .requestMatchers("/api/auth/**").permitAll()
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                .anyRequest().authenticated())
+            .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+            .exceptionHandling(e -&gt; e
+                .authenticationEntryPoint((req, res, ex) -&gt; res.sendError(401))
+                .accessDeniedHandler((req, res, ex) -&gt; res.sendError(403)));
+        return http.build();
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
+}
+</code></pre>
+<h3>2.3 自定义 JWT 过滤器</h3>
+<pre><code class="language-java">@Component
+public class JwtFilter extends OncePerRequestFilter {
+    private final JwtService jwtService;
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res,
+                                    FilterChain chain) throws ServletException, IOException {
+        String header = req.getHeader("Authorization");
+        if (header != null &amp;&amp; header.startsWith("Bearer ")) {
+            String token = header.substring(7);
+            if (jwtService.valid(token)) {
+                LoginUser user = jwtService.parse(token);
+                var auth = new UsernamePasswordAuthenticationToken(
+                        user, null, user.getAuthorities());
+                SecurityContextHolder.getContext().setAuthentication(auth);
+            }
+        }
+        chain.doFilter(req, res);
+    }
+}
+</code></pre>
+<p><code>OncePerRequestFilter</code> 保证一次请求只执行一次；忘记清空上下文会导致线程复用时串号，<code>SecurityContextHolderFilter</code> 会兜底清理。</p>
+<h3>2.4 401 与 403 的区别</h3>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>含义</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>401 Unauthorized</td>
+<td>没登录 / token 无效</td>
+<td>跳登录或刷新 token</td>
+</tr>
+<tr>
+<td>403 Forbidden</td>
+<td>登录了但没权限</td>
+<td>提示无权限，不要跳登录</td>
+</tr>
+</tbody>
+</table>
+<p>这两个混用会让前端逻辑全乱：401 应该触发刷新令牌，403 不应该。</p>
+<hr />

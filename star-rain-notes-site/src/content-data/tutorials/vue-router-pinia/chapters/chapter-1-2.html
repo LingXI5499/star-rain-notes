@@ -1,24 +1,179 @@
-<h2>createRouter、createWebHistory、routes</h2>
-<h3>一句话核心</h3>
-<p>本章要解决的问题是：在「Vue Router 与 Pinia」的「Vue Router 基础」模块中，理解并能够实际使用 <strong>createRouter、createWebHistory、routes</strong>。</p>
-<h3>本章知识点</h3>
-<ul>
-<li>明确 <strong>createRouter、createWebHistory、routes</strong> 是什么、解决什么问题，以及它在整个技术链中的位置。</li>
-<li>掌握该主题对应的核心语法、API、配置项、协议字段或运行机制，而不是只记操作步骤。</li>
-<li>能说明它与本课程前后知识点的依赖关系，并建立从浏览器前端到 Java / Spring Boot 后端的语义连接。</li>
-<li>能完成一个最小可运行示例，并把该能力迁移到星雨笔录、管理后台或苍穹外卖式业务场景。</li>
-<li>能识别至少一种常见错误，知道如何利用 DevTools、IDE、日志、Network 或后端日志定位问题。</li>
-</ul>
-<h3>实战任务</h3>
-<ol>
-<li>用自己的语言解释本章概念，不看教程完成 1 次口述。</li>
-<li>独立完成一个最小代码 / 配置实验并运行验证。</li>
-<li>将本章能力接入一个真实业务场景，说明输入、处理过程和输出。</li>
-<li>制造一个常见错误，再完成定位与修复。</li>
-</ol>
-<h3>秋招验收</h3>
-<ul>
-<li>能回答：<strong>是什么？为什么需要？底层或关键机制是什么？怎么使用？什么时候不应该使用？</strong></li>
-<li>能结合 Java 全栈项目给出真实例子，而不是只背定义。</li>
-<li>优先级：<strong>P0</strong>。</li>
-</ul>
+<h3>1.1 前端路由 vs 后端路由</h3>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>后端路由（Spring MVC）</th>
+<th>前端路由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>匹配者</td>
+<td>服务器</td>
+<td>浏览器</td>
+</tr>
+<tr>
+<td>每次切换</td>
+<td>发请求、返回新 HTML</td>
+<td>不发请求，换组件</td>
+</tr>
+<tr>
+<td>URL</td>
+<td>真实存在的路径</td>
+<td><code>history.pushState</code> 伪造</td>
+</tr>
+<tr>
+<td>首屏</td>
+<td>每次都要</td>
+<td>只加载一次</td>
+</tr>
+</tbody>
+</table>
+<p><strong>SPA 的本质</strong>：整个应用只有一个 HTML，路由只是「根据 URL 决定渲染哪个组件」。</p>
+<h3>1.2 创建路由</h3>
+<pre><code class="language-js">// router/index.js
+import { createRouter, createWebHistory } from 'vue-router'
+
+const routes = [
+  {
+    path: '/',
+    name: 'home',
+    component: () =&gt; import('../views/Home.vue')
+  },
+  {
+    path: '/user/:id',
+    name: 'user',
+    component: () =&gt; import('../views/User.vue')
+  }
+]
+
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes
+})
+
+export default router
+</code></pre>
+<pre><code class="language-js">// main.js
+import router from './router'
+createApp(App).use(router).mount('#app')
+</code></pre>
+<p><strong>两种 history 模式</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>URL</th>
+<th>需要服务端配置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>createWebHistory</code></td>
+<td><code>/user/1</code></td>
+<td><strong>是</strong>（回退到 index.html）</td>
+</tr>
+<tr>
+<td><code>createWebHashHistory</code></td>
+<td><code>/#/user/1</code></td>
+<td>否</td>
+</tr>
+</tbody>
+</table>
+<p>生产环境用 History 模式更美观，但要配 Nginx <code>try_files</code>。</p>
+<h3>1.3 router-link 与 router-view</h3>
+<pre><code class="language-vue">&lt;router-link to="/"&gt;首页&lt;/router-link&gt;
+&lt;router-link :to="{ name: 'user', params: { id: 1 } }"&gt;用户&lt;/router-link&gt;
+
+&lt;router-view /&gt;
+</code></pre>
+<p><strong>为什么不用 <code>&lt;a href&gt;</code></strong>：<code>&lt;a&gt;</code> 会触发整页刷新，SPA 的状态全丢。<code>router-link</code> 内部用 <code>pushState</code>，只换组件。</p>
+<p><strong>命名路由的好处</strong>：改路径不用改所有跳转的地方。</p>
+<pre><code class="language-js">router.push({ name: 'user', params: { id: 1 } })
+</code></pre>
+<h3>1.4 编程式导航</h3>
+<pre><code class="language-js">const router = useRouter()
+
+router.push('/user/1')          // 新增历史记录
+router.replace('/login')        // 替换当前记录
+router.back()                   // 后退
+router.go(-2)                   // 后退两步
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>push</code></td>
+<td>可回退</td>
+</tr>
+<tr>
+<td><code>replace</code></td>
+<td>不可回退（登录后跳首页常用）</td>
+</tr>
+<tr>
+<td><code>back/go</code></td>
+<td>浏览器历史</td>
+</tr>
+</tbody>
+</table>
+<h3>1.5 params、query、hash</h3>
+<pre><code class="language-js">// 声明
+{ path: '/user/:id', name: 'user' }
+
+// 跳转
+router.push({ name: 'user', params: { id: 1 } })      // /user/1
+router.push({ path: '/list', query: { page: 2 } })    // /list?page=2
+</code></pre>
+<pre><code class="language-js">// 组件里取
+const route = useRoute()
+
+route.params.id      // '1'
+route.query.page     // '2'
+route.hash           // '#top'
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>位置</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>params</td>
+<td>路径里 <code>/user/1</code></td>
+<td>资源标识（RESTful）</td>
+</tr>
+<tr>
+<td>query</td>
+<td><code>?page=2</code></td>
+<td>筛选、分页、可选参数</td>
+</tr>
+<tr>
+<td>hash</td>
+<td><code>#section</code></td>
+<td>锚点</td>
+</tr>
+</tbody>
+</table>
+<p><strong>注意</strong>：<code>params</code> 必须配合 <code>name</code> 跳转，用 <code>path</code> 会丢参数。</p>
+<h3>1.6 响应路由变化</h3>
+<pre><code class="language-js">watch(() =&gt; route.params.id, (newId) =&gt; {
+  loadUser(newId)
+})
+</code></pre>
+<p>或者用 <code>onBeforeRouteUpdate</code>：</p>
+<pre><code class="language-js">import { onBeforeRouteUpdate } from 'vue-router'
+
+onBeforeRouteUpdate((to, from) =&gt; {
+  loadUser(to.params.id)
+})
+</code></pre>
+<p><strong>同一个组件复用</strong>：<code>/user/1</code> → <code>/user/2</code> 不会重新创建组件，<code>onMounted</code> 不会触发。这点极易踩坑。</p>

@@ -1,0 +1,79 @@
+<h3>5.1 最小骨架</h3>
+<pre><code class="language-python">import json
+from dataclasses import dataclass, field
+
+@dataclass
+class Message:
+    role: str
+    content: str | None = None
+    tool_calls: list[dict] = field(default_factory=list)
+    tool_call_id: str | None = None
+
+class Registry:
+    def __init__(self):
+        self._tools = {}
+    def register(self, name, fn, schema):
+        self._tools[name] = (fn, schema)
+    def schemas(self):
+        return [s for _, s in self._tools.values()]
+    def call(self, name, args):
+        if name not in self._tools:
+            raise KeyError(f"未知工具：{name}")
+        fn, _ = self._tools[name]
+        return fn(**args)
+</code></pre>
+<h3>5.2 循环与终止</h3>
+<pre><code class="language-python">def run(agent, user_input, max_steps=8, max_tokens=20000):
+    messages = [Message("system", agent.system_prompt), Message("user", user_input)]
+    used = 0
+    for step in range(max_steps):
+        resp = agent.model.chat(messages, tools=agent.registry.schemas())
+        used += resp.usage.total_tokens
+        if used &gt; max_tokens:
+            return "预算已用尽，已停止。"
+        if not resp.tool_calls:
+            return resp.content
+        messages.append(Message("assistant", resp.content, resp.tool_calls))
+        for call in resp.tool_calls:
+            try:
+                args = json.loads(call["function"]["arguments"] or "{}")
+                result = agent.registry.call(call["function"]["name"], args)
+            except Exception as e:
+                result = f"工具执行失败：{e}"
+            messages.append(Message("tool", str(result), tool_call_id=call["id"]))
+    return "达到最大步数，未完成任务。"
+</code></pre>
+<p>三个终止条件缺一不可：模型主动结束、步数上限、token 上限。只设一个，早晚会遇到无限循环。</p>
+<h3>5.3 工具设计四原则</h3>
+<ol>
+<li><strong>单一职责</strong>：一个工具做一件事，<code>send_email</code> 不要顺便改数据库。</li>
+<li><strong>描述清晰</strong>：说明什么时候用、参数是什么、返回什么。模型只能看到描述。</li>
+<li><strong>参数可校验</strong>：用 Pydantic 或 JSON Schema，非法参数直接拒绝。</li>
+<li><strong>返回值稳定</strong>：统一结构，错误也要有明确文本，方便模型理解。</li>
+</ol>
+<pre><code class="language-python">from pydantic import BaseModel, Field
+
+class WeatherArgs(BaseModel):
+    city: str = Field(description="城市名，如 北京")
+    days: int = Field(default=1, ge=1, le=7, description="预报天数")
+
+def get_weather(city: str, days: int = 1) -&gt; str:
+    return f"{city} 未来 {days} 天：多云，18~26℃"
+
+schema = {
+    "type": "function",
+    "function": {
+        "name": "get_weather",
+        "description": "查询城市天气预报，最多 7 天",
+        "parameters": WeatherArgs.model_json_schema(),
+    },
+}
+</code></pre>
+<h3>5.4 测试</h3>
+<p>模型调用要能被替换。定义一个 <code>ModelAdapter</code> 接口，测试时用假模型按脚本返回：</p>
+<pre><code class="language-python">class FakeModel:
+    def __init__(self, script): self.script = list(script)
+    def chat(self, messages, tools=None):
+        return self.script.pop(0)
+</code></pre>
+<p>这样「工具失败后能否恢复」「超预算是否停止」都能写成单元测试，而不是靠手动试。</p>

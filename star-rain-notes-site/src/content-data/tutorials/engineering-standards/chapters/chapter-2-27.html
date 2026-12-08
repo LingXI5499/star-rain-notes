@@ -1,0 +1,27 @@
+<p>需要掌握：</p>
+<ul>
+<li><code>Executor</code></li>
+<li><code>ThreadPoolExecutor</code></li>
+<li><code>ThreadPoolTaskExecutor</code></li>
+<li><code>@Async</code></li>
+<li><code>CompletableFuture</code></li>
+<li>核心线程数、最大线程数、队列容量。</li>
+<li>拒绝策略。</li>
+<li>异常处理。</li>
+<li>线程上下文传递。</li>
+</ul>
+<p>适用场景：</p>
+<ul>
+<li>邮件发送。</li>
+<li>文件转码。</li>
+<li>非关键统计。</li>
+<li>耗时通知。</li>
+</ul>
+<p>不适用场景：</p>
+<ul>
+<li>需要同步返回结果的核心业务。</li>
+<li>未设计事务一致性就把数据库关键操作随意扔到新线程。</li>
+<li>没有限制线程池容量的无限制异步任务。</li>
+</ul>
+<p>官方资料：<a href="https://docs.spring.io/spring-framework/reference/integration/scheduling.html">Spring Task Execution and
+Scheduling</a></p>

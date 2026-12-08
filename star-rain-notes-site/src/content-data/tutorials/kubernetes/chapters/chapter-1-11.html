@@ -1,0 +1,42 @@
+<h3>10.1 Helm</h3>
+<p>Helm 是 K8s 的「包管理器」，把一组 YAML 参数化成 Chart，用 <code>values.yaml</code> 差异化配置不同环境。</p>
+<pre><code class="language-bash">helm repo add bitnami https://charts.bitnami.com/bitnami
+helm install my-mysql bitnami/mysql -f values-prod.yaml
+helm list
+helm upgrade my-mysql bitnami/mysql -f values-prod.yaml
+helm rollback my-mysql 1
+helm uninstall my-mysql
+</code></pre>
+<p>最小的 Chart 结构：</p>
+<pre><code>mychart/
+├── Chart.yaml
+├── values.yaml
+└── templates/
+    ├── deployment.yaml
+    ├── service.yaml
+    └── _helpers.tpl
+</code></pre>
+<p>模板里用 <code>{{ .Values.image.tag }}</code> 取参数，<code>helm template</code> 可以本地渲染出来检查。</p>
+<h3>10.2 GitOps</h3>
+<p>核心思想：<strong>Git 仓库是集群状态的唯一事实来源</strong>，不允许人手 <code>kubectl apply</code>。ArgoCD 持续比对 Git 与集群，发现漂移自动同步。</p>
+<p>流程：改代码 → CI 构建镜像 → 更新 Git 里的镜像 tag → ArgoCD 检测到变更 → 自动部署。</p>
+<p>好处：每次发布都有 Git 记录，回滚就是 revert 一个 commit。</p>
+<h3>10.3 HPA 弹性伸缩</h3>
+<pre><code class="language-yaml">apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: blog-app }
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: blog-app
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: { type: Utilization, averageUtilization: 70 }
+</code></pre>
+<p>前提：Deployment 必须写 <code>requests.cpu</code>，否则利用率算不出来，HPA 不工作。</p>
+<hr />

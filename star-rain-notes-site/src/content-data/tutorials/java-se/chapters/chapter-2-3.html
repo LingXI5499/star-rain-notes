@@ -1,10 +1,136 @@
-<h2>本章知识点</h2>
+<h3>2.1 成员变量、局部变量与静态成员（提纲 11—13）</h3>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>成员变量</th>
+<th>局部变量</th>
+<th>静态变量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>位置</td>
+<td>类中、方法外</td>
+<td>方法/代码块内</td>
+<td>类中，<code>static</code> 修饰</td>
+</tr>
+<tr>
+<td>归属</td>
+<td>对象</td>
+<td>方法调用</td>
+<td>类</td>
+</tr>
+<tr>
+<td>默认值</td>
+<td>有</td>
+<td>无，必须先赋值</td>
+<td>有</td>
+</tr>
+<tr>
+<td>生命周期</td>
+<td>随对象</td>
+<td>随方法栈帧</td>
+<td>随类加载</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">public class Counter {
+    private int count;              // 实例变量，每个对象一份
+    private static int total;       // 静态变量，全类共享
+
+    public void add() {
+        int step = 1;               // 局部变量
+        count += step;
+        total += step;
+    }
+}
+</code></pre>
+<h3>2.2 构造器（提纲 14—16）</h3>
+<p>构造器是创建对象时自动调用的特殊方法：</p>
 <ul>
-<li>JDK 发行版与 JDK 21 安装包选择</li>
-<li>JDK 安装目录与 bin 等关键目录</li>
-<li>JAVA_HOME 的作用</li>
-<li>Path 环境变量的作用与配置</li>
-<li>java、javac 等基础命令行工具</li>
-<li>java -version、javac -version 与实际生效 JDK 的检查</li>
-<li>多 JDK 并存时的版本冲突与排查思路</li>
+<li>名字必须与类名相同，<strong>没有返回值类型</strong>；</li>
+<li>创建对象时执行，用来初始化成员变量；</li>
+<li>类默认自带一个无参构造器；一旦手写了有参构造器，默认无参构造器就没了，需要的话必须自己补；</li>
+<li>构造器可以重载。</li>
 </ul>
+<pre><code class="language-java">public class Student {
+    private String name;
+    private int age;
+
+    public Student() { }                       // 无参构造器
+
+    public Student(String name, int age) {     // 有参构造器
+        this.name = name;
+        this.age = age;
+    }
+}
+</code></pre>
+<h3>2.3 this 关键字（提纲 17）</h3>
+<p><code>this</code> 指向“当前调用方法的对象”。哪个对象调用，<code>this</code> 就是谁。</p>
+<pre><code class="language-java">public class Student {
+    private String name;
+
+    public void setName(String name) {
+        this.name = name;      // 区分成员变量与形参
+    }
+
+    public void print() {
+        System.out.println(this);   // 打印对象地址
+    }
+}
+</code></pre>
+<p><code>this(...)</code> 可以在一个构造器中调用本类另一个构造器，<strong>只能放在第一行</strong>：</p>
+<pre><code class="language-java">public Student(String name) {
+    this(name, 0);
+}
+
+public Student(String name, int age) {
+    this.name = name;
+    this.age = age;
+}
+</code></pre>
+<h3>2.4 对象创建与初始化顺序（提纲 18）</h3>
+<p>顺序固定：</p>
+<ol>
+<li>父类静态变量显式初始化、静态代码块（按书写顺序，类加载时只一次）；</li>
+<li>本类静态变量显式初始化、静态代码块（按书写顺序）；</li>
+<li>父类实例变量默认值 → 父类实例变量显式初始化/实例代码块（按书写顺序）→ 父类构造器体；</li>
+<li>本类实例变量默认值 → 本类实例变量显式初始化/实例代码块（按书写顺序）→ 本类构造器体；</li>
+<li>构造器执行完，对象可用。</li>
+</ol>
+<pre><code class="language-java">class Parent {
+    static { System.out.println("父类静态块"); }
+    { System.out.println("父类实例块"); }
+    Parent() { System.out.println("父类构造器"); }
+}
+
+class Child extends Parent {
+    static { System.out.println("子类静态块"); }
+    { System.out.println("子类实例块"); }
+    Child() { System.out.println("子类构造器"); }
+}
+
+new Child();
+// 父类静态块 → 子类静态块 → 父类实例块 → 父类构造器 → 子类实例块 → 子类构造器
+</code></pre>
+<h3>2.5 参数传递与重载（提纲 19—20）</h3>
+<p>Java 只有<strong>值传递</strong>：</p>
+<ul>
+<li>基本类型传值副本，方法内改不影响外部；</li>
+<li>引用类型传地址副本，方法内改<strong>对象内容</strong>会影响外部，但让引用指向新对象不会。</li>
+</ul>
+<pre><code class="language-java">public static void change(int x) { x = 100; }          // 不影响外部
+public static void change(int[] arr) { arr[0] = 100; } // 影响外部数组内容
+</code></pre>
+<p><strong>重载</strong>：同类中方法名相同、形参列表不同；与返回值、修饰符无关。</p>
+<pre><code class="language-java">public static void print(int a) { }
+public static void print(String s) { }
+public static void print(int a, String s) { }
+</code></pre>
+<p><strong>自测三问</strong></p>
+<ol>
+<li>构造器为什么没有返回值类型？手写有参构造后为什么无参构造没了？</li>
+<li><code>this.name = name</code> 中两个 <code>name</code> 分别指谁？</li>
+<li>为什么说“Java 传引用”是不准确的说法？</li>
+</ol>

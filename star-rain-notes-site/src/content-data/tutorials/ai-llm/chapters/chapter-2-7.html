@@ -1,0 +1,7 @@
+<pre><code class="language-text">合并 LoRA → 量化（AWQ / GPTQ / GGUF）→ 推理服务（vLLM / TGI / Ollama）
+</code></pre>
+<ul>
+<li>追求吞吐：vLLM，开 PagedAttention 与连续批处理。</li>
+<li>本地轻量：Ollama / llama.cpp，用 GGUF。</li>
+<li>多 LoRA 服务：基座共享 + 动态加载适配器。</li>
+</ul>

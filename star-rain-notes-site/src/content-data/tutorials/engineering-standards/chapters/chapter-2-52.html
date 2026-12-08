@@ -1,0 +1,16 @@
+<p><strong>实现内容</strong></p>
+<ul>
+<li>商品图片上传。</li>
+<li>文件元数据记录。</li>
+<li>文件访问权限。</li>
+<li>删除和替换。</li>
+<li>图片类型和大小限制。</li>
+</ul>
+<p><strong>技术</strong>：MultipartFile、MinIO / OSS / S3。</p>
+<p><strong>验收</strong></p>
+<ul>
+<li>拒绝不合法文件。</li>
+<li>文件名不可直接信任客户端输入。</li>
+<li>数据库保存文件标识，而不是只保存临时本地路径。</li>
+<li>私有文件不能被未授权用户直接访问。</li>
+</ul>

@@ -1,11 +1,60 @@
-<h2>本章知识点</h2>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>代表类</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>字节流</td>
+<td><code>InputStream/OutputStream</code></td>
+<td>图片、视频、二进制</td>
+</tr>
+<tr>
+<td>字符流</td>
+<td><code>Reader/Writer</code></td>
+<td>文本，需指定编码</td>
+</tr>
+<tr>
+<td>缓冲流</td>
+<td><code>BufferedInputStream/BufferedReader</code></td>
+<td>减少系统调用</td>
+</tr>
+<tr>
+<td>转换流</td>
+<td><code>InputStreamReader/OutputStreamWriter</code></td>
+<td>字节 ↔ 字符，指定编码</td>
+</tr>
+<tr>
+<td>文件工具</td>
+<td><code>Files/Path</code></td>
+<td>NIO.2，读写、遍历、复制</td>
+</tr>
+<tr>
+<td>序列化</td>
+<td><code>ObjectInputStream/ObjectOutputStream</code></td>
+<td>对象持久化，注意 <code>serialVersionUID</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>语法解析</strong>：</p>
 <ul>
-<li>Optional 的定位</li>
-<li>of、ofNullable、empty</li>
-<li>isPresent / isEmpty</li>
-<li>ifPresent / ifPresentOrElse</li>
-<li>orElse、orElseGet、orElseThrow</li>
-<li>map、flatMap、filter</li>
-<li>Optional 作为返回值的适用边界</li>
-<li>Optional 不应被滥用为所有字段类型</li>
+<li>所有流都要关闭，优先用 <code>try-with-resources</code>。</li>
+<li>读文本要显式指定 <code>StandardCharsets.UTF_8</code>，不要依赖平台默认编码。</li>
+<li><code>Files.readAllBytes</code> 适合小文件；大文件用 <code>BufferedInputStream</code> 或 <code>FileChannel</code>。</li>
+<li><code>Files.walk</code> 返回的流也要关闭。</li>
 </ul>
+<p><strong>代码示例</strong>：</p>
+<pre><code class="language-java">try (BufferedReader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
+    String line;
+    while ((line = reader.readLine()) != null) {
+        process(line);
+    }
+}
+
+try (Stream&lt;Path&gt; paths = Files.walk(dir)) {
+    paths.filter(Files::isRegularFile).forEach(System.out::println);
+}
+</code></pre>

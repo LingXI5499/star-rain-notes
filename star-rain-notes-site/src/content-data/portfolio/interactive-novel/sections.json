@@ -1,0 +1,84 @@
+[
+  {
+    "id": "900",
+    "title": "核心功能",
+    "type": "FEATURE_LIST",
+    "html": "",
+    "data": {
+      "items": [
+        {
+          "title": "剧情树编辑",
+          "description": "章节 → 节点 → 选项的树状结构，支持新增、调整顺序与跳转校验。"
+        },
+        {
+          "title": "角色与设定",
+          "description": "人物卡、关系、世界观词条，供剧情引用。"
+        },
+        {
+          "title": "阅读与选择",
+          "description": "读者按节点阅读，选择记录进度，可回看已走路径。"
+        },
+        {
+          "title": "作品管理",
+          "description": "草稿、发布、标签分类与作者主页。"
+        }
+      ]
+    },
+    "media": []
+  },
+  {
+    "id": "901",
+    "title": "技术栈",
+    "type": "TECH_STACK",
+    "html": "",
+    "data": {
+      "items": [
+        {
+          "name": "Java",
+          "group": ""
+        },
+        {
+          "name": "Spring Boot",
+          "group": ""
+        },
+        {
+          "name": "MyBatis-Plus",
+          "group": ""
+        },
+        {
+          "name": "MySQL",
+          "group": ""
+        },
+        {
+          "name": "Vue 3",
+          "group": ""
+        },
+        {
+          "name": "TypeScript",
+          "group": ""
+        },
+        {
+          "name": "Vite",
+          "group": ""
+        }
+      ]
+    },
+    "media": []
+  },
+  {
+    "id": "902",
+    "title": "关键实现",
+    "type": "MARKDOWN",
+    "html": "<p>剧情节点用「作品 ID + 节点 ID + 下一节点 ID」的邻接结构存储，服务端在保存时做可达性校验；阅读进度记录为「当前节点 + 已选路径栈」，避免读者回退时状态错乱。</p>",
+    "data": {},
+    "media": []
+  },
+  {
+    "id": "903",
+    "title": "交付文档",
+    "type": "MARKDOWN",
+    "html": "<ul><li>开题报告：研究背景、国内外现状、方案与创新点</li><li>任务书：功能清单、进度安排与验收标准</li><li>开题答辩 PPT：架构图、用例图、数据库设计</li></ul>",
+    "data": {},
+    "media": []
+  }
+]

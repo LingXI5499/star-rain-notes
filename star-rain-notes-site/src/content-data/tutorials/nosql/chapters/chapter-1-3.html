@@ -1,0 +1,272 @@
+<h3>2.1 文档模型</h3>
+<pre><code class="language-json">{
+  "_id": ObjectId("65a1b2c3d4e5f6a7b8c9d0e1"),
+  "name": "小明",
+  "age": 18,
+  "tags": ["java", "redis"],
+  "address": {
+    "province": "山西",
+    "city": "晋中"
+  },
+  "createdAt": ISODate("2026-12-01T10:00:00Z")
+}
+</code></pre>
+<p><strong>BSON</strong>：MongoDB 的二进制 JSON，支持日期、ObjectId、二进制等类型。</p>
+<p><strong>与关系型的关键差异</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>关系型</th>
+<th>MongoDB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>表</td>
+<td>集合（collection）</td>
+</tr>
+<tr>
+<td>行</td>
+<td>文档（document）</td>
+</tr>
+<tr>
+<td>列</td>
+<td>字段（field）</td>
+</tr>
+<tr>
+<td>主键</td>
+<td><code>_id</code>（自动生成 ObjectId）</td>
+</tr>
+<tr>
+<td>关联</td>
+<td>内嵌文档 / 引用</td>
+</tr>
+</tbody>
+</table>
+<p><strong>内嵌 vs 引用</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>适合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>内嵌（子文档）</td>
+<td>一对一、读多、数据小</td>
+</tr>
+<tr>
+<td>引用（存 id）</td>
+<td>一对多、数据大、需独立更新</td>
+</tr>
+</tbody>
+</table>
+<h3>2.2 安装</h3>
+<pre><code class="language-bash">docker run -d --name mongo -p 27017:27017 \
+  -e MONGO_INITDB_ROOT_USERNAME=root \
+  -e MONGO_INITDB_ROOT_PASSWORD=123456 \
+  -v /data/mongo:/data/db \
+  mongo:7
+</code></pre>
+<pre><code class="language-bash">mongosh "mongodb://root:123456@localhost:27017"
+</code></pre>
+<h3>2.3 CRUD</h3>
+<pre><code class="language-js">// 插入
+db.user.insertOne({ name: '小明', age: 18 })
+db.user.insertMany([{ name: '小红' }, { name: '小刚' }])
+
+// 查询
+db.user.find({ age: { $gte: 18 } })
+db.user.find({ tags: 'java' })            // 数组包含
+db.user.find({ 'address.city': '晋中' })   // 嵌套字段
+db.user.findOne({ name: '小明' })
+
+// 更新
+db.user.updateOne({ name: '小明' }, { $set: { age: 19 } })
+db.user.updateMany({}, { $inc: { age: 1 } })
+db.user.updateOne({ name: '小明' }, { $push: { tags: 'mysql' } })
+
+// 删除
+db.user.deleteOne({ name: '小明' })
+db.user.deleteMany({ age: { $lt: 18 } })
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>操作符</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$gte/$lt</code></td>
+<td>比较</td>
+</tr>
+<tr>
+<td><code>$in/$nin</code></td>
+<td>集合</td>
+</tr>
+<tr>
+<td><code>$set/$unset</code></td>
+<td>设值/删字段</td>
+</tr>
+<tr>
+<td><code>$inc</code></td>
+<td>自增</td>
+</tr>
+<tr>
+<td><code>$push/$pull</code></td>
+<td>数组增删</td>
+</tr>
+<tr>
+<td><code>$exists</code></td>
+<td>字段是否存在</td>
+</tr>
+</tbody>
+</table>
+<h3>2.4 索引</h3>
+<pre><code class="language-js">db.user.createIndex({ name: 1 })
+db.user.createIndex({ age: -1 })
+db.user.createIndex({ name: 1, age: -1 })      // 复合
+db.user.createIndex({ tags: 1 })               // 数组（多键索引）
+db.user.createIndex({ name: 'text' })          // 全文
+db.user.createIndex({ createdAt: 1 }, { expireAfterSeconds: 86400 })  // TTL
+
+db.user.getIndexes()
+db.user.dropIndex('name_1')
+</code></pre>
+<pre><code class="language-js">db.user.find({ age: 18 }).explain('executionStats')
+</code></pre>
+<p><strong>看 <code>totalDocsExamined</code> 和 <code>nReturned</code></strong>：扫描 1000 条只返回 1 条，说明索引没用上。</p>
+<h3>2.5 聚合管道</h3>
+<pre><code class="language-js">db.orders.aggregate([
+  { $match: { status: 'paid' } },
+  { $group: { _id: '$userId', total: { $sum: '$amount' } } },
+  { $sort: { total: -1 } },
+  { $limit: 10 },
+  { $lookup: {
+      from: 'user',
+      localField: '_id',
+      foreignField: '_id',
+      as: 'userInfo'
+  } },
+  { $unwind: '$userInfo' },
+  { $project: { _id: 0, name: '$userInfo.name', total: 1 } }
+])
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$match</code></td>
+<td>过滤（放最前，能走索引）</td>
+</tr>
+<tr>
+<td><code>$group</code></td>
+<td>分组聚合</td>
+</tr>
+<tr>
+<td><code>$sort</code></td>
+<td>排序</td>
+</tr>
+<tr>
+<td><code>$lookup</code></td>
+<td>左连接</td>
+</tr>
+<tr>
+<td><code>$unwind</code></td>
+<td>展开数组</td>
+</tr>
+<tr>
+<td><code>$project</code></td>
+<td>选字段/改名</td>
+</tr>
+</tbody>
+</table>
+<p><strong>管道顺序很重要</strong>：<code>$match</code> 越靠前越好，能减少后续处理的数据量。</p>
+<h3>2.6 副本集</h3>
+<pre><code class="language-bash"># 三个节点
+mongod --replSet rs0 --port 27017
+mongod --replSet rs0 --port 27018
+mongod --replSet rs0 --port 27019
+
+# 初始化
+rs.initiate()
+rs.add('host:27018')
+rs.add('host:27019')
+rs.status()
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Primary</td>
+<td>读写</td>
+</tr>
+<tr>
+<td>Secondary</td>
+<td>复制、可读（需配置）</td>
+</tr>
+<tr>
+<td>Arbiter</td>
+<td>只投票，不存数据</td>
+</tr>
+</tbody>
+</table>
+<p><strong>选举</strong>：Primary 挂了，Secondary 投票选新 Primary。</p>
+<h3>2.7 分片</h3>
+<pre><code class="language-bash"># 配置服务器 + 分片 + mongos
+sh.addShard('rs0/host:27017')
+sh.enableSharding('shop')
+sh.shardCollection('shop.orders', { userId: 'hashed' })
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>分片键</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>范围</td>
+<td>范围查询高效，可能热点</td>
+</tr>
+<tr>
+<td>哈希</td>
+<td>均匀分布，范围查询要扫全部分片</td>
+</tr>
+</tbody>
+</table>
+<h3>2.8 Java 连接</h3>
+<pre><code class="language-java">@Configuration
+public class MongoConfig {
+    @Bean
+    public MongoTemplate mongoTemplate() {
+        return new MongoTemplate(MongoClients.create(
+            "mongodb://root:123456@localhost:27017/shop?authSource=admin"), "shop");
+    }
+}
+</code></pre>
+<pre><code class="language-java">@Document(collection = "user")
+public class User {
+    @Id
+    private String id;
+    private String name;
+    private Integer age;
+}
+
+mongoTemplate.insert(user);
+mongoTemplate.find(Query.query(Criteria.where("age").gte(18)), User.class);
+</code></pre>

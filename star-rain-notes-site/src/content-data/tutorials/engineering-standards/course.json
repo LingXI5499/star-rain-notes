@@ -1,0 +1,1397 @@
+{
+  "slug": "engineering-standards",
+  "title": "工程规范与业务能力",
+  "description": "软件工程统一开发规范 V3.1（阶段、门控、编号与证据分级）、Java 企业级业务开发能力地图、市面主流业务系统分类与能力总表。",
+  "category": "通用编程与开发工具体系",
+  "categorySlug": "315825310246",
+  "categoryId": "3",
+  "publishedAt": "2026-12-01",
+  "chapterCount": 171,
+  "wordCount": 75572,
+  "groups": [
+    {
+      "title": "软件工程统一开发规范",
+      "chapters": [
+        {
+          "slug": "chapter-1-1",
+          "title": "一、统一方法论：客户视角先确认产品，开发视角再拆解系统",
+          "description": "软件工程统一开发规范 V3.1｜需求原型、双视角分析与 Java 全栈实施 软件工程统一开发规范 V3.1 · 14 阶…",
+          "path": "/tutorials/engineering-standards/chapter-1-1/",
+          "wordCount": 2405,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-2",
+          "title": "二、当前项目与未来平台矩阵",
+          "description": "当前文档以 Java 全栈 B/S 为唯一完整实施样例。未来平台是演进方向，不代表所有客户端技术已经选定。 | 平台/能…",
+          "path": "/tutorials/engineering-standards/chapter-1-2/",
+          "wordCount": 919,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-3",
+          "title": "项目发现与立项",
+          "description": "明确为什么建设、为谁建设、解决什么问题，以及本期交付边界和项目约束。 具体工作 接收自然语言、业务文档、图片、现有系统、…",
+          "path": "/tutorials/engineering-standards/chapter-1-3/",
+          "wordCount": 731,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-4",
+          "title": "需求分析（业务需求视角）",
+          "description": "从客户、业务负责人和最终用户的角度，明确业务目标、角色、场景、规则与期望结果。 每项需求必须分析的维度 | 维度 | 需…",
+          "path": "/tutorials/engineering-standards/chapter-1-4/",
+          "wordCount": 994,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-5",
+          "title": "产品原型设计与交互验证",
+          "description": "Product Prototyping Interaction Validation · 根据需求分析，制作客户能够直观…",
+          "path": "/tutorials/engineering-standards/chapter-1-5/",
+          "wordCount": 4748,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-6",
+          "title": "系统功能分析与开发功能清单",
+          "description": "从系统和开发视角，把已确认的需求与原型转化为模块、用例和可实现、可测试的最小功能。 业务领域 → 模块 MOD → 用例…",
+          "path": "/tutorials/engineering-standards/chapter-1-6/",
+          "wordCount": 750,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-7",
+          "title": "信息世界建模",
+          "description": "从业务对象中抽象实体、属性、关系、状态和数据边界，为后续数据库设计提供依据。 建模步骤 从需求和功能中提取业务名词，识别…",
+          "path": "/tutorials/engineering-standards/chapter-1-7/",
+          "wordCount": 738,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-8",
+          "title": "技术选型与系统架构设计",
+          "description": "根据项目形态、业务约束和质量属性确定技术组合，并设计系统边界、模块、通信、数据与部署架构。 本版范围：技术选型不能靠堆技…",
+          "path": "/tutorials/engineering-standards/chapter-1-8/",
+          "wordCount": 2183,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-9",
+          "title": "产品路线图与开发生命周期规划",
+          "description": "在架构可行性评估后，正式确定 MVP、版本路线图、生命周期模型和交付策略。 关键决策规则：第 02 阶段识别核心价值和 …",
+          "path": "/tutorials/engineering-standards/chapter-1-9/",
+          "wordCount": 3533,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-10",
+          "title": "详细设计",
+          "description": "围绕已确定的 MVP 或当前交付增量，完成数据库结构、API 契约、UI/UX 详细设计和测试设计。 设计范围控制：信息…",
+          "path": "/tutorials/engineering-standards/chapter-1-10/",
+          "wordCount": 269,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-11",
+          "title": "数据库设计：从信息模型形成表结构",
+          "description": "本阶段是设计文档，不是数据库实施阶段。 本次明确修正：数据库设计阶段不输出 CREATE TABLE、ALTER TAB…",
+          "path": "/tutorials/engineering-standards/chapter-1-11/",
+          "wordCount": 1277,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-12",
+          "title": "API 接口设计",
+          "description": "字段级定义请求和响应契约，供前端、后端、测试和未来客户端共同使用。 8.7 接口清单 | 接口编号 | 接口名称 | 所…",
+          "path": "/tutorials/engineering-standards/chapter-1-12/",
+          "wordCount": 1320,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-13",
+          "title": "UI/UX 详细设计：将确认原型转化为开发规范",
+          "description": "在已确认的产品原型基础上，形成可供前端开发、测试和验收使用的视觉、组件、状态与响应式规范。 本工作包以第 03 阶段已确…",
+          "path": "/tutorials/engineering-standards/chapter-1-13/",
+          "wordCount": 873,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-14",
+          "title": "开发计划与任务分解",
+          "description": "把版本范围拆解为有依赖、有负责人、有交付物和验收标准的工程任务。 9.1 规划对象的层级关系 产品目标 → 版本 / R…",
+          "path": "/tutorials/engineering-standards/chapter-1-14/",
+          "wordCount": 2189,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-15",
+          "title": "编码实施",
+          "description": "根据详细设计和任务计划实施数据库 SQL、前后端、Agent 或客户端编码，并完成集成。 阶段边界：第 06 阶段交付数…",
+          "path": "/tutorials/engineering-standards/chapter-1-15/",
+          "wordCount": 2878,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-16",
+          "title": "测试与质量保证",
+          "description": "通过分层测试、缺陷修复和回归验证，确认软件增量达到质量要求。 | 测试类型 | 验证对象 | 重点 | | 单元测试 |…",
+          "path": "/tutorials/engineering-standards/chapter-1-16/",
+          "wordCount": 628,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-17",
+          "title": "部署与环境交付",
+          "description": "准备运行环境、部署配置、数据库迁移、监控、备份和回滚能力。 | 部署对象 | 需要准备的内容 | 交付结果 | | Ja…",
+          "path": "/tutorials/engineering-standards/chapter-1-17/",
+          "wordCount": 465,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-18",
+          "title": "上线发布与验收",
+          "description": "执行发布、生产验证、版本记录和用户验收，形成可追溯的发布结论。 发布前检查 版本号、发布范围和变更说明已确认。 测试报告…",
+          "path": "/tutorials/engineering-standards/chapter-1-18/",
+          "wordCount": 328,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-19",
+          "title": "运行维护与持续演进",
+          "description": "持续监控、处理故障、优化系统，并将运营反馈转化为下一轮需求。 持续运维工作 服务可用性、响应时间、错误率和关键业务成功率…",
+          "path": "/tutorials/engineering-standards/chapter-1-19/",
+          "wordCount": 386,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-20",
+          "title": "三、未来扩展时，需要你提供哪些信息",
+          "description": "需求输入阶段记录平台目标；但每种平台还需要专项资料。这里按“公共信息 + 平台专项信息”组织，避免后续设计时反复补问。 …",
+          "path": "/tutorials/engineering-standards/chapter-1-20/",
+          "wordCount": 1456,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-21",
+          "title": "四、软件工程模板库：技术、架构、生命周期与工程实践",
+          "description": "技术选型不能只靠一张技术栈清单。要让开发流程或 Agent 稳定地产出架构方案，需要结构化案例、技术资料、约束条件和决策…",
+          "path": "/tutorials/engineering-standards/chapter-1-21/",
+          "wordCount": 1652,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-22",
+          "title": "五、阶段门控、追溯关系与变更管理",
+          "description": "5.1 阶段门（Gate）定义 阶段门不是要求每个项目召开大型评审会，而是一个明确的决策点：检查必要工作产品是否达到可继…",
+          "path": "/tutorials/engineering-standards/chapter-1-22/",
+          "wordCount": 1963,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-23",
+          "title": "01 项目发现与立项",
+          "description": "项目背景、目标、用户、业务价值 本期范围 / 非本期范围 / 未来方向 项目形态、预算、周期、团队、部署约束 初步风险、…",
+          "path": "/tutorials/engineering-standards/chapter-1-23/",
+          "wordCount": 61,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-24",
+          "title": "02 需求分析（业务/客户视角）",
+          "description": "需求编号、角色、场景、时间、地点/环境 触发条件、前置条件、初始状态 正常事件流、分支流、异常流 业务规则、后置条件、验…",
+          "path": "/tutorials/engineering-standards/chapter-1-24/",
+          "wordCount": 71,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-25",
+          "title": "03 产品原型设计与交互验证（客户体验视角）",
+          "description": "角色与关键任务、信息架构、导航结构 页面清单（PRT-PAGE） 用户流程（PRT-FLOW） 关键交互（PRT-ACT…",
+          "path": "/tutorials/engineering-standards/chapter-1-25/",
+          "wordCount": 111,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-26",
+          "title": "04 系统功能分析与开发功能清单（开发视角）",
+          "description": "业务模块 MOD、系统用例 UC、最小功能 FUN 角色、触发、前置条件、输入、事件流、异常 输出/状态变化、数据影响、…",
+          "path": "/tutorials/engineering-standards/chapter-1-26/",
+          "wordCount": 77,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-27",
+          "title": "05 信息世界建模",
+          "description": "实体、属性、关系、基数、状态与生命周期 数据来源、数据分类、数据所有权、一致性 敏感级别、保留和删除规则",
+          "path": "/tutorials/engineering-standards/chapter-1-27/",
+          "wordCount": 50,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-28",
+          "title": "06 技术选型与系统架构设计",
+          "description": "项目形态、候选技术栈、版本兼容性 候选架构、系统边界、模块与分层 通信、数据、安全、部署和质量属性 技术权衡、风险、AD…",
+          "path": "/tutorials/engineering-standards/chapter-1-28/",
+          "wordCount": 64,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-29",
+          "title": "07 产品路线图与开发生命周期规划",
+          "description": "MVP 候选验证与正式范围 目标用户、核心问题、完整业务闭环 MVP 纳入/排除范围、成功指标、质量门槛 V1/V2 产…",
+          "path": "/tutorials/engineering-standards/chapter-1-29/",
+          "wordCount": 99,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-30",
+          "title": "08 详细设计",
+          "description": "08.1 数据库设计（只设计，不写 SQL） 表清单和业务用途、字段级数据字典 类型、长度、主键、外键、唯一、非空、默认…",
+          "path": "/tutorials/engineering-standards/chapter-1-30/",
+          "wordCount": 277,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-31",
+          "title": "09 开发计划与任务分解",
+          "description": "版本范围到 Epic/Feature/用例/任务的分解 任务依赖、关键路径、并行任务 负责人、估算、优先级、迭代/看板计…",
+          "path": "/tutorials/engineering-standards/chapter-1-31/",
+          "wordCount": 76,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-32",
+          "title": "10 编码实施",
+          "description": "工程初始化、代码仓库、环境和配置 根据数据字典编写 SQL、执行迁移、验证 SQL 按项目形态实施前端/后端/Agent…",
+          "path": "/tutorials/engineering-standards/chapter-1-32/",
+          "wordCount": 75,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-33",
+          "title": "11 测试与质量保证",
+          "description": "单元、数据库、接口、集成、端到端 安全、性能、兼容性、可用性、Agent 评测 缺陷分级、修复、回归和测试报告",
+          "path": "/tutorials/engineering-standards/chapter-1-33/",
+          "wordCount": 52,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-34",
+          "title": "14 运行维护与持续演进",
+          "description": "监控、故障、备份恢复、性能、安全 用户反馈、运营指标、下一版本需求和复盘 REFERENCES EVIDENCE",
+          "path": "/tutorials/engineering-standards/chapter-1-34/",
+          "wordCount": 53,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-35",
+          "title": "七、参考标准与权威资料",
+          "description": "本规范借鉴公开的软件生命周期标准、工程实践和方法指南；它是面向项目实践的工作规范，不宣称等同于 ISO 认证，也不替代组…",
+          "path": "/tutorials/engineering-standards/chapter-1-35/",
+          "wordCount": 1082,
+          "hasBody": true
+        }
+      ]
+    },
+    {
+      "title": "Java企业级业务开发能力",
+      "chapters": [
+        {
+          "slug": "chapter-2-1",
+          "title": "目录",
+          "description": "文档版本 ：1.0 整理日期 ：2026-11-02 技术基线 ：Java 17+、Maven、Spring Boot …",
+          "path": "/tutorials/engineering-standards/chapter-2-1/",
+          "wordCount": 445,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-2",
+          "title": "1.1 本文要解决什么问题？",
+          "description": "Java 后端学习很容易停留在技术名词层面： 学过 MyBatis，但不知道库存扣减怎样防止超卖。 学过 @Transa…",
+          "path": "/tutorials/engineering-standards/chapter-2-2/",
+          "wordCount": 261,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-3",
+          "title": "1.2 统计结果",
+          "description": "本文采用固定统计口径： 统计对象 数量 说明 一级业务领域 12 个 从账户到系统运维与集成 二级业务知识点 120 个…",
+          "path": "/tutorials/engineering-standards/chapter-2-3/",
+          "wordCount": 186,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-4",
+          "title": "1.3 技术选型原则",
+          "description": "先业务，后技术 ：先说清楚业务规则，再决定是否需要 Redis、MQ、工作流或搜索引擎。 先单体，后分布式 ：单体项目先…",
+          "path": "/tutorials/engineering-standards/chapter-2-4/",
+          "wordCount": 292,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-5",
+          "title": "2.1 三层能力模型",
+          "description": "┌──────────────────────────────────────────────┐ │ 第三层：具体业务领…",
+          "path": "/tutorials/engineering-standards/chapter-2-5/",
+          "wordCount": 1243,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-6",
+          "title": "2.2 一个业务模块的标准分析模板",
+          "description": "开发任何业务模块，先回答以下问题： 分析维度 必须回答的问题 业务目标 这个模块解决什么业务问题？ 业务角色 谁可以操作…",
+          "path": "/tutorials/engineering-standards/chapter-2-6/",
+          "wordCount": 415,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-7",
+          "title": "3.1 领域一：账户与组织管理（001---010）",
+          "description": "编号 知识点 需要掌握的内容 001 用户生命周期 注册、启用、禁用、注销、逻辑删除 002 注册与邀请 用户名/手机号…",
+          "path": "/tutorials/engineering-standards/chapter-2-7/",
+          "wordCount": 383,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-8",
+          "title": "3.2 领域二：商品与目录管理（011---020）",
+          "description": "编号 知识点 需要掌握的内容 011 SPU / SKU 建模 商品模型与具体销售规格的关系 012 分类管理 一级/多…",
+          "path": "/tutorials/engineering-standards/chapter-2-8/",
+          "wordCount": 377,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-9",
+          "title": "3.3 领域三：库存管理（021---030）",
+          "description": "编号 知识点 需要掌握的内容 021 库存模型 总库存、可售库存、锁定库存、已售库存 022 库存流水 每次入库、出库、…",
+          "path": "/tutorials/engineering-standards/chapter-2-9/",
+          "wordCount": 334,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-10",
+          "title": "3.4 领域四：购物车管理（031---040）",
+          "description": "编号 知识点 需要掌握的内容 031 添加购物项 用户、SKU、数量之间的关系 032 修改数量 数量上下限、库存校验 …",
+          "path": "/tutorials/engineering-standards/chapter-2-10/",
+          "wordCount": 317,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-11",
+          "title": "3.5 领域五：订单管理（041---050）",
+          "description": "编号 知识点 需要掌握的内容 041 订单聚合 订单主表、订单明细、收货信息、金额信息 042 订单编号 唯一编号生成、…",
+          "path": "/tutorials/engineering-standards/chapter-2-11/",
+          "wordCount": 338,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-12",
+          "title": "3.6 领域六：支付与退款管理（051---060）",
+          "description": "编号 知识点 需要掌握的内容 051 支付单 业务订单与支付单的关系 052 支付渠道 微信支付、支付宝等第三方渠道适配…",
+          "path": "/tutorials/engineering-standards/chapter-2-12/",
+          "wordCount": 344,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-13",
+          "title": "3.7 领域七：配送与物流管理（061---070）",
+          "description": "编号 知识点 需要掌握的内容 061 配送员档案 配送员资料、状态、服务范围 062 配送任务 从订单生成配送任务 06…",
+          "path": "/tutorials/engineering-standards/chapter-2-13/",
+          "wordCount": 269,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-14",
+          "title": "3.8 领域八：营销与会员管理（071---080）",
+          "description": "编号 知识点 需要掌握的内容 071 优惠券模板 面额、门槛、有效期、适用范围 072 优惠券发放 定向发放、批量发放、…",
+          "path": "/tutorials/engineering-standards/chapter-2-14/",
+          "wordCount": 323,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-15",
+          "title": "3.9 领域九：消息与通知管理（081---090）",
+          "description": "编号 知识点 需要掌握的内容 081 通知模板 标题、正文、变量、模板版本 082 通知渠道 站内信、邮件、短信、应用推…",
+          "path": "/tutorials/engineering-standards/chapter-2-15/",
+          "wordCount": 269,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-16",
+          "title": "3.10 领域十：售后与审批管理（091---100）",
+          "description": "编号 知识点 需要掌握的内容 091 售后申请 退货、退款、换货申请 092 申请校验 时间窗口、订单状态、可售后数量 …",
+          "path": "/tutorials/engineering-standards/chapter-2-16/",
+          "wordCount": 264,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-17",
+          "title": "3.11 领域十一：统计分析与报表（101---110）",
+          "description": "编号 知识点 需要掌握的内容 101 指标定义 GMV、支付金额、退款金额、订单数等口径 102 SQL 聚合 COUN…",
+          "path": "/tutorials/engineering-standards/chapter-2-17/",
+          "wordCount": 277,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-18",
+          "title": "3.12 领域十二：系统管理与外部集成（111---120）",
+          "description": "编号 知识点 需要掌握的内容 111 系统参数 可配置参数、配置校验、配置变更记录 112 文件服务 上传、下载、访问权…",
+          "path": "/tutorials/engineering-standards/chapter-2-18/",
+          "wordCount": 292,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-19",
+          "title": "4.1 通用技术能力总表",
+          "description": "编号 技术能力 解决的问题 主要使用位置 学习优先级 T01 Spring 事务管理 多个数据库操作的原子性 订单、库存…",
+          "path": "/tutorials/engineering-standards/chapter-2-19/",
+          "wordCount": 635,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-20",
+          "title": "4.2 T01：事务管理 Transaction",
+          "description": "核心问题 ：一组相关数据库操作，要么全部成功，要么全部失败。 例如创建订单： 创建订单 ↓ 创建订单明细 ↓ 扣减库存 …",
+          "path": "/tutorials/engineering-standards/chapter-2-20/",
+          "wordCount": 321,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-21",
+          "title": "4.3 T02：状态机 State Machine",
+          "description": "核心问题 ：业务对象只能按照规定路径改变状态。 订单状态示例： CREATED | | 支付成功 v PAID | | …",
+          "path": "/tutorials/engineering-standards/chapter-2-21/",
+          "wordCount": 185,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-22",
+          "title": "4.4 T03：幂等性 Idempotency",
+          "description": "核心问题 ：相同业务请求重复执行，不能重复产生不应重复的结果。 典型场景： 用户连续点击提交订单。 支付平台重复通知。 …",
+          "path": "/tutorials/engineering-standards/chapter-2-22/",
+          "wordCount": 231,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-23",
+          "title": "4.5 T04：并发控制 Concurrency Control",
+          "description": "核心问题 ：多个线程、多个事务同时修改同一数据时，如何避免丢失更新、超卖和重复操作。 优先掌握： 数据库原子 UPDAT…",
+          "path": "/tutorials/engineering-standards/chapter-2-23/",
+          "wordCount": 333,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-24",
+          "title": "4.6 T05：Redis 与缓存",
+          "description": "需要掌握的数据结构： Redis 类型 常见用途 String Token 辅助状态、验证码、计数器 Hash 购物车、…",
+          "path": "/tutorials/engineering-standards/chapter-2-24/",
+          "wordCount": 311,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-25",
+          "title": "4.7 T06：消息队列 MQ",
+          "description": "消息队列解决： 异步处理。 业务解耦。 流量削峰。 事件通知。 失败重试。 多消费者订阅。 需要掌握： Producer…",
+          "path": "/tutorials/engineering-standards/chapter-2-25/",
+          "wordCount": 341,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-26",
+          "title": "4.8 T07：定时任务 Scheduling",
+          "description": "典型场景： 每天凌晨统计数据。 每分钟扫描超时订单。 定期清理过期验证码。 定期生成报表。 定期同步第三方数据。 Spr…",
+          "path": "/tutorials/engineering-standards/chapter-2-26/",
+          "wordCount": 324,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-27",
+          "title": "4.9 T08：异步执行与线程池",
+          "description": "需要掌握： Executor ThreadPoolExecutor ThreadPoolTaskExecutor @As…",
+          "path": "/tutorials/engineering-standards/chapter-2-27/",
+          "wordCount": 237,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-28",
+          "title": "4.10 T09：对象存储 Object Storage",
+          "description": "文件上传需要掌握： MultipartFile。 文件大小限制。 文件类型与真实内容校验。 文件名随机化。 存储路径设计…",
+          "path": "/tutorials/engineering-standards/chapter-2-28/",
+          "wordCount": 192,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-29",
+          "title": "4.11 T10：外部 API 集成",
+          "description": "Spring Framework 提供： RestClient ：同步、流畅 API。 WebClient ：非阻塞响应…",
+          "path": "/tutorials/engineering-standards/chapter-2-29/",
+          "wordCount": 226,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-30",
+          "title": "4.12 T11：数字签名与 Webhook",
+          "description": "典型场景：支付平台向本系统发送支付结果通知。 需要掌握： HMAC / RSA 等签名机制。 证书与密钥管理。 签名原文…",
+          "path": "/tutorials/engineering-standards/chapter-2-30/",
+          "wordCount": 141,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-31",
+          "title": "4.13 T12：搜索引擎",
+          "description": "数据库 LIKE 查询适合简单搜索；当需要复杂全文检索、相关性评分、分词、聚合和高亮时，可以评估 Elasticsear…",
+          "path": "/tutorials/engineering-standards/chapter-2-31/",
+          "wordCount": 197,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-32",
+          "title": "4.14 T13：实时通信",
+          "description": "选择方式： 方式 通信特征 适用场景 短轮询 客户端定时请求 低频状态查询 SSE 服务端向客户端单向推送 通知、进度、…",
+          "path": "/tutorials/engineering-standards/chapter-2-32/",
+          "wordCount": 167,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-33",
+          "title": "4.15 T14：工作流引擎",
+          "description": "简单状态流程： 待审核 → 通过 / 驳回 用数据库状态字段和 Service 逻辑即可。 复杂流程： 多级审批。 动态…",
+          "path": "/tutorials/engineering-standards/chapter-2-33/",
+          "wordCount": 137,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-34",
+          "title": "4.16 T15：批处理 Spring Batch",
+          "description": "适用场景： 大量 Excel 导入。 历史数据迁移。 每日账单对账。 大批量数据清洗。 大规模报表计算。 需要掌握： J…",
+          "path": "/tutorials/engineering-standards/chapter-2-34/",
+          "wordCount": 164,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-35",
+          "title": "4.17 T16：容错机制",
+          "description": "典型能力： Timeout：超时控制。 Retry：重试。 Circuit Breaker：熔断。 Rate Limit…",
+          "path": "/tutorials/engineering-standards/chapter-2-35/",
+          "wordCount": 164,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-36",
+          "title": "4.18 T17：可观测性",
+          "description": "三大支柱： 能力 回答的问题 Logging 发生了什么？ Metrics 系统表现如何？ Tracing 一次请求经过…",
+          "path": "/tutorials/engineering-standards/chapter-2-36/",
+          "wordCount": 223,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-37",
+          "title": "4.19 T18：自动化测试",
+          "description": "需要掌握： JUnit 5。 Mockito。 MockMvc。 Spring Boot Test。 Testconta…",
+          "path": "/tutorials/engineering-standards/chapter-2-37/",
+          "wordCount": 573,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-38",
+          "title": "5.1 一个重要的技术依赖关系",
+          "description": "订单创建 ├── 账户认证与权限 ├── 商品与价格校验 ├── 库存并发控制 ├── 数据库事务 ├── 幂等请求 ├…",
+          "path": "/tutorials/engineering-standards/chapter-2-38/",
+          "wordCount": 683,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-39",
+          "title": "6.1 三个常见误区",
+          "description": "误区一：有 Redis 就一定要分布式锁 不正确。 单库库存扣减优先尝试条件 UPDATE、唯一约束、事务和数据库锁。R…",
+          "path": "/tutorials/engineering-standards/chapter-2-39/",
+          "wordCount": 291,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-40",
+          "title": "7.1 架构原则",
+          "description": "本训练项目采用 单体部署、单个 Maven 工程、业务模块分包 的方式。 一个 Spring Boot 应用启动。 一个…",
+          "path": "/tutorials/engineering-standards/chapter-2-40/",
+          "wordCount": 168,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-41",
+          "title": "7.2 推荐目录结构",
+          "description": "enterprise-business-app │ ├── pom.xml │ ├── src/main/java/co…",
+          "path": "/tutorials/engineering-standards/chapter-2-41/",
+          "wordCount": 867,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-42",
+          "title": "7.3 每个业务模块内部结构",
+          "description": "初学阶段可以使用经典分层： modules/order ├── controller ├── dto ├── vo ├─…",
+          "path": "/tutorials/engineering-standards/chapter-2-42/",
+          "wordCount": 452,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-43",
+          "title": "7.4 模块之间如何调用？",
+          "description": "单体项目中可以直接通过 Spring 依赖注入调用其他模块的应用服务，但应控制依赖方向。 推荐： OrderServic…",
+          "path": "/tutorials/engineering-standards/chapter-2-43/",
+          "wordCount": 245,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-44",
+          "title": "8.1 模板一：库存原子扣减",
+          "description": "UPDATE inventory SET available_stock = available_stock - #{q…",
+          "path": "/tutorials/engineering-standards/chapter-2-44/",
+          "wordCount": 535,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-45",
+          "title": "8.2 模板二：订单状态转换",
+          "description": "public enum OrderStatus { PENDING_PAYMENT, PAID, SHIPPED, CO…",
+          "path": "/tutorials/engineering-standards/chapter-2-45/",
+          "wordCount": 300,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-46",
+          "title": "8.3 模板三：幂等请求",
+          "description": "建立幂等记录： CREATE TABLE idempotency_record ( id BIGINT PRIMARY …",
+          "path": "/tutorials/engineering-standards/chapter-2-46/",
+          "wordCount": 402,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-47",
+          "title": "8.4 模板四：可靠业务事件 Outbox",
+          "description": "典型问题： 订单已经提交数据库，但消息发送到 MQ 失败。 可以使用 Outbox Pattern： 同一个数据库事务 …",
+          "path": "/tutorials/engineering-standards/chapter-2-47/",
+          "wordCount": 215,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-48",
+          "title": "8.5 模板五：支付回调",
+          "description": "接收回调 ↓ 校验签名 ↓ 校验商户身份 ↓ 校验订单号 ↓ 校验金额和币种 ↓ 校验交易状态 ↓ 检查回调幂等 ↓ 更…",
+          "path": "/tutorials/engineering-standards/chapter-2-48/",
+          "wordCount": 129,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-49",
+          "title": "8.6 模板六：缓存更新",
+          "description": "常见 Cache Aside： 读取： 先查 Redis ├── 命中：返回 └── 未命中：查数据库 → 写缓存 → …",
+          "path": "/tutorials/engineering-standards/chapter-2-49/",
+          "wordCount": 198,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-50",
+          "title": "任务 01：账户与权限基础",
+          "description": "实现内容 用户注册、登录、退出。 修改密码和个人资料。 用户分页查询。 角色分配。 权限校验。 登录日志与操作审计。 技…",
+          "path": "/tutorials/engineering-standards/chapter-2-50/",
+          "wordCount": 164,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-51",
+          "title": "任务 02：商品与分类管理",
+          "description": "实现内容 分类树。 商品 SPU。 SKU 规格。 商品上下架。 条件分页查询。 商品价格和状态校验。 技术 ：MySQ…",
+          "path": "/tutorials/engineering-standards/chapter-2-51/",
+          "wordCount": 126,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-52",
+          "title": "任务 03：文件上传与对象存储",
+          "description": "实现内容 商品图片上传。 文件元数据记录。 文件访问权限。 删除和替换。 图片类型和大小限制。 技术 ：Multipar…",
+          "path": "/tutorials/engineering-standards/chapter-2-52/",
+          "wordCount": 137,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-53",
+          "title": "任务 04：库存与并发控制",
+          "description": "实现内容 库存入库。 库存扣减。 库存流水。 乐观锁。 悲观锁对比实验。 并发扣减测试。 技术 ：事务、原子 SQL、数…",
+          "path": "/tutorials/engineering-standards/chapter-2-53/",
+          "wordCount": 114,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-54",
+          "title": "任务 05：购物车",
+          "description": "实现内容 添加、修改、删除购物项。 游客购物车。 登录合并。 全选和取消。 价格重新计算。 技术 ：Redis Hash…",
+          "path": "/tutorials/engineering-standards/chapter-2-54/",
+          "wordCount": 102,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-55",
+          "title": "任务 06：订单系统",
+          "description": "实现内容 创建订单。 订单明细快照。 金额计算。 状态机。 取消订单。 超时关闭。 操作记录。 技术 ：事务、幂等、状态…",
+          "path": "/tutorials/engineering-standards/chapter-2-55/",
+          "wordCount": 111,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-56",
+          "title": "任务 07：支付与退款模拟系统",
+          "description": "实现内容 模拟支付渠道。 创建支付单。 模拟支付回调。 验签实验。 重复回调。 退款申请。 支付流水与订单对账。 技术 …",
+          "path": "/tutorials/engineering-standards/chapter-2-56/",
+          "wordCount": 132,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-57",
+          "title": "任务 08：消息通知系统",
+          "description": "实现内容 站内信。 邮件通知。 订单事件。 RabbitMQ 生产与消费。 消费者幂等。 重试与死信处理。 技术 ：Ra…",
+          "path": "/tutorials/engineering-standards/chapter-2-57/",
+          "wordCount": 139,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-58",
+          "title": "任务 09：优惠券与营销系统",
+          "description": "实现内容 优惠券模板。 领取限制。 优惠券库存。 下单锁定。 支付后核销。 取消订单释放。 优惠叠加规则。 技术 ：事务…",
+          "path": "/tutorials/engineering-standards/chapter-2-58/",
+          "wordCount": 119,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-59",
+          "title": "任务 10：售后与审批系统",
+          "description": "实现内容 退款申请。 退货申请。 审核记录。 多角色审批。 超时提醒。 售后状态追踪。 技术 ：RBAC、状态机、审计、…",
+          "path": "/tutorials/engineering-standards/chapter-2-59/",
+          "wordCount": 132,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-60",
+          "title": "任务 11：统计报表与批处理",
+          "description": "实现内容 订单统计。 商品销量排行。 日/月收入。 Excel 导出。 大数据量导入。 对账任务。 技术 ：SQL 聚合…",
+          "path": "/tutorials/engineering-standards/chapter-2-60/",
+          "wordCount": 130,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-61",
+          "title": "任务 12：系统质量与可观测性",
+          "description": "实现内容 全局日志。 TraceId。 Actuator。 健康检查。 Micrometer 指标。 OpenTelem…",
+          "path": "/tutorials/engineering-standards/chapter-2-61/",
+          "wordCount": 231,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-62",
+          "title": "10.1 每个业务模块都要测试五类场景",
+          "description": "测试类型 检查内容 示例 正常路径 合法输入是否成功 正常创建订单 边界条件 最大、最小、空值 数量为 0、库存刚好为 …",
+          "path": "/tutorials/engineering-standards/chapter-2-62/",
+          "wordCount": 116,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-63",
+          "title": "10.2 推荐测试分层",
+          "description": "Unit Test ↓ 测试单个方法和业务规则 Web Layer Test ↓ 测试 Controller、参数校验、…",
+          "path": "/tutorials/engineering-standards/chapter-2-63/",
+          "wordCount": 161,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-64",
+          "title": "10.3 Definition of Done（完成定义）",
+          "description": "一个业务模块只有满足以下条件，才算真正完成： [ ] 需求范围明确。 [ ] 业务角色和权限明确。 [ ] 业务对象与数…",
+          "path": "/tutorials/engineering-standards/chapter-2-64/",
+          "wordCount": 214,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-65",
+          "title": "阶段一：通用业务开发",
+          "description": "目标 ：能够独立完成常见管理系统业务。 学习内容： CRUD。 多表查询。 分页、筛选、排序。 DTO / VO。 参数…",
+          "path": "/tutorials/engineering-standards/chapter-2-65/",
+          "wordCount": 90,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-66",
+          "title": "阶段二：业务一致性与并发",
+          "description": "目标 ：能够实现状态复杂、并发敏感的业务。 学习内容： 状态机。 幂等。 乐观锁。 悲观锁。 原子 SQL。 数据库隔离…",
+          "path": "/tutorials/engineering-standards/chapter-2-66/",
+          "wordCount": 88,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-67",
+          "title": "阶段三：缓存、异步与调度",
+          "description": "目标 ：能够实现高频访问和后台任务。 学习内容： Redis 数据结构。 Cache Aside。 缓存一致性。 线程池…",
+          "path": "/tutorials/engineering-standards/chapter-2-67/",
+          "wordCount": 115,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-68",
+          "title": "阶段四：外部业务集成",
+          "description": "目标 ：能够与第三方平台交互。 学习内容： RestClient。 HTTP 超时。 数字签名。 Webhook。 支付…",
+          "path": "/tutorials/engineering-standards/chapter-2-68/",
+          "wordCount": 116,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-69",
+          "title": "阶段五：复杂业务",
+          "description": "目标 ：能够实现流程复杂的企业业务。 学习内容： 营销规则。 优惠券。 退款与售后。 审批。 Flowable。 Spr…",
+          "path": "/tutorials/engineering-standards/chapter-2-69/",
+          "wordCount": 94,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-70",
+          "title": "阶段六：质量与运维",
+          "description": "目标 ：能够交付可测试、可观测、可恢复的应用。 学习内容： JUnit。 Mockito。 MockMvc。 Testc…",
+          "path": "/tutorials/engineering-standards/chapter-2-70/",
+          "wordCount": 160,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-71",
+          "title": "12.1 业务分析能力",
+          "description": "[ ] 能将需求拆成业务对象、规则、流程和异常。 [ ] 能识别业务角色和权限边界。 [ ] 能画出核心业务流程图。 […",
+          "path": "/tutorials/engineering-standards/chapter-2-71/",
+          "wordCount": 85,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-72",
+          "title": "12.2 数据建模能力",
+          "description": "[ ] 能设计实体、关系、唯一约束和索引。 [ ] 能区分主数据、流水、快照和日志。 [ ] 能设计一对多、多对多关系。…",
+          "path": "/tutorials/engineering-standards/chapter-2-72/",
+          "wordCount": 74,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-73",
+          "title": "12.3 Java 实现能力",
+          "description": "[ ] 能组织 Controller、Service、Mapper。 [ ] 能设计 DTO、VO、Entity。 [ …",
+          "path": "/tutorials/engineering-standards/chapter-2-73/",
+          "wordCount": 109,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-74",
+          "title": "12.4 系统集成能力",
+          "description": "[ ] 能调用第三方 REST API。 [ ] 能处理超时和错误码。 [ ] 能验证 Webhook 签名。 [ ] …",
+          "path": "/tutorials/engineering-standards/chapter-2-74/",
+          "wordCount": 100,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-75",
+          "title": "12.5 工程交付能力",
+          "description": "[ ] 能编写单元测试和集成测试。 [ ] 能维护 API 文档。 [ ] 能记录日志、指标和 Trace。 [ ] 能…",
+          "path": "/tutorials/engineering-standards/chapter-2-75/",
+          "wordCount": 83,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-76",
+          "title": "12.6 最终能力判断",
+          "description": "不要用\"我看过某个技术\"作为掌握标准。 采用四级标准： 等级 能力表现 L1 识别 知道技术是什么、解决什么问题 L2 …",
+          "path": "/tutorials/engineering-standards/chapter-2-76/",
+          "wordCount": 260,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-77",
+          "title": "13.1 Spring 官方资料",
+          "description": "主题 官方文档 Spring 事务管理 https://docs.spring.io/spring-framework/…",
+          "path": "/tutorials/engineering-standards/chapter-2-77/",
+          "wordCount": 1076,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-78",
+          "title": "13.2 数据库与缓存",
+          "description": "主题 官方文档 MySQL 8.4 Reference Manual https://dev.mysql.com/doc…",
+          "path": "/tutorials/engineering-standards/chapter-2-78/",
+          "wordCount": 294,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-79",
+          "title": "13.3 消息、批处理与工作流",
+          "description": "主题 官方文档 RabbitMQ https://www.rabbitmq.com/docs RabbitMQ 确认机制…",
+          "path": "/tutorials/engineering-standards/chapter-2-79/",
+          "wordCount": 264,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-80",
+          "title": "13.4 搜索、容错与可观测性",
+          "description": "主题 官方文档 Elasticsearch Java Client https://www.elastic.co/doc…",
+          "path": "/tutorials/engineering-standards/chapter-2-80/",
+          "wordCount": 576,
+          "hasBody": true
+        }
+      ]
+    },
+    {
+      "title": "业务系统分类与业务能力",
+      "chapters": [
+        {
+          "slug": "chapter-3-1",
+          "title": "目录（业务系统分类与业务能力）",
+          "description": "文档版本：1.0 整理日期：2026-11-02 分类规模： 40 类常见业务系统 资料依据：SAP、Oracle、Mi…",
+          "path": "/tutorials/engineering-standards/chapter-3-1/",
+          "wordCount": 307,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-2",
+          "title": "1.1 本文记录什么",
+          "description": "每类系统主要记录四件事： 业务对象 ：系统管理什么人、组织、商品、资产、单据或资源。 业务动作 ：用户或组织可以对对象执…",
+          "path": "/tutorials/engineering-standards/chapter-3-2/",
+          "wordCount": 173,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-3",
+          "title": "1.2 分类依据",
+          "description": "本次整理综合参考： Gartner 对 ERP、CRM、Finance、HR、Manufacturing、Marketi…",
+          "path": "/tutorials/engineering-standards/chapter-3-3/",
+          "wordCount": 2059,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-4",
+          "title": "3.1 ERP：企业资源计划系统",
+          "description": "管理目标 ：连接企业核心经营活动，形成相互关联的业务记录和经营视图。 典型对象 ：企业组织、客户、供应商、商品、订单、采…",
+          "path": "/tutorials/engineering-standards/chapter-3-4/",
+          "wordCount": 360,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-5",
+          "title": "3.2 财务与会计系统",
+          "description": "管理目标 ：记录、核算、管理和分析组织的资金活动与经济事项。 典型对象 ：会计科目、会计期间、凭证、账簿、账户、发票、付…",
+          "path": "/tutorials/engineering-standards/chapter-3-5/",
+          "wordCount": 369,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-6",
+          "title": "3.3 CRM：客户关系管理与销售系统",
+          "description": "管理目标 ：管理客户关系，从潜在客户识别、销售跟进到成交和持续经营。 典型对象 ：客户、联系人、线索、商机、竞争对手、报…",
+          "path": "/tutorials/engineering-standards/chapter-3-6/",
+          "wordCount": 373,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-7",
+          "title": "3.4 客户服务与联络中心系统",
+          "description": "管理目标 ：受理客户问题，分配服务人员，跟踪处理过程并确认解决结果。 典型对象 ：客户、服务请求、案件、会话、服务队列、…",
+          "path": "/tutorials/engineering-standards/chapter-3-7/",
+          "wordCount": 346,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-8",
+          "title": "3.5 营销自动化与客户数据系统",
+          "description": "管理目标 ：识别目标客户群体，设计营销活动，执行触达并评估营销效果。 业务域 具体业务能力 客户分群 客户标签、客户画像…",
+          "path": "/tutorials/engineering-standards/chapter-3-8/",
+          "wordCount": 276,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-9",
+          "title": "3.6 HCM / HRMS：人力资源管理系统",
+          "description": "管理目标 ：管理员工从招聘、入职、任职、发展到离职的完整生命周期。 业务域 具体业务能力 组织管理 公司、部门、组织层级…",
+          "path": "/tutorials/engineering-standards/chapter-3-9/",
+          "wordCount": 319,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-10",
+          "title": "4.1 采购与供应商管理系统（Procurement / SRM）",
+          "description": "管理目标 ：管理从采购需求产生到供应商选择、采购执行、收货和付款的过程。 业务域 具体业务能力 供应商档案 供应商注册、…",
+          "path": "/tutorials/engineering-standards/chapter-3-10/",
+          "wordCount": 283,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-11",
+          "title": "4.2 SCM：供应链计划系统",
+          "description": "管理目标 ：平衡需求、供给、库存和产能，制定采购、生产和配送计划。 业务域 具体业务能力 需求管理 需求预测、历史需求、…",
+          "path": "/tutorials/engineering-standards/chapter-3-11/",
+          "wordCount": 291,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-12",
+          "title": "4.3 WMS / 库存管理系统",
+          "description": "管理目标 ：管理物品数量、存放位置和仓库内部的收发存作业。 业务域 具体业务能力 仓库资料 仓库、区域、货架、库位、容器…",
+          "path": "/tutorials/engineering-standards/chapter-3-12/",
+          "wordCount": 290,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-13",
+          "title": "4.4 TMS：运输与物流管理系统",
+          "description": "管理目标 ：管理货物从发货地点到收货地点的运输过程。 业务域 具体业务能力 运输需求 运输申请、发货要求、货物信息、收货…",
+          "path": "/tutorials/engineering-standards/chapter-3-13/",
+          "wordCount": 253,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-14",
+          "title": "4.5 MES / MOM：制造执行与生产管理系统",
+          "description": "管理目标 ：把生产计划转化为现场生产活动，记录生产过程和产出结果。 业务域 具体业务能力 生产基础资料 工厂、车间、生产…",
+          "path": "/tutorials/engineering-standards/chapter-3-14/",
+          "wordCount": 257,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-15",
+          "title": "4.6 PLM / PDM：产品生命周期管理系统",
+          "description": "管理目标 ：管理产品从概念、设计、开发、变更到生产交付的产品数据。 业务域 具体业务能力 产品主数据 产品、物料、零部件…",
+          "path": "/tutorials/engineering-standards/chapter-3-15/",
+          "wordCount": 277,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-16",
+          "title": "4.7 EAM / CMMS：企业资产与维护管理系统",
+          "description": "管理目标 ：管理设备、设施和其他长期资产的使用状态、维护活动与生命周期成本。 业务域 具体业务能力 资产档案 资产登记、…",
+          "path": "/tutorials/engineering-standards/chapter-3-16/",
+          "wordCount": 297,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-17",
+          "title": "4.8 QMS：质量管理系统",
+          "description": "管理目标 ：管理质量标准、检验活动、质量问题和改进措施。 业务域 具体业务能力 质量标准 质量标准、检验规范、质量等级、…",
+          "path": "/tutorials/engineering-standards/chapter-3-17/",
+          "wordCount": 288,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-18",
+          "title": "4.9 PPM：项目与项目组合管理系统",
+          "description": "管理目标 ：管理项目立项、项目计划、人员资源、预算、执行进度和项目收益。 业务域 具体业务能力 项目立项 项目申请、项目…",
+          "path": "/tutorials/engineering-standards/chapter-3-18/",
+          "wordCount": 329,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-19",
+          "title": "4.10 BI / EPM：商业智能与经营绩效系统",
+          "description": "管理目标 ：把业务数据转化为经营指标、管理报告和决策依据。 业务域 具体业务能力 指标管理 指标定义、指标口径、指标分类…",
+          "path": "/tutorials/engineering-standards/chapter-3-19/",
+          "wordCount": 272,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-20",
+          "title": "5.1 电子商务系统（E-commerce）",
+          "description": "管理目标 ：完成线上商品展示、购买交易、支付和订单履约。 业务域 具体业务能力 商品目录 商品创建、商品分类、商品规格、…",
+          "path": "/tutorials/engineering-standards/chapter-3-20/",
+          "wordCount": 324,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-21",
+          "title": "5.2 零售与门店收银系统（POS / Retail）",
+          "description": "管理目标 ：管理实体门店的商品、销售交易、收银、库存和会员经营。 业务域 具体业务能力 门店管理 门店档案、门店营业状态…",
+          "path": "/tutorials/engineering-standards/chapter-3-21/",
+          "wordCount": 285,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-22",
+          "title": "5.3 订阅与经常性计费系统",
+          "description": "管理目标 ：管理按周期持续提供的产品或服务，以及相应收费和权益。 业务域 具体业务能力 产品套餐 套餐创建、套餐内容、套…",
+          "path": "/tutorials/engineering-standards/chapter-3-22/",
+          "wordCount": 254,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-23",
+          "title": "5.4 酒店、餐饮与住宿管理系统",
+          "description": "管理目标 ：管理顾客预订、场地或客房资源、服务履行和消费结算。 业务域 具体业务能力 资源管理 客房、桌台、包间、场地、…",
+          "path": "/tutorials/engineering-standards/chapter-3-23/",
+          "wordCount": 249,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-24",
+          "title": "5.5 物业与房地产管理系统",
+          "description": "管理目标 ：管理房产、房源、租赁关系、租金、物业服务和设施维护。 业务域 具体业务能力 资产与房源 项目、楼栋、楼层、房…",
+          "path": "/tutorials/engineering-standards/chapter-3-24/",
+          "wordCount": 312,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-25",
+          "title": "5.6 现场服务管理系统（Field Service Management）",
+          "description": "管理目标 ：管理需要到客户现场完成的安装、维修、检查和服务工作。 业务域 具体业务能力 服务请求 客户报修、服务申请、问…",
+          "path": "/tutorials/engineering-standards/chapter-3-25/",
+          "wordCount": 309,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-26",
+          "title": "6.1 ITSM：IT 服务管理系统",
+          "description": "管理目标 ：管理组织内部 IT 服务的请求、故障、问题和变更。 业务域 具体业务能力 服务目录 IT 服务项目、服务说明…",
+          "path": "/tutorials/engineering-standards/chapter-3-26/",
+          "wordCount": 286,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-27",
+          "title": "6.2 ESM：企业共享服务管理系统",
+          "description": "管理目标 ：将统一的请求受理、分派、处理、知识和服务跟踪模式扩展到人事、法务、财务、行政、设施等部门。 业务域 具体业务…",
+          "path": "/tutorials/engineering-standards/chapter-3-27/",
+          "wordCount": 304,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-28",
+          "title": "6.3 BPM / Workflow / Case Management：业务流程与案件管理系统",
+          "description": "管理目标 ：管理需要经过多个步骤、多个角色或多个部门处理的业务事项。 业务域 具体业务能力 流程定义 流程类型、流程版本…",
+          "path": "/tutorials/engineering-standards/chapter-3-28/",
+          "wordCount": 299,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-29",
+          "title": "6.4 CMS：网站与内容管理系统",
+          "description": "管理目标 ：创建、组织、编辑、审核和发布网站内容。 业务域 具体业务能力 内容对象 文章、页面、专题、栏目、导航 内容编…",
+          "path": "/tutorials/engineering-standards/chapter-3-29/",
+          "wordCount": 274,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-30",
+          "title": "6.5 DMS / ECM：文档与企业内容管理系统",
+          "description": "管理目标 ：管理企业文档从形成、使用、协作、审批到归档和处置的生命周期。 业务域 具体业务能力 文档登记 文档编号、名称…",
+          "path": "/tutorials/engineering-standards/chapter-3-30/",
+          "wordCount": 238,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-31",
+          "title": "6.6 DAM：数字资产管理系统",
+          "description": "管理目标 ：管理企业使用的图片、视频、音频、设计文件和品牌素材。 业务域 具体业务能力 资产登记 素材名称、类型、来源、…",
+          "path": "/tutorials/engineering-standards/chapter-3-31/",
+          "wordCount": 248,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-32",
+          "title": "6.7 LMS：学习管理系统",
+          "description": "管理目标 ：组织课程和学习活动，管理学习者参与、作业、测评和学习成果。 业务域 具体业务能力 课程管理 课程创建、课程分…",
+          "path": "/tutorials/engineering-standards/chapter-3-32/",
+          "wordCount": 306,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-33",
+          "title": "6.8 SIS：学生信息管理系统",
+          "description": "管理目标 ：管理学校中的学生、招生、学籍、课程注册、学业进度和学生费用。 业务域 具体业务能力 学校组织 学校、院系、专…",
+          "path": "/tutorials/engineering-standards/chapter-3-33/",
+          "wordCount": 304,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-34",
+          "title": "7.1 HIS / EHR：医院信息与电子病历系统",
+          "description": "管理目标 ：管理患者就医过程中的身份、诊疗、检查、治疗、用药、住院和费用记录。 业务域 具体业务能力 患者管理 患者登记…",
+          "path": "/tutorials/engineering-standards/chapter-3-34/",
+          "wordCount": 332,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-35",
+          "title": "7.2 银行核心与金融服务系统",
+          "description": "管理目标 ：管理金融机构客户、账户、存款、贷款、支付和资金记录。 业务域 具体业务能力 客户管理 客户登记、客户身份资料…",
+          "path": "/tutorials/engineering-standards/chapter-3-35/",
+          "wordCount": 365,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-36",
+          "title": "7.3 保险业务管理系统",
+          "description": "管理目标 ：管理保险产品、投保、核保、保单、保费、理赔和续保。 业务域 具体业务能力 保险产品 产品定义、保障责任、保险…",
+          "path": "/tutorials/engineering-standards/chapter-3-36/",
+          "wordCount": 294,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-37",
+          "title": "7.4 政务与公共服务系统",
+          "description": "管理目标 ：管理政府面向公民、企业和社会组织提供的申请、许可、福利、监管和公共服务。 业务域 具体业务能力 服务目录 公…",
+          "path": "/tutorials/engineering-standards/chapter-3-37/",
+          "wordCount": 363,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-38",
+          "title": "8.1 法律事务与案件管理系统",
+          "description": "管理目标 ：管理法律服务请求、法律事项、案件材料、期限、协作和费用。 业务域 具体业务能力 法律请求 法律咨询、合同审查…",
+          "path": "/tutorials/engineering-standards/chapter-3-38/",
+          "wordCount": 294,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-39",
+          "title": "8.2 非营利组织与捐赠管理系统",
+          "description": "管理目标 ：管理组织成员、捐赠人、捐赠活动、资助项目、志愿者和组织使命项目。 业务域 具体业务能力 支持者管理 捐赠人档…",
+          "path": "/tutorials/engineering-standards/chapter-3-39/",
+          "wordCount": 342,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-40",
+          "title": "9.1 活动、票务与场馆管理系统",
+          "description": "管理目标 ：管理活动策划、场地资源、票务销售、报名和现场入场。 业务域 具体业务能力 活动管理 活动创建、活动主题、活动…",
+          "path": "/tutorials/engineering-standards/chapter-3-40/",
+          "wordCount": 245,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-41",
+          "title": "9.2 车队与车辆运营管理系统",
+          "description": "管理目标 ：管理组织拥有或运营的车辆、驾驶员、车辆任务和车辆成本。 业务域 具体业务能力 车辆档案 车辆登记、车型、车牌…",
+          "path": "/tutorials/engineering-standards/chapter-3-41/",
+          "wordCount": 262,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-42",
+          "title": "9.3 电信业务与运营支撑系统（BSS / OSS）",
+          "description": "管理目标 ：管理通信运营商面向客户提供的产品、订单、计费和通信服务资源。 业务域 具体业务能力 客户管理 个人客户、企业…",
+          "path": "/tutorials/engineering-standards/chapter-3-42/",
+          "wordCount": 293,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-43",
+          "title": "9.4 GRC：治理、风险与合规管理系统",
+          "description": "管理目标 ：管理组织目标、风险、控制措施、合规要求和审计整改。 业务域 具体业务能力 治理管理 治理制度、治理结构、责任…",
+          "path": "/tutorials/engineering-standards/chapter-3-43/",
+          "wordCount": 387,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-44",
+          "title": "10.1 跨系统通用能力清单",
+          "description": "编号 通用业务能力 主要业务动作 常见出现的系统 C01 主体与档案管理 创建、维护、查询、合并、停用主体档案 ERP、…",
+          "path": "/tutorials/engineering-standards/chapter-3-44/",
+          "wordCount": 1268,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-45",
+          "title": "10.2 你原来的 11 类能力在通用表中的位置",
+          "description": "原有能力 对应通用能力 RBAC C03、C04 多级分类树 CRUD C02、C05、C06、C07 状态机转换 C0…",
+          "path": "/tutorials/engineering-standards/chapter-3-45/",
+          "wordCount": 215,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-46",
+          "title": "10.3 核心结论：复用业务模式，不等于所有业务规则相同",
+          "description": "订单、审批、文章发布、维修工单都存在生命周期，也可能都具有创建、提交、处理中、完成、取消等动作。 但具体规则不同： 订单…",
+          "path": "/tutorials/engineering-standards/chapter-3-46/",
+          "wordCount": 859,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-47",
+          "title": "第一步：从 40 类系统中提取稳定的业务能力",
+          "description": "优先提取： 主体档案维护。 层级分类维护。 关联关系维护。 生命周期管理。 审批与任务管理。 资源分配。 交易单据。 计…",
+          "path": "/tutorials/engineering-standards/chapter-3-47/",
+          "wordCount": 83,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-48",
+          "title": "第二步：把每项能力拆成最小业务操作",
+          "description": "例如\"采购订单\"可以拆成： 创建采购申请。 维护采购申请明细。 提交采购申请。 审核采购申请。 选择供应商。 创建采购订…",
+          "path": "/tutorials/engineering-standards/chapter-3-48/",
+          "wordCount": 125,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-49",
+          "title": "第三步：跨系统寻找同构案例",
+          "description": "例如\"提交---审核---驳回---通过\"可以从以下系统取样： 采购申请审核。 费用报销审核。 文章发布审核。 请假申请…",
+          "path": "/tutorials/engineering-standards/chapter-3-49/",
+          "wordCount": 178,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-50",
+          "title": "13.1 企业资源、财务与供应链",
+          "description": "SAP --- What is ERP? Oracle Fusion Applications --- Scope Mi…",
+          "path": "/tutorials/engineering-standards/chapter-3-50/",
+          "wordCount": 312,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-51",
+          "title": "13.2 客户、人力与服务管理",
+          "description": "Microsoft Dynamics 365 Sales Microsoft Dynamics 365 Customer…",
+          "path": "/tutorials/engineering-standards/chapter-3-51/",
+          "wordCount": 230,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-52",
+          "title": "13.3 商业、零售与物业",
+          "description": "Shopify --- Products Shopify --- Order Management Shopify --…",
+          "path": "/tutorials/engineering-standards/chapter-3-52/",
+          "wordCount": 163,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-53",
+          "title": "13.4 内容、教育与协作",
+          "description": "WordPress --- Publishing Documentation WordPress --- Post Ty…",
+          "path": "/tutorials/engineering-standards/chapter-3-53/",
+          "wordCount": 153,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-54",
+          "title": "13.5 教育、医疗、金融与公共服务",
+          "description": "Oracle Student Management --- Overview NextGen eHospital ---…",
+          "path": "/tutorials/engineering-standards/chapter-3-54/",
+          "wordCount": 208,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-55",
+          "title": "13.6 法律、非营利、电信与市场分类",
+          "description": "ServiceNow --- Legal Service Delivery Blackbaud --- Solution…",
+          "path": "/tutorials/engineering-standards/chapter-3-55/",
+          "wordCount": 169,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-56",
+          "title": "结论",
+          "description": "这份表的用途不是让开发者把 40 类系统全部学完，而是先建立一个足够宽的业务样本空间。 从市场上的系统类别可以观察到： …",
+          "path": "/tutorials/engineering-standards/chapter-3-56/",
+          "wordCount": 260,
+          "hasBody": true
+        }
+      ]
+    }
+  ],
+  "path": "/tutorials/engineering-standards/"
+}

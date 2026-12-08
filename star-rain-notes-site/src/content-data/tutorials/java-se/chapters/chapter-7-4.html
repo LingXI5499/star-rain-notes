@@ -1,11 +1,193 @@
-<h2>本章知识点</h2>
+<h3>3.1 分类与四大家族（提纲 1—5）</h3>
+<pre><code class="language-text">按方向：输入流（读） / 输出流（写）
+按数据：字节流（一切文件） / 字符流（纯文本）
+
+字节流                         字符流
+InputStream（抽象）            Reader（抽象）
+└── FileInputStream            └── FileReader
+OutputStream（抽象）           Writer（抽象）
+└── FileOutputStream           └── FileWriter
+BufferedInputStream            BufferedReader
+BufferedOutputStream           BufferedWriter
+InputStreamReader（转换）       OutputStreamWriter（转换）
+DataInputStream                PrintWriter
+DataOutputStream               PrintStream
+ObjectInputStream              —
+ObjectOutputStream             —
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>节点流</td>
+<td>直接连数据源/目的地，如 <code>FileInputStream</code></td>
+</tr>
+<tr>
+<td>处理流</td>
+<td>包装节点流，增强功能，如 <code>BufferedInputStream</code></td>
+</tr>
+<tr>
+<td>装饰器模式</td>
+<td>处理流层层包装，功能叠加，关闭最外层即可</td>
+</tr>
+</tbody>
+</table>
+<h3>3.2 字节流（提纲 3.1）</h3>
+<p><strong>FileInputStream</strong>：</p>
+<pre><code class="language-java">try (InputStream in = new FileInputStream("a.txt")) {
+    int b;
+    while ((b = in.read()) != -1) {
+        System.out.print((char) b);   // 逐字节，中文会乱
+    }
+}
+
+try (InputStream in = new FileInputStream("a.txt")) {
+    byte[] buf = new byte[1024];
+    int len;
+    while ((len = in.read(buf)) != -1) {
+        // 处理 buf[0..len-1]
+    }
+}
+</code></pre>
+<p><strong>FileOutputStream</strong>：</p>
+<pre><code class="language-java">try (OutputStream out = new FileOutputStream("b.txt", true)) {  // true 追加
+    out.write("Hello".getBytes(StandardCharsets.UTF_8));
+    out.write('\n');
+}
+</code></pre>
+<p><strong>文件复制</strong>（字节流最擅长，任何文件一字不漏）：</p>
+<pre><code class="language-java">try (InputStream in = new FileInputStream(src);
+     OutputStream out = new FileOutputStream(dest)) {
+    byte[] buf = new byte[8192];
+    int len;
+    while ((len = in.read(buf)) != -1) {
+        out.write(buf, 0, len);
+    }
+}
+</code></pre>
+<blockquote>
+<p>读中文要么一次 <code>readAllBytes()</code>，要么用字符流；逐字节 <code>read()</code> 再 <code>(char)</code> 强转只适合英文。</p>
+</blockquote>
+<h3>3.3 字符流（提纲 3.2）</h3>
+<pre><code class="language-java">try (Reader reader = new FileReader("a.txt", StandardCharsets.UTF_8)) {
+    char[] buf = new char[1024];
+    int len;
+    while ((len = reader.read(buf)) != -1) {
+        System.out.print(new String(buf, 0, len));
+    }
+}
+
+try (Writer writer = new FileWriter("b.txt", StandardCharsets.UTF_8, true)) {
+    writer.write("你好");
+    writer.write("\n");
+}
+</code></pre>
+<p><code>FileReader</code>/<code>FileWriter</code> 默认用平台编码，<strong>建议显式传 <code>Charset</code></strong>（JDK 11+ 构造器支持）。</p>
+<h3>3.4 缓冲流与转换流（提纲 3.3）</h3>
+<table>
+<thead>
+<tr>
+<th>流</th>
+<th>增强</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BufferedInputStream</code> / <code>BufferedOutputStream</code></td>
+<td>8KB 缓冲，减少磁盘 IO</td>
+</tr>
+<tr>
+<td><code>BufferedReader</code> / <code>BufferedWriter</code></td>
+<td>字符缓冲，<code>readLine()</code> / <code>newLine()</code></td>
+</tr>
+<tr>
+<td><code>InputStreamReader</code> / <code>OutputStreamWriter</code></td>
+<td>字节 ↔ 字符，指定编码</td>
+</tr>
+<tr>
+<td><code>PrintStream</code> / <code>PrintWriter</code></td>
+<td>打印方便，<code>print/printf/println</code></td>
+</tr>
+<tr>
+<td><code>DataInputStream</code> / <code>DataOutputStream</code></td>
+<td>按类型读写基本类型</td>
+</tr>
+<tr>
+<td><code>SequenceInputStream</code></td>
+<td>合并多个输入流</td>
+</tr>
+<tr>
+<td><code>PushbackInputStream</code></td>
+<td>回退一个字节（了解）</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">try (BufferedReader br = new BufferedReader(
+        new InputStreamReader(new FileInputStream("a.txt"), StandardCharsets.UTF_8))) {
+    String line;
+    while ((line = br.readLine()) != null) {
+        System.out.println(line);
+    }
+}
+</code></pre>
+<p><strong>性能对比</strong>（复制 100MB 文件，量级示意）：</p>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>大致耗时</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>逐字节读写</td>
+<td>极慢</td>
+<td>每次系统调用</td>
+</tr>
+<tr>
+<td>字节数组 1KB</td>
+<td>慢</td>
+<td>系统调用仍多</td>
+</tr>
+<tr>
+<td>字节数组 8KB</td>
+<td>快</td>
+<td>常用</td>
+</tr>
+<tr>
+<td>缓冲流 + 数组</td>
+<td>最快</td>
+<td>减少 IO + 内存拷贝</td>
+</tr>
+<tr>
+<td><code>Files.copy</code></td>
+<td>最快且简单</td>
+<td>底层优化</td>
+</tr>
+</tbody>
+</table>
+<h3>3.5 资源释放（提纲 3.3 第 8—10）</h3>
+<pre><code class="language-java">// 推荐：try-with-resources
+try (InputStream in = new FileInputStream(src);
+     OutputStream out = new FileOutputStream(dest)) {
+    in.transferTo(out);   // JDK 9+，一行复制
+}
+</code></pre>
 <ul>
-<li>Predicate</li>
-<li>Function&lt;T,R&gt;</li>
-<li>Consumer</li>
-<li>Supplier</li>
-<li>UnaryOperator 与 BinaryOperator</li>
-<li>BiFunction、BiConsumer、BiPredicate</li>
-<li>and、or、negate、compose、andThen</li>
-<li>基本类型特化接口的意义</li>
+<li><code>close()</code> 会自动 <code>flush()</code>；</li>
+<li>装饰流关闭最外层即可，内部会级联关闭；</li>
+<li><code>finally</code> 关闭要注意空指针和异常吞噬，优先 try-with-resources；</li>
+<li><code>flush()</code> 用于缓冲流立即落盘，<code>close()</code> 前会自动 flush。</li>
 </ul>
+<p><strong>自测三问</strong></p>
+<ol>
+<li>字节流和字符流分别适合什么文件？</li>
+<li>缓冲流为什么快？它改变了数据格式吗？</li>
+<li><code>FileReader</code> 读 GBK 文件为什么会乱码？怎么解决？</li>
+</ol>

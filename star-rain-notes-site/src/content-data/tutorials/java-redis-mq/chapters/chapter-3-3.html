@@ -1,0 +1,196 @@
+<h3>2.1 架构</h3>
+<pre><code class="language-text">Producer ──→ NameServer（路由注册/发现）
+                 ↑
+Producer ──→ Broker（存消息）──→ Consumer
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NameServer</td>
+<td>无状态路由中心，Broker 定期注册</td>
+</tr>
+<tr>
+<td>Broker</td>
+<td>存消息、投递消息</td>
+</tr>
+<tr>
+<td>Producer</td>
+<td>发消息</td>
+</tr>
+<tr>
+<td>Consumer</td>
+<td>收消息</td>
+</tr>
+</tbody>
+</table>
+<p><strong>NameServer 无状态</strong>：挂了重启即可，不影响已建立连接。</p>
+<h3>2.2 消息类型</h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>普通消息</td>
+<td>默认</td>
+</tr>
+<tr>
+<td>顺序消息</td>
+<td>同一队列内有序</td>
+</tr>
+<tr>
+<td>延迟消息</td>
+<td>定时投递</td>
+</tr>
+<tr>
+<td>事务消息</td>
+<td>半消息 + 本地事务 + 回查</td>
+</tr>
+</tbody>
+</table>
+<h3>2.3 顺序消息</h3>
+<pre><code class="language-java">// 生产：按业务 key 选队列
+ producer.send(new Message("order", tags, body),
+     new MessageQueueSelector() {
+         public MessageQueue select(List&lt;MessageQueue&gt; mqs, Message msg, Object arg) {
+             int idx = arg.hashCode() % mqs.size();
+             return mqs.get(idx);
+         }
+     }, orderId);
+</code></pre>
+<pre><code class="language-java">// 消费：单线程消费该队列
+consumer.registerMessageListener(new MessageListenerOrderly() {
+    public ConsumeOrderlyStatus consumeMessage(List&lt;MessageExt&gt; msgs, ConsumeOrderlyContext ctx) {
+        return ConsumeOrderlyStatus.SUCCESS;
+    }
+});
+</code></pre>
+<p><strong>原理</strong>：同一订单 id 哈希到同一队列，队列内单线程消费。</p>
+<p><strong>局限</strong>：队列数量固定，扩容后哈希会变，可能短暂乱序。</p>
+<h3>2.4 延迟消息</h3>
+<pre><code class="language-java">Message msg = new Message("order", body);
+msg.setDelayTimeLevel(3);   // 10 秒（级别见下）
+producer.send(msg);
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>级别</th>
+<th>延迟</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1s</td>
+</tr>
+<tr>
+<td>2</td>
+<td>5s</td>
+</tr>
+<tr>
+<td>3</td>
+<td>10s</td>
+</tr>
+<tr>
+<td>4</td>
+<td>30s</td>
+</tr>
+<tr>
+<td>5</td>
+<td>1m</td>
+</tr>
+<tr>
+<td>...</td>
+<td>...</td>
+</tr>
+<tr>
+<td>18</td>
+<td>2h</td>
+</tr>
+</tbody>
+</table>
+<p><strong>用途</strong>：订单超时未支付自动取消。<strong>5.0 后支持任意时间</strong>，老版本只能固定级别。</p>
+<h3>2.5 事务消息</h3>
+<pre><code class="language-text">1. 发送半消息（对消费者不可见）
+2. 执行本地事务（下单入库）
+3. 本地成功 → 提交消息；失败 → 回滚
+4. Broker 定时回查本地事务状态（防止第 2、3 步之间宕机）
+</code></pre>
+<pre><code class="language-java">producer.sendMessageInTransaction(msg, arg);
+</code></pre>
+<pre><code class="language-java">public TransactionListener getTransactionListener() {
+    return new TransactionListener() {
+        public LocalTransactionState executeLocalTransaction(Message msg, Object arg) {
+            // 本地事务
+            return LocalTransactionState.COMMIT_MESSAGE;
+        }
+        public LocalTransactionState checkLocalTransaction(MessageExt msg) {
+            // 回查：查库判断是否成功
+            return LocalTransactionState.COMMIT_MESSAGE;
+        }
+    };
+}
+</code></pre>
+<p><strong>解决什么</strong>：本地事务和发消息的原子性。<strong>没解决什么</strong>：消费端的幂等，还得自己做。</p>
+<h3>2.6 推与拉</h3>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>推（Push）</td>
+<td>Broker 主动推，实时性好，可能压垮消费者</td>
+</tr>
+<tr>
+<td>拉（Pull）</td>
+<td>消费者主动拉，可控，但有延迟</td>
+</tr>
+</tbody>
+</table>
+<p>RocketMQ 的「推」本质是「长轮询拉」：消费者拉不到就 hold 住，有消息再返回。</p>
+<h3>2.7 重试与死信</h3>
+<pre><code class="language-text">消费失败 → 返回 RECONSUME_LATER → 进入重试队列
+重试 16 次仍失败 → 进入死信队列（DLQ）
+</code></pre>
+<pre><code class="language-bash">mqadmin consumerProgress -n localhost:9876 -g group1
+</code></pre>
+<p><strong>死信必须有人管</strong>：定时查 DLQ、告警、人工/自动补偿。</p>
+<h3>2.8 集群部署</h3>
+<pre><code class="language-text">2 主 2 从（同步双写 / 异步复制）
+NameServer 2 台以上
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>可靠性</th>
+<th>性能</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>异步复制</td>
+<td>主挂了可能丢</td>
+<td>高</td>
+</tr>
+<tr>
+<td>同步双写</td>
+<td>不丢</td>
+<td>低</td>
+</tr>
+</tbody>
+</table>

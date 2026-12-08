@@ -1,1483 +1,923 @@
 {
   "slug": "java-enterprise-development",
   "title": "Java 企业级开发",
-  "description": "Java 技术体系第二层：覆盖企业级开发工具链、Web/HTTP、Vue、数据库与 JDBC、Servlet、Spring、MVC、MyBatis、Spring Boot、业务分层与身份安全。",
+  "description": "Maven 工程、JavaWeb、MySQL 与 JDBC、MyBatis、Spring、Spring MVC、Spring Boot、认证授权，最后用 Tlias 全链路项目把前后端、数据库、登录、AOP 与部署串成一个能上线的系统。",
   "category": "Java全栈知识体系",
   "categorySlug": "javaquanzhan",
-  "publishedAt": "2026-09-22",
-  "chapterCount": 176,
-  "wordCount": 0,
   "categoryId": "1",
+  "publishedAt": "2026-12-01",
+  "chapterCount": 108,
+  "wordCount": 93367,
   "groups": [
     {
-      "title": "Java 企业应用的技术演进与整体架构",
+      "title": "Maven与工程基础",
       "chapters": [
         {
-          "slug": "1-1",
-          "title": "JavaSE、Java EE、Jakarta EE 与 Spring 生态分别是什么",
-          "description": "JavaSE、Java EE、Jakarta EE 与 Spring 生态分别是什么",
-          "path": "/tutorials/java-enterprise-development/1-1/",
-          "wordCount": 0,
+          "slug": "chapter-1-1",
+          "title": "一、工具链里 Maven 在哪",
+          "description": "写代码：IDE 编译运行：JDK 下依赖 / 打包：Maven 或 Gradle 版本管理：Git Maven 管的是「…",
+          "path": "/tutorials/java-enterprise-development/chapter-1-1/",
+          "wordCount": 84,
           "hasBody": true
         },
         {
-          "slug": "1-2",
-          "title": "Java 企业应用演进：JDBC → Servlet/JSP → SSH/SSM → Spring Boot",
-          "description": "Java 企业应用演进：JDBC → Servlet/JSP → SSH/SSM → Spring Boot",
-          "path": "/tutorials/java-enterprise-development/1-2/",
-          "wordCount": 0,
+          "slug": "chapter-1-2",
+          "title": "二、工程结构与坐标",
+          "description": "demo/ ├─ pom.xml └─ src/ ├─ main/java # 源码 ├─ main/resources…",
+          "path": "/tutorials/java-enterprise-development/chapter-1-2/",
+          "wordCount": 229,
           "hasBody": true
         },
         {
-          "slug": "1-3",
-          "title": "Java EE 与 Jakarta EE 的关系；Spring 不是 Jakarta EE 的新版本",
-          "description": "Java EE 与 Jakarta EE 的关系；Spring 不是 Jakarta EE 的新版本",
-          "path": "/tutorials/java-enterprise-development/1-3/",
-          "wordCount": 0,
+          "slug": "chapter-1-3",
+          "title": "三、多模块工程",
+          "description": "parent (pom) ├─ common 工具、统一返回、异常 ├─ service 业务逻辑、Mapper └─ …",
+          "path": "/tutorials/java-enterprise-development/chapter-1-3/",
+          "wordCount": 394,
           "hasBody": true
         },
         {
-          "slug": "1-4",
-          "title": "`javax.*` 与 `jakarta.*`：命名空间变化及兼容性",
-          "description": "`javax.*` 与 `jakarta.*`：命名空间变化及兼容性",
-          "path": "/tutorials/java-enterprise-development/1-4/",
-          "wordCount": 0,
+          "slug": "chapter-1-4",
+          "title": "四、依赖管理",
+          "description": "4.1 作用域 scope 编译 测试 运行 打包 典型用途 compile（默认） 是 是 是 是 业务依赖 test…",
+          "path": "/tutorials/java-enterprise-development/chapter-1-4/",
+          "wordCount": 540,
           "hasBody": true
         },
         {
-          "slug": "1-5",
-          "title": "一次 Web 请求：浏览器 → Nginx → HTTP → Servlet 容器 → Spring MVC → Service → Mapper → MySQL",
-          "description": "一次 Web 请求：浏览器 → Nginx → HTTP → Servlet 容器 → Spring MVC → Service → Mapper → MySQL",
-          "path": "/tutorials/java-enterprise-development/1-5/",
-          "wordCount": 0,
+          "slug": "chapter-1-5",
+          "title": "五、生命周期与插件",
+          "description": "validate → compile → test → package → verify → install → dep…",
+          "path": "/tutorials/java-enterprise-development/chapter-1-5/",
+          "wordCount": 537,
           "hasBody": true
         },
         {
-          "slug": "1-6",
-          "title": "Web 服务器、Servlet 容器、应用框架、持久层与数据库各自负责什么",
-          "description": "Web 服务器、Servlet 容器、应用框架、持久层与数据库各自负责什么",
-          "path": "/tutorials/java-enterprise-development/1-6/",
-          "wordCount": 0,
+          "slug": "chapter-1-6",
+          "title": "六、Git 与团队协作",
+          "description": "6.1 四个区 工作区 --add-- 暂存区 --commit-- 本地仓库 --push-- 远程仓库 6.2 分支…",
+          "path": "/tutorials/java-enterprise-development/chapter-1-6/",
+          "wordCount": 349,
           "hasBody": true
         },
         {
-          "slug": "1-7",
-          "title": "前后端分离：前端构建产物、后端 API 与数据交换",
-          "description": "前后端分离：前端构建产物、后端 API 与数据交换",
-          "path": "/tutorials/java-enterprise-development/1-7/",
-          "wordCount": 0,
+          "slug": "chapter-1-7",
+          "title": "七、日志与配置",
+          "description": "7.1 SLF4J + Logback private static final Logger log = Logger…",
+          "path": "/tutorials/java-enterprise-development/chapter-1-7/",
+          "wordCount": 432,
           "hasBody": true
         },
         {
-          "slug": "1-8",
-          "title": "单体应用与模块化单体：本教程采用的基本工程形态",
-          "description": "单体应用与模块化单体：本教程采用的基本工程形态",
-          "path": "/tutorials/java-enterprise-development/1-8/",
-          "wordCount": 0,
+          "slug": "chapter-1-8",
+          "title": "八、调试与规范",
+          "description": "IDEA 常用：条件断点、 Evaluate Expression 、 Drop Frame （回到上一层重跑）、远程调…",
+          "path": "/tutorials/java-enterprise-development/chapter-1-8/",
+          "wordCount": 129,
           "hasBody": true
         },
         {
-          "slug": "1-9",
-          "title": "认识 JSP、Struts、EJB 等旧技术的历史作用与学习边界",
-          "description": "认识 JSP、Struts、EJB 等旧技术的历史作用与学习边界",
-          "path": "/tutorials/java-enterprise-development/1-9/",
-          "wordCount": 0,
+          "slug": "chapter-1-9",
+          "title": "九、本篇验收",
+          "description": "[ ] 从零搭一个多模块工程：common / service / web，一条命令打包 [ ] 用 mvn depen…",
+          "path": "/tutorials/java-enterprise-development/chapter-1-9/",
+          "wordCount": 199,
           "hasBody": true
         },
         {
-          "slug": "1-10",
-          "title": "现代项目为什么通常使用 Spring Boot，而不从旧式 Java Web 项目开始搭建",
-          "description": "现代项目为什么通常使用 Spring Boot，而不从旧式 Java Web 项目开始搭建",
-          "path": "/tutorials/java-enterprise-development/1-10/",
-          "wordCount": 0,
+          "slug": "chapter-1-10",
+          "title": "十、应用场景：Maven 到底解决什么问题",
+          "description": "场景 不用 Maven 的痛点 Maven 的做法 引入第三方库 手动下载 jar、漏依赖、版本乱 坐标 + 传递依赖 …",
+          "path": "/tutorials/java-enterprise-development/chapter-1-10/",
+          "wordCount": 264,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-11",
+          "title": "十一、语法解析：POM 的四个核心块",
+          "description": "11.1 坐标 groupId com.example /groupId artifactId order-servic…",
+          "path": "/tutorials/java-enterprise-development/chapter-1-11/",
+          "wordCount": 1680,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-12",
+          "title": "十二、多环境与外部化配置",
+          "description": "profiles profile id dev /id activation activeByDefault true …",
+          "path": "/tutorials/java-enterprise-development/chapter-1-12/",
+          "wordCount": 403,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-13",
+          "title": "十三、常用命令与排错",
+          "description": "mvn -v # 版本与 JDK mvn help:effective-pom # 看最终生效的 POM mvn dep…",
+          "path": "/tutorials/java-enterprise-development/chapter-1-13/",
+          "wordCount": 520,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-14",
+          "title": "十四、Maven Wrapper：让团队用同一个版本",
+          "description": "mvn wrapper:wrapper -Dmaven=3.9.9 生成 mvnw 、 mvnw.cmd 、 .mvn/…",
+          "path": "/tutorials/java-enterprise-development/chapter-1-14/",
+          "wordCount": 116,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-15",
+          "title": "十五、本篇补充验收",
+          "description": "[ ] 能写一个父工程 + 三个子模块， mvn package 一次构建全部 [ ] 能解释 modules 与 pa…",
+          "path": "/tutorials/java-enterprise-development/chapter-1-15/",
+          "wordCount": 171,
           "hasBody": true
         }
       ]
     },
     {
-      "title": "开发工具链、构建与团队协作",
+      "title": "JavaWeb",
       "chapters": [
         {
-          "slug": "2-1",
-          "title": "IDE、JDK、构建工具、依赖仓库与版本控制的职责",
-          "description": "IDE、JDK、构建工具、依赖仓库与版本控制的职责",
-          "path": "/tutorials/java-enterprise-development/2-1/",
-          "wordCount": 0,
+          "slug": "chapter-2-1",
+          "title": "〇、课程知识点地图",
+          "description": "这套课程表面上是“做一个项目”，实际可迁移的是下面 10 组知识点。案例只是载体，学习时把注意力放在知识点上。 模块 课…",
+          "path": "/tutorials/java-enterprise-development/chapter-2-1/",
+          "wordCount": 573,
           "hasBody": true
         },
         {
-          "slug": "2-2",
-          "title": "Maven 项目结构、`pom.xml`、坐标与依赖声明",
-          "description": "Maven 项目结构、`pom.xml`、坐标与依赖声明",
-          "path": "/tutorials/java-enterprise-development/2-2/",
-          "wordCount": 0,
+          "slug": "chapter-2-2",
+          "title": "一、Web 基础",
+          "description": "1.1 Web 与 B/S 架构 要学什么 能说出浏览器、前端、后端、服务器、数据库各自的职责。 能画出一次 URL 访…",
+          "path": "/tutorials/java-enterprise-development/chapter-2-2/",
+          "wordCount": 595,
           "hasBody": true
         },
         {
-          "slug": "2-3",
-          "title": "Maven 依赖范围、传递依赖、依赖冲突与排查",
-          "description": "Maven 依赖范围、传递依赖、依赖冲突与排查",
-          "path": "/tutorials/java-enterprise-development/2-3/",
-          "wordCount": 0,
+          "slug": "chapter-2-3",
+          "title": "二、SpringBootWeb 与分层架构",
+          "description": "2.1 SpringBootWeb 入门 要学什么 会创建 Spring Boot Web 工程，选对 starter。…",
+          "path": "/tutorials/java-enterprise-development/chapter-2-3/",
+          "wordCount": 1015,
           "hasBody": true
         },
         {
-          "slug": "2-4",
-          "title": "Maven 生命周期：`validate`、`compile`、`test`、`package`、`verify`、`install`",
-          "description": "Maven 生命周期：`validate`、`compile`、`test`、`package`、`verify`、`install`",
-          "path": "/tutorials/java-enterprise-development/2-4/",
-          "wordCount": 0,
+          "slug": "chapter-2-4",
+          "title": "三、数据库与 SQL",
+          "description": "3.1 MySQL 基础 要学什么 会安装、连接 MySQL；会建库、建表、改表、删表。 会使用常见数据类型、主键、外键…",
+          "path": "/tutorials/java-enterprise-development/chapter-2-4/",
+          "wordCount": 331,
           "hasBody": true
         },
         {
-          "slug": "2-5",
-          "title": "Parent、`dependencyManagement`、BOM 与多模块工程",
-          "description": "Parent、`dependencyManagement`、BOM 与多模块工程",
-          "path": "/tutorials/java-enterprise-development/2-5/",
-          "wordCount": 0,
+          "slug": "chapter-2-5",
+          "title": "四、JDBC 与 MyBatis",
+          "description": "4.1 JDBC 要学什么 会用 DriverManager 、 Connection 、 PreparedStatem…",
+          "path": "/tutorials/java-enterprise-development/chapter-2-5/",
+          "wordCount": 415,
           "hasBody": true
         },
         {
-          "slug": "2-6",
-          "title": "Maven 插件、测试执行、资源处理与打包产物",
-          "description": "Maven 插件、测试执行、资源处理与打包产物",
-          "path": "/tutorials/java-enterprise-development/2-6/",
-          "wordCount": 0,
+          "slug": "chapter-2-6",
+          "title": "五、配置与日志",
+          "description": "5.1 配置文件 要学什么 会用 application.yml 配端口、数据源、MyBatis、日志。 会用 @Val…",
+          "path": "/tutorials/java-enterprise-development/chapter-2-6/",
+          "wordCount": 338,
           "hasBody": true
         },
         {
-          "slug": "2-7",
-          "title": "Git 工作区、暂存区、本地仓库、远程仓库与提交记录",
-          "description": "Git 工作区、暂存区、本地仓库、远程仓库与提交记录",
-          "path": "/tutorials/java-enterprise-development/2-7/",
-          "wordCount": 0,
+          "slug": "chapter-2-7",
+          "title": "六、接口开发通用知识",
+          "description": "6.1 参数接收与响应 要学什么 会用 @RequestParam 接简单参数、 @PathVariable 接路径参数…",
+          "path": "/tutorials/java-enterprise-development/chapter-2-7/",
+          "wordCount": 1017,
           "hasBody": true
         },
         {
-          "slug": "2-8",
-          "title": "团队协作：分支、Pull Request、代码评审与合并冲突",
-          "description": "团队协作：分支、Pull Request、代码评审与合并冲突",
-          "path": "/tutorials/java-enterprise-development/2-8/",
-          "wordCount": 0,
+          "slug": "chapter-2-8",
+          "title": "七、会话与认证",
+          "description": "7.1 Cookie 与 Session 要学什么 会用 Cookie + Session 保存登录态。 会设置 Ses…",
+          "path": "/tutorials/java-enterprise-development/chapter-2-8/",
+          "wordCount": 679,
           "hasBody": true
         },
         {
-          "slug": "2-9",
-          "title": "`merge`、`rebase`、`revert`、`reset`、标签与版本回滚的边界",
-          "description": "`merge`、`rebase`、`revert`、`reset`、标签与版本回滚的边界",
-          "path": "/tutorials/java-enterprise-development/2-9/",
-          "wordCount": 0,
+          "slug": "chapter-2-9",
+          "title": "八、AOP",
+          "description": "要学什么 理解切面、连接点、通知、切入点。 会写 @Aspect 、 @Pointcut 、五种通知。 会用 AOP 做…",
+          "path": "/tutorials/java-enterprise-development/chapter-2-9/",
+          "wordCount": 225,
           "hasBody": true
         },
         {
-          "slug": "2-10",
-          "title": "日志基础：SLF4J、Logback、日志级别、异常堆栈与关联信息",
-          "description": "日志基础：SLF4J、Logback、日志级别、异常堆栈与关联信息",
-          "path": "/tutorials/java-enterprise-development/2-10/",
-          "wordCount": 0,
+          "slug": "chapter-2-10",
+          "title": "九、SpringBoot 原理",
+          "description": "要学什么 会看自动配置类与 AutoConfiguration.imports 。 会用条件装配注解（ @Conditi…",
+          "path": "/tutorials/java-enterprise-development/chapter-2-10/",
+          "wordCount": 212,
           "hasBody": true
         },
         {
-          "slug": "2-11",
-          "title": "配置管理：开发/测试/生产环境、环境变量与敏感配置保护",
-          "description": "配置管理：开发/测试/生产环境、环境变量与敏感配置保护",
-          "path": "/tutorials/java-enterprise-development/2-11/",
-          "wordCount": 0,
+          "slug": "chapter-2-11",
+          "title": "十、Maven 高级",
+          "description": "要学什么 会做分模块设计：父工程 + 公共模块 + 业务模块。 会用继承/聚合、 dependencyManagemen…",
+          "path": "/tutorials/java-enterprise-development/chapter-2-11/",
+          "wordCount": 141,
           "hasBody": true
         },
         {
-          "slug": "2-12",
-          "title": "IDEA 调试：断点、调用栈、变量观察与问题定位",
-          "description": "IDEA 调试：断点、调用栈、变量观察与问题定位",
-          "path": "/tutorials/java-enterprise-development/2-12/",
-          "wordCount": 0,
+          "slug": "chapter-2-12",
+          "title": "十一、前端工程化",
+          "description": "11.1 Vue 3 要学什么 会用 Vite 创建 Vue 3 工程；会写 SFC。 会用 ref/reactive …",
+          "path": "/tutorials/java-enterprise-development/chapter-2-12/",
+          "wordCount": 404,
           "hasBody": true
         },
         {
-          "slug": "2-13",
-          "title": "代码格式、命名规范、提交信息与最小化变更",
-          "description": "代码格式、命名规范、提交信息与最小化变更",
-          "path": "/tutorials/java-enterprise-development/2-13/",
-          "wordCount": 0,
+          "slug": "chapter-2-13",
+          "title": "十二、Linux",
+          "description": "要学什么 会常用命令： ls/cd/mkdir/rm/cp/mv/tar/vim/grep/find/chmod/ps/…",
+          "path": "/tutorials/java-enterprise-development/chapter-2-13/",
+          "wordCount": 176,
           "hasBody": true
         },
         {
-          "slug": "2-14",
-          "title": "依赖升级与安全更新：查看官方变更说明，不盲目升级",
-          "description": "依赖升级与安全更新：查看官方变更说明，不盲目升级",
-          "path": "/tutorials/java-enterprise-development/2-14/",
-          "wordCount": 0,
+          "slug": "chapter-2-14",
+          "title": "十三、Docker",
+          "description": "要学什么 会 docker run/ps/logs/exec/stop/rm 。 会写 Dockerfile；会用数据卷…",
+          "path": "/tutorials/java-enterprise-development/chapter-2-14/",
+          "wordCount": 144,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-15",
+          "title": "十四、知识点掌握标准",
+          "description": "[ ] 能讲清 HTTP 请求/响应报文与常见状态码 [ ] 能独立创建 SpringBootWeb 工程并写 REST…",
+          "path": "/tutorials/java-enterprise-development/chapter-2-15/",
+          "wordCount": 385,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-16",
+          "title": "十五、学习边界（知道即可）",
+          "description": "Servlet/JSP/EL/JSTL、Struts、EJB：知道历史定位，能看懂老项目即可。 老式 SSM XML 配…",
+          "path": "/tutorials/java-enterprise-development/chapter-2-16/",
+          "wordCount": 186,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-17",
+          "title": "十六、代码实战：把知识点落到接口上",
+          "description": "这一节不追求完整业务，只追求 一条请求链路能跑通 。你把下面的代码敲一遍，再回头看前面的知识点，会清楚很多。 16.1 …",
+          "path": "/tutorials/java-enterprise-development/chapter-2-17/",
+          "wordCount": 8638,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-18",
+          "title": "十七、应用场景：什么时候用哪一块",
+          "description": "需求 用什么 关键点 对外提供 JSON 接口 Spring MVC + @RestController REST 路径…",
+          "path": "/tutorials/java-enterprise-development/chapter-2-18/",
+          "wordCount": 324,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-19",
+          "title": "十八、常见错误与排查顺序",
+          "description": "404 ：先看 URL 是否被 @RequestMapping 拼接正确，再看 Controller 是否在启动类同级或…",
+          "path": "/tutorials/java-enterprise-development/chapter-2-19/",
+          "wordCount": 320,
           "hasBody": true
         }
       ]
     },
     {
-      "title": "Web、HTTP 与前后端通信",
+      "title": "MySQL与SQL",
       "chapters": [
         {
-          "slug": "3-1",
-          "title": "B/S 架构、浏览器、前端、后端、服务器与 API",
-          "description": "B/S 架构、浏览器、前端、后端、服务器与 API",
-          "path": "/tutorials/java-enterprise-development/3-1/",
-          "wordCount": 0,
+          "slug": "chapter-3-1",
+          "title": "一、关系模型与表设计",
+          "description": "一张表就是一类实体，一行是一条记录，一列是一个属性。设计表的顺序是：先找实体，再找关系，最后定字段与约束。 1.1 三种…",
+          "path": "/tutorials/java-enterprise-development/chapter-3-1/",
+          "wordCount": 582,
           "hasBody": true
         },
         {
-          "slug": "3-2",
-          "title": "IP、端口、域名、DNS、URL 与请求寻址的基本过程",
-          "description": "IP、端口、域名、DNS、URL 与请求寻址的基本过程",
-          "path": "/tutorials/java-enterprise-development/3-2/",
-          "wordCount": 0,
+          "slug": "chapter-3-2",
+          "title": "二、SQL 四类语句",
+          "description": "类别 作用 代表 DDL 定义结构 CREATE、ALTER、DROP DML 改数据 INSERT、UPDATE、DE…",
+          "path": "/tutorials/java-enterprise-development/chapter-3-2/",
+          "wordCount": 721,
           "hasBody": true
         },
         {
-          "slug": "3-3",
-          "title": "HTTP 请求与响应：请求行、状态行、Header、Body",
-          "description": "HTTP 请求与响应：请求行、状态行、Header、Body",
-          "path": "/tutorials/java-enterprise-development/3-3/",
-          "wordCount": 0,
+          "slug": "chapter-3-3",
+          "title": "三、索引",
+          "description": "3.1 为什么是 B+Tree 矮胖：三到四层就能撑起千万级数据，磁盘 IO 次数少。 有序：范围查询与排序友好。 叶子…",
+          "path": "/tutorials/java-enterprise-development/chapter-3-3/",
+          "wordCount": 571,
           "hasBody": true
         },
         {
-          "slug": "3-4",
-          "title": "GET、POST、PUT、PATCH、DELETE 与资源操作语义",
-          "description": "GET、POST、PUT、PATCH、DELETE 与资源操作语义",
-          "path": "/tutorials/java-enterprise-development/3-4/",
-          "wordCount": 0,
+          "slug": "chapter-3-4",
+          "title": "四、事务",
+          "description": "START TRANSACTION; UPDATE account SET balance = balance - 10…",
+          "path": "/tutorials/java-enterprise-development/chapter-3-4/",
+          "wordCount": 290,
           "hasBody": true
         },
         {
-          "slug": "3-5",
-          "title": "HTTP 状态码、业务错误码与统一错误表达",
-          "description": "HTTP 状态码、业务错误码与统一错误表达",
-          "path": "/tutorials/java-enterprise-development/3-5/",
-          "wordCount": 0,
+          "slug": "chapter-3-5",
+          "title": "五、优化与运维",
+          "description": "5.1 慢 SQL 的排查顺序 1. 开慢查询日志，找到具体语句 2. EXPLAIN 看 type / key / r…",
+          "path": "/tutorials/java-enterprise-development/chapter-3-5/",
+          "wordCount": 269,
           "hasBody": true
         },
         {
-          "slug": "3-6",
-          "title": "JSON、表单、文件上传、字符编码与 `Content-Type`",
-          "description": "JSON、表单、文件上传、字符编码与 `Content-Type`",
-          "path": "/tutorials/java-enterprise-development/3-6/",
-          "wordCount": 0,
+          "slug": "chapter-3-6",
+          "title": "六、技术地图",
+          "description": "库 定位 什么时候用 MongoDB 文档型 结构不固定的内容 Elasticsearch 全文检索 搜索、日志分析 R…",
+          "path": "/tutorials/java-enterprise-development/chapter-3-6/",
+          "wordCount": 98,
           "hasBody": true
         },
         {
-          "slug": "3-7",
-          "title": "Cookie、Session、Token 与登录状态的基本概念",
-          "description": "Cookie、Session、Token 与登录状态的基本概念",
-          "path": "/tutorials/java-enterprise-development/3-7/",
-          "wordCount": 0,
+          "slug": "chapter-3-7",
+          "title": "七、本篇验收",
+          "description": "[ ] 设计一个 3–5 张表的订单库，画清实体关系与外键 [ ] 手写 10 条典型 SQL：聚合、分组、多表连接、子…",
+          "path": "/tutorials/java-enterprise-development/chapter-3-7/",
+          "wordCount": 137,
           "hasBody": true
         },
         {
-          "slug": "3-8",
-          "title": "HTTPS、TLS 证书与加密传输的基本原理",
-          "description": "HTTPS、TLS 证书与加密传输的基本原理",
-          "path": "/tutorials/java-enterprise-development/3-8/",
-          "wordCount": 0,
+          "slug": "chapter-3-8",
+          "title": "八、应用场景：SQL 在项目里出现在哪",
+          "description": "场景 典型 SQL 关键点 建表/改表 CREATE TABLE 、 ALTER TABLE 主键、非空、默认值、字符集…",
+          "path": "/tutorials/java-enterprise-development/chapter-3-8/",
+          "wordCount": 299,
           "hasBody": true
         },
         {
-          "slug": "3-9",
-          "title": "同源策略、CORS、预检请求与常见跨域问题",
-          "description": "同源策略、CORS、预检请求与常见跨域问题",
-          "path": "/tutorials/java-enterprise-development/3-9/",
-          "wordCount": 0,
+          "slug": "chapter-3-9",
+          "title": "九、语法解析：四类语句的最小可用写法",
+          "description": "9.1 DDL：把表建对 CREATE TABLE dept ( id BIGINT UNSIGNED NOT NULL…",
+          "path": "/tutorials/java-enterprise-development/chapter-3-9/",
+          "wordCount": 2242,
           "hasBody": true
         },
         {
-          "slug": "3-10",
-          "title": "REST API：资源路径、分页、筛选、排序与接口版本",
-          "description": "REST API：资源路径、分页、筛选、排序与接口版本",
-          "path": "/tutorials/java-enterprise-development/3-10/",
-          "wordCount": 0,
+          "slug": "chapter-3-10",
+          "title": "十、建表与查询的实战检查单",
+          "description": "主键用自增 BIGINT 还是业务 ID？单库自增简单，分布式用雪花/号段。 哪些列经常出现在 WHERE/ORDER …",
+          "path": "/tutorials/java-enterprise-development/chapter-3-10/",
+          "wordCount": 281,
           "hasBody": true
         },
         {
-          "slug": "3-11",
-          "title": "浏览器开发者工具：请求、响应、Payload、Header、状态码与耗时",
-          "description": "浏览器开发者工具：请求、响应、Payload、Header、状态码与耗时",
-          "path": "/tutorials/java-enterprise-development/3-11/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "3-12",
-          "title": "前端请求超时、重复提交、错误反馈与取消请求的基本处理",
-          "description": "前端请求超时、重复提交、错误反馈与取消请求的基本处理",
-          "path": "/tutorials/java-enterprise-development/3-12/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "3-13",
-          "title": "代理、反向代理与 CDN 的用途；复杂网关治理不在本教程展开",
-          "description": "代理、反向代理与 CDN 的用途；复杂网关治理不在本教程展开",
-          "path": "/tutorials/java-enterprise-development/3-13/",
-          "wordCount": 0,
+          "slug": "chapter-3-11",
+          "title": "十一、本篇补充验收",
+          "description": "[ ] 能写出部门-员工一对多的建表 SQL，并解释外键与索引 [ ] 能写出 LEFT JOIN + GROUP BY…",
+          "path": "/tutorials/java-enterprise-development/chapter-3-11/",
+          "wordCount": 149,
           "hasBody": true
         }
       ]
     },
     {
-      "title": "前端基础与 Vue 应用",
+      "title": "JDBC-MyBatis-MyBatis-Plus",
       "chapters": [
         {
-          "slug": "4-1",
-          "title": "HTML：文档结构、常用元素、表单与语义化标签",
-          "description": "HTML：文档结构、常用元素、表单与语义化标签",
-          "path": "/tutorials/java-enterprise-development/4-1/",
-          "wordCount": 0,
+          "slug": "chapter-4-1",
+          "title": "一、JDBC 基础",
+          "description": "JDBC：Connection、PreparedStatement、ResultSet 与资源释放 参数化查询与 SQL…",
+          "path": "/tutorials/java-enterprise-development/chapter-4-1/",
+          "wordCount": 111,
           "hasBody": true
         },
         {
-          "slug": "4-2",
-          "title": "CSS：选择器、盒模型、定位、Flex、Grid 与响应式布局",
-          "description": "CSS：选择器、盒模型、定位、Flex、Grid 与响应式布局",
-          "path": "/tutorials/java-enterprise-development/4-2/",
-          "wordCount": 0,
+          "slug": "chapter-4-2",
+          "title": "二、MyBatis 核心",
+          "description": "JDBC、手写 DAO、ORM 与 SQL Mapper 的演进 MyBatis 的定位、核心组件与执行链路 Mappe…",
+          "path": "/tutorials/java-enterprise-development/chapter-4-2/",
+          "wordCount": 194,
           "hasBody": true
         },
         {
-          "slug": "4-3",
-          "title": "JavaScript：变量、函数、对象、数组、模块与常用语法",
-          "description": "JavaScript：变量、函数、对象、数组、模块与常用语法",
-          "path": "/tutorials/java-enterprise-development/4-3/",
-          "wordCount": 0,
+          "slug": "chapter-4-3",
+          "title": "三、MyBatis-Plus 核心知识点",
+          "description": "3.1 快速入门 （1）依赖与 Mapper starter ：用 mybatis-plus-boot-starter …",
+          "path": "/tutorials/java-enterprise-development/chapter-4-3/",
+          "wordCount": 4143,
           "hasBody": true
         },
         {
-          "slug": "4-4",
-          "title": "DOM、事件、表单交互与页面状态更新",
-          "description": "DOM、事件、表单交互与页面状态更新",
-          "path": "/tutorials/java-enterprise-development/4-4/",
-          "wordCount": 0,
+          "slug": "chapter-4-4",
+          "title": "四、本地事务",
+          "description": "@Transactional：事务管理器、代理与事务边界 事务传播行为、隔离级别、回滚规则与常见失效原因 自调用、异常被…",
+          "path": "/tutorials/java-enterprise-development/chapter-4-4/",
+          "wordCount": 76,
           "hasBody": true
         },
         {
-          "slug": "4-5",
-          "title": "Promise、`async/await`、异步请求与错误处理",
-          "description": "Promise、`async/await`、异步请求与错误处理",
-          "path": "/tutorials/java-enterprise-development/4-5/",
-          "wordCount": 0,
+          "slug": "chapter-4-5",
+          "title": "五、ORM 选型",
+          "description": "JPA、Hibernate、Spring Data JPA 与 MyBatis 的选型差异 学习主次：以 MyBatis…",
+          "path": "/tutorials/java-enterprise-development/chapter-4-5/",
+          "wordCount": 83,
           "hasBody": true
         },
         {
-          "slug": "4-6",
-          "title": "Fetch/Axios：发送请求、处理响应、统一错误与请求拦截",
-          "description": "Fetch/Axios：发送请求、处理响应、统一错误与请求拦截",
-          "path": "/tutorials/java-enterprise-development/4-6/",
-          "wordCount": 0,
+          "slug": "chapter-4-6",
+          "title": "本篇验收",
+          "description": "[ ] 用纯 JDBC 完成一次 CRUD，并正确关闭资源 [ ] 演示一次 SQL 注入，再用 PreparedSta…",
+          "path": "/tutorials/java-enterprise-development/chapter-4-6/",
+          "wordCount": 420,
           "hasBody": true
         },
         {
-          "slug": "4-7",
-          "title": "Vue 3：组件、模板、响应式数据、计算属性与生命周期",
-          "description": "Vue 3：组件、模板、响应式数据、计算属性与生命周期",
-          "path": "/tutorials/java-enterprise-development/4-7/",
-          "wordCount": 0,
+          "slug": "chapter-4-7",
+          "title": "六、代码实战：从 JDBC 到 MyBatis-Plus",
+          "description": "6.1 纯 JDBC：一次完整 CRUD public class UserJdbcDao { public User …",
+          "path": "/tutorials/java-enterprise-development/chapter-4-7/",
+          "wordCount": 5034,
           "hasBody": true
         },
         {
-          "slug": "4-8",
-          "title": "组件通信、事件、自定义组件与组件拆分",
-          "description": "组件通信、事件、自定义组件与组件拆分",
-          "path": "/tutorials/java-enterprise-development/4-8/",
-          "wordCount": 0,
+          "slug": "chapter-4-8",
+          "title": "七、应用场景与选型",
+          "description": "场景 推荐 原因 单表增删改查 MyBatis-Plus BaseMapper/IService 少写重复 SQL 多表…",
+          "path": "/tutorials/java-enterprise-development/chapter-4-8/",
+          "wordCount": 299,
           "hasBody": true
         },
         {
-          "slug": "4-9",
-          "title": "Vue Router：路由、动态路由、导航与路由守卫",
-          "description": "Vue Router：路由、动态路由、导航与路由守卫",
-          "path": "/tutorials/java-enterprise-development/4-9/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "4-10",
-          "title": "Pinia：共享状态、用户状态与跨页面数据",
-          "description": "Pinia：共享状态、用户状态与跨页面数据",
-          "path": "/tutorials/java-enterprise-development/4-10/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "4-11",
-          "title": "表单校验、加载状态、空状态、错误状态与反馈",
-          "description": "表单校验、加载状态、空状态、错误状态与反馈",
-          "path": "/tutorials/java-enterprise-development/4-11/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "4-12",
-          "title": "前后端联调：请求参数、响应结构、登录态、跨域与异常处理",
-          "description": "前后端联调：请求参数、响应结构、登录态、跨域与异常处理",
-          "path": "/tutorials/java-enterprise-development/4-12/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "4-13",
-          "title": "Vite、环境变量、开发服务器、构建与 `dist` 静态产物",
-          "description": "Vite、环境变量、开发服务器、构建与 `dist` 静态产物",
-          "path": "/tutorials/java-enterprise-development/4-13/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "4-14",
-          "title": "PC 与移动端适配、基础可访问性与页面性能意识",
-          "description": "PC 与移动端适配、基础可访问性与页面性能意识",
-          "path": "/tutorials/java-enterprise-development/4-14/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "4-15",
-          "title": "前端工程边界：组件、路由、状态、API 请求与样式分层",
-          "description": "前端工程边界：组件、路由、状态、API 请求与样式分层",
-          "path": "/tutorials/java-enterprise-development/4-15/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "4-16",
-          "title": "前端安全基础：不信任客户端校验、不在前端保存服务端密钥",
-          "description": "前端安全基础：不信任客户端校验、不在前端保存服务端密钥",
-          "path": "/tutorials/java-enterprise-development/4-16/",
-          "wordCount": 0,
+          "slug": "chapter-4-9",
+          "title": "八、常见坑",
+          "description": "@TableId 默认不是自增，数据库自增必须写 IdType.AUTO 。 驼峰映射没开时， user_name 不会…",
+          "path": "/tutorials/java-enterprise-development/chapter-4-9/",
+          "wordCount": 218,
           "hasBody": true
         }
       ]
     },
     {
-      "title": "关系型数据库、SQL 与 JDBC",
+      "title": "Spring框架",
       "chapters": [
         {
-          "slug": "5-1",
-          "title": "数据库、表、行、列、主键、外键与关系模型",
-          "description": "数据库、表、行、列、主键、外键与关系模型",
-          "path": "/tutorials/java-enterprise-development/5-1/",
-          "wordCount": 0,
+          "slug": "chapter-5-1",
+          "title": "导读：Spring 到底替你做了什么",
+          "description": "没有 Spring 时，写一个订单服务大概是这样： OrderDao dao = new OrderDaoImpl(ne…",
+          "path": "/tutorials/java-enterprise-development/chapter-5-1/",
+          "wordCount": 386,
           "hasBody": true
         },
         {
-          "slug": "5-2",
-          "title": "业务实体、关系基数与基础表结构设计",
-          "description": "业务实体、关系基数与基础表结构设计",
-          "path": "/tutorials/java-enterprise-development/5-2/",
-          "wordCount": 0,
+          "slug": "chapter-5-2",
+          "title": "第一章 IoC 与 DI：把 new 交出去",
+          "description": "1.1 两个词的区别 IoC（控制反转） ：对象的创建权从「调用者」转到「容器」。是一种设计原则。 DI（依赖注入） ：…",
+          "path": "/tutorials/java-enterprise-development/chapter-5-2/",
+          "wordCount": 1590,
           "hasBody": true
         },
         {
-          "slug": "5-3",
-          "title": "DDL、DML、DQL、DCL 与常见 SQL",
-          "description": "DDL、DML、DQL、DCL 与常见 SQL",
-          "path": "/tutorials/java-enterprise-development/5-3/",
-          "wordCount": 0,
+          "slug": "chapter-5-3",
+          "title": "第二章 Bean 的作用域与生命周期",
+          "description": "2.1 作用域 作用域 说明 注意 singleton （默认） 容器内一个实例 必须无状态 ，不要存用户数据 prot…",
+          "path": "/tutorials/java-enterprise-development/chapter-5-3/",
+          "wordCount": 689,
           "hasBody": true
         },
         {
-          "slug": "5-4",
-          "title": "数据类型、主键、唯一约束、非空约束、默认值与外键",
-          "description": "数据类型、主键、唯一约束、非空约束、默认值与外键",
-          "path": "/tutorials/java-enterprise-development/5-4/",
-          "wordCount": 0,
+          "slug": "chapter-5-4",
+          "title": "第三章 AOP：把重复逻辑抽出去",
+          "description": "3.1 为什么需要 每个 Service 方法都要记日志、算耗时、查权限，业务代码会被淹没。AOP 把这些「横切关注点」…",
+          "path": "/tutorials/java-enterprise-development/chapter-5-4/",
+          "wordCount": 1207,
           "hasBody": true
         },
         {
-          "slug": "5-5",
-          "title": "`WHERE`、排序、分页、聚合、`GROUP BY` 与 `HAVING`",
-          "description": "`WHERE`、排序、分页、聚合、`GROUP BY` 与 `HAVING`",
-          "path": "/tutorials/java-enterprise-development/5-5/",
-          "wordCount": 0,
+          "slug": "chapter-5-5",
+          "title": "第四章 事务管理",
+          "description": "4.1 声明式事务 @Service public class OrderService { @Transactiona…",
+          "path": "/tutorials/java-enterprise-development/chapter-5-5/",
+          "wordCount": 918,
           "hasBody": true
         },
         {
-          "slug": "5-6",
-          "title": "`INNER JOIN`、`LEFT JOIN`、子查询与多表查询",
-          "description": "`INNER JOIN`、`LEFT JOIN`、子查询与多表查询",
-          "path": "/tutorials/java-enterprise-development/5-6/",
-          "wordCount": 0,
+          "slug": "chapter-5-6",
+          "title": "第五章 循环依赖与启动问题",
+          "description": "5.1 循环依赖 A 依赖 B，B 依赖 A。Spring 用「三级缓存」解决单例 setter/字段注入的循环依赖：提…",
+          "path": "/tutorials/java-enterprise-development/chapter-5-6/",
+          "wordCount": 328,
           "hasBody": true
         },
         {
-          "slug": "5-7",
-          "title": "数据库范式、冗余字段与常见反范式场景",
-          "description": "数据库范式、冗余字段与常见反范式场景",
-          "path": "/tutorials/java-enterprise-development/5-7/",
-          "wordCount": 0,
+          "slug": "chapter-5-7",
+          "title": "应用场景：Spring 到底替你做了什么",
+          "description": "对象管理 ：Controller/Service/Mapper 不再手动 new ，由 IoC 容器创建、装配、销毁。 …",
+          "path": "/tutorials/java-enterprise-development/chapter-5-7/",
+          "wordCount": 250,
           "hasBody": true
         },
         {
-          "slug": "5-8",
-          "title": "索引的用途、B+Tree 的基本思想与索引并非越多越好",
-          "description": "索引的用途、B+Tree 的基本思想与索引并非越多越好",
-          "path": "/tutorials/java-enterprise-development/5-8/",
-          "wordCount": 0,
+          "slug": "chapter-5-8",
+          "title": "语法解析：IoC、DI、AOP、事务",
+          "description": "注解/接口 作用 注意 @Component/@Service/@Repository 注册 Bean 语义不同，本质都…",
+          "path": "/tutorials/java-enterprise-development/chapter-5-8/",
+          "wordCount": 458,
           "hasBody": true
         },
         {
-          "slug": "5-9",
-          "title": "联合索引、覆盖索引、最左匹配与索引失效的常见原因",
-          "description": "联合索引、覆盖索引、最左匹配与索引失效的常见原因",
-          "path": "/tutorials/java-enterprise-development/5-9/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "5-10",
-          "title": "`EXPLAIN`：初步阅读 SQL 执行计划",
-          "description": "`EXPLAIN`：初步阅读 SQL 执行计划",
-          "path": "/tutorials/java-enterprise-development/5-10/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "5-11",
-          "title": "事务、ACID、提交、回滚与隔离级别的基础概念",
-          "description": "事务、ACID、提交、回滚与隔离级别的基础概念",
-          "path": "/tutorials/java-enterprise-development/5-11/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "5-12",
-          "title": "JDBC：`Connection`、`PreparedStatement`、`ResultSet` 与资源释放",
-          "description": "JDBC：`Connection`、`PreparedStatement`、`ResultSet` 与资源释放",
-          "path": "/tutorials/java-enterprise-development/5-12/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "5-13",
-          "title": "参数化查询与 SQL 注入防护",
-          "description": "参数化查询与 SQL 注入防护",
-          "path": "/tutorials/java-enterprise-development/5-13/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "5-14",
-          "title": "DataSource、数据库连接池与 HikariCP 的作用",
-          "description": "DataSource、数据库连接池与 HikariCP 的作用",
-          "path": "/tutorials/java-enterprise-development/5-14/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "5-15",
-          "title": "分页查询、批量操作、慢 SQL 与基础优化思路",
-          "description": "分页查询、批量操作、慢 SQL 与基础优化思路",
-          "path": "/tutorials/java-enterprise-development/5-15/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "5-16",
-          "title": "数据库初始化脚本、测试数据与版本迁移工具的基本用途",
-          "description": "数据库初始化脚本、测试数据与版本迁移工具的基本用途",
-          "path": "/tutorials/java-enterprise-development/5-16/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "5-17",
-          "title": "数据备份、恢复、迁移与变更前的风险控制",
-          "description": "数据备份、恢复、迁移与变更前的风险控制",
-          "path": "/tutorials/java-enterprise-development/5-17/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "5-18",
-          "title": "MongoDB、Elasticsearch 等只做技术地图认知，深入内容不属于本教程主线",
-          "description": "MongoDB、Elasticsearch 等只做技术地图认知，深入内容不属于本教程主线",
-          "path": "/tutorials/java-enterprise-development/5-18/",
-          "wordCount": 0,
+          "slug": "chapter-5-9",
+          "title": "第六章 验收与自测",
+          "description": "6.1 能力验收 能说清 IoC 与 DI 的关系，并解释为什么推荐构造器注入。 能写一个自定义注解 + 切面，实现方法…",
+          "path": "/tutorials/java-enterprise-development/chapter-5-9/",
+          "wordCount": 564,
           "hasBody": true
         }
       ]
     },
     {
-      "title": "Servlet、JSP 与 Tomcat",
+      "title": "SpringMVC",
       "chapters": [
         {
-          "slug": "6-1",
-          "title": "Web Server 与 Servlet Container 的区别",
-          "description": "Web Server 与 Servlet Container 的区别",
-          "path": "/tutorials/java-enterprise-development/6-1/",
-          "wordCount": 0,
+          "slug": "chapter-6-1",
+          "title": "导读：一个请求进来，发生了什么",
+          "description": "前端 POST /api/orders 带着 JSON，后端返回 {\"code\":0,\"data\":{...}} 。中间…",
+          "path": "/tutorials/java-enterprise-development/chapter-6-1/",
+          "wordCount": 230,
           "hasBody": true
         },
         {
-          "slug": "6-2",
-          "title": "Tomcat 的定位、部署方式与基本目录结构",
-          "description": "Tomcat 的定位、部署方式与基本目录结构",
-          "path": "/tutorials/java-enterprise-development/6-2/",
-          "wordCount": 0,
+          "slug": "chapter-6-2",
+          "title": "第一章 DispatcherServlet 与主链",
+          "description": "1.1 前端控制器模式 Spring MVC 用一个 Servlet 接管所有请求，再分发给不同的 Controller…",
+          "path": "/tutorials/java-enterprise-development/chapter-6-2/",
+          "wordCount": 705,
           "hasBody": true
         },
         {
-          "slug": "6-3",
-          "title": "Servlet 接口、生命周期与 URL Mapping",
-          "description": "Servlet 接口、生命周期与 URL Mapping",
-          "path": "/tutorials/java-enterprise-development/6-3/",
-          "wordCount": 0,
+          "slug": "chapter-6-3",
+          "title": "第二章 控制器与参数绑定",
+          "description": "2.1 两个注解 @RestController // = @Controller + @ResponseBody @R…",
+          "path": "/tutorials/java-enterprise-development/chapter-6-3/",
+          "wordCount": 969,
           "hasBody": true
         },
         {
-          "slug": "6-4",
-          "title": "`HttpServletRequest`：参数、请求头、请求体与请求属性",
-          "description": "`HttpServletRequest`：参数、请求头、请求体与请求属性",
-          "path": "/tutorials/java-enterprise-development/6-4/",
-          "wordCount": 0,
+          "slug": "chapter-6-4",
+          "title": "第三章 序列化与校验",
+          "description": "3.1 Jackson 的三个常见配置 spring: jackson: date-format: yyyy-MM-dd…",
+          "path": "/tutorials/java-enterprise-development/chapter-6-4/",
+          "wordCount": 1214,
           "hasBody": true
         },
         {
-          "slug": "6-5",
-          "title": "`HttpServletResponse`：状态码、响应头、响应体与字符编码",
-          "description": "`HttpServletResponse`：状态码、响应头、响应体与字符编码",
-          "path": "/tutorials/java-enterprise-development/6-5/",
-          "wordCount": 0,
+          "slug": "chapter-6-5",
+          "title": "第四章 统一响应与全局异常",
+          "description": "4.1 统一响应体 public record Result T (int code, String message, …",
+          "path": "/tutorials/java-enterprise-development/chapter-6-5/",
+          "wordCount": 1130,
           "hasBody": true
         },
         {
-          "slug": "6-6",
-          "title": "请求转发与重定向：`forward`、`sendRedirect`",
-          "description": "请求转发与重定向：`forward`、`sendRedirect`",
-          "path": "/tutorials/java-enterprise-development/6-6/",
-          "wordCount": 0,
+          "slug": "chapter-6-6",
+          "title": "第五章 Filter、Interceptor 与 AOP 的边界",
+          "description": "机制 作用范围 能拿到什么 典型用途 Filter Servlet 层，所有请求 原始 request/response…",
+          "path": "/tutorials/java-enterprise-development/chapter-6-6/",
+          "wordCount": 780,
           "hasBody": true
         },
         {
-          "slug": "6-7",
-          "title": "Filter、FilterChain 与 Listener 的用途",
-          "description": "Filter、FilterChain 与 Listener 的用途",
-          "path": "/tutorials/java-enterprise-development/6-7/",
-          "wordCount": 0,
+          "slug": "chapter-6-7",
+          "title": "第六章 文件上传下载与跨域",
+          "description": "6.1 上传 @PostMapping(\"/upload\") public Result String upload(@…",
+          "path": "/tutorials/java-enterprise-development/chapter-6-7/",
+          "wordCount": 1316,
           "hasBody": true
         },
         {
-          "slug": "6-8",
-          "title": "Cookie、Session、SessionId、超时与退出登录",
-          "description": "Cookie、Session、SessionId、超时与退出登录",
-          "path": "/tutorials/java-enterprise-development/6-8/",
-          "wordCount": 0,
+          "slug": "chapter-6-8",
+          "title": "第七章 REST 设计与接口契约",
+          "description": "7.1 URL 设计 操作 写法 不要写成 查询列表 GET /orders?status=paid GET /getO…",
+          "path": "/tutorials/java-enterprise-development/chapter-6-8/",
+          "wordCount": 639,
           "hasBody": true
         },
         {
-          "slug": "6-9",
-          "title": "Servlet 请求处理中的线程安全问题",
-          "description": "Servlet 请求处理中的线程安全问题",
-          "path": "/tutorials/java-enterprise-development/6-9/",
-          "wordCount": 0,
+          "slug": "chapter-6-9",
+          "title": "应用场景：所有 HTTP 接口都走这条主链",
+          "description": "REST API ： @RestController + @GetMapping/@PostMapping ，前后端分离…",
+          "path": "/tutorials/java-enterprise-development/chapter-6-9/",
+          "wordCount": 334,
           "hasBody": true
         },
         {
-          "slug": "6-10",
-          "title": "JSP、EL、JSTL 与服务端页面渲染的历史定位",
-          "description": "JSP、EL、JSTL 与服务端页面渲染的历史定位",
-          "path": "/tutorials/java-enterprise-development/6-10/",
-          "wordCount": 0,
+          "slug": "chapter-6-10",
+          "title": "语法解析：请求到响应的关键注解",
+          "description": "注解 作用 数据来源 @RestController REST 控制器 类 @RequestMapping 路径映射 类…",
+          "path": "/tutorials/java-enterprise-development/chapter-6-10/",
+          "wordCount": 444,
           "hasBody": true
         },
         {
-          "slug": "6-11",
-          "title": "Tomcat 与 Servlet API 的关系",
-          "description": "Tomcat 与 Servlet API 的关系",
-          "path": "/tutorials/java-enterprise-development/6-11/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "6-12",
-          "title": "从 Servlet 手写接口到 MVC 框架：框架解决了什么问题",
-          "description": "从 Servlet 手写接口到 MVC 框架：框架解决了什么问题",
-          "path": "/tutorials/java-enterprise-development/6-12/",
-          "wordCount": 0,
+          "slug": "chapter-6-11",
+          "title": "第八章 验收与自测",
+          "description": "8.1 能力验收 能画出一次请求经过 DispatcherServlet 的完整链路。 能写出统一响应体 + 全局异常 …",
+          "path": "/tutorials/java-enterprise-development/chapter-6-11/",
+          "wordCount": 502,
           "hasBody": true
         }
       ]
     },
     {
-      "title": "Spring Framework：IoC、DI 与 AOP",
+      "title": "SpringBoot",
       "chapters": [
         {
-          "slug": "7-1",
-          "title": "Spring Framework 的定位与模块体系",
-          "description": "Spring Framework 的定位与模块体系",
-          "path": "/tutorials/java-enterprise-development/7-1/",
-          "wordCount": 0,
+          "slug": "chapter-7-1",
+          "title": "导读：Spring Boot 不是新框架",
+          "description": "它不是替代 Spring，而是 把 Spring 的配置自动化 。以前要写 web.xml 、 DispatcherSe…",
+          "path": "/tutorials/java-enterprise-development/chapter-7-1/",
+          "wordCount": 188,
           "hasBody": true
         },
         {
-          "slug": "7-2",
-          "title": "IoC：为什么把对象创建和管理交给容器",
-          "description": "IoC：为什么把对象创建和管理交给容器",
-          "path": "/tutorials/java-enterprise-development/7-2/",
-          "wordCount": 0,
+          "slug": "chapter-7-2",
+          "title": "第一章 起步与工程结构",
+          "description": "1.1 最小启动类 @SpringBootApplication public class DemoApplicatio…",
+          "path": "/tutorials/java-enterprise-development/chapter-7-2/",
+          "wordCount": 740,
           "hasBody": true
         },
         {
-          "slug": "7-3",
-          "title": "DI：构造器注入、Setter 注入、按类型注入与限定注入",
-          "description": "DI：构造器注入、Setter 注入、按类型注入与限定注入",
-          "path": "/tutorials/java-enterprise-development/7-3/",
-          "wordCount": 0,
+          "slug": "chapter-7-3",
+          "title": "第二章 自动配置原理",
+          "description": "2.1 它怎么生效 启动时 @EnableAutoConfiguration 会读取依赖里的 META-INF/spri…",
+          "path": "/tutorials/java-enterprise-development/chapter-7-3/",
+          "wordCount": 898,
           "hasBody": true
         },
         {
-          "slug": "7-4",
-          "title": "Bean 注册、组件扫描与 `@Component`、`@Service`、`@Repository`",
-          "description": "Bean 注册、组件扫描与 `@Component`、`@Service`、`@Repository`",
-          "path": "/tutorials/java-enterprise-development/7-4/",
-          "wordCount": 0,
+          "slug": "chapter-7-4",
+          "title": "第三章 配置体系",
+          "description": "3.1 配置文件与优先级 application.yml 比 application.properties 可读性好，二…",
+          "path": "/tutorials/java-enterprise-development/chapter-7-4/",
+          "wordCount": 638,
           "hasBody": true
         },
         {
-          "slug": "7-5",
-          "title": "`BeanFactory`、`ApplicationContext` 与容器能力",
-          "description": "`BeanFactory`、`ApplicationContext` 与容器能力",
-          "path": "/tutorials/java-enterprise-development/7-5/",
-          "wordCount": 0,
+          "slug": "chapter-7-5",
+          "title": "第四章 打包、部署与多模块",
+          "description": "4.1 可执行 JAR mvn clean package -DskipTests java -jar target/d…",
+          "path": "/tutorials/java-enterprise-development/chapter-7-5/",
+          "wordCount": 453,
           "hasBody": true
         },
         {
-          "slug": "7-6",
-          "title": "Bean Scope、实例化、依赖注入、初始化与销毁",
-          "description": "Bean Scope、实例化、依赖注入、初始化与销毁",
-          "path": "/tutorials/java-enterprise-development/7-6/",
-          "wordCount": 0,
+          "slug": "chapter-7-6",
+          "title": "第五章 工程化组件",
+          "description": "5.1 Actuator management: endpoints: web: exposure: include: …",
+          "path": "/tutorials/java-enterprise-development/chapter-7-6/",
+          "wordCount": 990,
           "hasBody": true
         },
         {
-          "slug": "7-7",
-          "title": "`@Configuration`、`@Bean` 与 Java 配置",
-          "description": "`@Configuration`、`@Bean` 与 Java 配置",
-          "path": "/tutorials/java-enterprise-development/7-7/",
-          "wordCount": 0,
+          "slug": "chapter-7-7",
+          "title": "第六章 业务分层与代码组织",
+          "description": "6.1 四层职责 层 该做 不该做 Controller 收参数、调用 Service、返回响应 写业务判断、直接调 M…",
+          "path": "/tutorials/java-enterprise-development/chapter-7-7/",
+          "wordCount": 909,
           "hasBody": true
         },
         {
-          "slug": "7-8",
-          "title": "`BeanPostProcessor` 与 Spring 扩展点的基本认识",
-          "description": "`BeanPostProcessor` 与 Spring 扩展点的基本认识",
-          "path": "/tutorials/java-enterprise-development/7-8/",
-          "wordCount": 0,
+          "slug": "chapter-7-8",
+          "title": "第七章 启动与故障排查",
+          "description": "7.1 启动失败的排查顺序 看 APPLICATION FAILED TO START 下的 Description 。…",
+          "path": "/tutorials/java-enterprise-development/chapter-7-8/",
+          "wordCount": 441,
           "hasBody": true
         },
         {
-          "slug": "7-9",
-          "title": "AOP：切面、切点、通知与横切关注点",
-          "description": "AOP：切面、切点、通知与横切关注点",
-          "path": "/tutorials/java-enterprise-development/7-9/",
-          "wordCount": 0,
+          "slug": "chapter-7-9",
+          "title": "应用场景：Spring Boot 是工程化的默认答案",
+          "description": "快速起步 ：一个 starter 带入 Web、JSON、Tomcat，几分钟跑起接口。 自动配置 ：数据源、MyBat…",
+          "path": "/tutorials/java-enterprise-development/chapter-7-9/",
+          "wordCount": 285,
           "hasBody": true
         },
         {
-          "slug": "7-10",
-          "title": "JDK 动态代理、CGLIB 与 Spring 代理的基本边界",
-          "description": "JDK 动态代理、CGLIB 与 Spring 代理的基本边界",
-          "path": "/tutorials/java-enterprise-development/7-10/",
-          "wordCount": 0,
+          "slug": "chapter-7-10",
+          "title": "语法解析：自动配置与配置绑定",
+          "description": "注解/文件 作用 注意 @SpringBootApplication 启动类 组合注解 @EnableAutoConfi…",
+          "path": "/tutorials/java-enterprise-development/chapter-7-10/",
+          "wordCount": 555,
           "hasBody": true
         },
         {
-          "slug": "7-11",
-          "title": "AOP 在日志、审计、权限与事务等场景中的应用",
-          "description": "AOP 在日志、审计、权限与事务等场景中的应用",
-          "path": "/tutorials/java-enterprise-development/7-11/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "7-12",
-          "title": "循环依赖与三级缓存：理解基本原理及适用边界",
-          "description": "循环依赖与三级缓存：理解基本原理及适用边界",
-          "path": "/tutorials/java-enterprise-development/7-12/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "7-13",
-          "title": "Spring 事件与模块解耦的基本用法",
-          "description": "Spring 事件与模块解耦的基本用法",
-          "path": "/tutorials/java-enterprise-development/7-13/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "7-14",
-          "title": "Spring 容器如何管理对象生命周期与依赖关系",
-          "description": "Spring 容器如何管理对象生命周期与依赖关系",
-          "path": "/tutorials/java-enterprise-development/7-14/",
-          "wordCount": 0,
+          "slug": "chapter-7-11",
+          "title": "第八章 验收与自测（SpringBoot）",
+          "description": "8.1 能力验收 能说清自动配置的三个条件注解，并能用 --debug 查看生效报告。 能写一个自定义 starter …",
+          "path": "/tutorials/java-enterprise-development/chapter-7-11/",
+          "wordCount": 535,
           "hasBody": true
         }
       ]
     },
     {
-      "title": "Spring MVC 与 REST API",
+      "title": "认证授权与安全",
       "chapters": [
         {
-          "slug": "8-1",
-          "title": "MVC 思想与前端控制器模式",
-          "description": "MVC 思想与前端控制器模式",
-          "path": "/tutorials/java-enterprise-development/8-1/",
-          "wordCount": 0,
+          "slug": "chapter-8-1",
+          "title": "导读：登录只是开始",
+          "description": "登录成功只证明「你是你」。接下来每个接口都要回答两个问题： 你是谁 （认证 Authentication）：这次请求属于…",
+          "path": "/tutorials/java-enterprise-development/chapter-8-1/",
+          "wordCount": 168,
           "hasBody": true
         },
         {
-          "slug": "8-2",
-          "title": "`DispatcherServlet` 的请求处理主链",
-          "description": "`DispatcherServlet` 的请求处理主链",
-          "path": "/tutorials/java-enterprise-development/8-2/",
-          "wordCount": 0,
+          "slug": "chapter-8-2",
+          "title": "第一章 密码与会话基础",
+          "description": "1.1 密码存储 永远不要明文存储，也不要用 MD5 直接存。 正确做法是加盐哈希，用专门算法： // Spring S…",
+          "path": "/tutorials/java-enterprise-development/chapter-8-2/",
+          "wordCount": 803,
           "hasBody": true
         },
         {
-          "slug": "8-3",
-          "title": "`HandlerMapping`、`HandlerAdapter` 与 Controller 的协作",
-          "description": "`HandlerMapping`、`HandlerAdapter` 与 Controller 的协作",
-          "path": "/tutorials/java-enterprise-development/8-3/",
-          "wordCount": 0,
+          "slug": "chapter-8-3",
+          "title": "第二章 Spring Security 过滤器链",
+          "description": "2.1 它在哪一层 Spring Security 是一串 Servlet Filter，在 DispatcherSer…",
+          "path": "/tutorials/java-enterprise-development/chapter-8-3/",
+          "wordCount": 1842,
           "hasBody": true
         },
         {
-          "slug": "8-4",
-          "title": "`@Controller`、`@RestController` 与请求映射",
-          "description": "`@Controller`、`@RestController` 与请求映射",
-          "path": "/tutorials/java-enterprise-development/8-4/",
-          "wordCount": 0,
+          "slug": "chapter-8-4",
+          "title": "第三章 RBAC 与账号全流程",
+          "description": "3.1 表结构 user 用户 role 角色 permission 权限（菜单/按钮/接口） user_role 用户…",
+          "path": "/tutorials/java-enterprise-development/chapter-8-4/",
+          "wordCount": 823,
           "hasBody": true
         },
         {
-          "slug": "8-5",
-          "title": "Query、Path、Form、JSON Body 与 Multipart 参数绑定",
-          "description": "Query、Path、Form、JSON Body 与 Multipart 参数绑定",
-          "path": "/tutorials/java-enterprise-development/8-5/",
-          "wordCount": 0,
+          "slug": "chapter-8-5",
+          "title": "第四章 常见攻击与防护",
+          "description": "4.1 SQL 注入 // 错误：字符串拼接 String sql = \"select * from user wher…",
+          "path": "/tutorials/java-enterprise-development/chapter-8-5/",
+          "wordCount": 701,
           "hasBody": true
         },
         {
-          "slug": "8-6",
-          "title": "`@RequestParam`、`@PathVariable`、`@RequestBody`",
-          "description": "`@RequestParam`、`@PathVariable`、`@RequestBody`",
-          "path": "/tutorials/java-enterprise-development/8-6/",
-          "wordCount": 0,
+          "slug": "chapter-8-6",
+          "title": "第五章 密钥、日志与依赖安全",
+          "description": "5.1 密钥管理 做法 评价 写死在代码/yml 最差，提交后全网可见 环境变量 基本可用 配置中心 + 权限控制 推荐…",
+          "path": "/tutorials/java-enterprise-development/chapter-8-6/",
+          "wordCount": 312,
           "hasBody": true
         },
         {
-          "slug": "8-7",
-          "title": "Jackson、序列化/反序列化与 `HttpMessageConverter`",
-          "description": "Jackson、序列化/反序列化与 `HttpMessageConverter`",
-          "path": "/tutorials/java-enterprise-development/8-7/",
-          "wordCount": 0,
+          "slug": "chapter-8-7",
+          "title": "第六章 OAuth 2.0 与单点登录",
+          "description": "6.1 四种模式（只需懂两种） 模式 适用 授权码 + PKCE 第三方登录（最常用） 客户端凭证 服务间调用 隐式 已…",
+          "path": "/tutorials/java-enterprise-development/chapter-8-7/",
+          "wordCount": 222,
           "hasBody": true
         },
         {
-          "slug": "8-8",
-          "title": "DTO、参数校验、`@Valid`、`@Validated` 与格式转换",
-          "description": "DTO、参数校验、`@Valid`、`@Validated` 与格式转换",
-          "path": "/tutorials/java-enterprise-development/8-8/",
-          "wordCount": 0,
+          "slug": "chapter-8-8",
+          "title": "第七章 上线前安全检查清单",
+          "description": "[ ] 密码 BCrypt 存储，无明文、无 MD5 [ ] Access Token 短、Refresh 可撤销 [ …",
+          "path": "/tutorials/java-enterprise-development/chapter-8-8/",
+          "wordCount": 230,
           "hasBody": true
         },
         {
-          "slug": "8-9",
-          "title": "统一响应模型、分页响应与 `ResponseEntity`",
-          "description": "统一响应模型、分页响应与 `ResponseEntity`",
-          "path": "/tutorials/java-enterprise-development/8-9/",
-          "wordCount": 0,
+          "slug": "chapter-8-9",
+          "title": "应用场景：登录只是开始，安全是底线",
+          "description": "后台登录 ：账号密码 + JWT/Session，拦截器校验 token。 RBAC ：用户-角色-权限-菜单，功能权限…",
+          "path": "/tutorials/java-enterprise-development/chapter-8-9/",
+          "wordCount": 269,
           "hasBody": true
         },
         {
-          "slug": "8-10",
-          "title": "全局异常处理、业务异常与 HTTP 状态码",
-          "description": "全局异常处理、业务异常与 HTTP 状态码",
-          "path": "/tutorials/java-enterprise-development/8-10/",
-          "wordCount": 0,
+          "slug": "chapter-8-10",
+          "title": "语法解析：Security 过滤器链与权限注解",
+          "description": "组件 作用 注意 SecurityFilterChain 安全过滤器链 配置放行、认证、异常 UserDetailsSe…",
+          "path": "/tutorials/java-enterprise-development/chapter-8-10/",
+          "wordCount": 560,
           "hasBody": true
         },
         {
-          "slug": "8-11",
-          "title": "Filter、HandlerInterceptor、AOP 的职责边界",
-          "description": "Filter、HandlerInterceptor、AOP 的职责边界",
-          "path": "/tutorials/java-enterprise-development/8-11/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "8-12",
-          "title": "文件上传、下载、大小限制与文件类型校验",
-          "description": "文件上传、下载、大小限制与文件类型校验",
-          "path": "/tutorials/java-enterprise-development/8-12/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "8-13",
-          "title": "跨域配置、预检请求与前后端联调",
-          "description": "跨域配置、预检请求与前后端联调",
-          "path": "/tutorials/java-enterprise-development/8-13/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "8-14",
-          "title": "OpenAPI、Swagger/Knife4j、Apifox/Postman 与接口契约",
-          "description": "OpenAPI、Swagger/Knife4j、Apifox/Postman 与接口契约",
-          "path": "/tutorials/java-enterprise-development/8-14/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "8-15",
-          "title": "REST API 设计、幂等性与向后兼容",
-          "description": "REST API 设计、幂等性与向后兼容",
-          "path": "/tutorials/java-enterprise-development/8-15/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "8-16",
-          "title": "字段命名、日期时间、枚举与错误响应规范",
-          "description": "字段命名、日期时间、枚举与错误响应规范",
-          "path": "/tutorials/java-enterprise-development/8-16/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "8-17",
-          "title": "接口文档与实现保持一致，避免“文档一套、代码一套”",
-          "description": "接口文档与实现保持一致，避免“文档一套、代码一套”",
-          "path": "/tutorials/java-enterprise-development/8-17/",
-          "wordCount": 0,
+          "slug": "chapter-8-11",
+          "title": "第八章 验收与自测（认证授权与安全）",
+          "description": "8.1 能力验收 完成一套 RBAC 登录鉴权：登录、JWT 签发、过滤器、权限注解。 实现刷新令牌与注销失效，并能解释…",
+          "path": "/tutorials/java-enterprise-development/chapter-8-11/",
+          "wordCount": 459,
           "hasBody": true
         }
       ]
     },
     {
-      "title": "MyBatis、MyBatis-Plus 与本地事务",
+      "title": "JavaWeb全链路实战-Tlias",
       "chapters": [
         {
-          "slug": "9-1",
-          "title": "JDBC、手写 DAO、ORM 与 SQL Mapper 的演进",
-          "description": "JDBC、手写 DAO、ORM 与 SQL Mapper 的演进",
-          "path": "/tutorials/java-enterprise-development/9-1/",
-          "wordCount": 0,
+          "slug": "chapter-9-1",
+          "title": "〇、这篇怎么用",
+          "description": "前面 13—19 篇是按知识域拆开讲的，这一篇按 项目生命周期 重新串一遍：先看地图，再补前端最小必要知识，然后搭后端、…",
+          "path": "/tutorials/java-enterprise-development/chapter-9-1/",
+          "wordCount": 213,
           "hasBody": true
         },
         {
-          "slug": "9-2",
-          "title": "MyBatis 的定位、核心组件与执行链路",
-          "description": "MyBatis 的定位、核心组件与执行链路",
-          "path": "/tutorials/java-enterprise-development/9-2/",
-          "wordCount": 0,
+          "slug": "chapter-9-2",
+          "title": "一、第 1 阶段：课程地图与项目全景",
+          "description": "一、这门课要解决什么 零散地学 HTML、学 Spring Boot、学 MySQL，最大的问题是「每块都会一点，但拼不…",
+          "path": "/tutorials/java-enterprise-development/chapter-9-2/",
+          "wordCount": 1958,
           "hasBody": true
         },
         {
-          "slug": "9-3",
-          "title": "Mapper 动态代理：接口为什么可以直接调用",
-          "description": "Mapper 动态代理：接口为什么可以直接调用",
-          "path": "/tutorials/java-enterprise-development/9-3/",
-          "wordCount": 0,
+          "slug": "chapter-9-3",
+          "title": "二、第 2 阶段：前端基础速通：HTML / CSS / JS / Vue / Ajax",
+          "description": "一、HTML：把结构写对 后台管理系统的页面结构高度重复，先记住三种骨架。 !-- 登录页 -- form class=…",
+          "path": "/tutorials/java-enterprise-development/chapter-9-3/",
+          "wordCount": 2843,
           "hasBody": true
         },
         {
-          "slug": "9-4",
-          "title": "注解 SQL、XML Mapper、`namespace` 与结果映射",
-          "description": "注解 SQL、XML Mapper、`namespace` 与结果映射",
-          "path": "/tutorials/java-enterprise-development/9-4/",
-          "wordCount": 0,
+          "slug": "chapter-9-4",
+          "title": "三、第 3 阶段：后端基础：Maven / HTTP / Spring Boot",
+          "description": "一、Maven 把工程管起来 parent groupId org.springframework.boot /grou…",
+          "path": "/tutorials/java-enterprise-development/chapter-9-4/",
+          "wordCount": 3117,
           "hasBody": true
         },
         {
-          "slug": "9-5",
-          "title": "`#{}` 与 `${}`：参数绑定、安全性与使用边界",
-          "description": "`#{}` 与 `${}`：参数绑定、安全性与使用边界",
-          "path": "/tutorials/java-enterprise-development/9-5/",
-          "wordCount": 0,
+          "slug": "chapter-9-5",
+          "title": "四、第 4 阶段：数据层：MySQL / JDBC / MyBatis",
+          "description": "一、把表建对 CREATE DATABASE tlias DEFAULT CHARSET utf8mb4 COLLATE…",
+          "path": "/tutorials/java-enterprise-development/chapter-9-5/",
+          "wordCount": 3023,
           "hasBody": true
         },
         {
-          "slug": "9-6",
-          "title": "动态 SQL：`if`、`where`、`set`、`foreach`",
-          "description": "动态 SQL：`if`、`where`、`set`、`foreach`",
-          "path": "/tutorials/java-enterprise-development/9-6/",
-          "wordCount": 0,
+          "slug": "chapter-9-6",
+          "title": "五、第 5 阶段：业务实战：部门与员工管理",
+          "description": "一、先定接口，再写代码 模块 接口 说明 部门 GET/POST/PUT/DELETE /depts 增删改查 员工 G…",
+          "path": "/tutorials/java-enterprise-development/chapter-9-6/",
+          "wordCount": 2715,
           "hasBody": true
         },
         {
-          "slug": "9-7",
-          "title": "`resultMap`、一对一/一对多映射与 N+1 查询问题",
-          "description": "`resultMap`、一对一/一对多映射与 N+1 查询问题",
-          "path": "/tutorials/java-enterprise-development/9-7/",
-          "wordCount": 0,
+          "slug": "chapter-9-7",
+          "title": "六、第 6 阶段：登录认证与会话",
+          "description": "一、认证要回答三个问题 你是谁 —— 登录，校验账号密码。 你怎么证明 —— 令牌，每次请求带上。 你能做什么 —— 授…",
+          "path": "/tutorials/java-enterprise-development/chapter-9-7/",
+          "wordCount": 2671,
           "hasBody": true
         },
         {
-          "slug": "9-8",
-          "title": "MyBatis 一级缓存、二级缓存与使用边界",
-          "description": "MyBatis 一级缓存、二级缓存与使用边界",
-          "path": "/tutorials/java-enterprise-development/9-8/",
-          "wordCount": 0,
+          "slug": "chapter-9-8",
+          "title": "七、第 7 阶段：AOP 与 Spring Boot 原理",
+          "description": "一、AOP 解决什么问题 登录、日志、事务、限流这些逻辑会散落在每个方法里。AOP 把它们抽出来，在方法执行前后统一插进…",
+          "path": "/tutorials/java-enterprise-development/chapter-9-8/",
+          "wordCount": 2411,
           "hasBody": true
         },
         {
-          "slug": "9-9",
-          "title": "MyBatis-Plus：`BaseMapper`、Wrapper、分页与常用 CRUD",
-          "description": "MyBatis-Plus：`BaseMapper`、Wrapper、分页与常用 CRUD",
-          "path": "/tutorials/java-enterprise-development/9-9/",
-          "wordCount": 0,
+          "slug": "chapter-9-9",
+          "title": "八、第 8 阶段：前后端联调与部署：Linux / Docker",
+          "description": "一、工程结构 tlias/ ├─ tlias-pojo 实体、DTO、VO ├─ tlias-utils 通用工具、Re…",
+          "path": "/tutorials/java-enterprise-development/chapter-9-9/",
+          "wordCount": 2701,
           "hasBody": true
         },
         {
-          "slug": "9-10",
-          "title": "逻辑删除、自动填充、乐观锁与分页插件",
-          "description": "逻辑删除、自动填充、乐观锁与分页插件",
-          "path": "/tutorials/java-enterprise-development/9-10/",
-          "wordCount": 0,
+          "slug": "chapter-9-10",
+          "title": "九、完整代码骨架：把八阶段合成一个可运行项目",
+          "description": "下面这份骨架把 Tlias 的核心链路压缩到最少文件，目的是让你看到「一个请求从浏览器到数据库再回来」的完整路径。真实项…",
+          "path": "/tutorials/java-enterprise-development/chapter-9-10/",
+          "wordCount": 5083,
           "hasBody": true
         },
         {
-          "slug": "9-11",
-          "title": "框架不能替代 SQL、索引与执行计划知识",
-          "description": "框架不能替代 SQL、索引与执行计划知识",
-          "path": "/tutorials/java-enterprise-development/9-11/",
-          "wordCount": 0,
+          "slug": "chapter-9-11",
+          "title": "十一、应用场景：这套骨架能迁移到哪",
+          "description": "后台管理系统 ：部门、员工、学员、班级，标准 RBAC + CRUD。 单体 MVP ：Spring Boot + My…",
+          "path": "/tutorials/java-enterprise-development/chapter-9-11/",
+          "wordCount": 387,
           "hasBody": true
         },
         {
-          "slug": "9-12",
-          "title": "`@Transactional`：事务管理器、代理与事务边界",
-          "description": "`@Transactional`：事务管理器、代理与事务边界",
-          "path": "/tutorials/java-enterprise-development/9-12/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "9-13",
-          "title": "事务传播行为、隔离级别、回滚规则与常见失效原因",
-          "description": "事务传播行为、隔离级别、回滚规则与常见失效原因",
-          "path": "/tutorials/java-enterprise-development/9-13/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "9-14",
-          "title": "自调用、异常被吞、非代理调用与异步线程中的事务问题",
-          "description": "自调用、异常被吞、非代理调用与异步线程中的事务问题",
-          "path": "/tutorials/java-enterprise-development/9-14/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "9-15",
-          "title": "JPA、Hibernate、Spring Data JPA 与 MyBatis 的选型差异",
-          "description": "JPA、Hibernate、Spring Data JPA 与 MyBatis 的选型差异",
-          "path": "/tutorials/java-enterprise-development/9-15/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "9-16",
-          "title": "学习主次：以 MyBatis/MyBatis-Plus 为实践主线，JPA/Hibernate 以原理和选型对比为主",
-          "description": "学习主次：以 MyBatis/MyBatis-Plus 为实践主线，JPA/Hibernate 以原理和选型对比为主",
-          "path": "/tutorials/java-enterprise-development/9-16/",
-          "wordCount": 0,
-          "hasBody": true
-        }
-      ]
-    },
-    {
-      "title": "Spring Boot：现代 Java 后端工程",
-      "chapters": [
-        {
-          "slug": "10-1",
-          "title": "Spring Boot 解决传统 Spring 工程的哪些问题",
-          "description": "Spring Boot 解决传统 Spring 工程的哪些问题",
-          "path": "/tutorials/java-enterprise-development/10-1/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "10-2",
-          "title": "Spring Initializr、Starter 与依赖组合",
-          "description": "Spring Initializr、Starter 与依赖组合",
-          "path": "/tutorials/java-enterprise-development/10-2/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "10-3",
-          "title": "`@SpringBootApplication` 与启动类",
-          "description": "`@SpringBootApplication` 与启动类",
-          "path": "/tutorials/java-enterprise-development/10-3/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "10-4",
-          "title": "自动配置、条件装配与配置类生效条件",
-          "description": "自动配置、条件装配与配置类生效条件",
-          "path": "/tutorials/java-enterprise-development/10-4/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "10-5",
-          "title": "`SpringApplication.run`、容器刷新与 Web Server 启动",
-          "description": "`SpringApplication.run`、容器刷新与 Web Server 启动",
-          "path": "/tutorials/java-enterprise-development/10-5/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "10-6",
-          "title": "`application.yml`、Properties、Profile 与配置优先级",
-          "description": "`application.yml`、Properties、Profile 与配置优先级",
-          "path": "/tutorials/java-enterprise-development/10-6/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "10-7",
-          "title": "`@ConfigurationProperties` 与类型安全配置",
-          "description": "`@ConfigurationProperties` 与类型安全配置",
-          "path": "/tutorials/java-enterprise-development/10-7/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "10-8",
-          "title": "外部化配置、环境变量、密钥管理与配置不入仓库",
-          "description": "外部化配置、环境变量、密钥管理与配置不入仓库",
-          "path": "/tutorials/java-enterprise-development/10-8/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "10-9",
-          "title": "内嵌 Tomcat、可执行 JAR 与生产启动方式",
-          "description": "内嵌 Tomcat、可执行 JAR 与生产启动方式",
-          "path": "/tutorials/java-enterprise-development/10-9/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "10-10",
-          "title": "多模块 Spring Boot 项目的依赖、打包与启动边界",
-          "description": "多模块 Spring Boot 项目的依赖、打包与启动边界",
-          "path": "/tutorials/java-enterprise-development/10-10/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "10-11",
-          "title": "Actuator 与基础健康检查",
-          "description": "Actuator 与基础健康检查",
-          "path": "/tutorials/java-enterprise-development/10-11/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "10-12",
-          "title": "日志、异常、校验、序列化与常用组件整合",
-          "description": "日志、异常、校验、序列化与常用组件整合",
-          "path": "/tutorials/java-enterprise-development/10-12/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "10-13",
-          "title": "Spring Boot 与 Spring Framework 的关系",
-          "description": "Spring Boot 与 Spring Framework 的关系",
-          "path": "/tutorials/java-enterprise-development/10-13/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "10-14",
-          "title": "Jakarta 命名空间、依赖版本兼容与升级注意事项",
-          "description": "Jakarta 命名空间、依赖版本兼容与升级注意事项",
-          "path": "/tutorials/java-enterprise-development/10-14/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "10-15",
-          "title": "以官方 BOM 管理依赖，避免手动拼接不兼容版本",
-          "description": "以官方 BOM 管理依赖，避免手动拼接不兼容版本",
-          "path": "/tutorials/java-enterprise-development/10-15/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "10-16",
-          "title": "应用启动失败、Bean 创建失败、配置绑定失败与端口冲突的定位",
-          "description": "应用启动失败、Bean 创建失败、配置绑定失败与端口冲突的定位",
-          "path": "/tutorials/java-enterprise-development/10-16/",
-          "wordCount": 0,
-          "hasBody": true
-        }
-      ]
-    },
-    {
-      "title": "业务分层、接口与代码组织",
-      "chapters": [
-        {
-          "slug": "11-1",
-          "title": "Controller、Service、Mapper/Repository 的职责与依赖方向",
-          "description": "Controller、Service、Mapper/Repository 的职责与依赖方向",
-          "path": "/tutorials/java-enterprise-development/11-1/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "11-2",
-          "title": "分层架构、模块边界与避免业务逻辑堆积在 Controller",
-          "description": "分层架构、模块边界与避免业务逻辑堆积在 Controller",
-          "path": "/tutorials/java-enterprise-development/11-2/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "11-3",
-          "title": "DTO、Entity/PO、VO、DO 与对象转换",
-          "description": "DTO、Entity/PO、VO、DO 与对象转换",
-          "path": "/tutorials/java-enterprise-development/11-3/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "11-4",
-          "title": "统一响应、错误码、分页模型与接口约定",
-          "description": "统一响应、错误码、分页模型与接口约定",
-          "path": "/tutorials/java-enterprise-development/11-4/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "11-5",
-          "title": "CRUD 之外的业务规则、状态流转与状态机",
-          "description": "CRUD 之外的业务规则、状态流转与状态机",
-          "path": "/tutorials/java-enterprise-development/11-5/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "11-6",
-          "title": "业务校验、数据库约束与非法状态变更防护",
-          "description": "业务校验、数据库约束与非法状态变更防护",
-          "path": "/tutorials/java-enterprise-development/11-6/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "11-7",
-          "title": "本地事务边界、跨表业务与数据一致性",
-          "description": "本地事务边界、跨表业务与数据一致性",
-          "path": "/tutorials/java-enterprise-development/11-7/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "11-8",
-          "title": "幂等性：重复提交、重复请求与重复执行的处理",
-          "description": "幂等性：重复提交、重复请求与重复执行的处理",
-          "path": "/tutorials/java-enterprise-development/11-8/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "11-9",
-          "title": "常用设计模式：策略、工厂、模板方法、代理、适配器、观察者、责任链",
-          "description": "常用设计模式：策略、工厂、模板方法、代理、适配器、观察者、责任链",
-          "path": "/tutorials/java-enterprise-development/11-9/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "11-10",
-          "title": "SOLID、封装、低耦合、高内聚与常见代码坏味道",
-          "description": "SOLID、封装、低耦合、高内聚与常见代码坏味道",
-          "path": "/tutorials/java-enterprise-development/11-10/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "11-11",
-          "title": "设计模式的适用场景与过度设计问题",
-          "description": "设计模式的适用场景与过度设计问题",
-          "path": "/tutorials/java-enterprise-development/11-11/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "11-12",
-          "title": "文件存储、文件元数据、上传下载与存储路径管理",
-          "description": "文件存储、文件元数据、上传下载与存储路径管理",
-          "path": "/tutorials/java-enterprise-development/11-12/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "11-13",
-          "title": "定时任务、邮件通知、审计日志与公共字段处理",
-          "description": "定时任务、邮件通知、审计日志与公共字段处理",
-          "path": "/tutorials/java-enterprise-development/11-13/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "11-14",
-          "title": "模块化单体的包结构与可维护性",
-          "description": "模块化单体的包结构与可维护性",
-          "path": "/tutorials/java-enterprise-development/11-14/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "11-15",
-          "title": "从需求、业务规则、数据模型、接口契约到验收条件的转换过程",
-          "description": "从需求、业务规则、数据模型、接口契约到验收条件的转换过程",
-          "path": "/tutorials/java-enterprise-development/11-15/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "11-16",
-          "title": "代码审查：正确性、安全性、可读性、可测试性与变更范围",
-          "description": "代码审查：正确性、安全性、可读性、可测试性与变更范围",
-          "path": "/tutorials/java-enterprise-development/11-16/",
-          "wordCount": 0,
-          "hasBody": true
-        }
-      ]
-    },
-    {
-      "title": "身份认证、授权与应用安全",
-      "chapters": [
-        {
-          "slug": "12-1",
-          "title": "认证 Authentication 与授权 Authorization 的区别",
-          "description": "认证 Authentication 与授权 Authorization 的区别",
-          "path": "/tutorials/java-enterprise-development/12-1/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "12-2",
-          "title": "密码存储、加盐哈希与密码校验；不明文存储密码",
-          "description": "密码存储、加盐哈希与密码校验；不明文存储密码",
-          "path": "/tutorials/java-enterprise-development/12-2/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "12-3",
-          "title": "Session、Cookie、Token、JWT 的基本机制与取舍",
-          "description": "Session、Cookie、Token、JWT 的基本机制与取舍",
-          "path": "/tutorials/java-enterprise-development/12-3/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "12-4",
-          "title": "Access Token、Refresh Token、过期、续期与注销的设计",
-          "description": "Access Token、Refresh Token、过期、续期与注销的设计",
-          "path": "/tutorials/java-enterprise-development/12-4/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "12-5",
-          "title": "Spring Security 过滤器链、认证流程与 SecurityContext",
-          "description": "Spring Security 过滤器链、认证流程与 SecurityContext",
-          "path": "/tutorials/java-enterprise-development/12-5/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "12-6",
-          "title": "RBAC：用户、角色、权限与接口授权",
-          "description": "RBAC：用户、角色、权限与接口授权",
-          "path": "/tutorials/java-enterprise-development/12-6/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "12-7",
-          "title": "注册、登录、找回密码、修改密码、注销与会话管理",
-          "description": "注册、登录、找回密码、修改密码、注销与会话管理",
-          "path": "/tutorials/java-enterprise-development/12-7/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "12-8",
-          "title": "登录失败次数、验证码、防爆破与统一错误提示",
-          "description": "登录失败次数、验证码、防爆破与统一错误提示",
-          "path": "/tutorials/java-enterprise-development/12-8/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "12-9",
-          "title": "CORS、CSRF、XSS、SQL 注入、SSRF、路径穿越与文件上传风险",
-          "description": "CORS、CSRF、XSS、SQL 注入、SSRF、路径穿越与文件上传风险",
-          "path": "/tutorials/java-enterprise-development/12-9/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "12-10",
-          "title": "密钥、令牌、数据库密码与生产环境敏感配置保护",
-          "description": "密钥、令牌、数据库密码与生产环境敏感配置保护",
-          "path": "/tutorials/java-enterprise-development/12-10/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "12-11",
-          "title": "OAuth 2.0、OpenID Connect、单点登录的概念与适用场景",
-          "description": "OAuth 2.0、OpenID Connect、单点登录的概念与适用场景",
-          "path": "/tutorials/java-enterprise-development/12-11/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "12-12",
-          "title": "最小权限、审计日志与安全错误处理",
-          "description": "最小权限、审计日志与安全错误处理",
-          "path": "/tutorials/java-enterprise-development/12-12/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "12-13",
-          "title": "权限检查不能只依赖前端隐藏按钮；后端必须执行授权判断",
-          "description": "权限检查不能只依赖前端隐藏按钮；后端必须执行授权判断",
-          "path": "/tutorials/java-enterprise-development/12-13/",
-          "wordCount": 0,
-          "hasBody": true
-        },
-        {
-          "slug": "12-14",
-          "title": "依赖漏洞、组件更新与安全公告的基本处理流程",
-          "description": "依赖漏洞、组件更新与安全公告的基本处理流程",
-          "path": "/tutorials/java-enterprise-development/12-14/",
-          "wordCount": 0,
+          "slug": "chapter-9-12",
+          "title": "十、本篇验收",
+          "description": "[ ] 能画出浏览器 → Nginx → Spring Boot → MyBatis → MySQL 的完整链路 [ ]…",
+          "path": "/tutorials/java-enterprise-development/chapter-9-12/",
+          "wordCount": 189,
           "hasBody": true
         }
       ]
     }
   ],
-  "path": "/tutorials/java-enterprise-development/",
-  "sortOrder": 2
+  "path": "/tutorials/java-enterprise-development/"
 }

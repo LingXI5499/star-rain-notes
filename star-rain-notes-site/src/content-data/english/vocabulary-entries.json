@@ -104,7 +104,12 @@
       "phoneticUk": "breɪn",
       "translation": "脑，脑髓；脑力",
       "sceneMeaning": "大脑；智力",
-      "examples": [],
+      "examples": [
+        {
+          "en": "The brain needs sleep to remember what you learned.",
+          "zh": "大脑需要睡眠来记住你学过的内容。"
+        }
+      ],
       "entryId": "legacy-1-0005",
       "source": {
         "legacyThemeId": "1",
@@ -152,7 +157,12 @@
       "phoneticUk": "aɪ",
       "translation": "眼睛；眼力；鉴赏力",
       "sceneMeaning": "眼睛；视力",
-      "examples": [],
+      "examples": [
+        {
+          "en": "She closed her eyes and listened to the rain.",
+          "zh": "她闭上眼睛，听雨声。"
+        }
+      ],
       "entryId": "legacy-1-0007",
       "source": {
         "legacyThemeId": "1",
@@ -186,7 +196,12 @@
       "phoneticUk": "feɪs",
       "translation": "脸；表面；外表",
       "sceneMeaning": "脸；面部",
-      "examples": [],
+      "examples": [
+        {
+          "en": "His face turned red when the teacher called his name.",
+          "zh": "老师点到他名字时，他的脸红了。"
+        }
+      ],
       "entryId": "legacy-1-0008",
       "source": {
         "legacyThemeId": "1",
@@ -254,7 +269,12 @@
       "phoneticUk": "hed",
       "translation": "头；上端；率领",
       "sceneMeaning": "头；头部；首脑",
-      "examples": [],
+      "examples": [
+        {
+          "en": "He put his head on the desk and fell asleep.",
+          "zh": "他把头靠在桌上睡着了。"
+        }
+      ],
       "entryId": "legacy-1-0011",
       "source": {
         "legacyThemeId": "1",
@@ -282,7 +302,12 @@
       "phoneticUk": "helθ",
       "translation": "健康，健康状况",
       "sceneMeaning": "健康；卫生",
-      "examples": [],
+      "examples": [
+        {
+          "en": "Health is more important than money.",
+          "zh": "健康比金钱更重要。"
+        }
+      ],
       "entryId": "legacy-1-0012",
       "source": {
         "legacyThemeId": "1",
@@ -310,7 +335,12 @@
       "phoneticUk": "'helθɪ",
       "translation": "健康的；有益健康的",
       "sceneMeaning": "健康的；有益健康的",
-      "examples": [],
+      "examples": [
+        {
+          "en": "Vegetables and sleep keep you healthy.",
+          "zh": "蔬菜和睡眠让你保持健康。"
+        }
+      ],
       "entryId": "legacy-1-0013",
       "source": {
         "legacyThemeId": "1",
@@ -330,7 +360,12 @@
       "phoneticUk": "hɪə",
       "translation": "听见；审讯；听说",
       "sceneMeaning": "听见；得知",
-      "examples": [],
+      "examples": [
+        {
+          "en": "I can hear the birds outside the window.",
+          "zh": "我能听见窗外的鸟叫。"
+        }
+      ],
       "entryId": "legacy-1-0014",
       "source": {
         "legacyThemeId": "1",
@@ -350,7 +385,12 @@
       "phoneticUk": "hɑːt",
       "translation": "心，内心；勇气",
       "sceneMeaning": "心脏；内心",
-      "examples": [],
+      "examples": [
+        {
+          "en": "Running every morning is good for your heart.",
+          "zh": "每天早上跑步对心脏有好处。"
+        }
+      ],
       "entryId": "legacy-1-0015",
       "source": {
         "legacyThemeId": "1",
@@ -378,7 +418,12 @@
       "phoneticUk": "help",
       "translation": "帮助；援助；帮手",
       "sceneMeaning": "帮助；援助；帮手；本场景常见用法：感谢您的帮助",
-      "examples": [],
+      "examples": [
+        {
+          "en": "Can you help me carry this box?",
+          "zh": "你能帮我搬这个箱子吗？"
+        }
+      ],
       "entryId": "legacy-1-0016",
       "source": {
         "legacyThemeId": "1",
@@ -446,7 +491,12 @@
       "phoneticUk": "tʌtʃ",
       "translation": "触摸；触动；感动；触",
       "sceneMeaning": "触摸；感动",
-      "examples": [],
+      "examples": [
+        {
+          "en": "Do not touch the wet paint.",
+          "zh": "不要碰还没干的油漆。"
+        }
+      ],
       "entryId": "legacy-1-0019",
       "source": {
         "legacyThemeId": "1",
@@ -562,7 +612,12 @@
       "phoneticUk": "hænd",
       "translation": "手；人手；指针",
       "sceneMeaning": "手；指针；帮助",
-      "examples": [],
+      "examples": [
+        {
+          "en": "Please wash your hands before dinner.",
+          "zh": "晚饭前请洗手。"
+        }
+      ],
       "entryId": "legacy-1-0024",
       "source": {
         "legacyThemeId": "1",
@@ -3932,7 +3987,12 @@
       "phoneticUk": "tʃaɪld",
       "translation": "小孩，儿童；儿子",
       "sceneMeaning": "孩子；儿童",
-      "examples": [],
+      "examples": [
+        {
+          "en": "Every child in the class got a small gift.",
+          "zh": "班里每个孩子都得到了一份小礼物。"
+        }
+      ],
       "entryId": "legacy-2-0004",
       "source": {
         "legacyThemeId": "2",
@@ -3980,7 +4040,12 @@
       "phoneticUk": "'fæmɪlɪ; -m(ə)l-",
       "translation": "家，家庭；家族",
       "sceneMeaning": "家庭；家人",
-      "examples": [],
+      "examples": [
+        {
+          "en": "The whole family eats together at night.",
+          "zh": "全家人晚上一起吃饭。"
+        }
+      ],
       "entryId": "legacy-2-0006",
       "source": {
         "legacyThemeId": "2",
@@ -4008,7 +4073,12 @@
       "phoneticUk": "'fɑːðə",
       "translation": "父亲；神父；创始人",
       "sceneMeaning": "父亲",
-      "examples": [],
+      "examples": [
+        {
+          "en": "My father cooks breakfast on Sundays.",
+          "zh": "我爸爸周日做早饭。"
+        }
+      ],
       "entryId": "legacy-2-0007",
       "source": {
         "legacyThemeId": "2",
@@ -4036,7 +4106,12 @@
       "phoneticUk": "frend",
       "translation": "朋友，友人",
       "sceneMeaning": "朋友",
-      "examples": [],
+      "examples": [
+        {
+          "en": "A friend helps you when you are in trouble.",
+          "zh": "朋友会在你遇到困难时帮你。"
+        }
+      ],
       "entryId": "legacy-2-0008",
       "source": {
         "legacyThemeId": "2",
@@ -4124,7 +4199,12 @@
       "phoneticUk": "'mænɪdʒə",
       "translation": "经理，管理人",
       "sceneMeaning": "经理；管理者",
-      "examples": [],
+      "examples": [
+        {
+          "en": "The manager asked the same question twice.",
+          "zh": "经理把同一个问题问了两遍。"
+        }
+      ],
       "entryId": "legacy-2-0012",
       "source": {
         "legacyThemeId": "2",
@@ -4152,7 +4232,12 @@
       "phoneticUk": "'mʌðə",
       "translation": "母亲，妈妈",
       "sceneMeaning": "母亲",
-      "examples": [],
+      "examples": [
+        {
+          "en": "My mother works in a hospital.",
+          "zh": "我妈妈在医院工作。"
+        }
+      ],
       "entryId": "legacy-2-0013",
       "source": {
         "legacyThemeId": "2",
@@ -4180,7 +4265,12 @@
       "phoneticUk": "'ɒfɪs",
       "translation": "办公室；处，局，社",
       "sceneMeaning": "办公室；处，局，社",
-      "examples": [],
+      "examples": [
+        {
+          "en": "The office is on the fifth floor.",
+          "zh": "办公室在五楼。"
+        }
+      ],
       "entryId": "legacy-2-0014",
       "source": {
         "legacyThemeId": "2",
@@ -4830,7 +4920,12 @@
       "phoneticUk": "'peər(ə)nt",
       "translation": "父亲，母亲，双亲",
       "sceneMeaning": "父亲或母亲；家长",
-      "examples": [],
+      "examples": [
+        {
+          "en": "My parents came to the school meeting.",
+          "zh": "我父母来参加了家长会。"
+        }
+      ],
       "entryId": "legacy-2-0041",
       "source": {
         "legacyThemeId": "2",
@@ -5084,7 +5179,12 @@
       "phoneticUk": "'brʌðə",
       "translation": "兄弟；同事，同胞",
       "sceneMeaning": "兄弟",
-      "examples": [],
+      "examples": [
+        {
+          "en": "My brother is two years older than me.",
+          "zh": "我哥哥比我大两岁。"
+        }
+      ],
       "entryId": "legacy-2-0051",
       "source": {
         "legacyThemeId": "2",
@@ -7430,7 +7530,12 @@
       "phoneticUk": "hɑːd",
       "translation": "硬的；困难的",
       "sceneMeaning": "硬的；困难的；努力的",
-      "examples": [],
+      "examples": [
+        {
+          "en": "The ground is hard after a week without rain.",
+          "zh": "一周没下雨，地面很硬。"
+        }
+      ],
       "entryId": "legacy-3-0010",
       "source": {
         "legacyThemeId": "3",
@@ -7862,7 +7967,12 @@
       "phoneticUk": "'hevɪ",
       "translation": "重的；大的；充满的",
       "sceneMeaning": "重的；大量的",
-      "examples": [],
+      "examples": [
+        {
+          "en": "This box is too heavy to carry alone.",
+          "zh": "这个箱子太重了，一个人搬不动。"
+        }
+      ],
       "entryId": "legacy-3-0028",
       "source": {
         "legacyThemeId": "3",
@@ -7882,7 +7992,12 @@
       "phoneticUk": "laɪt",
       "translation": "轻的，少量的",
       "sceneMeaning": "浅色的；轻的；明亮的",
-      "examples": [],
+      "examples": [
+        {
+          "en": "The bag is light enough for a child.",
+          "zh": "这个包很轻，孩子也拿得动。"
+        }
+      ],
       "entryId": "legacy-3-0029",
       "source": {
         "legacyThemeId": "3",
@@ -8382,7 +8497,12 @@
       "phoneticUk": "'kʌlə(r)",
       "translation": "颜色，彩色；颜料",
       "sceneMeaning": "给……着色；变色",
-      "examples": [],
+      "examples": [
+        {
+          "en": "What color is your new bag?",
+          "zh": "你的新书包是什么颜色？"
+        }
+      ],
       "entryId": "legacy-3-0049",
       "source": {
         "legacyThemeId": "3",
@@ -11858,7 +11978,12 @@
       "phoneticUk": "'ɜːlɪ",
       "translation": "早；早的，早期的",
       "sceneMeaning": "早的；早期的",
-      "examples": [],
+      "examples": [
+        {
+          "en": "She arrived early and cleaned the classroom.",
+          "zh": "她到得很早，还打扫了教室。"
+        }
+      ],
       "entryId": "legacy-4-0014",
       "source": {
         "legacyThemeId": "4",
@@ -11918,7 +12043,12 @@
       "phoneticUk": "'iːv(ə)nɪŋ",
       "translation": "傍晚，黄昏，晚上",
       "sceneMeaning": "傍晚；晚上",
-      "examples": [],
+      "examples": [
+        {
+          "en": "In the evening the street becomes quiet.",
+          "zh": "到了晚上，街上就安静下来。"
+        }
+      ],
       "entryId": "legacy-4-0017",
       "source": {
         "legacyThemeId": "4",
@@ -12482,7 +12612,12 @@
       "phoneticUk": "bɪ'gɪn",
       "translation": "开始",
       "sceneMeaning": "开始",
-      "examples": [],
+      "examples": [
+        {
+          "en": "The class begins with ten minutes of reading.",
+          "zh": "这节课从十分钟阅读开始。"
+        }
+      ],
       "entryId": "legacy-4-0042",
       "source": {
         "legacyThemeId": "4",
@@ -12618,7 +12753,12 @@
       "phoneticUk": "leɪt",
       "translation": "迟的；迟，晚",
       "sceneMeaning": "晚的；迟到的",
-      "examples": [],
+      "examples": [
+        {
+          "en": "Sorry, I am late because the bus broke down.",
+          "zh": "抱歉我迟到了，公交车坏了。"
+        }
+      ],
       "entryId": "legacy-4-0048",
       "source": {
         "legacyThemeId": "4",
@@ -12726,7 +12866,12 @@
       "phoneticUk": "'fɪnɪʃ",
       "translation": "完成，结束；结束",
       "sceneMeaning": "完成；结束",
-      "examples": [],
+      "examples": [
+        {
+          "en": "She finished the work and went home.",
+          "zh": "她完成工作就回家了。"
+        }
+      ],
       "entryId": "legacy-4-0053",
       "source": {
         "legacyThemeId": "4",
@@ -12978,7 +13123,12 @@
       "phoneticUk": "'mɔːnɪŋ",
       "translation": "早晨，上午",
       "sceneMeaning": "早晨；上午",
-      "examples": [],
+      "examples": [
+        {
+          "en": "I read English for twenty minutes every morning.",
+          "zh": "我每天早上读二十分钟英语。"
+        }
+      ],
       "entryId": "legacy-4-0064",
       "source": {
         "legacyThemeId": "4",
@@ -15462,7 +15612,12 @@
       "phoneticUk": "ɪ'nʌf",
       "translation": "足够的；足够地",
       "sceneMeaning": "足够的",
-      "examples": [],
+      "examples": [
+        {
+          "en": "There is enough rice for four people.",
+          "zh": "米饭够四个人吃。"
+        }
+      ],
       "entryId": "legacy-5-0014",
       "source": {
         "legacyThemeId": "5",
@@ -15762,7 +15917,12 @@
       "phoneticUk": "'lɪt(ə)l",
       "translation": "小的；少；幼小的",
       "sceneMeaning": "少的；小的",
-      "examples": [],
+      "examples": [
+        {
+          "en": "There is a little milk left in the bottle.",
+          "zh": "瓶子里还剩一点牛奶。"
+        }
+      ],
       "entryId": "legacy-5-0027",
       "source": {
         "legacyThemeId": "5",
@@ -15810,7 +15970,12 @@
       "phoneticUk": "'menɪ",
       "translation": "许多的；许多人",
       "sceneMeaning": "许多的；很多的",
-      "examples": [],
+      "examples": [
+        {
+          "en": "Many students walk to school in this town.",
+          "zh": "这个镇上很多学生走路上学。"
+        }
+      ],
       "entryId": "legacy-5-0029",
       "source": {
         "legacyThemeId": "5",
@@ -15906,7 +16071,12 @@
       "phoneticUk": "məʊst",
       "translation": "最多的；最，很",
       "sceneMeaning": "最多的；最，很；本场景常见用法：最重要的；首要的；最关键的",
-      "examples": [],
+      "examples": [
+        {
+          "en": "Most of the work is already done.",
+          "zh": "大部分工作已经做完了。"
+        }
+      ],
       "entryId": "legacy-5-0033",
       "source": {
         "legacyThemeId": "5",
@@ -19036,7 +19206,12 @@
       "phoneticUk": "kləʊs",
       "translation": "关，闭；结束",
       "sceneMeaning": "接近的；亲密的",
-      "examples": [],
+      "examples": [
+        {
+          "en": "Please close the window before you leave.",
+          "zh": "离开前请关窗。"
+        }
+      ],
       "entryId": "legacy-6-0007",
       "source": {
         "legacyThemeId": "6",
@@ -23584,7 +23759,12 @@
       "phoneticUk": "muːn",
       "translation": "月球，月亮；卫星",
       "sceneMeaning": "月亮",
-      "examples": [],
+      "examples": [
+        {
+          "en": "The moon was bright last night.",
+          "zh": "昨晚月亮很亮。"
+        }
+      ],
       "entryId": "legacy-7-0047",
       "source": {
         "legacyThemeId": "7",
@@ -23604,7 +23784,12 @@
       "phoneticUk": "ˈmaʊntən",
       "translation": "山，山岳；山脉",
       "sceneMeaning": "山；山脉",
-      "examples": [],
+      "examples": [
+        {
+          "en": "We climbed the mountain in three hours.",
+          "zh": "我们用三小时爬上了山。"
+        }
+      ],
       "entryId": "legacy-7-0048",
       "source": {
         "legacyThemeId": "7",
@@ -23954,7 +24139,12 @@
       "phoneticUk": "'flaʊə",
       "translation": "花，花卉；开花",
       "sceneMeaning": "花",
-      "examples": [],
+      "examples": [
+        {
+          "en": "She put a flower on the teacher's desk.",
+          "zh": "她在老师桌上放了一朵花。"
+        }
+      ],
       "entryId": "legacy-7-0062",
       "source": {
         "legacyThemeId": "7",
@@ -27270,7 +27460,12 @@
       "phoneticUk": "reɪn",
       "translation": "雨，雨水；下雨",
       "sceneMeaning": "下雨",
-      "examples": [],
+      "examples": [
+        {
+          "en": "The rain stopped just before noon.",
+          "zh": "雨在中午前停了。"
+        }
+      ],
       "entryId": "legacy-8-0029",
       "source": {
         "legacyThemeId": "8",
@@ -27650,7 +27845,12 @@
       "phoneticUk": "wɪnd; (for v.) waɪnd",
       "translation": "绕，缠绕；卷曲",
       "sceneMeaning": "风",
-      "examples": [],
+      "examples": [
+        {
+          "en": "The wind blew the door open.",
+          "zh": "风把门吹开了。"
+        }
+      ],
       "entryId": "legacy-8-0046",
       "source": {
         "legacyThemeId": "8",
@@ -28410,7 +28610,12 @@
       "phoneticUk": "tʃuːz",
       "translation": "选择，挑选；情愿",
       "sceneMeaning": "选择",
-      "examples": [],
+      "examples": [
+        {
+          "en": "You can choose any seat you like.",
+          "zh": "你可以随便选座位。"
+        }
+      ],
       "entryId": "legacy-9-0001",
       "source": {
         "legacyThemeId": "9",
@@ -34608,7 +34813,12 @@
       "phoneticUk": "'wɔːtə",
       "translation": "水；使湿，灌溉",
       "sceneMeaning": "水",
-      "examples": [],
+      "examples": [
+        {
+          "en": "Drink enough water when you exercise.",
+          "zh": "运动时要喝足够的水。"
+        }
+      ],
       "entryId": "legacy-11-0014",
       "source": {
         "legacyThemeId": "11",
@@ -34696,7 +34906,12 @@
       "phoneticUk": "mɪlk",
       "translation": "乳，牛奶；挤(奶)",
       "sceneMeaning": "牛奶",
-      "examples": [],
+      "examples": [
+        {
+          "en": "The baby drinks milk before sleeping.",
+          "zh": "宝宝睡前喝牛奶。"
+        }
+      ],
       "entryId": "legacy-11-0018",
       "source": {
         "legacyThemeId": "11",
@@ -34874,7 +35089,12 @@
       "phoneticUk": "eg",
       "translation": "蛋，鸡蛋，卵",
       "sceneMeaning": "鸡蛋",
-      "examples": [],
+      "examples": [
+        {
+          "en": "He eats two eggs for breakfast.",
+          "zh": "他早饭吃两个鸡蛋。"
+        }
+      ],
       "entryId": "legacy-11-0025",
       "source": {
         "legacyThemeId": "11",
@@ -34930,7 +35150,12 @@
       "phoneticUk": "'hʌŋgrɪ",
       "translation": "饥饿的；渴望的",
       "sceneMeaning": "饥饿的",
-      "examples": [],
+      "examples": [
+        {
+          "en": "I am hungry after the long walk.",
+          "zh": "走了很长的路，我饿了。"
+        }
+      ],
       "entryId": "legacy-11-0027",
       "source": {
         "legacyThemeId": "11",
@@ -35134,7 +35359,12 @@
       "phoneticUk": "'æp(ə)l",
       "translation": "苹果，苹果树",
       "sceneMeaning": "苹果",
-      "examples": [],
+      "examples": [
+        {
+          "en": "An apple a day is a simple habit.",
+          "zh": "每天一个苹果是个简单的习惯。"
+        }
+      ],
       "entryId": "legacy-11-0036",
       "source": {
         "legacyThemeId": "11",
@@ -35366,7 +35596,12 @@
       "phoneticUk": "bred",
       "translation": "面包；食物，粮食",
       "sceneMeaning": "面包",
-      "examples": [],
+      "examples": [
+        {
+          "en": "She buys fresh bread every morning.",
+          "zh": "她每天早上买新鲜面包。"
+        }
+      ],
       "entryId": "legacy-11-0046",
       "source": {
         "legacyThemeId": "11",
@@ -35394,7 +35629,12 @@
       "phoneticUk": "'brekfəst",
       "translation": "早饭，早餐",
       "sceneMeaning": "早餐",
-      "examples": [],
+      "examples": [
+        {
+          "en": "Breakfast is the meal I never skip.",
+          "zh": "早饭是我从不省略的一顿。"
+        }
+      ],
       "entryId": "legacy-11-0047",
       "source": {
         "legacyThemeId": "11",
@@ -37050,7 +37290,12 @@
       "phoneticUk": "prəˈdʒekt; ˈprɒdʒekt",
       "translation": "方案，工程；伸出；工程；课题、作业",
       "sceneMeaning": "项目；课题",
-      "examples": [],
+      "examples": [
+        {
+          "en": "The project was finished a week early.",
+          "zh": "项目提前一周完成。"
+        }
+      ],
       "entryId": "legacy-12-0005",
       "source": {
         "legacyThemeId": "12",
@@ -37236,7 +37481,12 @@
       "phoneticUk": "klɑːs",
       "translation": "班，班级；阶级",
       "sceneMeaning": "班级；课",
-      "examples": [],
+      "examples": [
+        {
+          "en": "Our class has forty-two students.",
+          "zh": "我们班有四十二个学生。"
+        }
+      ],
       "entryId": "legacy-12-0012",
       "source": {
         "legacyThemeId": "12",
@@ -37372,7 +37622,12 @@
       "phoneticUk": "ɪk'spleɪn",
       "translation": "解释；为…辩解",
       "sceneMeaning": "解释",
-      "examples": [],
+      "examples": [
+        {
+          "en": "Could you explain the last step again?",
+          "zh": "你能再解释一遍最后一步吗？"
+        }
+      ],
       "entryId": "legacy-12-0017",
       "source": {
         "legacyThemeId": "12",
@@ -37504,7 +37759,12 @@
       "phoneticUk": "lɜːn",
       "translation": "学，学习",
       "sceneMeaning": "学习；学会",
-      "examples": [],
+      "examples": [
+        {
+          "en": "Children learn languages faster than adults.",
+          "zh": "孩子学语言比成年人快。"
+        }
+      ],
       "entryId": "legacy-12-0022",
       "source": {
         "legacyThemeId": "12",
@@ -37840,7 +38100,12 @@
       "phoneticUk": "'les(ə)n",
       "translation": "功课，课；课程",
       "sceneMeaning": "课；教训",
-      "examples": [],
+      "examples": [
+        {
+          "en": "Today's lesson is about weather.",
+          "zh": "今天的课讲天气。"
+        }
+      ],
       "entryId": "legacy-12-0035",
       "source": {
         "legacyThemeId": "12",
@@ -37962,7 +38227,12 @@
       "phoneticUk": "ɪg'zæm; eg-",
       "translation": "考试；检查，细查",
       "sceneMeaning": "考试",
-      "examples": [],
+      "examples": [
+        {
+          "en": "The exam covers the first six chapters.",
+          "zh": "考试范围是前六章。"
+        }
+      ],
       "entryId": "legacy-12-0040",
       "source": {
         "legacyThemeId": "12",
@@ -44868,7 +45138,12 @@
       "phoneticUk": "peɪ",
       "translation": "支付；付给；给予",
       "sceneMeaning": "支付",
-      "examples": [],
+      "examples": [
+        {
+          "en": "You can pay by phone here.",
+          "zh": "这里可以用手机付款。"
+        }
+      ],
       "entryId": "legacy-15-0013",
       "source": {
         "legacyThemeId": "15",
@@ -46778,7 +47053,12 @@
       "phoneticUk": "baɪ",
       "translation": "买，购买；买",
       "sceneMeaning": "购买",
-      "examples": [],
+      "examples": [
+        {
+          "en": "I want to buy a ticket for tomorrow.",
+          "zh": "我想买一张明天的票。"
+        }
+      ],
       "entryId": "legacy-16-0006",
       "source": {
         "legacyThemeId": "16",
@@ -46834,7 +47114,12 @@
       "phoneticUk": "tʃeɪn(d)ʒ",
       "translation": "改变，变化；零钱",
       "sceneMeaning": "零钱；变化",
-      "examples": [],
+      "examples": [
+        {
+          "en": "The village has changed a lot in ten years.",
+          "zh": "十年间这个村子变化很大。"
+        }
+      ],
       "entryId": "legacy-16-0008",
       "source": {
         "legacyThemeId": "16",
@@ -46910,7 +47195,12 @@
       "phoneticUk": "kɒst",
       "translation": "价格，代价；成本",
       "sceneMeaning": "花费；值",
-      "examples": [],
+      "examples": [
+        {
+          "en": "The trip cost less than we expected.",
+          "zh": "这次旅行花的钱比我们预想的少。"
+        }
+      ],
       "entryId": "legacy-16-0011",
       "source": {
         "legacyThemeId": "16",
@@ -47126,7 +47416,12 @@
       "phoneticUk": "praɪs",
       "translation": "价格，价钱；代价",
       "sceneMeaning": "价格",
-      "examples": [],
+      "examples": [
+        {
+          "en": "The price of vegetables went up this week.",
+          "zh": "这周蔬菜价格上涨了。"
+        }
+      ],
       "entryId": "legacy-16-0021",
       "source": {
         "legacyThemeId": "16",
@@ -48932,7 +49227,12 @@
       "phoneticUk": "'mʌnɪ",
       "translation": "货币；金钱，财富",
       "sceneMeaning": "货币；金钱，财富；本场景常见用法：省钱；储蓄金钱",
-      "examples": [],
+      "examples": [
+        {
+          "en": "They saved money by cooking at home.",
+          "zh": "他们靠在家做饭省钱。"
+        }
+      ],
       "entryId": "legacy-17-0011",
       "source": {
         "legacyThemeId": "17",
@@ -56546,7 +56846,12 @@
       "phoneticUk": "mæp",
       "translation": "地图；图；天体图",
       "sceneMeaning": "地图",
-      "examples": [],
+      "examples": [
+        {
+          "en": "The map on the wall is ten years old.",
+          "zh": "墙上的地图是十年前的了。"
+        }
+      ],
       "entryId": "legacy-20-0106",
       "source": {
         "legacyThemeId": "20",
@@ -56886,7 +57191,12 @@
       "phoneticUk": "bʊk",
       "translation": "书，书籍；预定",
       "sceneMeaning": "预订",
-      "examples": [],
+      "examples": [
+        {
+          "en": "This book is easier than the last one.",
+          "zh": "这本书比上一本容易。"
+        }
+      ],
       "entryId": "legacy-21-0002",
       "source": {
         "legacyThemeId": "21",
@@ -61020,7 +61330,12 @@
       "phoneticUk": "plæn",
       "translation": "计划，打算",
       "sceneMeaning": "计划",
-      "examples": [],
+      "examples": [
+        {
+          "en": "We made a plan for the next three months.",
+          "zh": "我们为接下来三个月做了计划。"
+        }
+      ],
       "entryId": "legacy-23-0043",
       "source": {
         "legacyThemeId": "23",
@@ -61826,7 +62141,12 @@
       "phoneticUk": "'ləʊnlɪ",
       "translation": "孤独的；荒凉的",
       "sceneMeaning": "孤独的；荒凉的",
-      "examples": [],
+      "examples": [
+        {
+          "en": "The first week in a new city can be lonely.",
+          "zh": "在新城市的第一周可能会孤单。"
+        }
+      ],
       "entryId": "legacy-23-0076",
       "source": {
         "legacyThemeId": "23",
@@ -69678,7 +69998,12 @@
       "phoneticUk": "ˈlaɪbrərɪ",
       "translation": "图书馆；藏书",
       "sceneMeaning": "图书馆",
-      "examples": [],
+      "examples": [
+        {
+          "en": "The library is quiet in the afternoon.",
+          "zh": "图书馆下午很安静。"
+        }
+      ],
       "entryId": "legacy-27-0025",
       "source": {
         "legacyThemeId": "27",
@@ -79132,7 +79457,12 @@
       "phoneticUk": "'kʌmp(ə)nɪ",
       "translation": "公司，商号；同伴",
       "sceneMeaning": "公司",
-      "examples": [],
+      "examples": [
+        {
+          "en": "The company has grown from ten to two hundred people.",
+          "zh": "公司从十人发展到两百人。"
+        }
+      ],
       "entryId": "legacy-30-0006",
       "source": {
         "legacyThemeId": "30",
@@ -79430,7 +79760,12 @@
       "phoneticUk": "rɪ'pɔːt",
       "translation": "报告；汇报",
       "sceneMeaning": "报告；汇报",
-      "examples": [],
+      "examples": [
+        {
+          "en": "He sent the report before midnight.",
+          "zh": "他在午夜前发出了报告。"
+        }
+      ],
       "entryId": "legacy-30-0017",
       "source": {
         "legacyThemeId": "30",
@@ -82202,7 +82537,12 @@
       "phoneticUk": "ɪm'pruːv",
       "translation": "使更好；改善",
       "sceneMeaning": "提高；改进",
-      "examples": [],
+      "examples": [
+        {
+          "en": "Reading every day will improve your writing.",
+          "zh": "每天阅读会提高你的写作。"
+        }
+      ],
       "entryId": "legacy-31-0014",
       "source": {
         "legacyThemeId": "31",
@@ -82250,7 +82590,12 @@
       "phoneticUk": "dʒɒb",
       "translation": "职业；工作；零活",
       "sceneMeaning": "工作；职位",
-      "examples": [],
+      "examples": [
+        {
+          "en": "She took the job because it was close to home.",
+          "zh": "她接受这份工作是因为离家近。"
+        }
+      ],
       "entryId": "legacy-31-0016",
       "source": {
         "legacyThemeId": "31",
@@ -82298,7 +82643,12 @@
       "phoneticUk": "'əʊp(ə)n",
       "translation": "开的；开放的；开",
       "sceneMeaning": "开的；开放的；开",
-      "examples": [],
+      "examples": [
+        {
+          "en": "The shop opens at nine in the morning.",
+          "zh": "商店早上九点开门。"
+        }
+      ],
       "entryId": "legacy-31-0018",
       "source": {
         "legacyThemeId": "31",
@@ -84408,7 +84758,12 @@
       "phoneticUk": "dɪ'saɪd",
       "translation": "决定，决心；解决",
       "sceneMeaning": "决定",
-      "examples": [],
+      "examples": [
+        {
+          "en": "We decided to leave early.",
+          "zh": "我们决定早点出发。"
+        }
+      ],
       "entryId": "legacy-32-0010",
       "source": {
         "legacyThemeId": "32",
@@ -84592,7 +84947,12 @@
       "phoneticUk": "'miːtɪŋ",
       "translation": "聚集，会合，会见",
       "sceneMeaning": "会议；会面",
-      "examples": [],
+      "examples": [
+        {
+          "en": "The meeting lasted only fifteen minutes.",
+          "zh": "会议只开了十五分钟。"
+        }
+      ],
       "entryId": "legacy-32-0018",
       "source": {
         "legacyThemeId": "32",
@@ -84640,7 +85000,12 @@
       "phoneticUk": "'kwestʃ(ə)n",
       "translation": "发问；问题；疑问",
       "sceneMeaning": "问题",
-      "examples": [],
+      "examples": [
+        {
+          "en": "That is a good question, but I do not know the answer.",
+          "zh": "这是个好问题，但我不知道答案。"
+        }
+      ],
       "entryId": "legacy-32-0020",
       "source": {
         "legacyThemeId": "32",
@@ -84700,7 +85065,12 @@
       "phoneticUk": "'ɑːnsə",
       "translation": "回答；响应；适应",
       "sceneMeaning": "回答；答案",
-      "examples": [],
+      "examples": [
+        {
+          "en": "Her answer was short but correct.",
+          "zh": "她的回答简短但正确。"
+        }
+      ],
       "entryId": "legacy-32-0023",
       "source": {
         "legacyThemeId": "32",
@@ -89612,7 +89982,12 @@
       "phoneticUk": "'sɪtɪ",
       "translation": "城市，都市",
       "sceneMeaning": "城市",
-      "examples": [],
+      "examples": [
+        {
+          "en": "The city is much busier than my hometown.",
+          "zh": "这座城市比我家乡热闹得多。"
+        }
+      ],
       "entryId": "legacy-34-0004",
       "source": {
         "legacyThemeId": "34",
@@ -107462,7 +107837,12 @@
       "phoneticUk": "rɪ'membə",
       "translation": "记得，想起；记住",
       "sceneMeaning": "记得；纪念",
-      "examples": [],
+      "examples": [
+        {
+          "en": "I remember the first day of school clearly.",
+          "zh": "我清楚地记得开学第一天。"
+        }
+      ],
       "entryId": "legacy-41-0021",
       "source": {
         "legacyThemeId": "41",
@@ -118306,7 +118686,12 @@
       "phoneticUk": "bɪ'liːv",
       "translation": "相信；认为",
       "sceneMeaning": "相信；认为",
-      "examples": [],
+      "examples": [
+        {
+          "en": "I believe he will keep his promise.",
+          "zh": "我相信他会遵守承诺。"
+        }
+      ],
       "entryId": "legacy-46-0010",
       "source": {
         "legacyThemeId": "46",
@@ -131584,7 +131969,12 @@
       "phoneticUk": "kaɪnd",
       "translation": "种类",
       "sceneMeaning": "种类；性质",
-      "examples": [],
+      "examples": [
+        {
+          "en": "It was kind of you to wait for me.",
+          "zh": "你等我，真好。"
+        }
+      ],
       "entryId": "legacy-50-0013",
       "source": {
         "legacyThemeId": "50",
@@ -142944,7 +143334,12 @@
       "phoneticUk": "'æŋgrɪ",
       "translation": "愤怒的，生气的",
       "sceneMeaning": "愤怒的，生气的",
-      "examples": [],
+      "examples": [
+        {
+          "en": "He was angry for a minute, then laughed.",
+          "zh": "他生气了一分钟，然后笑了。"
+        }
+      ],
       "entryId": "legacy-53-0006",
       "source": {
         "legacyThemeId": "53",
@@ -143252,7 +143647,12 @@
       "phoneticUk": "fə'get",
       "translation": "忘记，遗忘",
       "sceneMeaning": "忘记",
-      "examples": [],
+      "examples": [
+        {
+          "en": "Do not forget to bring your notebook.",
+          "zh": "别忘了带笔记本。"
+        }
+      ],
       "entryId": "legacy-53-0019",
       "source": {
         "legacyThemeId": "53",
@@ -143272,7 +143672,12 @@
       "phoneticUk": "'hæpɪ",
       "translation": "快乐的；幸福的",
       "sceneMeaning": "快乐的；幸福的",
-      "examples": [],
+      "examples": [
+        {
+          "en": "She was happy to see her old friends.",
+          "zh": "见到老朋友她很高兴。"
+        }
+      ],
       "entryId": "legacy-53-0020",
       "source": {
         "legacyThemeId": "53",
@@ -143300,7 +143705,12 @@
       "phoneticUk": "həʊp",
       "translation": "希望",
       "sceneMeaning": "希望",
-      "examples": [],
+      "examples": [
+        {
+          "en": "I hope the rain stops before noon.",
+          "zh": "我希望中午前雨停。"
+        }
+      ],
       "entryId": "legacy-53-0021",
       "source": {
         "legacyThemeId": "53",
@@ -143756,7 +144166,12 @@
       "phoneticUk": "ə'freɪd",
       "translation": "害怕的；担心的",
       "sceneMeaning": "害怕的；担心的",
-      "examples": [],
+      "examples": [
+        {
+          "en": "I am afraid of speaking in front of the class.",
+          "zh": "我害怕在全班面前说话。"
+        }
+      ],
       "entryId": "legacy-53-0041",
       "source": {
         "legacyThemeId": "53",
@@ -144196,7 +144611,12 @@
       "phoneticUk": "praʊd",
       "translation": "骄傲的；自豪的",
       "sceneMeaning": "骄傲的；自豪的",
-      "examples": [],
+      "examples": [
+        {
+          "en": "His parents were proud of his work.",
+          "zh": "他父母为他的工作感到骄傲。"
+        }
+      ],
       "entryId": "legacy-53-0060",
       "source": {
         "legacyThemeId": "53",
@@ -146060,7 +146480,12 @@
       "phoneticUk": "kɑːm",
       "translation": "静的，平静的",
       "sceneMeaning": "平静",
-      "examples": [],
+      "examples": [
+        {
+          "en": "He stayed calm when the machine stopped.",
+          "zh": "机器停下时他很镇定。"
+        }
+      ],
       "entryId": "legacy-53-0140",
       "source": {
         "legacyThemeId": "53",
@@ -146572,7 +146997,12 @@
       "phoneticUk": "'nɜːvəs",
       "translation": "神经的；易激动的",
       "sceneMeaning": "紧张的",
-      "examples": [],
+      "examples": [
+        {
+          "en": "She was nervous before the interview.",
+          "zh": "面试前她很紧张。"
+        }
+      ],
       "entryId": "legacy-53-0162",
       "source": {
         "legacyThemeId": "53",
@@ -147006,7 +147436,12 @@
       "phoneticUk": "breɪv",
       "translation": "勇敢的，华丽的",
       "sceneMeaning": "勇敢的，华丽的",
-      "examples": [],
+      "examples": [
+        {
+          "en": "It was brave of her to say no.",
+          "zh": "她敢说不，很勇敢。"
+        }
+      ],
       "entryId": "legacy-53-0181",
       "source": {
         "legacyThemeId": "53",
@@ -147770,7 +148205,12 @@
       "phoneticUk": "'greɪtfʊl; -f(ə)l",
       "translation": "感激的；令人愉快的",
       "sceneMeaning": "感激的；令人愉快的",
-      "examples": [],
+      "examples": [
+        {
+          "en": "I am grateful for your help.",
+          "zh": "我很感激你的帮助。"
+        }
+      ],
       "entryId": "legacy-53-0216",
       "source": {
         "legacyThemeId": "53",
@@ -156942,7 +157382,12 @@
       "phoneticUk": "bɪ'twiːn",
       "translation": "在…中间",
       "sceneMeaning": "在两者之间",
-      "examples": [],
+      "examples": [
+        {
+          "en": "The bank is between the shop and the school.",
+          "zh": "银行在商店和学校之间。"
+        }
+      ],
       "entryId": "legacy-57-0026",
       "source": {
         "legacyThemeId": "57",

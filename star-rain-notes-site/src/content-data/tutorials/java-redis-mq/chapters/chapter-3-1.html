@@ -1,0 +1,30 @@
+<table>
+<thead>
+<tr>
+<th>词</th>
+<th>意思</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>异步</td>
+<td>不等结果，先返回</td>
+<td>下单后发短信，不等短信成功</td>
+</tr>
+<tr>
+<td>解耦</td>
+<td>生产者不认识消费者</td>
+<td>订单服务不用知道有几个下游</td>
+</tr>
+<tr>
+<td>削峰</td>
+<td>把瞬时流量摊平</td>
+<td>秒杀 10 万请求 → 队列 → 慢慢消费</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-text">没有 MQ：A 调 B 调 C，B 挂了 A 也挂
+有 MQ：A 发消息就返回，B 自己慢慢处理
+</code></pre>
+<p><strong>代价</strong>：系统变复杂了——消息会丢、会重复、会积压、会乱序。这一篇的重点就是这四件事。</p>

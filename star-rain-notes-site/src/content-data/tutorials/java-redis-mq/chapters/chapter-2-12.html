@@ -1,0 +1,65 @@
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>作用</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>index</code></td>
+<td>索引（类似库）</td>
+<td>分片数创建后不可改</td>
+</tr>
+<tr>
+<td><code>mapping</code></td>
+<td>字段类型</td>
+<td><code>text</code> 分词，<code>keyword</code> 精确</td>
+</tr>
+<tr>
+<td><code>analyzer</code></td>
+<td>分词器</td>
+<td>中文用 IK</td>
+</tr>
+<tr>
+<td><code>match</code></td>
+<td>全文检索</td>
+<td>会分词</td>
+</tr>
+<tr>
+<td><code>term</code></td>
+<td>精确匹配</td>
+<td>不分词，适合 keyword</td>
+</tr>
+<tr>
+<td><code>bool</code></td>
+<td>组合查询</td>
+<td>must/should/filter/must_not</td>
+</tr>
+<tr>
+<td><code>aggs</code></td>
+<td>聚合</td>
+<td>类似 GROUP BY</td>
+</tr>
+<tr>
+<td><code>from/size</code></td>
+<td>分页</td>
+<td>深分页用 <code>search_after</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>代码示例</strong>：</p>
+<pre><code class="language-json">GET products/_search
+{
+  "query": {
+    "bool": {
+      "must": [{ "match": { "name": "手机" } }],
+      "filter": [{ "term": { "status": 1 } }]
+    }
+  },
+  "aggs": {
+    "by_brand": { "terms": { "field": "brand.keyword" } }
+  }
+}
+</code></pre>

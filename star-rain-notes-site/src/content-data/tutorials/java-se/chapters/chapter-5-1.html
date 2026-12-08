@@ -1,10 +1,23 @@
-<h2>本章知识点</h2>
-<ul>
-<li>Throwable 体系</li>
-<li>Error 与 Exception</li>
-<li>Checked Exception</li>
-<li>RuntimeException 与未检查异常</li>
-<li>异常对象携带的信息</li>
-<li>编译器对受检异常的要求</li>
-<li>异常用于异常情况而非普通流程控制</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>先问</th>
+<th>对应选择</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>元素要不要<strong>有序</strong>、要不要<strong>索引</strong>、能不能<strong>重复</strong>？</td>
+<td><code>List</code> / <code>Set</code> / <code>Queue</code></td>
+</tr>
+<tr>
+<td>数据是<strong>单值</strong>还是<strong>键值对</strong>？</td>
+<td><code>Collection</code> / <code>Map</code></td>
+</tr>
+<tr>
+<td>主要操作是<strong>查</strong>、<strong>增删</strong>、<strong>排序</strong>还是<strong>去重</strong>？</td>
+<td><code>ArrayList</code> / <code>LinkedList</code> / <code>TreeSet</code> / <code>HashSet</code></td>
+</tr>
+</tbody>
+</table>
+<p>一句话主线：<strong>List 管顺序，Set 管唯一，Map 管映射，Queue 管排队</strong>；底层不是数组就是链表、哈希表、红黑树，性能差异全从这里来。</p>

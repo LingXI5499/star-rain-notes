@@ -1,10 +1,27 @@
-<h2>本章知识点</h2>
-<ul>
-<li>行为作为参数的思想</li>
-<li>函数式接口的定义</li>
-<li>@FunctionalInterface</li>
-<li>单一抽象方法 SAM</li>
-<li>函数式接口中的默认/静态方法</li>
-<li>匿名内部类与 Lambda 的关系</li>
-<li>函数式接口在 API 设计中的作用</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>选择</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>操作的是文件、内存还是网络？</td>
+<td><code>File</code>/<code>Path</code>、<code>InputStream</code>、<code>Socket</code></td>
+</tr>
+<tr>
+<td>数据是字节还是文本？</td>
+<td>字节流（一切文件）、字符流（纯文本）</td>
+</tr>
+<tr>
+<td>数据是读进来还是写出去？</td>
+<td>输入流（Input/Read）、输出流（Output/Write）</td>
+</tr>
+<tr>
+<td>要不要缓冲、转换、打印、对象化？</td>
+<td><code>Buffered*</code>、<code>InputStreamReader</code>、<code>PrintStream</code>、<code>Object*</code></td>
+</tr>
+</tbody>
+</table>
+<p>一句话主线：<strong>File 定位文件 → 字节流搬数据 → 字符流处理文本 → 缓冲流提性能 → 转换流解决编码</strong>。</p>

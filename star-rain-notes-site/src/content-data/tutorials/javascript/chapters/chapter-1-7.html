@@ -1,6 +1,210 @@
-<p><strong>核心：</strong> <code>&amp;&amp;</code> 与 <code>||</code> 会短路；<code>?.</code> 安全访问可能为空的属性；<code>??</code> 只在 null/undefined 时取默认值。</p>
-<p><strong>最小示例：</strong></p>
-<pre><code class="language-js">const user = null;
-console.log(user?.name ?? '游客'); // 游客
+<h3>6.1 对象字面量</h3>
+<pre><code class="language-js">let person = {
+  name: '小明',
+  age: 18,
+  gender: '男',
+  sayHi: function () {
+    console.log('嗨')
+  }
+}
 </code></pre>
-<p><strong>学完能做：</strong> 运用短路求值、可选链和空值合并。</p>
+<p>规则：</p>
+<ol>
+<li>属性名和值用 <code>:</code> 分隔，多个属性用 <code>,</code> 分隔。</li>
+<li>属性名一般不加引号，含特殊字符（空格、<code>-</code>）时必须加。</li>
+<li>方法是「依附在对象上的函数」。</li>
+</ol>
+<p><strong>简写</strong>：</p>
+<pre><code class="language-js">let name = '小红'
+let people = {
+  name,                    // 等价 name: name
+  walk() {                 // 等价 walk: function() {}
+    console.log('走路')
+  }
+}
+</code></pre>
+<h3>6.2 访问、修改、删除</h3>
+<pre><code class="language-js">person.name            // 点语法
+person['name']         // 方括号，属性名是变量时只能用这个
+person.age = 20        // 修改
+person.height = 180    // 动态添加
+delete person.height   // 删除
+</code></pre>
+<p><strong>方括号的用途</strong>：</p>
+<pre><code class="language-js">const key = 'name'
+console.log(person[key])   // 动态取值
+</code></pre>
+<h3>6.3 遍历对象</h3>
+<pre><code class="language-js">const obj = { uname: 'pink', age: 18 }
+
+for (let k in obj) {
+  console.log(k)        // 'uname'、'age'（字符串）
+  console.log(obj[k])   // 属性值
+}
+
+Object.keys(obj)        // ['uname','age']
+Object.values(obj)      // ['pink', 18]
+Object.entries(obj)     // [['uname','pink'],['age',18]]
+</code></pre>
+<blockquote>
+<p><code>for...in</code> 会遍历原型链上的可枚举属性，只想要自己的属性时用 <code>Object.keys()</code>。<code>for...in</code> 不要用来遍历数组。</p>
+</blockquote>
+<h3>6.4 对象解构</h3>
+<pre><code class="language-js">const user = { name: '小明', age: 18 }
+const { name, age } = user
+
+// 改名
+const { name: userName } = user
+
+// 默认值
+const { gender = '未知' } = user
+
+// 剩余
+const { name, ...rest } = user
+</code></pre>
+<p><strong>函数参数直接解构</strong>（很常用）：</p>
+<pre><code class="language-js">function render({ data }) {
+  console.log(data)
+}
+render(msg)
+
+// 改名
+function render2({ data: myData }) {
+  console.log(myData)
+}
+</code></pre>
+<h3>6.5 Math</h3>
+<pre><code class="language-js">Math.PI                 // 3.1415926...
+Math.random()           // 0 ≤ x &lt; 1
+Math.ceil(3.4)          // 4，向上取整
+Math.floor(4.68)        // 4，向下取整
+Math.round(5.46539)     // 5，四舍五入
+Math.max(10, 21, 7)     // 21
+Math.min(24, 18, 6)     // 6
+Math.pow(4, 2)          // 16
+Math.sqrt(16)           // 4
+Math.abs(-5)            // 5
+</code></pre>
+<p><strong>取 [min, max] 的随机整数</strong>：</p>
+<pre><code class="language-js">function randomInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min
+}
+randomInt(1, 10)
+</code></pre>
+<p><strong>抽奖案例</strong>：</p>
+<pre><code class="language-js">const prizes = ['一等奖', '二等奖', '三等奖', '谢谢参与']
+const index = Math.floor(Math.random() * prizes.length)
+console.log(prizes[index])
+</code></pre>
+<h3>6.6 Date</h3>
+<pre><code class="language-js">const date = new Date()                 // 当前时间
+const fixed = new Date('2020-05-01')    // 指定时间
+const fromNum = new Date(1588291200000) // 时间戳
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>getFullYear()</code></td>
+<td>四位年份</td>
+</tr>
+<tr>
+<td><code>getMonth()</code></td>
+<td><strong>0—11</strong>（0 是 1 月）</td>
+</tr>
+<tr>
+<td><code>getDate()</code></td>
+<td>1—31</td>
+</tr>
+<tr>
+<td><code>getDay()</code></td>
+<td><strong>0—6</strong>（0 是周日）</td>
+</tr>
+<tr>
+<td><code>getHours()</code></td>
+<td>0—23</td>
+</tr>
+<tr>
+<td><code>getMinutes()</code></td>
+<td>0—59</td>
+</tr>
+<tr>
+<td><code>getSeconds()</code></td>
+<td>0—59</td>
+</tr>
+<tr>
+<td><code>getTime()</code></td>
+<td>毫秒时间戳</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-js">const d = new Date()
+const year = d.getFullYear()
+const month = d.getMonth() + 1     // 必须 +1
+const day = d.getDate()
+console.log(`${year}年${month}月${day}日`)
+</code></pre>
+<p><strong>时间戳三种写法</strong>：</p>
+<pre><code class="language-js">date.getTime()
++new Date()
+Date.now()
+</code></pre>
+<p><strong>格式化日期</strong>：</p>
+<pre><code class="language-js">function formatDate(date) {
+  const y = date.getFullYear()
+  const m = String(date.getMonth() + 1).padStart(2, '0')
+  const d = String(date.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+</code></pre>
+<p><strong>倒计时</strong>：</p>
+<pre><code class="language-js">function countdown(target) {
+  const diff = target - Date.now()
+  if (diff &lt;= 0) return '已结束'
+  const days = Math.floor(diff / 1000 / 60 / 60 / 24)
+  const hours = Math.floor(diff / 1000 / 60 / 60 % 24)
+  const minutes = Math.floor(diff / 1000 / 60 % 60)
+  const seconds = Math.floor(diff / 1000 % 60)
+  return `${days}天${hours}时${minutes}分${seconds}秒`
+}
+</code></pre>
+<h3>6.7 包装类型：String 与 Number</h3>
+<p>字符串、数字、布尔「看起来像对象」，是因为 JS 底层用 <code>String</code>、<code>Number</code>、<code>Boolean</code> 包装过。</p>
+<pre><code class="language-js">const str = 'hello world!'
+console.log(str.length)          // 11
+console.log(str.toUpperCase())   // 'HELLO WORLD!'
+
+const price = 12.345
+console.log(price.toFixed(2))    // '12.35'
+</code></pre>
+<p>不要用构造函数创建基本类型：</p>
+<pre><code class="language-js">new String('abc')    // 对象，typeof 是 object，容易出 bug
+'abc'                // 字面量，正确
+</code></pre>
+<p><strong>常用字符串方法补充</strong>：</p>
+<pre><code class="language-js">'2020-05-01'.split('-')            // ['2020','05','01']
+'abcdef'.substring(1, 3)           // 'bc'
+'abcdef'.slice(-2)                 // 'ef'
+'  trim  '.trim()                  // 'trim'
+'abc'.includes('b')                // true
+'abc'.startsWith('a')              // true
+'abc'.replace('b', 'x')            // 'axc'
+'5'.padStart(2, '0')               // '05'
+</code></pre>
+<h3>6.8 JSON</h3>
+<pre><code class="language-js">const obj = { name: '小明', age: 18 }
+
+const str = JSON.stringify(obj)     // '{"name":"小明","age":18}'
+const back = JSON.parse(str)        // {name:'小明', age:18}
+</code></pre>
+<p>规则：</p>
+<ul>
+<li>JSON 字符串的属性名和字符串值必须用<strong>双引号</strong>。</li>
+<li>不能有函数、<code>undefined</code>、注释。</li>
+<li>常用于网络传输和本地存储。</li>
+</ul>

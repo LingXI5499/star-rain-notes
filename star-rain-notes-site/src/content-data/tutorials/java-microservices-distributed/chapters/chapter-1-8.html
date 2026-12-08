@@ -1,0 +1,37 @@
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据库自增</td>
+<td>简单，单点</td>
+</tr>
+<tr>
+<td>Redis INCR</td>
+<td>快，依赖 Redis</td>
+</tr>
+<tr>
+<td>雪花算法</td>
+<td>趋势递增，依赖时钟</td>
+</tr>
+<tr>
+<td>号段模式</td>
+<td>批量取号，减少依赖</td>
+</tr>
+</tbody>
+</table>
+<p>分布式锁：</p>
+<pre><code class="language-java">Boolean ok = redis.opsForValue().setIfAbsent(key, token, Duration.ofSeconds(30));
+if (Boolean.TRUE.equals(ok)) {
+    try { doWork(); }
+    finally {
+        // Lua 保证「判断是自己的锁再删」是原子操作
+        redis.execute(UNLOCK_SCRIPT, List.of(key), token);
+    }
+}
+</code></pre>
+<p>三个要点：加过期时间、释放时校验持有者、业务超时要续期（看门狗）。</p>

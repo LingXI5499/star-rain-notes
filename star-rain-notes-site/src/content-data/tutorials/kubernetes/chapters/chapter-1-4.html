@@ -1,0 +1,29 @@
+<h3>3.1 一个 Pod 是什么</h3>
+<p>Pod 是「一个或多个容器的共享运行环境」：共享网络命名空间（同一 Pod 内 <code>localhost</code> 互通）、共享卷。绝大多数情况一个 Pod 一个容器，多容器只用于「紧耦合的辅助进程」（如 sidecar 收集日志）。</p>
+<p>Pod 的 IP 是临时的，重启就变，所以<strong>永远不要用 Pod IP 直连</strong>，要用 Service。</p>
+<h3>3.2 最小 Pod 清单</h3>
+<pre><code class="language-yaml">apiVersion: v1
+kind: Pod
+metadata:
+  name: demo
+  labels:
+    app: demo
+spec:
+  containers:
+    - name: app
+      image: nginx:1.25-alpine
+      ports:
+        - containerPort: 80
+      resources:
+        requests: { cpu: "100m", memory: "128Mi" }
+        limits:   { cpu: "500m", memory: "256Mi" }
+</code></pre>
+<pre><code class="language-bash">kubectl apply -f pod.yaml
+kubectl get pod demo -o wide
+kubectl port-forward demo 8080:80   # 本地临时转发，调试用
+</code></pre>
+<blockquote>
+<p><code>100m</code> = 0.1 核。<code>requests</code> 是调度依据（保证的量），<code>limits</code> 是硬上限（超内存就 OOM Kill，超 CPU 就被限流）。</p>
+</blockquote>
+<p>生产几乎不直接写 Pod，因为 Pod 挂了没人管。都是用 Deployment 管。</p>
+<hr />

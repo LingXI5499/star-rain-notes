@@ -1,10 +1,64 @@
-<h2>本章知识点</h2>
-<ul>
-<li>子类对象创建时的构造链</li>
-<li>super(...) 调用父类构造器</li>
-<li>this(...) 调用本类其他构造器</li>
-<li>构造器调用必须位于首条语句的规则</li>
-<li>父类无参构造器与隐式 super()</li>
-<li>构造器不能被继承或重写</li>
-<li>初始化顺序的基础认识</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>语法</th>
+<th>作用</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>try-catch-finally</code></td>
+<td>捕获异常、释放资源</td>
+<td><code>finally</code> 总会执行，除非 <code>System.exit</code></td>
+</tr>
+<tr>
+<td><code>try-with-resources</code></td>
+<td>自动关闭 <code>AutoCloseable</code></td>
+<td>资源声明在 <code>try(...)</code> 里</td>
+</tr>
+<tr>
+<td><code>throw</code> / <code>throws</code></td>
+<td>抛异常/声明异常</td>
+<td>受检异常必须处理或声明</td>
+</tr>
+<tr>
+<td><code>catch</code> 顺序</td>
+<td>子类异常在前，父类在后</td>
+<td>反过来编译报错</td>
+</tr>
+<tr>
+<td><code>&lt;T&gt;</code></td>
+<td>泛型类/方法</td>
+<td>不能是基本类型</td>
+</tr>
+<tr>
+<td><code>? extends T</code></td>
+<td>上界通配符，只读</td>
+<td>不能 <code>add</code></td>
+</tr>
+<tr>
+<td><code>? super T</code></td>
+<td>下界通配符，可写</td>
+<td>读取只能当 <code>Object</code></td>
+</tr>
+<tr>
+<td>类型擦除</td>
+<td>运行时泛型信息不存在</td>
+<td>不能 <code>new T()</code>、不能 <code>instanceof T</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>代码示例</strong>：</p>
+<pre><code class="language-java">public &lt;T extends Comparable&lt;T&gt;&gt; T max(List&lt;T&gt; list) {
+    T max = list.get(0);
+    for (T t : list) if (t.compareTo(max) &gt; 0) max = t;
+    return max;
+}
+
+try (BufferedReader reader = Files.newBufferedReader(path)) {
+    return reader.readLine();
+} catch (IOException e) {
+    throw new BusinessException("读取失败", e);
+}
+</code></pre>

@@ -1,11 +1,101 @@
-<h2>本章知识点</h2>
-<ul>
-<li>BasicFileAttributes</li>
-<li>文件大小与时间属性</li>
-<li>符号链接基础</li>
-<li>Files.list</li>
-<li>Files.walk</li>
-<li>Files.find</li>
-<li>遍历流的关闭</li>
-<li>目录遍历中的异常与权限问题</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>是什么</th>
+<th>为什么</th>
+<th>怎么做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–4 线程安全、竞态条件、临界区、原子性/可见性/有序性</td>
+<td>线程安全=多线程下结果始终正确；竞态条件=结果依赖执行时序；临界区=访问共享资源的代码段；原子性不可分割、可见性写后能读到、有序性不被重排</td>
+<td><code>i++</code> 是读-改-写三步，任何一步被切换都会丢更新；缓存和重排让“看起来有先后”的代码出错</td>
+<td>找共享可变状态；能局部化/不可变/ThreadLocal 就消除共享；必须共享则用锁或原子类；用压测验证</td>
+</tr>
+<tr>
+<td>5–8 synchronized、锁对象、监视器、可重入、锁竞争与释放</td>
+<td>JVM 内置互斥锁，基于对象监视器；可重入；异常或代码块结束自动释放。实例方法锁 this，静态方法锁 Class，代码块锁括号对象</td>
+<td>同一把锁同时保证互斥和可见性；比 Lock 简单、不会忘记 unlock；可重入避免自己把自己锁死</td>
+<td>锁对象用 <code>private static final Object LOCK = new Object()</code>；不要锁 String/Integer 字面量；同步块只包住真正需要互斥的代码</td>
+</tr>
+<tr>
+<td>9–10 wait/notify/notifyAll 与 sleep/join 的区别</td>
+<td><code>wait</code> 释放锁并等待，<code>notify</code> 唤醒一个，<code>notifyAll</code> 唤醒全部；<code>sleep</code> 不释放锁，<code>join</code> 等线程结束</td>
+<td>条件不满足时避免忙等；<code>wait</code> 必须在同步块内，否则 <code>IllegalMonitorStateException</code></td>
+<td>条件判断用 <code>while</code> 防虚假唤醒；改完状态后 <code>notifyAll</code>；先 <code>notify</code> 再退出容易漏唤醒</td>
+</tr>
+<tr>
+<td>11–14 Lock、ReentrantLock、公平锁、Condition</td>
+<td>JUC 显式锁，基于 AQS；可重入，支持可中断、可超时、公平锁、多个 Condition</td>
+<td>synchronized 不能 tryLock、不能中断等待、不能精确唤醒；Condition 可把“满”和“空”分成两个等待队列</td>
+<td><code>lock()</code> 后必须 <code>finally unlock()</code>；防死锁用 <code>tryLock(timeout)</code>；<code>await()</code> 也要用 <code>while</code></td>
+</tr>
+<tr>
+<td>15–17 ReadWriteLock、ReentrantReadWriteLock、StampedLock</td>
+<td>读写锁读读共享、读写互斥；StampedLock 支持乐观读（读不加锁，读完校验版本）</td>
+<td>读多写少时普通互斥锁把读也串行化；乐观读进一步降低读开销</td>
+<td>读锁 <code>readLock()</code>、写锁 <code>writeLock()</code>；锁降级先写后读；StampedLock 不可重入，持锁别调外部方法</td>
+</tr>
+<tr>
+<td>18 LockSupport、park/unpark</td>
+<td>线程阻塞原语，<code>park</code> 阻塞、<code>unpark</code> 发放许可；许可最多一个，先 unpark 后 park 也能立即返回</td>
+<td>比 wait/notify 更灵活，不要求在同步块内，是 AQS 的底层工具</td>
+<td>业务代码优先用 Lock/Condition；理解 <code>park</code> 响应中断但不抛异常，需自己检查标志</td>
+</tr>
+<tr>
+<td>19 锁的选择、规范与陷阱</td>
+<td>无锁 &gt; 原子类 &gt; 锁；锁粒度越小越好，但不能破坏原子性</td>
+<td>锁范围过大会串行化；锁嵌套和顺序不一致会死锁；锁对象共享会误伤</td>
+<td>减少锁持有时间；统一加锁顺序；持锁不调用外部回调；优先 <code>java.util.concurrent</code> 工具</td>
+</tr>
+</tbody>
+</table>
+<p><strong>怎么做：wait/notify 生产者消费者</strong></p>
+<pre><code class="language-java">private static final int CAPACITY = 3;
+private static final Queue&lt;Integer&gt; QUEUE = new LinkedList&lt;&gt;();
+private static final Object LOCK = new Object();
+
+// 生产者
+synchronized (LOCK) {
+    while (QUEUE.size() == CAPACITY) {
+        LOCK.wait();                 // 释放锁并等待
+    }
+    QUEUE.offer(item);
+    LOCK.notifyAll();
+}
+
+// 消费者
+synchronized (LOCK) {
+    while (QUEUE.isEmpty()) {
+        LOCK.wait();
+    }
+    Integer value = QUEUE.poll();
+    LOCK.notifyAll();
+}
+</code></pre>
+<p><strong>怎么做：ReentrantLock + Condition</strong></p>
+<pre><code class="language-java">ReentrantLock lock = new ReentrantLock(true);   // 公平锁
+Condition notFull = lock.newCondition();
+Condition notEmpty = lock.newCondition();
+
+void put(T item) throws InterruptedException {
+    lock.lockInterruptibly();
+    try {
+        while (items.size() == capacity) {
+            notFull.await();
+        }
+        items.addLast(item);
+        notEmpty.signal();
+    } finally {
+        lock.unlock();
+    }
+}
+</code></pre>
+<p><strong>自测三问</strong></p>
+<ol>
+<li><code>i++</code> 为什么线程不安全？volatile 能救吗？</li>
+<li><code>wait</code> 为什么必须在 <code>synchronized</code> 内？为什么用 <code>while</code> 不用 <code>if</code>？</li>
+<li>synchronized 和 ReentrantLock 各自适合什么场景？</li>
+</ol>

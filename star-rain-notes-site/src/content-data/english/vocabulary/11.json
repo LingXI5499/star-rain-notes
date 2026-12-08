@@ -129,7 +129,7 @@
       "phoneticUk": "'wɔːtə",
       "translation": "水；使湿，灌溉",
       "sceneMeaning": "水",
-      "examples": "[]"
+      "examples": "[{\"en\":\"Drink enough water when you exercise.\",\"zh\":\"运动时要喝足够的水。\"}]"
     },
     {
       "word": "coffee",
@@ -165,7 +165,7 @@
       "phoneticUk": "mɪlk",
       "translation": "乳，牛奶；挤(奶)",
       "sceneMeaning": "牛奶",
-      "examples": "[]"
+      "examples": "[{\"en\":\"The baby drinks milk before sleeping.\",\"zh\":\"宝宝睡前喝牛奶。\"}]"
     },
     {
       "word": "beer",
@@ -228,7 +228,7 @@
       "phoneticUk": "eg",
       "translation": "蛋，鸡蛋，卵",
       "sceneMeaning": "鸡蛋",
-      "examples": "[]"
+      "examples": "[{\"en\":\"He eats two eggs for breakfast.\",\"zh\":\"他早饭吃两个鸡蛋。\"}]"
     },
     {
       "word": "fruit",
@@ -246,7 +246,7 @@
       "phoneticUk": "'hʌŋgrɪ",
       "translation": "饥饿的；渴望的",
       "sceneMeaning": "饥饿的",
-      "examples": "[]"
+      "examples": "[{\"en\":\"I am hungry after the long walk.\",\"zh\":\"走了很长的路，我饿了。\"}]"
     },
     {
       "word": "oil",
@@ -327,7 +327,7 @@
       "phoneticUk": "'æp(ə)l",
       "translation": "苹果，苹果树",
       "sceneMeaning": "苹果",
-      "examples": "[]"
+      "examples": "[{\"en\":\"An apple a day is a simple habit.\",\"zh\":\"每天一个苹果是个简单的习惯。\"}]"
     },
     {
       "word": "bake",
@@ -417,7 +417,7 @@
       "phoneticUk": "bred",
       "translation": "面包；食物，粮食",
       "sceneMeaning": "面包",
-      "examples": "[]"
+      "examples": "[{\"en\":\"She buys fresh bread every morning.\",\"zh\":\"她每天早上买新鲜面包。\"}]"
     },
     {
       "word": "breakfast",
@@ -426,7 +426,7 @@
       "phoneticUk": "'brekfəst",
       "translation": "早饭，早餐",
       "sceneMeaning": "早餐",
-      "examples": "[]"
+      "examples": "[{\"en\":\"Breakfast is the meal I never skip.\",\"zh\":\"早饭是我从不省略的一顿。\"}]"
     },
     {
       "word": "corn",

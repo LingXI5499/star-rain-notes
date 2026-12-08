@@ -1,0 +1,72 @@
+<h3>1.1 多模块划分</h3>
+<p><strong>是什么</strong>：父工程 <code>dkd-parent</code> 统一管理依赖版本，子模块按职责拆分。</p>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dkd-admin</code></td>
+<td>启动类、Controller、Web 入口、配置文件</td>
+</tr>
+<tr>
+<td><code>dkd-common</code></td>
+<td>公共实体、注解、工具类、统一响应、异常</td>
+</tr>
+<tr>
+<td><code>dkd-framework</code></td>
+<td>Security、JWT、AOP、异步、全局异常</td>
+</tr>
+<tr>
+<td><code>dkd-system</code></td>
+<td>系统领域 Service/Mapper</td>
+</tr>
+<tr>
+<td><code>dkd-quartz</code></td>
+<td>定时任务</td>
+</tr>
+<tr>
+<td><code>dkd-generator</code></td>
+<td>代码生成</td>
+</tr>
+<tr>
+<td><code>dkd-vue</code></td>
+<td>管理端前端</td>
+</tr>
+<tr>
+<td>App 后端</td>
+<td>运营 App 的独立 Spring Boot 服务</td>
+</tr>
+<tr>
+<td>屏幕端后端</td>
+<td>设备屏幕 H5 的独立 Spring Boot 服务</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么</strong>：把“公共能力、框架能力、业务能力、可选能力”分开，依赖方向清楚，升级和复用成本低。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li>父 <code>pom.xml</code> 用 <code>dependencyManagement</code> 管版本，子模块只声明依赖。</li>
+<li>依赖方向保持 <code>admin → framework/system → common</code>；<code>quartz/generator</code> 按需依赖。</li>
+<li>新功能优先新建模块或扩展点，少改框架核心。</li>
+</ul>
+<p><strong>边界</strong>：模块不是越多越好；小项目按“common/domain/web”三层也够。</p>
+<h3>1.2 配置与启动</h3>
+<p><strong>是什么</strong>：<code>application.yml</code> 管通用配置，<code>application-druid.yml</code> 管数据源，Redis 密码也在配置文件里。</p>
+<p><strong>为什么</strong>：配置外置才能在不同环境复用同一份代码。</p>
+<p><strong>怎么做</strong>：</p>
+<ol>
+<li>建库 <code>dkd</code>，导入 SQL。</li>
+<li>改 <code>application-druid.yml</code> 的 URL、用户名、密码。</li>
+<li>改 Redis 地址与密码。</li>
+<li>启动 <code>DkdApplication</code>；前端 <code>npm install</code> 后启动。</li>
+</ol>
+<p><strong>边界</strong>：</p>
+<ul>
+<li>AK/SK、数据库密码不要提交 Git；用环境变量或配置中心。</li>
+<li><code>@EnableFileStorage</code> 要加在启动类上，否则文件存储组件不生效。</li>
+<li>启动类排除 <code>DataSourceAutoConfiguration</code> 时，要确保 Druid 配置接管数据源。</li>
+</ul>

@@ -1,0 +1,33 @@
+<table>
+<thead>
+<tr>
+<th>范式</th>
+<th>要求</th>
+<th>消除的问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1NF</td>
+<td>字段不可再分</td>
+<td>逗号拼多值</td>
+</tr>
+<tr>
+<td>2NF</td>
+<td>非主属性完全依赖主键</td>
+<td>部分依赖</td>
+</tr>
+<tr>
+<td>3NF</td>
+<td>非主属性不依赖其他非主属性</td>
+<td>传递依赖</td>
+</tr>
+<tr>
+<td>BCNF</td>
+<td>每个决定因素都是候选键</td>
+<td>主属性间的依赖</td>
+</tr>
+</tbody>
+</table>
+<p>例子：把「部门名」存在员工表里，改一次部门名要改几十行，这就是传递依赖（员工 → 部门 → 部门名），违反 3NF。</p>
+<p>反范式是刻意冗余：订单表存一份 <code>user_name</code>，省一次 join。代价是改名要同步。<strong>冗余必须写进设计说明，而不是随手加。</strong></p>

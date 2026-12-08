@@ -1,11 +1,141 @@
-<p><strong>嵌套：</strong> 元素内可包含其他元素，形成树形结构。
-<strong>父子：</strong> 直接包含与被包含的关系。
-<strong>兄弟：</strong> 拥有同一个直接父元素。
-<strong>祖先 / 后代：</strong> 沿包含关系向上 / 向下查找，包含直接父子。</p>
-<p><strong>最小示例：</strong></p>
-<pre><code class="language-html">&lt;div&gt;
-  &lt;p&gt;我是 div 的子元素&lt;/p&gt;
-  &lt;span&gt;我和 p 是兄弟元素&lt;/span&gt;
+<h3>1.1 标签语法</h3>
+<pre><code class="language-html">&lt;strong&gt;需要加粗的文字&lt;/strong&gt;
+&lt;br&gt;
+&lt;hr&gt;
+&lt;img src="cat.jpg" alt="一只猫"&gt;
+</code></pre>
+<p>四条规定：</p>
+<ol>
+<li>标签要成对出现（双标签），结束标签比开始标签多一个 <code>/</code>。</li>
+<li><code>&lt;&gt;</code> 里放标签名，标签名是英文，大小写不敏感，但规范要求小写。</li>
+<li>单标签（<code>br</code>、<code>hr</code>、<code>img</code>、<code>input</code>）不需要结束标签。</li>
+<li>属性写在开始标签里，格式 <code>属性名="属性值"</code>，多个属性用空格隔开，顺序无关。</li>
+</ol>
+<pre><code class="language-html">&lt;img src="images/cat.jpg" alt="猫" width="200"&gt;
+</code></pre>
+<blockquote>
+<p>属性值建议始终加双引号。不加引号在属性值没有空格时也能跑，但遇到 <code>alt="一只 猫"</code> 就会断掉。</p>
+</blockquote>
+<h3>1.2 HTML 骨架</h3>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="zh-CN"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;网页标题&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  网页主体
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>标签</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;!DOCTYPE html&gt;</code></td>
+<td>声明 HTML5 文档类型，必须第一行</td>
+</tr>
+<tr>
+<td><code>html</code></td>
+<td>整个网页的根元素，<code>lang</code> 声明语言</td>
+</tr>
+<tr>
+<td><code>head</code></td>
+<td>给浏览器看的信息：编码、标题、CSS、SEO</td>
+</tr>
+<tr>
+<td><code>meta charset</code></td>
+<td>字符编码，UTF-8 防乱码</td>
+</tr>
+<tr>
+<td><code>meta viewport</code></td>
+<td>移动端视口，做响应式必须写</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>浏览器标签页标题，也是搜索结果的标题</td>
+</tr>
+<tr>
+<td><code>body</code></td>
+<td>给用户看的内容</td>
+</tr>
+</tbody>
+</table>
+<p>VS Code 里新建 <code>.html</code> 文件，输入 <code>!</code> 再按 Tab/Enter，会自动生成骨架。</p>
+<h3>1.3 标签关系与缩进</h3>
+<pre><code class="language-html">&lt;div class="box"&gt;
+  &lt;p&gt;我是 div 的子级&lt;/p&gt;
+  &lt;span&gt;我是 p 的兄弟&lt;/span&gt;
 &lt;/div&gt;
 </code></pre>
-<p><strong>学完能做：</strong> 识别父子与兄弟节点，画出简单嵌套结构。</p>
+<ul>
+<li><strong>父子（嵌套）</strong>：子级换行并缩进 2 或 4 个空格。</li>
+<li><strong>兄弟（并列）</strong>：换行并对齐。</li>
+</ul>
+<p>缩进不是给浏览器看的，是给人看的。结构一乱，CSS 和 JS 都会跟着出错。</p>
+<h3>1.4 注释</h3>
+<pre><code class="language-html">&lt;!-- 我是 HTML 注释 --&gt;
+</code></pre>
+<p>注释不会显示在页面。VS Code 快捷键 <code>Ctrl + /</code>。用途：标记区域开始结束、说明复杂结构、临时注释掉代码。</p>
+<blockquote>
+<p>不要把敏感信息写进 HTML 注释——用户按 F12 就能看到。</p>
+</blockquote>
+<h3>1.5 全局属性与 data-*</h3>
+<p>所有标签都能用的属性：</p>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>页面唯一标识，JS 查找和 label 绑定用</td>
+</tr>
+<tr>
+<td><code>class</code></td>
+<td>类名，可多个，CSS 复用</td>
+</tr>
+<tr>
+<td><code>style</code></td>
+<td>行内样式</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>鼠标悬停提示</td>
+</tr>
+<tr>
+<td><code>hidden</code></td>
+<td>隐藏元素</td>
+</tr>
+<tr>
+<td><code>data-*</code></td>
+<td>自定义数据，JS 通过 <code>dataset</code> 读取</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-html">&lt;button data-action="delete" data-id="42"&gt;删除&lt;/button&gt;
+</code></pre>
+<p><code>data-*</code> 是 HTML 和 JS 之间的「合法暗号」，比乱写属性规范。</p>
+<h3>1.6 第一个页面</h3>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="zh-CN"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;我的第一个网页&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;你好，HTML&lt;/h1&gt;
+  &lt;p&gt;这是我手写的第一个页面。&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<p>保存为 <code>index.html</code>，双击用浏览器打开。改代码 → 保存 → 刷新，这就是最原始的前端开发循环。</p>

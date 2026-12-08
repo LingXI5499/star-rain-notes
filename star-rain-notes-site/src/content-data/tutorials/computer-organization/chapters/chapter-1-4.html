@@ -1,0 +1,59 @@
+<pre><code class="language-text">寄存器 → L1/L2/L3 → 内存 → SSD → 磁盘 → 网络
+更快、更小、更贵  ←──────────────→  更慢、更大、更便宜
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>层级</th>
+<th>典型延迟</th>
+<th>量级感受</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>寄存器</td>
+<td>&lt; 1ns</td>
+<td>1 秒</td>
+</tr>
+<tr>
+<td>L1</td>
+<td>~1ns</td>
+<td>1 秒</td>
+</tr>
+<tr>
+<td>内存</td>
+<td>~100ns</td>
+<td>1.5 分钟</td>
+</tr>
+<tr>
+<td>SSD 随机读</td>
+<td>~100μs</td>
+<td>1 天</td>
+</tr>
+<tr>
+<td>磁盘寻道</td>
+<td>~10ms</td>
+<td>3 个月</td>
+</tr>
+<tr>
+<td>跨地域网络</td>
+<td>~100ms</td>
+<td>3 年</td>
+</tr>
+</tbody>
+</table>
+<p><strong>这条数量级比任何优化技巧都重要</strong>：一次内存访问的时间内，CPU 能执行上百条指令；一次磁盘寻道的时间内，能做几十万次内存访问。</p>
+<h3>4.1 缓存与局部性</h3>
+<ul>
+<li>时间局部性：刚用过的数据还会用 → 缓存它。</li>
+<li>空间局部性：相邻的数据会一起用 → 按块加载。</li>
+</ul>
+<pre><code class="language-java">// 行优先遍历，缓存友好
+for (int i = 0; i &lt; n; i++)
+    for (int j = 0; j &lt; n; j++)
+        sum += a[i][j];
+
+// 列优先遍历，缓存不友好，可能慢数倍
+</code></pre>
+<h3>4.2 缓存行与伪共享</h3>
+<p>缓存以 64 字节为单位加载。两个线程改同一缓存行里的不同变量，会互相使对方的缓存失效，这叫伪共享。解决办法是填充（padding）或让变量分属不同缓存行。</p>

@@ -1,8 +1,160 @@
-<p><strong>核心：</strong> 链接状态常见顺序为 <code>:link</code>、<code>:visited</code>、<code>:hover</code>、<code>:active</code>；键盘焦点推荐 <code>:focus-visible</code>。</p>
-<p><strong>最小示例：</strong></p>
-<pre><code class="language-css">a:link { color: blue; }
-a:visited { color: purple; }
-a:hover { text-decoration: underline; }
-a:focus-visible { outline: 2px solid orange; }
+<h3>7.1 浮动 float</h3>
+<pre><code class="language-css">.box {
+  float: left;
+}
 </code></pre>
-<p><strong>学完能做：</strong> 设计链接不同状态与可见键盘焦点。</p>
+<p>特点：</p>
+<ul>
+<li>顶对齐。</li>
+<li>具备行内块特点（宽高生效）。</li>
+<li><strong>脱标</strong>，不占标准流位置。</li>
+</ul>
+<p>浮动的原始用途是「文字环绕图片」，现在布局基本被 Flex 取代。但老项目、图文混排还会遇到。</p>
+<p><strong>清除浮动</strong>：父级没有高度时，浮动子级撑不开父级，导致后面元素重叠。</p>
+<p>四种方法：</p>
+<pre><code class="language-css">/* 1. 额外标签法 */
+.clearfix { clear: both; }
+
+/* 2. 单伪元素法（推荐） */
+.clearfix::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+
+/* 3. 双伪元素法 */
+.clearfix::before,
+.clearfix::after {
+  content: "";
+  display: table;
+}
+.clearfix::after { clear: both; }
+
+/* 4. overflow 法 */
+.father { overflow: hidden; }
+</code></pre>
+<blockquote>
+<p>新项目直接用 Flex，不需要清除浮动。看到老项目里的 <code>clearfix</code>，知道它是干嘛的即可。</p>
+</blockquote>
+<h3>7.2 定位 position</h3>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>是否脱标</th>
+<th>参照物</th>
+<th>场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>relative</code> 相对</td>
+<td>否，占原位置</td>
+<td>自己原来的位置</td>
+<td>微调、给绝对定位当父级</td>
+</tr>
+<tr>
+<td><code>absolute</code> 绝对</td>
+<td>是，不占位</td>
+<td>最近的已定位祖先，否则浏览器窗口</td>
+<td>角标、弹层、轮播箭头</td>
+</tr>
+<tr>
+<td><code>fixed</code> 固定</td>
+<td>是，不占位</td>
+<td>浏览器窗口</td>
+<td>吸顶导航、回到顶部</td>
+</tr>
+<tr>
+<td><code>sticky</code> 粘性</td>
+<td>否</td>
+<td>滚动容器</td>
+<td>表格表头吸顶、章节标题</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-css">.son {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+</code></pre>
+<p>边偏移：<code>top</code>、<code>right</code>、<code>bottom</code>、<code>left</code>，配合定位模式使用。</p>
+<h3>7.3 子绝父相</h3>
+<p>最常见的组合：<strong>父级 relative，子级 absolute</strong>。</p>
+<pre><code class="language-css">.card {
+  position: relative;
+}
+
+.badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+</code></pre>
+<p>父级 relative 提供定位参照，子级 absolute 相对父级定位。角标、关闭按钮、图片上的文字都用这个套路。</p>
+<h3>7.4 定位居中</h3>
+<pre><code class="language-css">.box {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+</code></pre>
+<p>先让左上角到中心，再用 <code>translate(-50%, -50%)</code> 把自己往左上挪一半宽高。不知道自身尺寸也能居中。</p>
+<h3>7.5 固定定位</h3>
+<pre><code class="language-css">.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 10;
+}
+</code></pre>
+<p>吸顶导航的标准写法。注意：固定定位脱标，下面的内容会被盖住，通常要给 body 加 <code>padding-top</code> 等于导航高度。</p>
+<h3>7.6 z-index 与层叠上下文</h3>
+<pre><code class="language-css">.box1 { z-index: 1; }
+.box2 { z-index: 2; }
+</code></pre>
+<p>规则：</p>
+<ol>
+<li>只对定位元素（relative/absolute/fixed/sticky）生效。</li>
+<li>数值越大越靠上，默认 0。</li>
+<li>同一层叠上下文内比较，子级的 z-index 再大也盖不过父级之外的元素。</li>
+</ol>
+<p><strong>层叠上下文</strong>由这些属性创建：<code>position + z-index</code>、<code>opacity &lt; 1</code>、<code>transform</code>、<code>filter</code>、<code>will-change</code> 等。遇到「z-index 设了 9999 还是被盖住」，先查父级是不是创建了层叠上下文。</p>
+<h3>7.7 定位与浮动的选择</h3>
+<table>
+<thead>
+<tr>
+<th>需求</th>
+<th>用什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一排盒子</td>
+<td>Flex</td>
+</tr>
+<tr>
+<td>两栏/三栏</td>
+<td>Flex 或 Grid</td>
+</tr>
+<tr>
+<td>角标、弹层、箭头</td>
+<td>absolute + 父级 relative</td>
+</tr>
+<tr>
+<td>吸顶导航、回到顶部</td>
+<td>fixed</td>
+</tr>
+<tr>
+<td>表头吸顶</td>
+<td>sticky</td>
+</tr>
+<tr>
+<td>文字环绕图片</td>
+<td>float</td>
+</tr>
+</tbody>
+</table>

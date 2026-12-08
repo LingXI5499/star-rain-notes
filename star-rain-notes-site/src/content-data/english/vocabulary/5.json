@@ -129,7 +129,7 @@
       "phoneticUk": "ɪ'nʌf",
       "translation": "足够的；足够地",
       "sceneMeaning": "足够的",
-      "examples": "[]"
+      "examples": "[{\"en\":\"There is enough rice for four people.\",\"zh\":\"米饭够四个人吃。\"}]"
     },
     {
       "word": "exactly",
@@ -246,7 +246,7 @@
       "phoneticUk": "'lɪt(ə)l",
       "translation": "小的；少；幼小的",
       "sceneMeaning": "少的；小的",
-      "examples": "[]"
+      "examples": "[{\"en\":\"There is a little milk left in the bottle.\",\"zh\":\"瓶子里还剩一点牛奶。\"}]"
     },
     {
       "word": "lot",
@@ -264,7 +264,7 @@
       "phoneticUk": "'menɪ",
       "translation": "许多的；许多人",
       "sceneMeaning": "许多的；很多的",
-      "examples": "[]"
+      "examples": "[{\"en\":\"Many students walk to school in this town.\",\"zh\":\"这个镇上很多学生走路上学。\"}]"
     },
     {
       "word": "mark",
@@ -300,7 +300,7 @@
       "phoneticUk": "məʊst",
       "translation": "最多的；最，很",
       "sceneMeaning": "最多的；最，很；本场景常见用法：最重要的；首要的；最关键的",
-      "examples": "[]"
+      "examples": "[{\"en\":\"Most of the work is already done.\",\"zh\":\"大部分工作已经做完了。\"}]"
     },
     {
       "word": "much",

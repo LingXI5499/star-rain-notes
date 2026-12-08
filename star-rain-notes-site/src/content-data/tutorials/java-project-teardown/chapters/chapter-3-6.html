@@ -1,0 +1,25 @@
+<h3>5.1 RedisTemplate 与 key 设计</h3>
+<p><strong>是什么</strong>：<code>RedisTemplate</code> 操作 Redis；key 用业务前缀 + 日期/ID 分层。</p>
+<p><strong>为什么</strong>：Redis 是内存数据库，适合计数、缓存、短生命周期状态；key 设计决定可维护性。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li>key 用 <code>模块.业务.标识</code>，例如 <code>dkd.task.code.20240515</code>。</li>
+<li>设 TTL，避免永久堆积。</li>
+<li>值用简单结构，避免大 JSON。</li>
+</ul>
+<p><strong>边界</strong>：Redis 不是主库；要接受丢失、击穿、雪崩。</p>
+<h3>5.2 原子自增生成序列号</h3>
+<p><strong>是什么</strong>：用 <code>increment</code> 原子加一，再补零成固定长度。</p>
+<p><strong>为什么</strong>：数据库自增不适合按天重置的编号；Redis 自增快且原子。</p>
+<p><strong>怎么做（推荐）</strong>：</p>
+<ul>
+<li><code>setIfAbsent(key, 0, Duration.ofDays(1))</code> 初始化。</li>
+<li><code>increment(key)</code> 自增。</li>
+<li>用 <code>padPre</code> 补零。</li>
+<li>或用 Lua 把“初始化 + 自增 + 过期”合成原子操作。</li>
+</ul>
+<p><strong>边界</strong>：</p>
+<ul>
+<li>先 <code>hasKey</code> 再 <code>set</code> 有并发窗口，两个线程可能都拿到 1；生产要用 <code>setIfAbsent</code> 或 Lua。</li>
+<li>Redis 重启/过期会导致编号回退；关键编号要落库或分段发号。</li>
+</ul>

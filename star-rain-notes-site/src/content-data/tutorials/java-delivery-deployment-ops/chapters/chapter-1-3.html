@@ -1,0 +1,27 @@
+<h3>3.1 systemd</h3>
+<pre><code class="language-ini">[Unit]
+Description=App API
+After=network.target
+
+[Service]
+User=www
+WorkingDirectory=/opt/app
+ExecStart=/usr/bin/java -jar /opt/app/app.jar --spring.profiles.active=prod
+Restart=always
+RestartSec=5
+SuccessExitStatus=143
+Environment=DB_PASSWORD=change-me
+
+[Install]
+WantedBy=multi-user.target
+</code></pre>
+<pre><code class="language-bash">sudo systemctl daemon-reload
+sudo systemctl enable --now app
+journalctl -u app -f
+</code></pre>
+<p><code>Restart=always</code> 是底线。<code>nohup java -jar &amp;</code> 只适合临时验证，重启机器就没了。</p>
+<h3>3.2 资源限制</h3>
+<pre><code class="language-ini">LimitNOFILE=65535
+MemoryMax=2G
+</code></pre>
+<p>文件描述符不够会报 <code>Too many open files</code>，这是高并发服务最常见的运维故障之一。</p>

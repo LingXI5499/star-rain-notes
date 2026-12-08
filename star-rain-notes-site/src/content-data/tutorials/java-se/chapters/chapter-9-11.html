@@ -1,13 +1,87 @@
-<h2>本章知识点</h2>
+<table>
+<thead>
+<tr>
+<th>练习</th>
+<th>关键实现</th>
+<th>验收</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 UDP 局域网广播</td>
+<td><code>DatagramSocket</code> + 广播地址/组播</td>
+<td>同网段能收到</td>
+</tr>
+<tr>
+<td>2 TCP 客户端/服务端</td>
+<td><code>Socket</code>/<code>ServerSocket</code> + 流</td>
+<td>双向收发、能关闭</td>
+</tr>
+<tr>
+<td>3 TCP 多客户端聊天室</td>
+<td>线程池 + session map + 广播/私聊/在线列表</td>
+<td>三个客户端互发、断线移除</td>
+</tr>
+<tr>
+<td>4 简单 HTTP Server</td>
+<td>解析请求行/头，拼响应</td>
+<td>浏览器/curl 能访问</td>
+</tr>
+<tr>
+<td>5 HttpClient 调 REST API</td>
+<td>GET/POST + JSON + 超时</td>
+<td>状态码/响应体正确</td>
+</tr>
+<tr>
+<td>6 同步/异步对比</td>
+<td><code>send</code> vs <code>sendAsync</code></td>
+<td>异步不阻塞主线程</td>
+</tr>
+<tr>
+<td>7 NIO 多客户端</td>
+<td>Selector + Channel + Buffer</td>
+<td>单线程处理多连接</td>
+</tr>
+<tr>
+<td>8 简易文件传输</td>
+<td>长度 + 分块 + 校验 + 断点</td>
+<td>大文件不 OOM、校验一致</td>
+</tr>
+</tbody>
+</table>
+<p><strong>聊天室关键结构</strong></p>
+<pre><code class="language-java">// 服务端
+Map&lt;String, Socket&gt; online = new ConcurrentHashMap&lt;&gt;();
+
+void broadcast(String msg) {
+    online.values().forEach(socket -&gt; {
+        try {
+            PrintWriter out = new PrintWriter(
+                    new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8), true);
+            out.println(msg);
+        } catch (IOException e) {
+            // 移除失效连接
+        }
+    });
+}
+</code></pre>
+<p><strong>文件传输关键点</strong></p>
 <ul>
-<li>CAS 的基本思想</li>
-<li>AtomicInteger 等原子类</li>
-<li>get、set、compareAndSet</li>
-<li>incrementAndGet 等复合原子操作</li>
-<li>无锁原子更新</li>
-<li>ABA 问题的基本认识</li>
-<li>原子类与锁的选择边界</li>
-<li>AtomicReference</li>
-<li>AtomicStampedReference 与 ABA 问题的解决思路</li>
-<li>LongAdder 的分段累加思想与高竞争计数场景</li>
+<li>先发元数据：文件名、大小、MD5/SHA-256。</li>
+<li>再分块传输：每块 <code>长度 + 数据</code>，固定 8KB–64KB。</li>
+<li>接收方边收边写文件，不要一次读进内存。</li>
+<li>传完校验摘要；不一致重传。</li>
+<li>断点续传：客户端记录已收偏移，重连后从偏移继续（服务端 <code>RandomAccessFile.seek</code>）。</li>
 </ul>
+<pre><code class="language-java">// 发送文件
+try (FileInputStream fis = new FileInputStream(file);
+     DataOutputStream out = new DataOutputStream(socket.getOutputStream())) {
+    out.writeLong(file.length());
+    byte[] buffer = new byte[8192];
+    int n;
+    while ((n = fis.read(buffer)) != -1) {
+        out.writeInt(n);
+        out.write(buffer, 0, n);
+    }
+}
+</code></pre>

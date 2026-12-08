@@ -1,11 +1,68 @@
-<h2>本章知识点</h2>
-<ul>
-<li>Java 线程状态</li>
-<li>NEW、RUNNABLE、BLOCKED、WAITING、TIMED_WAITING、TERMINATED</li>
-<li>sleep</li>
-<li>join</li>
-<li>yield 的语义边界</li>
-<li>interrupt 中断机制</li>
-<li>isInterrupted / interrupted</li>
-<li>daemon 守护线程</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>是什么</th>
+<th>为什么</th>
+<th>怎么做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–2 UDP 特点、无连接通信、数据报模型</td>
+<td>UDP 不建立连接，每个 <code>DatagramPacket</code> 自带目标地址；不保证到达、不保证顺序、不保证不重复</td>
+<td>开销小、延迟低；丢包不会阻塞后续数据，适合实时场景</td>
+<td>发送方 <code>DatagramSocket.send(packet)</code>；接收方 <code>receive(packet)</code>；每次都要带地址</td>
+</tr>
+<tr>
+<td>3–4 DatagramPacket 与 DatagramSocket</td>
+<td>Packet 封装数据 + 目标地址 + 端口；Socket 是发送/接收端点</td>
+<td>UDP 没有“流”，一次发送对应一个数据报（但网络层仍可能分片）</td>
+<td><code>new DatagramPacket(bytes, bytes.length, address, port)</code>；接收时先分配缓冲区，再 <code>getData()/getLength()</code></td>
+</tr>
+<tr>
+<td>5–6 发送/接收、包大小与边界</td>
+<td>一个 UDP 数据报最大约 64KB（受 MTU 影响会分片）；应用层一次 <code>send</code> 对应一个包</td>
+<td>超过 MTU 会 IP 分片，丢一片整个包报废；数据报有边界，不需要拆包</td>
+<td>控制单包在 1200–1400 字节以内；大文件用 TCP；接收缓冲区要足够</td>
+</tr>
+<tr>
+<td>7 广播与组播</td>
+<td>广播发给同一网段所有主机；组播发给加入组的主机（<code>MulticastSocket.joinGroup</code>）</td>
+<td>局域网发现、视频分发；广播会打扰无关主机，组播更可控</td>
+<td>广播地址 <code>255.255.255.255</code>；组播要设置 TTL/网卡；云环境通常禁止广播</td>
+</tr>
+<tr>
+<td>8 丢包、乱序与可靠 UDP</td>
+<td>UDP 本身不保证可靠，需要应用层加序号、ACK、重传、去重、分片</td>
+<td>实时音视频宁可丢帧也不愿等重传；但文件/指令必须可靠</td>
+<td>设计 seq/ack/超时重传/去重窗口；复杂场景直接用 QUIC/TCP</td>
+</tr>
+<tr>
+<td>9 综合实践：UDP 局域网消息</td>
+<td>两个 <code>DatagramSocket</code> 互发消息</td>
+<td>验证无连接通信和数据报边界</td>
+<td>一个线程收、主线程发；约定消息格式（如 <code>name:content</code>）</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">// 接收端
+DatagramSocket server = new DatagramSocket(9999);
+byte[] buffer = new byte[1024];
+DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
+server.receive(packet);
+String msg = new String(packet.getData(), 0, packet.getLength(), StandardCharsets.UTF_8);
+System.out.println("收到 " + msg + " 来自 " + packet.getSocketAddress());
+
+// 发送端
+DatagramSocket client = new DatagramSocket();
+byte[] data = "hello udp".getBytes(StandardCharsets.UTF_8);
+client.send(new DatagramPacket(data, data.length,
+        InetAddress.getByName("127.0.0.1"), 9999));
+</code></pre>
+<p><strong>自测三问</strong></p>
+<ol>
+<li>UDP 为什么不需要“粘包”处理？它的消息边界在哪里？</li>
+<li>UDP 包超过 MTU 会怎样？为什么建议单包控制在 1200–1400 字节？</li>
+<li>什么场景适合“可靠 UDP”，什么场景应该直接用 TCP？</li>
+</ol>

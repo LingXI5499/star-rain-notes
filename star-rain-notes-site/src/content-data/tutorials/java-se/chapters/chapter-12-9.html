@@ -1,0 +1,47 @@
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>你要回答的问题</th>
+<th>用到的知识</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>线上 CPU 100%</td>
+<td>哪个线程在跑？是业务死循环还是 GC 线程？</td>
+<td><code>top -Hp</code>、<code>jstack</code>、线程状态</td>
+</tr>
+<tr>
+<td>内存持续上涨</td>
+<td>是泄漏还是缓存没上限？</td>
+<td>堆 dump、支配树、引用链</td>
+</tr>
+<tr>
+<td><code>OutOfMemoryError: Metaspace</code></td>
+<td>为什么类越来越多？</td>
+<td>类加载、动态代理、热部署</td>
+</tr>
+<tr>
+<td>服务频繁 Full GC</td>
+<td>晋升过快还是老年代泄漏？</td>
+<td>分代、GC 日志、对象年龄</td>
+</tr>
+<tr>
+<td>启动慢</td>
+<td>类加载太多？JIT 没预热？</td>
+<td>类加载、CDLA、JIT</td>
+</tr>
+<tr>
+<td>版本冲突</td>
+<td>同一个类从哪个 jar 加载？</td>
+<td>双亲委派、<code>-verbose:class</code></td>
+</tr>
+<tr>
+<td>容器内存被 kill</td>
+<td>堆外内存算了吗？</td>
+<td>堆、元空间、直接内存、线程栈</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一个原则</strong>：JVM 调优不是背参数，而是先定位瓶颈。没有 GC 日志、堆 dump、线程栈，就不要改参数。</p>

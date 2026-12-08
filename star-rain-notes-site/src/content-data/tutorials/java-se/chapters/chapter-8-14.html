@@ -1,11 +1,71 @@
-<h2>本章知识点</h2>
-<ul>
-<li>Serializable</li>
-<li>ObjectOutputStream / ObjectInputStream</li>
-<li>对象图序列化</li>
-<li>serialVersionUID</li>
-<li>transient</li>
-<li>反序列化兼容性问题</li>
-<li>反序列化安全风险</li>
-<li>序列化与长期数据格式的边界</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>一句话答案</th>
+<th>追问点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>synchronized 与 Lock 区别</td>
+<td>JVM 内置 vs AQS 显式锁；Lock 支持中断/超时/公平/多条件</td>
+<td>锁升级、AQS 队列</td>
+</tr>
+<tr>
+<td>volatile 的作用</td>
+<td>可见性 + 禁止重排，不保证原子性</td>
+<td>内存屏障、DCL</td>
+</tr>
+<tr>
+<td>i++ 为什么线程不安全</td>
+<td>读-改-写三步不是原子操作</td>
+<td>用 Atomic/LongAdder/锁</td>
+</tr>
+<tr>
+<td>线程池七参数与流程</td>
+<td>核心→队列→扩容→拒绝</td>
+<td>为什么先入队、无界队列坑</td>
+</tr>
+<tr>
+<td>线程池大小怎么定</td>
+<td>CPU 密集 N+1；IO 密集 N×(1+WT/ST)，压测为准</td>
+<td>上下文切换、P99</td>
+</tr>
+<tr>
+<td>ThreadLocal 内存泄漏</td>
+<td>key 弱引用、value 强引用，线程池线程长寿</td>
+<td>remove、TTL</td>
+</tr>
+<tr>
+<td>CAS 与 ABA</td>
+<td>CPU 原子指令；版本号解决 ABA</td>
+<td>自旋开销、LongAdder</td>
+</tr>
+<tr>
+<td>AQS 原理</td>
+<td>state + CAS + FIFO 队列，独占/共享</td>
+<td>ReentrantLock 公平性</td>
+</tr>
+<tr>
+<td>CHM 1.8 原理</td>
+<td>Node 数组 + CAS + 锁桶头 + 协助扩容</td>
+<td>size、弱一致迭代器</td>
+</tr>
+<tr>
+<td>死锁怎么排查</td>
+<td>jstack/ThreadMXBean，看持有与等待</td>
+<td>四条件、预防</td>
+</tr>
+<tr>
+<td>CompletableFuture 编排</td>
+<td>thenCompose 串行、thenCombine 并行、allOf 聚合</td>
+<td>线程池、超时</td>
+</tr>
+<tr>
+<td>虚拟线程</td>
+<td>JVM 调度、阻塞卸载、不能提升 CPU 算力</td>
+<td>pinning、不要池化</td>
+</tr>
+</tbody>
+</table>

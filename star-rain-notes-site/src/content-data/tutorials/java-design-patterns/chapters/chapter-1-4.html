@@ -1,0 +1,57 @@
+<h3>4.1 模板方法</h3>
+<p>父类定流程，子类填步骤。<code>JdbcTemplate</code>、<code>HttpServlet</code> 的 <code>service()</code> 都是这个思路。</p>
+<h3>4.2 策略</h3>
+<pre><code class="language-java">public interface Discount { BigDecimal apply(BigDecimal price); }
+
+public class VipDiscount implements Discount {
+    public BigDecimal apply(BigDecimal price) { return price.multiply(new BigDecimal("0.9")); }
+}
+</code></pre>
+<p>把 <code>if (type == VIP) ... else if ...</code> 换成 Map 查找，新增规则不动旧代码。</p>
+<h3>4.3 责任链</h3>
+<pre><code class="language-java">public abstract class Handler {
+    private Handler next;
+    public Handler next(Handler next) { this.next = next; return next; }
+    public void handle(Request req) {
+        if (canHandle(req)) doHandle(req);
+        else if (next != null) next.handle(req);
+    }
+}
+</code></pre>
+<p>审批流、过滤器链、网关插件都是责任链。注意设置终止条件，否则请求会静默丢失。</p>
+<h3>4.4 观察者</h3>
+<p>Spring 的 <code>ApplicationEventPublisher</code> 就是观察者：发布事件，多个监听器各自处理。适合「下单后要发短信、加积分、写日志」这种一对多解耦。</p>
+<h3>4.5 状态</h3>
+<p>订单状态机用状态模式比用一堆 <code>if</code> 更安全：每个状态只允许有限的动作，非法迁移直接拒绝。</p>
+<table>
+<thead>
+<tr>
+<th>当前状态</th>
+<th>允许动作</th>
+<th>下一状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>待支付</td>
+<td>支付 / 取消</td>
+<td>已支付 / 已取消</td>
+</tr>
+<tr>
+<td>已支付</td>
+<td>发货 / 退款</td>
+<td>已发货 / 已退款</td>
+</tr>
+<tr>
+<td>已发货</td>
+<td>确认收货</td>
+<td>已完成</td>
+</tr>
+</tbody>
+</table>
+<h3>4.6 易混三兄弟</h3>
+<ul>
+<li><strong>策略</strong>：选一种算法执行，调用方选。</li>
+<li><strong>状态</strong>：对象内部状态决定行为，状态自己迁移。</li>
+<li><strong>命令</strong>：把请求封装成对象，可排队、可撤销、可记录。</li>
+</ul>

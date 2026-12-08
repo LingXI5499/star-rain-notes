@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import VocabBrowser from '../../../../components/astro/VocabBrowser.astro';
+import { vocabCategories, vocabTopicWords } from '../../../../utils/vocabulary-books';
+import type { VocabCategory, VocabTopic } from '../../../../utils/vocabulary-books';
+
+export function getStaticPaths() {
+  return vocabCategories.flatMap((category) =>
+    category.topics.map((topic) => ({
+      params: { category: category.code.toLowerCase(), topic: topic.slug },
+      props: { category, topic },
+    })),
+  );
+}
+
+const { category, topic } = Astro.props as { category: VocabCategory; topic: VocabTopic };
+const words = vocabTopicWords(topic.code);
+const title = `${topic.title} · 词汇`;
+const description = `${category.title} / ${topic.title}，${words.length.toLocaleString()} 个教材词，含音标、释义与教材例句。`;
+---
+
+<BaseLayout title={title} description={description}>
+  <VocabBrowser category={category} topic={topic} />
+</BaseLayout>

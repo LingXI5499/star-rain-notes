@@ -1,11 +1,52 @@
-<h2>本章知识点</h2>
-<ul>
-<li>BufferedInputStream / BufferedOutputStream</li>
-<li>BufferedReader / BufferedWriter</li>
-<li>缓冲的作用</li>
-<li>readLine 与 newLine</li>
-<li>InputStreamReader</li>
-<li>OutputStreamWriter</li>
-<li>字节流与字符流之间的桥梁</li>
-<li>显式 Charset 的文本 IO</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>是什么</th>
+<th>为什么</th>
+<th>怎么做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–4 平台线程与虚拟线程、设计目标、与 JVM/OS 关系</td>
+<td>平台线程 1:1 映射内核线程；虚拟线程由 JVM 调度，多个虚拟线程复用一个载体线程（ForkJoinPool）</td>
+<td>平台线程创建/栈成本高，阻塞就占一个内核线程；虚拟线程阻塞时卸载，内核线程去跑别的虚拟线程</td>
+<td><code>Thread.ofVirtual().start(task)</code>；<code>Thread.startVirtualThread(task)</code>（21+）</td>
+</tr>
+<tr>
+<td>5–8 创建方式、载体线程、挂载/卸载</td>
+<td><code>newVirtualThreadPerTaskExecutor()</code> 每个任务一个虚拟线程；载体线程是真正执行字节码的平台线程</td>
+<td>虚拟线程不是“更快的线程”，而是“更便宜的线程”；挂载/卸载由 JVM 在阻塞点自动完成</td>
+<td>不要池化虚拟线程；用 <code>Semaphore</code> 限制下游并发；用 try-with-resources 关闭 executor</td>
+</tr>
+<tr>
+<td>9–11 ThreadLocal、Pinning、synchronized 注意事项</td>
+<td>虚拟线程也有 threadLocals；Pinning=虚拟线程在 synchronized/本地方法里阻塞时，载体线程被占住无法卸载</td>
+<td>大量虚拟线程 + ThreadLocal 会放大内存；JDK 21 中 synchronized 长临界区会 pin，JDK 24（JEP 491）修复</td>
+<td>少用 ThreadLocal；长临界区改用 <code>ReentrantLock</code>；避免在虚拟线程里做 CPU 密集长计算</td>
+</tr>
+<tr>
+<td>12–14 适用场景、与传统线程池选型、不能解决 CPU 瓶颈</td>
+<td>适合高并发 IO（HTTP/DB/文件）；不适合 CPU 密集、长时间同步计算</td>
+<td>虚拟线程提升的是“等待”的并发度，不是算力；CPU 密集仍受核数限制</td>
+<td>IO 密集用虚拟线程；CPU 密集用固定大小平台线程池；混合任务拆开</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+    for (int i = 0; i &lt; 10_000; i++) {
+        executor.submit(() -&gt; {
+            Thread.sleep(Duration.ofMillis(300));   // 阻塞时自动卸载
+            return null;
+        });
+    }
+}   // close 会等待全部完成
+</code></pre>
+<p>实测：1000 个平台线程各睡 300ms，耗时明显高于 10000 个虚拟线程（创建成本差异显著，具体数值随机器变化）。</p>
+<p><strong>自测三问</strong></p>
+<ol>
+<li>虚拟线程和平台线程的本质区别？为什么不能池化虚拟线程？</li>
+<li>什么是 Pinning？JDK 21 里哪些操作会导致 pin？</li>
+<li>虚拟线程能提升 CPU 密集型任务的性能吗？为什么？</li>
+</ol>

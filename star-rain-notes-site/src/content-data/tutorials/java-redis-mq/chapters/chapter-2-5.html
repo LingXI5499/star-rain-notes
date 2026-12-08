@@ -1,0 +1,65 @@
+<h3>5.1 三类查询</h3>
+<pre><code class="language-json">GET /articles/_search
+{
+  "query": {
+    "bool": {
+      "must":     [ { "match": { "title": "Java 教程" } } ],
+      "filter":   [ { "term": { "tags": "后端" } },
+                    { "range": { "createdAt": { "gte": "2026-01-01" } } } ],
+      "should":   [ { "match": { "content": "索引" } } ],
+      "must_not": [ { "term": { "status": "deleted" } } ]
+    }
+  }
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>子句</th>
+<th>作用</th>
+<th>算分</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>must</code></td>
+<td>必须匹配</td>
+<td>是</td>
+</tr>
+<tr>
+<td><code>filter</code></td>
+<td>必须匹配</td>
+<td>否（更快，可缓存）</td>
+</tr>
+<tr>
+<td><code>should</code></td>
+<td>应该匹配</td>
+<td>是</td>
+</tr>
+<tr>
+<td><code>must_not</code></td>
+<td>必须不匹配</td>
+<td>否</td>
+</tr>
+</tbody>
+</table>
+<p><strong>能放 <code>filter</code> 就不要放 <code>must</code></strong>：不算分就能缓存，性能差一截。</p>
+<h3>5.2 常用查询</h3>
+<pre><code class="language-json">{ "match": { "title": "分布式 事务" } }          // 分词后 or
+{ "match_phrase": { "title": "分布式事务" } }    // 短语，顺序敏感
+{ "term": { "tags": "后端" } }                    // 精确，不分词
+{ "terms": { "tags": ["后端", "数据库"] } }
+{ "range": { "views": { "gte": 100 } } }
+{ "wildcard": { "title": "Java*" } }              // 少用，性能差
+</code></pre>
+<p><code>match</code> 会分词，<code>term</code> 不会。对 <code>text</code> 字段用 <code>term</code> 常常查不到——这是新手最常见的坑。</p>
+<h3>5.3 高亮、排序、分页</h3>
+<pre><code class="language-json">{
+  "query": { "match": { "content": "倒排索引" } },
+  "highlight": { "fields": { "content": {} } },
+  "sort": [ { "createdAt": "desc" }, "_score" ],
+  "from": 0, "size": 10,
+  "_source": ["title", "createdAt"]
+}
+</code></pre>
+<p>深分页用 <code>search_after</code>，不要用 <code>from + size</code>（默认上限 10000）。</p>

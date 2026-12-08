@@ -1,0 +1,10 @@
+<p>在浏览器里输入 <code>https://example.com/index.html</code> 并回车，实际发生的是这一串动作：</p>
+<pre><code class="language-text">1. 查 DNS：example.com → 93.184.216.34
+2. 建立 TCP：本机随机端口 → 目标 443，三次握手
+3. TLS 握手：协商密钥，验证证书
+4. 发送 HTTP 请求：GET /index.html HTTP/1.1 + 头部
+5. 服务端返回：HTTP/1.1 200 OK + 响应头 + 响应体
+6. 浏览器解析 HTML，继续请求 css/js/图片
+7. 按 keep-alive 或 HTTP/2 复用连接，或关闭
+</code></pre>
+<p>把这条链路记住，排障时就能一段一段剪：DNS 不通、TCP 不通、TLS 失败、HTTP 报错、资源加载慢，五种问题的排查方法完全不同。</p>

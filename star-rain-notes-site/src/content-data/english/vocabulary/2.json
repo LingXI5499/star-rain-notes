@@ -39,7 +39,7 @@
       "phoneticUk": "tʃaɪld",
       "translation": "小孩，儿童；儿子",
       "sceneMeaning": "孩子；儿童",
-      "examples": "[]"
+      "examples": "[{\"en\":\"Every child in the class got a small gift.\",\"zh\":\"班里每个孩子都得到了一份小礼物。\"}]"
     },
     {
       "word": "familiar",
@@ -57,7 +57,7 @@
       "phoneticUk": "'fæmɪlɪ; -m(ə)l-",
       "translation": "家，家庭；家族",
       "sceneMeaning": "家庭；家人",
-      "examples": "[]"
+      "examples": "[{\"en\":\"The whole family eats together at night.\",\"zh\":\"全家人晚上一起吃饭。\"}]"
     },
     {
       "word": "father",
@@ -66,7 +66,7 @@
       "phoneticUk": "'fɑːðə",
       "translation": "父亲；神父；创始人",
       "sceneMeaning": "父亲",
-      "examples": "[]"
+      "examples": "[{\"en\":\"My father cooks breakfast on Sundays.\",\"zh\":\"我爸爸周日做早饭。\"}]"
     },
     {
       "word": "friend",
@@ -75,7 +75,7 @@
       "phoneticUk": "frend",
       "translation": "朋友，友人",
       "sceneMeaning": "朋友",
-      "examples": "[]"
+      "examples": "[{\"en\":\"A friend helps you when you are in trouble.\",\"zh\":\"朋友会在你遇到困难时帮你。\"}]"
     },
     {
       "word": "generation",
@@ -111,7 +111,7 @@
       "phoneticUk": "'mænɪdʒə",
       "translation": "经理，管理人",
       "sceneMeaning": "经理；管理者",
-      "examples": "[]"
+      "examples": "[{\"en\":\"The manager asked the same question twice.\",\"zh\":\"经理把同一个问题问了两遍。\"}]"
     },
     {
       "word": "mother",
@@ -120,7 +120,7 @@
       "phoneticUk": "'mʌðə",
       "translation": "母亲，妈妈",
       "sceneMeaning": "母亲",
-      "examples": "[]"
+      "examples": "[{\"en\":\"My mother works in a hospital.\",\"zh\":\"我妈妈在医院工作。\"}]"
     },
     {
       "word": "office",
@@ -129,7 +129,7 @@
       "phoneticUk": "'ɒfɪs",
       "translation": "办公室；处，局，社",
       "sceneMeaning": "办公室；处，局，社",
-      "examples": "[]"
+      "examples": "[{\"en\":\"The office is on the fifth floor.\",\"zh\":\"办公室在五楼。\"}]"
     },
     {
       "word": "old",
@@ -372,7 +372,7 @@
       "phoneticUk": "'peər(ə)nt",
       "translation": "父亲，母亲，双亲",
       "sceneMeaning": "父亲或母亲；家长",
-      "examples": "[]"
+      "examples": "[{\"en\":\"My parents came to the school meeting.\",\"zh\":\"我父母来参加了家长会。\"}]"
     },
     {
       "word": "strange",
@@ -462,7 +462,7 @@
       "phoneticUk": "'brʌðə",
       "translation": "兄弟；同事，同胞",
       "sceneMeaning": "兄弟",
-      "examples": "[]"
+      "examples": "[{\"en\":\"My brother is two years older than me.\",\"zh\":\"我哥哥比我大两岁。\"}]"
     },
     {
       "word": "careful",

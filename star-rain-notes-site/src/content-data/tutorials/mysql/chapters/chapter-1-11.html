@@ -1,0 +1,74 @@
+<h3>10.1 三大日志</h3>
+<table>
+<thead>
+<tr>
+<th>日志</th>
+<th>谁写的</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>redo log</td>
+<td>InnoDB</td>
+<td>崩溃恢复，保证持久性</td>
+</tr>
+<tr>
+<td>undo log</td>
+<td>InnoDB</td>
+<td>回滚 + MVCC 版本链</td>
+</tr>
+<tr>
+<td>binlog</td>
+<td>Server 层</td>
+<td>主从复制、数据恢复、审计</td>
+</tr>
+</tbody>
+</table>
+<p><strong>WAL（Write-Ahead Logging）</strong>：先写日志再写磁盘。因为日志是顺序写，比随机写数据页快得多。</p>
+<pre><code class="language-text">修改数据 → 写 redo log（顺序）→ 内存页标记脏 → 后台刷盘
+崩溃后 → 用 redo log 重放，恢复未刷盘的数据
+</code></pre>
+<h3>10.2 两阶段提交</h3>
+<pre><code class="language-text">1. 写 redo log，标记 prepare
+2. 写 binlog
+3. redo log 标记 commit
+</code></pre>
+<p><strong>为什么</strong>：保证 redo log 和 binlog 一致，主从复制和恢复才不会丢数据或重复。</p>
+<h3>10.3 备份</h3>
+<pre><code class="language-bash"># 逻辑备份（mysqldump）
+mysqldump -uroot -p shop &gt; shop_$(date +%F).sql
+
+# 只备份结构
+mysqldump -uroot -p --no-data shop &gt; shop_schema.sql
+
+# 恢复
+mysql -uroot -p shop &lt; shop_2026-12-01.sql
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>逻辑备份</td>
+<td>简单、可读、跨版本</td>
+<td>慢、大库不适用</td>
+</tr>
+<tr>
+<td>物理备份（xtrabackup）</td>
+<td>快、适合大库</td>
+<td>工具复杂</td>
+</tr>
+<tr>
+<td>binlog 增量</td>
+<td>能恢复到任意时间点</td>
+<td>要保留日志</td>
+</tr>
+</tbody>
+</table>
+<p><strong>备份三原则</strong>：定期备、异地存、定期演练恢复（不演练等于没备份）。</p>

@@ -1,0 +1,61 @@
+<h3>14.1 依赖与配置</h3>
+<pre><code class="language-xml">&lt;dependency&gt;
+  &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+  &lt;artifactId&gt;spring-ai-openai-spring-boot-starter&lt;/artifactId&gt;
+  &lt;version&gt;1.0.0&lt;/version&gt;
+&lt;/dependency&gt;
+</code></pre>
+<pre><code class="language-yaml">spring:
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY}
+      base-url: ${OPENAI_BASE_URL:https://api.openai.com}
+      chat:
+        options:
+          model: gpt-4o-mini
+          temperature: 0.2
+          max-tokens: 1024
+</code></pre>
+<p><strong>语法解析</strong>：<code>temperature</code> 越低输出越稳定，做抽取/分类用 0~0.3；<code>max-tokens</code> 限制输出长度，直接控制成本；密钥必须走环境变量。</p>
+<h3>14.2 ChatClient</h3>
+<pre><code class="language-java">@Bean
+ChatClient chatClient(ChatClient.Builder builder) {
+    return builder
+        .defaultSystem("你是星雨笔录的技术助手，回答要准确、简洁，不确定就说不知道。")
+        .defaultAdvisors(new SimpleLoggerAdvisor())
+        .build();
+}
+
+String answer = chatClient.prompt()
+    .user("解释一下 JVM 的类加载过程")
+    .call()
+    .content();
+</code></pre>
+<p><strong>语法解析</strong>：</p>
+<ul>
+<li><code>defaultSystem</code> 设定角色与边界，不要和用户输入拼在一起。</li>
+<li><code>prompt().user()</code> 是用户消息；<code>.system()</code> 可以覆盖本次系统提示。</li>
+<li><code>.call()</code> 是同步阻塞；<code>.stream()</code> 返回 <code>Flux&lt;String&gt;</code>。</li>
+</ul>
+<h3>14.3 结构化输出</h3>
+<pre><code class="language-java">public record Ticket(String category, String priority, String summary) {}
+
+Ticket ticket = chatClient.prompt()
+    .user("""
+        从下面的工单里抽取分类、优先级、摘要：
+        用户说支付成功但订单还是待支付，很着急，已经等了半小时。
+        """)
+    .call()
+    .entity(Ticket.class);
+</code></pre>
+<p><strong>注意</strong>：模型可能返回不符合 JSON Schema 的内容。生产要加校验：<code>category</code> 是否在枚举内、<code>priority</code> 是否合法；解析失败重试一次，仍失败走人工。</p>
+<h3>14.4 流式输出</h3>
+<pre><code class="language-java">@GetMapping(value = "/chat/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+public Flux&lt;String&gt; stream(@RequestParam String q) {
+    return chatClient.prompt()
+        .user(q)
+        .stream()
+        .content();
+}
+</code></pre>
+<p><strong>语法解析</strong>：<code>TEXT_EVENT_STREAM_VALUE</code> 对应 SSE；前端用 <code>EventSource</code> 或 <code>fetch</code> 流式读取；Nginx 必须关闭 <code>proxy_buffering</code>，否则会一次性到达。</p>

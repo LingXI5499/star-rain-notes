@@ -1,0 +1,10 @@
+<pre><code class="language-c">FILE *fp = fopen("data.txt", "r");
+if (!fp) { perror("fopen"); return 1; }
+
+char line[256];
+while (fgets(line, sizeof(line), fp)) {
+    printf("%s", line);
+}
+fclose(fp);
+</code></pre>
+<p>模式：<code>r</code> 读、<code>w</code> 覆盖写、<code>a</code> 追加、<code>rb/wb</code> 二进制。文本模式在 Windows 会做换行转换，跨平台数据用二进制。</p>

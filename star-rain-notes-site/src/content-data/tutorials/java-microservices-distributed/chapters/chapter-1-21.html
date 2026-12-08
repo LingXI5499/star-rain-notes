@@ -1,0 +1,11 @@
+<pre><code class="language-yaml">management:
+  tracing:
+    sampling:
+      probability: 1.0
+  zipkin:
+    tracing:
+      endpoint: http://zipkin:9411/api/v2/spans
+</code></pre>
+<pre><code class="language-java">log.info("create order traceId={}", MDC.get("traceId"));
+</code></pre>
+<p><strong>原理</strong>：网关生成 traceId，Feign/HTTP 客户端把它放到请求头，下游继续传递；每个服务把自己的 span 上报到 Zipkin/Jaeger，就能看到一次请求经过哪些服务、每段耗时多少。</p>

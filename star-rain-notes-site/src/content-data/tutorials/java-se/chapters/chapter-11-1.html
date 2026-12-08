@@ -1,11 +1,23 @@
-<h2>本章知识点</h2>
-<ul>
-<li>单元测试的目标</li>
-<li>测试代码与业务代码分离</li>
-<li>@Test</li>
-<li>测试方法结构</li>
-<li>Arrange-Act-Assert 思想</li>
-<li>测试可重复性</li>
-<li>正常路径与边界路径</li>
-<li>JUnit 5 在 Java 项目中的定位</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>在 <code>main</code> 里 <code>System.out.println</code></td>
+<td>无法自动化、无法统计通过/失败、测试互相污染</td>
+</tr>
+<tr>
+<td>手动写多个 main</td>
+<td>没法一键跑全部、没有报告、不能集成 CI</td>
+</tr>
+<tr>
+<td>JUnit</td>
+<td>一键运行、自动断言、独立生命周期、生成报告、可接入构建工具</td>
+</tr>
+</tbody>
+</table>
+<p>单元测试的目标不是“证明代码没错”，而是<strong>在改动代码时快速发现哪里坏了</strong>。一个好测试应该：快、独立、可重复、失败信息清楚。</p>

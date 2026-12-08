@@ -1,0 +1,24 @@
+<h3>4.1 递归三要素</h3>
+<ol>
+<li>终止条件</li>
+<li>当前层做什么</li>
+<li>返回值怎么合并</li>
+</ol>
+<p>缺一个就会栈溢出或结果错。</p>
+<h3>4.2 分治</h3>
+<pre><code class="language-text">分解 → 解决子问题 → 合并
+</code></pre>
+<p>归并排序、快排、二分、大整数乘法都是分治。判断能不能分治：子问题独立、可合并。</p>
+<h3>4.3 回溯模板</h3>
+<pre><code class="language-java">void backtrack(路径, 选择列表) {
+    if (满足结束条件) { 结果.add(new ArrayList&lt;&gt;(路径)); return; }
+    for (选择 : 选择列表) {
+        if (不合法) continue;
+        路径.add(选择);
+        backtrack(路径, 剩余选择);
+        路径.remove(路径.size() - 1);
+    }
+}
+</code></pre>
+<p>三类题型：子集、排列、组合。区别只在「下一层从哪开始」和「要不要 used 数组」。</p>
+<p><strong>剪枝</strong>是回溯的灵魂：排序后跳过重复元素、提前判断剩余和是否够用，能把指数级降到可接受。</p>

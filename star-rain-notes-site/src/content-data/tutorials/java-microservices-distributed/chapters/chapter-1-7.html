@@ -1,0 +1,49 @@
+<h3>7.1 四种主流方案</h3>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>一致性</th>
+<th>侵入性</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2PC / XA</td>
+<td>强</td>
+<td>高，性能差</td>
+<td>少量强一致场景</td>
+</tr>
+<tr>
+<td>TCC</td>
+<td>最终一致</td>
+<td>高，要写三个方法</td>
+<td>资金类</td>
+</tr>
+<tr>
+<td>本地消息表 / 事务消息</td>
+<td>最终一致</td>
+<td>中</td>
+<td>绝大多数业务</td>
+</tr>
+<tr>
+<td>Saga</td>
+<td>最终一致</td>
+<td>中，要写补偿</td>
+<td>长流程</td>
+</tr>
+</tbody>
+</table>
+<h3>7.2 本地消息表</h3>
+<pre><code class="language-text">1. 本地事务：扣库存 + 插入一条「待发送消息」
+2. 定时任务扫描待发送，投递到 MQ
+3. 消费方处理并幂等
+4. 投递成功标记已发送
+</code></pre>
+<p>好处：不依赖 MQ 的事务消息，实现简单，失败可重试。代价：有延迟，要写扫描任务。</p>
+<h3>7.3 幂等是底线</h3>
+<pre><code class="language-sql">INSERT INTO order_pay_log (order_id, request_id) VALUES (?, ?);
+-- 唯一索引冲突 → 说明已处理，直接返回成功
+</code></pre>
+<p>没有幂等，任何重试机制都会制造重复数据。</p>

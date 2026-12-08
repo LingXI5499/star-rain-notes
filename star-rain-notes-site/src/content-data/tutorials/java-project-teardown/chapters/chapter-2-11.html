@@ -1,0 +1,18 @@
+<p><strong>要能讲清</strong></p>
+<ul>
+<li>若依登录全流程：Controller → Service → AuthenticationManager → UserDetailsService → LoginUser → JWT。</li>
+<li>JWT 过滤器放在哪个位置、如何写入 SecurityContext。</li>
+<li><code>@PreAuthorize("@ss.hasPermi(...)")</code> 的执行链路与失效原因。</li>
+<li>动态菜单：查菜单树 → 转 RouterVo → 前端加路由。</li>
+<li>操作日志：注解 + AOP + 异步管理器 + 脱敏。</li>
+<li>Quartz 集群：JDBC JobStore、数据库锁、时钟同步、misfire。</li>
+<li>数据权限：五种范围、AOP 拼 SQL、<code>${params.dataScope}</code>、防注入。</li>
+</ul>
+<p><strong>安全自检</strong></p>
+<ul>
+<li>默认密码是否改？Swagger/Druid 是否暴露？Actuator 是否暴露？</li>
+<li><code>${}</code> 拼接是否只用于受控数据权限？是否有用户输入进入？</li>
+<li>前端按钮权限是否被误当成后端权限？</li>
+<li>操作日志是否记录了密码/token？日志表是否会爆？</li>
+<li>定时任务是否幂等？集群下是否重复执行？</li>
+</ul>

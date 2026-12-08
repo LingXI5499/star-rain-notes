@@ -1,0 +1,22 @@
+<h3>4.1 可执行 JAR</h3>
+<pre><code class="language-bash">mvn clean package -DskipTests
+java -jar target/demo-0.0.1.jar --spring.profiles.active=prod
+</code></pre>
+<p>Spring Boot 的可执行 JAR 是「fat jar」：内嵌 Tomcat 和依赖。启动时用 <code>java -jar</code>，不要丢进外部 Tomcat。</p>
+<h3>4.2 启动参数常用项</h3>
+<pre><code class="language-bash">java -Xms512m -Xmx1g \
+     -Duser.timezone=Asia/Shanghai \
+     -jar app.jar \
+     --server.port=8080 \
+     --spring.profiles.active=prod
+</code></pre>
+<p>容器里运行时用 <code>-XX:MaxRAMPercentage=75.0</code> 让 JVM 按容器限额算堆。</p>
+<h3>4.3 多模块</h3>
+<pre><code>parent
+├── common        公共工具、统一响应
+├── domain        实体与 DTO
+├── service       业务
+└── web           启动模块，依赖上面三个
+</code></pre>
+<p>规则：<strong>依赖单向，web 依赖 service，service 依赖 domain，谁都不要依赖 web</strong>。启动类放在 web 模块。</p>
+<hr />

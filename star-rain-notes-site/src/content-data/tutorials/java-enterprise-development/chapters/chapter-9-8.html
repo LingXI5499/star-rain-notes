@@ -1,0 +1,216 @@
+<h3>一、AOP 解决什么问题</h3>
+<p>登录、日志、事务、限流这些逻辑会散落在每个方法里。AOP 把它们抽出来，在方法执行前后统一插进去，业务代码只关心业务。</p>
+<pre><code class="language-text">Controller / Service（业务）
+        ▲
+        │ 代理
+   切面 Aspect（日志、事务、权限）
+</code></pre>
+<h3>二、五个概念</h3>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>切面 Aspect</td>
+<td>横切逻辑的模块</td>
+</tr>
+<tr>
+<td>连接点 JoinPoint</td>
+<td>可以被拦截的点（方法）</td>
+</tr>
+<tr>
+<td>切点 Pointcut</td>
+<td>实际要拦截哪些方法</td>
+</tr>
+<tr>
+<td>通知 Advice</td>
+<td>什么时候做什么</td>
+</tr>
+<tr>
+<td>织入 Weaving</td>
+<td>把切面接进目标对象的过程</td>
+</tr>
+</tbody>
+</table>
+<h3>三、一个记录操作日志的切面</h3>
+<pre><code class="language-java">@Aspect
+@Component
+public class OperationLogAspect {
+
+    @Around("@annotation(com.tlias.common.Log)")
+    public Object around(ProceedingJoinPoint pjp) throws Throwable {
+        long start = System.currentTimeMillis();
+        String method = pjp.getSignature().toShortString();
+        try {
+            Object result = pjp.proceed();
+            log.info("{} 成功 耗时 {}ms", method, System.currentTimeMillis() - start);
+            return result;
+        } catch (Throwable e) {
+            log.warn("{} 失败：{}", method, e.getMessage());
+            throw e;
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-java">@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface Log {
+    String value() default "";
+}
+</code></pre>
+<p>自定义注解 + <code>@Around</code> 是最常用的组合：需要记日志的方法加一个 <code>@Log("删除部门")</code> 即可。</p>
+<h3>四、切点表达式</h3>
+<pre><code class="language-java">@Pointcut("execution(* com.tlias.service.*.*(..))")
+public void serviceLayer() {}
+
+@Pointcut("@annotation(org.springframework.transaction.annotation.Transactional)")
+public void transactional() {}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>execution(* com.tlias..*.*(..))</code></td>
+<td>包及子包下所有方法</td>
+</tr>
+<tr>
+<td><code>within(com.tlias.service..*)</code></td>
+<td>指定包内所有类</td>
+</tr>
+<tr>
+<td><code>@annotation(xxx)</code></td>
+<td>带某注解的方法</td>
+</tr>
+<tr>
+<td><code>args(String, ..)</code></td>
+<td>第一个参数是 String</td>
+</tr>
+</tbody>
+</table>
+<h3>五、通知类型与顺序</h3>
+<table>
+<thead>
+<tr>
+<th>通知</th>
+<th>时机</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@Before</code></td>
+<td>方法前</td>
+</tr>
+<tr>
+<td><code>@AfterReturning</code></td>
+<td>正常返回后</td>
+</tr>
+<tr>
+<td><code>@AfterThrowing</code></td>
+<td>抛异常后</td>
+</tr>
+<tr>
+<td><code>@After</code></td>
+<td>无论如何都执行</td>
+</tr>
+<tr>
+<td><code>@Around</code></td>
+<td>包住整个调用，最灵活</td>
+</tr>
+</tbody>
+</table>
+<p>多个切面时用 <code>@Order(1)</code> 控制顺序，数字越小越外层。</p>
+<h3>六、AOP 的坑</h3>
+<ol>
+<li><strong>同类内部调用不生效</strong>：<code>this.save()</code> 不走代理。解决：注入自身代理或用 <code>AopContext.currentProxy()</code>。</li>
+<li><strong>private 方法不拦截</strong>：Spring AOP 基于代理，只能拦 public。</li>
+<li><strong>final 类/方法不行</strong>：无法被代理。</li>
+<li><strong>异常被吞</strong>：切面里 <code>catch</code> 后不抛，事务不会回滚。</li>
+</ol>
+<h3>七、Spring Boot 自动配置再看一遍</h3>
+<pre><code class="language-java">@SpringBootApplication
+= @SpringBootConfiguration + @EnableAutoConfiguration + @ComponentScan
+</code></pre>
+<p><code>@EnableAutoConfiguration</code> 会读取 <code>META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports</code> 里列出的配置类，按条件生效。</p>
+<h4>7.1 条件注解</h4>
+<table>
+<thead>
+<tr>
+<th>注解</th>
+<th>何时生效</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@ConditionalOnClass</code></td>
+<td>类路径存在某个类</td>
+</tr>
+<tr>
+<td><code>@ConditionalOnMissingBean</code></td>
+<td>容器里没有该 Bean</td>
+</tr>
+<tr>
+<td><code>@ConditionalOnProperty</code></td>
+<td>配置项为指定值</td>
+</tr>
+<tr>
+<td><code>@ConditionalOnWebApplication</code></td>
+<td>是 Web 应用</td>
+</tr>
+</tbody>
+</table>
+<p><code>@ConditionalOnMissingBean</code> 是「用户配置优先」的关键：框架给默认值，你定义了就用你的。</p>
+<h4>7.2 自定义 starter 的最小步骤</h4>
+<pre><code class="language-text">1. 建一个模块，写 XxxAutoConfiguration
+2. 用 @ConfigurationProperties 接收配置
+3. 在 META-INF/spring/...AutoConfiguration.imports 里登记
+4. 业务项目引入依赖即可用
+</code></pre>
+<h3>八、Bean 的生命周期</h3>
+<pre><code class="language-text">实例化 → 属性注入 → BeanNameAware / BeanFactoryAware
+→ BeanPostProcessor 前置 → @PostConstruct / InitializingBean
+→ 使用 → @PreDestroy / DisposableBean
+</code></pre>
+<p>理解它，才能解释「为什么 <code>@PostConstruct</code> 里能拿到注入的依赖，而构造函数里拿不到」。</p>
+<h3>九、循环依赖</h3>
+<p>A 依赖 B，B 依赖 A。Spring 用三级缓存解决单例 setter 注入的循环依赖：</p>
+<table>
+<thead>
+<tr>
+<th>缓存</th>
+<th>存什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>singletonObjects</td>
+<td>完整 Bean</td>
+</tr>
+<tr>
+<td>earlySingletonObjects</td>
+<td>提前暴露的 Bean</td>
+</tr>
+<tr>
+<td>singletonFactories</td>
+<td>生成早期引用的工厂</td>
+</tr>
+</tbody>
+</table>
+<p>构造器注入的循环依赖无法解决，会直接启动失败——这其实是好事，让你尽早改设计。</p>
+<h3>十、验收标准</h3>
+<ul>
+<li>[ ] 写一个 <code>@Log</code> 注解 + 切面，记录方法耗时与结果</li>
+<li>[ ] 说清 <code>@Around</code> 与 <code>@Before</code> 的区别与适用场景</li>
+<li>[ ] 解释为什么同类调用会让事务和日志切面失效</li>
+<li>[ ] 用条件注解写一个自动配置类，并说明「用户优先」如何实现</li>
+<li>[ ] 说清三级缓存各自的作用</li>
+</ul>
+<hr />

@@ -1,0 +1,7 @@
+<p>资源获取即初始化：对象构造时拿资源，析构时释放。这样即使中途抛异常，析构也会执行。</p>
+<pre><code class="language-cpp">{
+    std::ofstream out("log.txt");   // 构造打开
+    out &lt;&lt; "hello";
+}                                    // 离开作用域自动关闭
+</code></pre>
+<p>对比 C 的写法：每个 <code>return</code>、每个异常分支都要记得 <code>fclose</code>，漏一个就是泄漏。RAII 把「记得释放」变成了编译器的责任。</p>

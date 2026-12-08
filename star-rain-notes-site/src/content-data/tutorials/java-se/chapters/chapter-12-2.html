@@ -1,11 +1,49 @@
-<h2>本章知识点</h2>
-<ul>
-<li>Class 文件是结构化二进制格式</li>
-<li>魔数与版本号</li>
-<li>常量池的基本定位</li>
-<li>字段表与方法表</li>
-<li>Code 属性与字节码指令</li>
-<li>操作数栈模型的初步认识</li>
-<li>javap -c / -v 的基础使用</li>
-<li>源码结构与字节码的对应观察</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>区域</th>
+<th>线程私有</th>
+<th>存什么</th>
+<th>会不会 OOM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>程序计数器</td>
+<td>是</td>
+<td>当前字节码行号</td>
+<td>不会</td>
+</tr>
+<tr>
+<td>虚拟机栈</td>
+<td>是</td>
+<td>栈帧、局部变量、操作数栈</td>
+<td>会（StackOverflowError / OOM）</td>
+</tr>
+<tr>
+<td>本地方法栈</td>
+<td>是</td>
+<td>native 方法</td>
+<td>会</td>
+</tr>
+<tr>
+<td>堆</td>
+<td>否</td>
+<td>对象实例、数组</td>
+<td>会，最常见</td>
+</tr>
+<tr>
+<td>方法区（元空间）</td>
+<td>否</td>
+<td>类元信息、常量、静态变量</td>
+<td>会</td>
+</tr>
+<tr>
+<td>直接内存</td>
+<td>否</td>
+<td>NIO DirectByteBuffer</td>
+<td>会</td>
+</tr>
+</tbody>
+</table>
+<p>栈溢出和堆溢出要分清：无限递归是 <code>StackOverflowError</code>，一直往集合里塞对象是 <code>OutOfMemoryError: Java heap space</code>。</p>

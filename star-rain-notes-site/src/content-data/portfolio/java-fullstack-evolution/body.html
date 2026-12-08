@@ -1,0 +1,15 @@
+## 项目定位
+
+把「学会 Java 全栈」拆成十个可独立运行的版本，每个版本只解决一个明确问题，版本之间可以对比差异。这比一个堆满功能的大项目更适合复盘。
+
+## 十个版本
+
+V01 员工 CRUD → V02 DTO/VO 与 API 契约 → V03 XHR/Fetch/Axios → V04 Vue 3 全栈 → V05 手写 Session → V06 Session 加固 → V07 Spring Security → V08 JWT 与刷新令牌轮换 → V09 账户生命周期与权限边界 → V10 迁移、自动化测试与生产交付。
+
+## 技术基线
+
+JDK 17、Spring Boot 3.5.16、MyBatis Starter 3.0.5、MySQL 8.4、Node 24，所有关联使用逻辑外键，每个版本独立数据库。
+
+## 为什么这样组织
+
+认证与授权是后端最容易「会用但说不清」的部分。把 Session、Security、JWT 拆成三个版本，能清楚看到各自的边界、攻击面与迁移成本。

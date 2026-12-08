@@ -1,0 +1,31 @@
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>任务准确率</td>
+<td>标注测试集，算 exact match / F1</td>
+</tr>
+<tr>
+<td>格式合规</td>
+<td>结构化输出解析成功率</td>
+</tr>
+<tr>
+<td>拒答正确性</td>
+<td>该拒的拒、不该拒的不拒</td>
+</tr>
+<tr>
+<td>通用能力保持</td>
+<td>用公开基准或自建小题库</td>
+</tr>
+<tr>
+<td>人工偏好</td>
+<td>双盲对比，A/B 胜率</td>
+</tr>
+</tbody>
+</table>
+<p><strong>离线指标好、上线效果差</strong>，通常是测试集与真实分布不一致。解决办法：从真实日志里采样建评测集。</p>

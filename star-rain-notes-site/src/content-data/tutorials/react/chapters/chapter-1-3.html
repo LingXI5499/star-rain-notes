@@ -1,0 +1,61 @@
+<h3>2.1 props</h3>
+<pre><code class="language-jsx">function UserCard({ name, age = 0, onDelete }) {
+  return (
+    &lt;div&gt;
+      &lt;h3&gt;{name}&lt;/h3&gt;
+      &lt;button onClick={() =&gt; onDelete(name)}&gt;删除&lt;/button&gt;
+    &lt;/div&gt;
+  )
+}
+
+&lt;UserCard name="小明" age={18} onDelete={handleDelete} /&gt;
+</code></pre>
+<p><strong>props 是只读的</strong>：</p>
+<pre><code class="language-jsx">function Bad({ user }) {
+  user.name = 'x'   // 错：不能改 props
+}
+</code></pre>
+<h3>2.2 条件渲染</h3>
+<pre><code class="language-jsx">{status === 'loading' &amp;&amp; &lt;Spinner /&gt;}
+{status === 'error' &amp;&amp; &lt;ErrorMsg /&gt;}
+{status === 'success' &amp;&amp; &lt;Content /&gt;}
+
+{isVip ? &lt;VipBadge /&gt; : null}
+</code></pre>
+<h3>2.3 列表与 key</h3>
+<pre><code class="language-jsx">{users.map(user =&gt; (
+  &lt;UserCard key={user.id} user={user} /&gt;
+))}
+</code></pre>
+<p><strong>key 的规则</strong>：</p>
+<ul>
+<li>必须唯一、稳定。</li>
+<li><strong>不要用 index</strong>：插入/删除会错位。</li>
+<li>key 不参与 props，子组件拿不到。</li>
+</ul>
+<h3>2.4 保持组件纯粹</h3>
+<p>纯函数：相同输入 → 相同输出，无副作用。</p>
+<pre><code class="language-jsx">// 不纯：渲染时改了外部变量
+let count = 0
+function Bad() {
+  count++
+  return &lt;div&gt;{count}&lt;/div&gt;
+}
+
+// 纯：只用 props 和 state
+function Good({ count }) {
+  return &lt;div&gt;{count}&lt;/div&gt;
+}
+</code></pre>
+<p><strong>渲染函数里不要做</strong>：发请求、改全局变量、操作 DOM、<code>console.log</code> 大量输出。</p>
+<h3>2.5 组件树</h3>
+<pre><code class="language-text">App
+├── Header
+├── Main
+│   ├── Sidebar
+│   └── Content
+│       ├── List
+│       └── Pagination
+└── Footer
+</code></pre>
+<p><strong>拆组件的判断</strong>：一个组件超过 200 行、承担多个职责、需要复用 → 拆。</p>

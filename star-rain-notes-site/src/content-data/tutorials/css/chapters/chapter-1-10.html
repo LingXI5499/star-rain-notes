@@ -1,5 +1,95 @@
-<p><strong>核心：</strong> <code>:has()</code> 能根据元素内部或相邻的匹配关系反向选中容器。</p>
-<p><strong>最小示例：</strong></p>
-<pre><code class="language-css">.form-row:has(input:invalid) { border-color: red; }
+<h3>9.1 媒体查询</h3>
+<pre><code class="language-css">/* 屏幕宽度 ≤ 768px 时生效 */
+@media (max-width: 768px) {
+  .sidebar {
+    display: none;
+  }
+  .main {
+    width: 100%;
+  }
+}
 </code></pre>
-<p><strong>学完能做：</strong> 根据子元素关系使用 :has 选择父级。</p>
+<p>常用断点（只是参考，按设计稿来）：</p>
+<table>
+<thead>
+<tr>
+<th>设备</th>
+<th>宽度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>手机</td>
+<td>≤ 768px</td>
+</tr>
+<tr>
+<td>平板</td>
+<td>769—992px</td>
+</tr>
+<tr>
+<td>小桌面</td>
+<td>993—1200px</td>
+</tr>
+<tr>
+<td>大桌面</td>
+<td>≥ 1201px</td>
+</tr>
+</tbody>
+</table>
+<h3>9.2 移动优先</h3>
+<p>先写手机样式，再用 <code>min-width</code> 逐级增强：</p>
+<pre><code class="language-css">/* 默认：手机 */
+.container { padding: 10px; }
+
+/* 平板及以上 */
+@media (min-width: 768px) {
+  .container { padding: 20px; }
+}
+
+/* 桌面及以上 */
+@media (min-width: 1200px) {
+  .container { max-width: 1200px; margin: 0 auto; }
+}
+</code></pre>
+<p>移动优先的好处：手机用户不会下载用不上的桌面样式，代码也更简单。</p>
+<h3>9.3 rem 与 vw 适配</h3>
+<p>移动端常用两种方案：</p>
+<p><strong>rem 方案</strong>：</p>
+<pre><code class="language-css">html {
+  font-size: 16px;
+}
+
+@media (max-width: 375px) {
+  html { font-size: 13.33px; }   /* 按 375 设计稿缩放 */
+}
+</code></pre>
+<p>所有尺寸用 <code>rem</code>，改根字号就整体缩放。需要一段 JS 动态设置根字号（flexible.js）。</p>
+<p><strong>vw 方案</strong>：</p>
+<pre><code class="language-css">/* 设计稿 375px，1px = 0.26667vw */
+.title {
+  font-size: 4.267vw;   /* 16px */
+}
+</code></pre>
+<p><code>vw</code> 直接跟视口宽度挂钩，不需要 JS，但字号可能过小/过大，通常配合 <code>clamp()</code>。</p>
+<pre><code class="language-css">font-size: clamp(14px, 4vw, 20px);
+</code></pre>
+<h3>9.4 响应式图片</h3>
+<pre><code class="language-css">img {
+  max-width: 100%;
+  height: auto;
+}
+</code></pre>
+<p>这一行让图片在容器变窄时自动缩放，是最常用的响应式图片规则。</p>
+<h3>9.5 容器查询（补充）</h3>
+<p>媒体查询看「视口」，容器查询看「父容器」：</p>
+<pre><code class="language-css">.card-wrapper {
+  container-type: inline-size;
+}
+
+@container (min-width: 400px) {
+  .card {
+    display: flex;
+  }
+}
+</code></pre>
+<p>组件放进侧栏变窄、放进主区变宽，都能自己适配。现代浏览器已支持，是组件化布局的方向。</p>

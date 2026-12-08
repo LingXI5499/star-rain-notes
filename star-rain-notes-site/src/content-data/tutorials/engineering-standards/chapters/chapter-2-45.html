@@ -1,0 +1,24 @@
+<pre><code class="language-java">public enum OrderStatus {
+    PENDING_PAYMENT,
+    PAID,
+    SHIPPED,
+    COMPLETED,
+    CANCELLED
+}
+</code></pre>
+<p>不要直接接受客户端传入的目标状态。</p>
+<p>应提供明确的业务命令：</p>
+<pre><code class="language-java">public void paySuccess(Long orderId) {
+    // 校验订单当前状态
+    // 校验支付金额与订单金额
+    // 执行合法状态转换
+}
+</code></pre>
+<p>也可以使用条件 UPDATE：</p>
+<pre><code class="language-sql">UPDATE orders
+SET status = 'PAID',
+    paid_at = CURRENT_TIMESTAMP
+WHERE id = #{orderId}
+  AND status = 'PENDING_PAYMENT';
+</code></pre>
+<p>通过影响行数判断是否成功完成状态转换。</p>

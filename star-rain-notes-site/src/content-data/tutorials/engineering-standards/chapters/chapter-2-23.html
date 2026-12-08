@@ -1,0 +1,26 @@
+<p><strong>核心问题</strong>：多个线程、多个事务同时修改同一数据时，如何避免丢失更新、超卖和重复操作。</p>
+<p>优先掌握：</p>
+<ul>
+<li>数据库原子 UPDATE。</li>
+<li>唯一约束。</li>
+<li>乐观锁 version。</li>
+<li>悲观锁 <code>SELECT ... FOR UPDATE</code>。</li>
+<li>事务隔离级别。</li>
+<li>死锁检测与重试。</li>
+<li>Redis Lua 原子脚本。</li>
+<li>分布式锁的适用边界。</li>
+</ul>
+<p>库存扣减优先考虑条件更新：</p>
+<pre><code class="language-sql">UPDATE inventory
+SET available_stock = available_stock - :quantity
+WHERE sku_id = :skuId
+  AND available_stock &gt;= :quantity;
+</code></pre>
+<p>检查影响行数：</p>
+<ul>
+<li>1：扣减成功。</li>
+<li>0：库存不足或记录不符合条件。</li>
+</ul>
+<p>涉及多个数据库操作时，应在合适的事务中完成。</p>
+<p>MySQL InnoDB 锁定读资料：<a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-locking-reads.html">Locking
+Reads</a></p>

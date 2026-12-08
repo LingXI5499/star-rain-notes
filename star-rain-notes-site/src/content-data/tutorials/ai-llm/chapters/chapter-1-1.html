@@ -1,0 +1,6 @@
+<pre><code class="language-text">数据 → 预训练（next token prediction）→ 基座模型
+     → 监督微调 SFT → 指令模型
+     → 偏好对齐 RLHF / DPO → 对话模型
+     → 推理服务（量化、批处理、KV Cache）
+</code></pre>
+<p>多数人只用最后一层，但线上遇到的问题（答非所问、胡说、太长、太贵）往往要在前面几层找原因。</p>

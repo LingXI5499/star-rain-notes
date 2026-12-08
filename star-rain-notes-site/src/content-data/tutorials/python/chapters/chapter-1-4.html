@@ -1,0 +1,457 @@
+<h3>3.1 字面量：代码里写死的值</h3>
+<p><strong>定义</strong>：字面量（literal）是直接写在代码中的固定值，比如 <code>10</code>、<code>3.14</code>、<code>"你好"</code>、<code>True</code>。</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>关键字</th>
+<th>写法示例</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>整数</td>
+<td><code>int</code></td>
+<td><code>10</code>、<code>-88</code>、<code>0b1010</code></td>
+<td>支持二/八/十六进制</td>
+</tr>
+<tr>
+<td>浮点数</td>
+<td><code>float</code></td>
+<td><code>3.14</code>、<code>-0.5</code>、<code>1e3</code></td>
+<td>科学计数法 <code>1e3</code> = 1000.0</td>
+</tr>
+<tr>
+<td>复数</td>
+<td><code>complex</code></td>
+<td><code>4+3j</code></td>
+<td>工程计算用，入门了解即可</td>
+</tr>
+<tr>
+<td>布尔</td>
+<td><code>bool</code></td>
+<td><code>True</code>、<code>False</code></td>
+<td><code>True</code> 本质是 1，<code>False</code> 是 0</td>
+</tr>
+<tr>
+<td>字符串</td>
+<td><code>str</code></td>
+<td><code>"你好"</code>、<code>'abc'</code>、<code>"""多行"""</code></td>
+<td>引号包起来的都是字符串</td>
+</tr>
+<tr>
+<td>列表</td>
+<td><code>list</code></td>
+<td><code>[1, 2, 3]</code></td>
+<td>有序、可变</td>
+</tr>
+<tr>
+<td>元组</td>
+<td><code>tuple</code></td>
+<td><code>(1, 2, 3)</code></td>
+<td>有序、不可变</td>
+</tr>
+<tr>
+<td>集合</td>
+<td><code>set</code></td>
+<td><code>{1, 2, 3}</code></td>
+<td>无序、去重</td>
+</tr>
+<tr>
+<td>字典</td>
+<td><code>dict</code></td>
+<td><code>{"name": "张三"}</code></td>
+<td>键值对</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-python">print(10, type(10))          # 10 &lt;class 'int'&gt;
+print(3.14, type(3.14))      # 3.14 &lt;class 'float'&gt;
+print(True, type(True))      # True &lt;class 'bool'&gt;
+print(True + 1)              # 2，True 当 1 用
+</code></pre>
+<blockquote>
+<p>小实验：<code>True == 1</code> 返回 <code>True</code>，<code>False == 0</code> 返回 <code>True</code>。这是 <code>bool</code> 继承自 <code>int</code> 的结果，面试常问。</p>
+</blockquote>
+<h3>3.2 注释：写给人和未来的自己</h3>
+<pre><code class="language-python"># 单行注释
+age = 18  # 行尾注释
+
+"""
+多行注释：一般用于函数、类、模块的说明
+"""
+</code></pre>
+<p>注释不参与执行。判断一段代码是不是注释，看它有没有被引号包住并被变量接收。</p>
+<h3>3.3 变量：名字绑定对象</h3>
+<p><strong>定义</strong>：变量是「给数据起个名字」，格式 <code>变量名 = 值</code>。</p>
+<pre><code class="language-python">name = "张三"
+age = 18
+print(name, age)
+</code></pre>
+<p><strong>Python 的变量和 Java 的变量不一样</strong>。Java 的变量是一个装值的盒子，声明时决定了类型；Python 的变量只是一个<strong>名字标签</strong>，贴在某个对象上：</p>
+<pre><code class="language-python">x = 10          # 名字 x 绑定整数对象 10
+x = "hello"     # 同一个名字改绑字符串对象，合法
+print(type(x))  # &lt;class 'str'&gt;
+</code></pre>
+<p>所以「变量无类型，数据有类型」：<code>type(x)</code> 查的是 x 当前指向的对象类型，不是 x 本身的类型。</p>
+<p><strong>赋值是绑定，不是拷贝</strong>：</p>
+<pre><code class="language-python">a = [1, 2, 3]
+b = a           # b 和 a 指向同一个列表
+b.append(4)
+print(a)        # [1, 2, 3, 4]，a 也变了
+</code></pre>
+<p>要得到独立副本，用 <code>a.copy()</code> 或 <code>copy.deepcopy(a)</code>（4.8 详讲）。</p>
+<p><strong>变量可以重复赋值</strong>，最后一次生效：</p>
+<pre><code class="language-python">money = 50
+money = money - 10
+money = money - 5
+print(f"钱包余额：{money}元")   # 35
+</code></pre>
+<p><strong>命名建议</strong>：变量名用名词，函数名用动词；布尔变量用 <code>is_</code>、<code>has_</code> 开头；不要用 <code>list</code>、<code>str</code>、<code>sum</code> 这类内置名当变量名，会覆盖内置函数。</p>
+<h3>3.4 数据类型与 type()</h3>
+<p><strong>为什么需要类型</strong>：不同类型支持的操作不同。字符串能拼接，数字能运算，列表能索引。类型错了，轻则结果错，重则 <code>TypeError</code>。</p>
+<pre><code class="language-python">print(type(10))        # &lt;class 'int'&gt;
+print(type("10"))      # &lt;class 'str'&gt;
+print(type([1, 2]))    # &lt;class 'list'&gt;
+
+x = 3.14
+print(type(x))         # &lt;class 'float'&gt;
+</code></pre>
+<p><code>type()</code> 返回的是一个类型对象，<code>type(x).__name__</code> 能拿到类型名字符串，常用于日志和调试。</p>
+<h3>3.5 类型转换：三种常用转换</h3>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>作用</th>
+<th>示例</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>int(x)</code></td>
+<td>转整数</td>
+<td><code>int("123")</code>、<code>int(3.99)</code></td>
+<td><code>123</code>、<code>3</code>（小数截断，不四舍五入）</td>
+</tr>
+<tr>
+<td><code>float(x)</code></td>
+<td>转浮点</td>
+<td><code>float("3.14")</code>、<code>float(10)</code></td>
+<td><code>3.14</code>、<code>10.0</code></td>
+</tr>
+<tr>
+<td><code>str(x)</code></td>
+<td>转字符串</td>
+<td><code>str(10)</code>、<code>str(True)</code></td>
+<td><code>"10"</code>、<code>"True"</code></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-python">num_str = "100"
+num = int(num_str)          # 字符串转整数
+price = float("19.99")      # 字符串转浮点
+print(str(num) + "元")      # 整数转字符串再拼接
+</code></pre>
+<p><strong>三条铁律</strong>：</p>
+<ol>
+<li>任何类型都能 <code>str()</code> 成字符串。</li>
+<li>字符串转数字，内容必须真的是数字；<code>int("abc")</code> 抛 <code>ValueError</code>。</li>
+<li>浮点转整数会丢小数部分：<code>int(3.99) == 3</code>，不是 4。</li>
+</ol>
+<p><strong>布尔转换</strong>（判断条件时自动发生）：</p>
+<table>
+<thead>
+<tr>
+<th>值</th>
+<th>bool 结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code>、<code>0.0</code>、<code>""</code>、<code>[]</code>、<code>{}</code>、<code>()</code>、<code>set()</code>、<code>None</code>、<code>False</code></td>
+<td><code>False</code></td>
+</tr>
+<tr>
+<td>其他非零值、非空容器、非空字符串</td>
+<td><code>True</code></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-python">print(bool(""))     # False
+print(bool("0"))    # True，注意字符串 "0" 是非空字符串
+print(bool([]))     # False
+</code></pre>
+<blockquote>
+<p>坑：从表单、文件、<code>input()</code> 拿到的 <code>"0"</code> 是 <code>True</code>，因为它是非空字符串。判断数字 0 要先 <code>int()</code> 转换。</p>
+</blockquote>
+<h3>3.6 标识符与关键字</h3>
+<p>规则见 2.5。这里补三件事：</p>
+<ol>
+<li><strong>中文可以当变量名</strong>，<code>姓名 = "张三"</code> 合法，但不推荐——复制到别的系统、编码转换、团队协作都容易出问题。</li>
+<li><strong>下划线开头有约定含义</strong>：<code>_x</code> 表示「内部使用」，<code>__x</code> 触发名称改写（面向对象再讲）。</li>
+<li><strong>关键字不能当名字</strong>：<code>if</code>、<code>else</code>、<code>for</code>、<code>while</code>、<code>def</code>、<code>class</code>、<code>import</code>、<code>return</code>、<code>True</code>、<code>False</code>、<code>None</code> 等。</li>
+</ol>
+<h3>3.7 运算符</h3>
+<p><strong>算术运算符</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>运算符</th>
+<th>含义</th>
+<th>示例</th>
+<th>结果</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>+</code></td>
+<td>加</td>
+<td><code>1 + 2</code></td>
+<td><code>3</code></td>
+<td>字符串间是拼接</td>
+</tr>
+<tr>
+<td><code>-</code></td>
+<td>减</td>
+<td><code>5 - 8</code></td>
+<td><code>-3</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>*</code></td>
+<td>乘</td>
+<td><code>3 * 4</code></td>
+<td><code>12</code></td>
+<td>字符串重复 <code>"ab" * 3</code></td>
+</tr>
+<tr>
+<td><code>/</code></td>
+<td>除</td>
+<td><code>7 / 2</code></td>
+<td><code>3.5</code></td>
+<td><strong>结果永远是 float</strong></td>
+</tr>
+<tr>
+<td><code>//</code></td>
+<td>整除</td>
+<td><code>7 // 2</code></td>
+<td><code>3</code></td>
+<td>向下取整，负数陷阱见下</td>
+</tr>
+<tr>
+<td><code>%</code></td>
+<td>取余</td>
+<td><code>7 % 2</code></td>
+<td><code>1</code></td>
+<td>常用于判断奇偶</td>
+</tr>
+<tr>
+<td><code>**</code></td>
+<td>幂</td>
+<td><code>2 ** 10</code></td>
+<td><code>1024</code></td>
+<td>也可 <code>pow(2, 10)</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>整除的负数陷阱</strong>：</p>
+<pre><code class="language-python">print(-7 // 2)   # -4，不是 -3
+print(-7 % 2)    # 1
+</code></pre>
+<p>Python 的 <code>//</code> 是「向下取整」（floor），不是「截断取整」。Java 的 <code>/</code> 是截断。需要截断时用 <code>int(-7 / 2)</code>。</p>
+<p><strong>赋值与复合赋值</strong>：</p>
+<pre><code class="language-python">a = 10
+a += 5      # a = a + 5  → 15
+a -= 3      # 12
+a *= 2      # 24
+a /= 4      # 6.0，注意除法变 float
+a //= 2     # 3.0
+a %= 2      # 1.0
+a **= 3     # 1.0
+</code></pre>
+<p><strong>比较运算符</strong>：<code>==</code>、<code>!=</code>、<code>&gt;</code>、<code>&lt;</code>、<code>&gt;=</code>、<code>&lt;=</code>，结果都是 <code>bool</code>。</p>
+<p><strong>逻辑运算符</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>运算符</th>
+<th>含义</th>
+<th>短路规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>and</code></td>
+<td>与</td>
+<td>左边为假，右边不执行</td>
+</tr>
+<tr>
+<td><code>or</code></td>
+<td>或</td>
+<td>左边为真，右边不执行</td>
+</tr>
+<tr>
+<td><code>not</code></td>
+<td>非</td>
+<td>取反</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-python">print(0 and print("不会执行"))    # 0
+print(1 or print("不会执行"))     # 1
+</code></pre>
+<p><strong>重要坑</strong>：<code>and</code> / <code>or</code> 返回的是<strong>操作数本身</strong>，不是 <code>True/False</code>：</p>
+<pre><code class="language-python">print("" or "默认值")     # 默认值
+print("张三" and "李四")  # 李四
+print(0 or [])            # []
+</code></pre>
+<p>这个特性常被用来写默认值：<code>name = input() or "匿名"</code>；也常导致 bug：<code>if x and y:</code> 时以为拿到的是布尔值。</p>
+<p><strong>运算符优先级</strong>（高 → 低，记不住就加括号）：</p>
+<pre><code class="language-text">** → * / // % → + - → 比较 → not → and → or → 赋值
+</code></pre>
+<pre><code class="language-python">print(2 + 3 * 4)        # 14
+print((2 + 3) * 4)      # 20
+print(not 1 == 2)       # True
+</code></pre>
+<p><strong>案例：股价计算</strong>（对应课程 <code>02_Python入门语法/09_对表达式进行格式化.py</code>）</p>
+<pre><code class="language-python">name = "黑马程序员"
+stock_price = 19.99
+stock_code = "003032"
+growth_factor = 1.2
+growth_days = 7
+
+final_price = stock_price * growth_factor ** growth_days
+print(f"公司：{name}，股票代码：{stock_code}，当前股价：{stock_price}")
+print(f"每日增长系数：{growth_factor}，经过{growth_days}天增长，股价达到：{final_price:.2f}")
+</code></pre>
+<p>输出：</p>
+<pre><code class="language-text">公司：黑马程序员，股票代码：003032，当前股价：19.99
+每日增长系数：1.2，经过7天增长，股价达到：71.63
+</code></pre>
+<h3>3.8 字符串：定义、拼接与格式化</h3>
+<p><strong>三种定义方式</strong>：</p>
+<pre><code class="language-python">s1 = '单引号'
+s2 = "双引号"
+s3 = """三引号，
+可以换行"""
+</code></pre>
+<p>引号嵌套的规则：外层单引号，里面可以写双引号；外层双引号，里面可以写单引号；也可以用 <code>\</code> 转义。</p>
+<pre><code class="language-python">print('他说："你好"')
+print("他说：\"你好\"")
+</code></pre>
+<p><strong>转义字符</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>\n</code></td>
+<td>换行</td>
+</tr>
+<tr>
+<td><code>\t</code></td>
+<td>制表符（对齐用）</td>
+</tr>
+<tr>
+<td><code>\\</code></td>
+<td>一个反斜杠</td>
+</tr>
+<tr>
+<td><code>\"</code> / <code>\'</code></td>
+<td>引号本身</td>
+</tr>
+<tr>
+<td><code>\r</code></td>
+<td>回车（Windows 换行是 <code>\r\n</code>）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>拼接</strong>：</p>
+<pre><code class="language-python">print("学IT来黑马" + "月薪过万")
+</code></pre>
+<p><code>+</code> 只能拼字符串和字符串。字符串 + 数字会 <code>TypeError</code>，必须 <code>str()</code> 转换。</p>
+<p><strong><code>%</code> 格式化（老写法，仍大量存在于老项目）</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>占位符</th>
+<th>含义</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>%s</code></td>
+<td>转成字符串</td>
+<td><code>"%s岁" % 18</code></td>
+</tr>
+<tr>
+<td><code>%d</code></td>
+<td>转成整数</td>
+<td><code>"%d元" % 19.99</code> → <code>19元</code>（截断）</td>
+</tr>
+<tr>
+<td><code>%f</code></td>
+<td>转成浮点</td>
+<td><code>"%f" % 3</code> → <code>3.000000</code></td>
+</tr>
+</tbody>
+</table>
+<p>精度控制 <code>m.n</code>：<code>m</code> 是总宽度，<code>.n</code> 是小数位数（会四舍五入）。</p>
+<pre><code class="language-python">print("%5d" % 11)        # "   11"，补 3 个空格
+print("%7.2f" % 11.345)  # "  11.35"
+print("%.2f" % 11.345)   # "11.35"
+</code></pre>
+<p><strong>f-string（推荐）</strong>：</p>
+<pre><code class="language-python">name = "张三"
+age = 18
+score = 92.5
+print(f"{name}今年{age}岁，成绩{score:.1f}分")
+</code></pre>
+<ul>
+<li><code>f</code> 前缀 + <code>{}</code> 里直接写变量或表达式。</li>
+<li><code>:.2f</code> 控制小数位，<code>:,</code> 千分位，<code>:&lt;10</code> 左对齐。</li>
+<li>不做类型转换，数字、列表、字典都能直接插。</li>
+</ul>
+<pre><code class="language-python">print(f"{1234567:,}")    # 1,234,567
+print(f"{'左对齐':&lt;10}|")  # 左对齐      |
+print(f"{3.14159:.3f}")  # 3.142
+</code></pre>
+<p><strong>字符串不可变</strong>：所有「修改」字符串的方法，都是返回一个新字符串，原字符串不动。</p>
+<pre><code class="language-python">s = "hello"
+s.upper()        # 返回 "HELLO"，s 还是 "hello"
+s = s.upper()    # 要接住返回值
+</code></pre>
+<h3>3.9 input：所有输入都是字符串</h3>
+<pre><code class="language-python">name = input("请输入姓名：")
+age = int(input("请输入年龄："))
+print(f"{name}，你今年{age}岁")
+</code></pre>
+<p>三条规则：</p>
+<ol>
+<li><code>input()</code> 括号里是提示语，会先打印再等输入。</li>
+<li><strong>返回值永远是 <code>str</code></strong>，哪怕输入的是 <code>18</code>。</li>
+<li>要数字必须自己转：<code>int()</code>、<code>float()</code>；转换失败会 <code>ValueError</code>。</li>
+</ol>
+<p><strong>案例：欢迎登录小程序</strong>（对应课程 <code>02_Python入门语法/07_input语句.py</code>）</p>
+<pre><code class="language-python">user_name = input("请输入您的用户名：")
+user_type = input("请输入您的用户类型：")
+print(f"您好：{user_name}，您是尊贵的：{user_type} 用户，欢迎您的光临！")
+</code></pre>
+<p><strong>安全输入</strong>（用户乱输时别崩）：</p>
+<pre><code class="language-python">raw = input("请输入一个整数：")
+if raw.isdigit():
+    num = int(raw)
+else:
+    print("输入的不是整数")
+    num = 0
+</code></pre>
+<p>能读取键盘输入后，继续学习<a href="/tutorials/python/control-flow/">分支与循环</a>。</p>

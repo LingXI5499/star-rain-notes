@@ -1,0 +1,87 @@
+<table>
+<thead>
+<tr>
+<th>练习</th>
+<th>用到的集合</th>
+<th>关键点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>学生信息管理</td>
+<td><code>ArrayList</code></td>
+<td>增删改查、按 id 查找、遍历</td>
+</tr>
+<tr>
+<td>数据去重</td>
+<td><code>HashSet</code> / <code>LinkedHashSet</code></td>
+<td>保不保顺序</td>
+</tr>
+<tr>
+<td>自定义排序</td>
+<td><code>TreeSet</code> + <code>Comparator</code></td>
+<td>多级比较、去重规则</td>
+</tr>
+<tr>
+<td>任务优先级调度</td>
+<td><code>PriorityQueue</code></td>
+<td>优先级、稳定性</td>
+</tr>
+<tr>
+<td>词频统计</td>
+<td><code>HashMap</code></td>
+<td><code>merge</code> / <code>getOrDefault</code></td>
+</tr>
+<tr>
+<td>简单缓存</td>
+<td><code>LinkedHashMap</code></td>
+<td><code>accessOrder</code> + <code>removeEldestEntry</code></td>
+</tr>
+<tr>
+<td>排行榜</td>
+<td><code>TreeMap</code> + <code>Comparator</code></td>
+<td>按分数排序、范围查询</td>
+</tr>
+<tr>
+<td>图书管理系统</td>
+<td><code>ArrayList</code> + <code>HashMap</code></td>
+<td>列表展示 + 索引查找</td>
+</tr>
+</tbody>
+</table>
+<p><strong>词频统计</strong></p>
+<pre><code class="language-java">Map&lt;String, Integer&gt; counts = new HashMap&lt;&gt;();
+for (String word : words) {
+    counts.merge(word, 1, Integer::sum);
+}
+
+List&lt;Map.Entry&lt;String, Integer&gt;&gt; top = counts.entrySet().stream()
+        .sorted(Map.Entry.&lt;String, Integer&gt;comparingByValue().reversed())
+        .limit(10)
+        .toList();
+</code></pre>
+<p><strong>按 id 索引</strong></p>
+<pre><code class="language-java">Map&lt;Integer, Student&gt; index = new HashMap&lt;&gt;();
+for (Student s : students) {
+    index.put(s.getId(), s);
+}
+Student s = index.get(3);
+</code></pre>
+<p><strong>斗地主发牌（简化）</strong></p>
+<pre><code class="language-java">List&lt;String&gt; deck = new ArrayList&lt;&gt;();
+String[] suits = {"♠", "♥", "♣", "♦"};
+String[] ranks = {"3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A", "2"};
+for (String suit : suits) {
+    for (String rank : ranks) {
+        deck.add(suit + rank);
+    }
+}
+deck.add("小王");
+deck.add("大王");
+Collections.shuffle(deck);
+
+List&lt;List&lt;String&gt;&gt; players = List.of(new ArrayList&lt;&gt;(), new ArrayList&lt;&gt;(), new ArrayList&lt;&gt;());
+for (int i = 0; i &lt; deck.size(); i++) {
+    players.get(i % 3).add(deck.get(i));
+}
+</code></pre>

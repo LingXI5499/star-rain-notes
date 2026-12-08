@@ -1,0 +1,47 @@
+<h3>17.1 必须完成的练习</h3>
+<ol>
+<li><strong>装环境</strong>：VMware 装 CentOS，配固定 IP，FinalShell 连上。</li>
+<li><strong>文件操作</strong>：在 <code>/opt/test</code> 下建目录树，复制、移动、改名、删部分文件。</li>
+<li><strong>文本处理</strong>：用 <code>grep</code> + <code>awk</code> + <code>sort</code> 从一份日志里统计访问量 Top5 的 IP。</li>
+<li><strong>权限</strong>：建用户 <code>dev</code>，把 <code>/opt/test</code> 给 <code>dev</code> 读写，其他人只读。</li>
+<li><strong>进程</strong>：起一个后台进程，用 <code>ps</code> 找到它，<code>kill</code> 掉。</li>
+<li><strong>软件</strong>：装 Nginx，改端口，<code>systemctl</code> 启停。</li>
+<li><strong>网络</strong>：用 <code>ss</code> 查端口，<code>curl</code> 测接口，<code>telnet</code> 测端口通不通。</li>
+<li><strong>脚本</strong>：写一个备份脚本，用 <code>crontab</code> 每天跑。</li>
+<li><strong>部署</strong>：装 JDK，传一个 Spring Boot jar，用 systemd 托管，Nginx 反代。</li>
+<li><strong>排障</strong>：故意让磁盘满/端口冲突/服务挂掉，按流程定位。</li>
+</ol>
+<h3>17.2 自测题</h3>
+<ol>
+<li>绝对路径和相对路径的区别？<code>.</code>、<code>..</code>、<code>~</code> 各是什么？</li>
+<li><code>ls -l</code> 输出每一位是什么意思？</li>
+<li>软链接和硬链接的区别？各自用在哪？</li>
+<li><code>&gt;</code> 和 <code>&gt;&gt;</code> 的区别？<code>2&gt;&amp;1</code> 什么意思？</li>
+<li><code>chmod 755</code> 和 <code>chmod 644</code> 分别适合什么？</li>
+<li>目录没有 <code>x</code> 权限会怎样？</li>
+<li><code>kill -15</code> 和 <code>kill -9</code> 的区别？</li>
+<li><code>systemctl enable</code> 和 <code>start</code> 的区别？</li>
+<li><code>df -h</code> 和 <code>du -sh</code> 的区别？</li>
+<li>端口不通，按什么顺序排查？</li>
+<li><code>crontab</code> 里脚本为啥经常不执行？</li>
+<li><code>set -euo pipefail</code> 各是什么作用？</li>
+<li>Java 应用 OOM 被杀了，怎么查？</li>
+<li><code>proxy_pass</code> 结尾带 <code>/</code> 和不带的区别？</li>
+<li>磁盘满了但 <code>du</code> 看不出大文件，可能是什么原因？</li>
+</ol>
+<h3>17.3 面试高频</h3>
+<ol>
+<li>Linux 启动流程？</li>
+<li>软硬链接区别？</li>
+<li>怎么查看端口占用？怎么杀进程？</li>
+<li>Load Average 高怎么排查？</li>
+<li>内存不够怎么定位？<code>free</code> 的 <code>available</code> 和 <code>free</code> 区别？</li>
+<li>磁盘满 / inode 满怎么处理？</li>
+<li><code>ps</code> 和 <code>top</code> 的区别？</li>
+<li>僵尸进程怎么产生、怎么处理？</li>
+<li>systemd 和 init 的区别？</li>
+<li>Nginx 反代 502/504 分别是什么原因？</li>
+<li>线上 CPU 100% 怎么排查？</li>
+<li>怎么保证服务开机自启、挂了自动重启？</li>
+</ol>
+<p>能做到「给一台空服务器，两小时内把 Spring Boot + Nginx + MySQL 跑起来，出问题能自己查」，Linux 这关就过了。下一篇 <a href="/tutorials/docker/">Docker 与容器化</a> 把这些手工步骤变成镜像。</p>

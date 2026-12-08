@@ -1,0 +1,298 @@
+<h3>2.1 Python 是什么</h3>
+<p><strong>一句话定义</strong>：Python 是一门解释型、动态类型、强类型、跨平台的高级编程语言，主打「代码短、生态全、上手快」。</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>答案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>谁创造的</td>
+<td>Guido van Rossum（吉多·范罗苏姆）</td>
+</tr>
+<tr>
+<td>什么时候</td>
+<td>1989 年圣诞节开始写，1991 年发布第一个版本</td>
+</tr>
+<tr>
+<td>名字来源</td>
+<td>英国喜剧团体 Monty Python，不是蟒蛇</td>
+</tr>
+<tr>
+<td>解决什么问题</td>
+<td>让写代码像写英语一样自然，减少样板代码，快速把想法变成程序</td>
+</tr>
+<tr>
+<td>怎么发展</td>
+<td>2.x 与 3.x 长期并行 → 2020 年 2.7 停止维护 → 3.x 统一；3.10 加入结构模式匹配，3.11 大幅提速，3.12 增强 f-string</td>
+</tr>
+<tr>
+<td>语言特点</td>
+<td>解释执行、动态类型、强类型、缩进语法、一切皆对象、鸭子类型</td>
+</tr>
+<tr>
+<td>三大应用</td>
+<td>Web 后端（Django/Flask/FastAPI）、数据与 AI（numpy/pandas/PyTorch）、自动化与脚本</td>
+</tr>
+</tbody>
+</table>
+<p><strong>强类型</strong>要单独解释：Python 不会像 JS 那样把 <code>"1" + 1</code> 偷偷变成 <code>"11"</code>，它会直接抛 <code>TypeError</code>。动态类型说的是「变量不声明类型」，不是「类型随便变」。</p>
+<p><strong>生态规模</strong>：PyPI 上可安装的第三方包以十万计。AI 领域的事实标准几乎都在 Python：PyTorch、TensorFlow、transformers、LangChain。这也是软件工程专业学生必须学 Python 的现实理由——Java 管业务，Python 管模型与数据。</p>
+<h3>2.2 安装与验证</h3>
+<p>使用 <a href="https://www.python.org/downloads/">Python 官方下载页</a>提供的 Python 3.12。命令行中确认实际运行的解释器之后，再创建课程使用的虚拟环境。</p>
+<pre><code class="language-powershell">python --version
+python -m pip --version
+python -m venv .venv
+.\.venv\Scripts\python.exe --version
+</code></pre>
+<p>成功时版本显示 <code>Python 3.12.x</code>。Linux 和 macOS 通常用 <code>python3</code> 调用系统解释器，环境内的命令为 <code>.venv/bin/python</code>。还可以输出 <code>sys.executable</code>，确认终端与编辑器使用相同的解释器。</p>
+<p>如果出现命令找不到或版本对不上，先重新打开终端。Windows 可用 <code>where.exe python</code> 检查命令位置。有多个版本且已安装 Python 启动器时，可用 <code>py -3.12 -m venv .venv</code> 选择版本。</p>
+<p>基础练习只用标准库。需要第三方包时，使用虚拟环境中的 <code>python -m pip</code> 安装。更多细节见 <a href="https://docs.python.org/3.12/tutorial/venv.html">Python 虚拟环境文档</a>。</p>
+<h3>2.3 解释器、字节码与执行链</h3>
+<p>Python 不是「一行行直接翻译成机器码」，它也有编译环节，只是隐式发生：</p>
+<pre><code class="language-text">hello.py
+   │  ① 编译（compile）
+   ▼
+字节码（bytecode）
+   │  ② 缓存到 __pycache__/hello.cpython-310.pyc
+   ▼
+CPython 解释器逐条执行
+   ▼
+屏幕输出
+</code></pre>
+<p>三个结论：</p>
+<ol>
+<li><strong><code>.py</code> 是源码，<code>.pyc</code> 是字节码缓存</strong>。第一次运行或 import 时生成，源文件改动后失效重建。删掉 <code>__pycache__</code> 不影响运行，只是下次重新编译。</li>
+<li><strong>CPython 是最常用的解释器实现</strong>（用 C 写的），此外还有 PyPy（JIT 提速）、Jython（跑在 JVM 上）、MicroPython（单片机）。</li>
+<li><strong>解释执行不等于没有编译</strong>。和 Java 的区别是：Java 显式 <code>javac</code> 再交给 JVM；Python 把编译藏在了运行过程里。</li>
+</ol>
+<p><strong>两种运行方式</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>命令</th>
+<th>场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>交互式 REPL</td>
+<td>输入 <code>python</code>，出现 <code>&gt;&gt;&gt;</code></td>
+<td>试一行代码、验算、看类型</td>
+</tr>
+<tr>
+<td>脚本</td>
+<td><code>python hello.py</code></td>
+<td>正式程序</td>
+</tr>
+<tr>
+<td>模块</td>
+<td><code>python -m 包.模块</code></td>
+<td>按包路径运行，能正确处理相对导入</td>
+</tr>
+</tbody>
+</table>
+<p>REPL 里 <code>_</code> 表示上一次表达式的结果，退出用 <code>exit()</code> 或 <code>Ctrl+Z</code> 回车（Windows）。</p>
+<h3>2.4 PyCharm：从新建到调试</h3>
+<p><strong>安装</strong>：课程素材里有 <code>pycharm-community-2021.3.3.exe</code>。社区版免费，够用。</p>
+<p><strong>新建项目</strong>：</p>
+<ol>
+<li><code>New Project</code> → 选择 <code>Pure Python</code> → 填项目路径（纯英文）。</li>
+<li><code>Python interpreter</code> 选择已安装的 3.10，或选 <code>New environment using Virtualenv</code> 创建独立环境。</li>
+<li>项目创建后，右键项目 → <code>New</code> → <code>Python File</code>，命名 <code>hello</code>。</li>
+</ol>
+<p><strong>项目目录长什么样</strong>：</p>
+<pre><code class="language-text">python-learn/
+├── .idea/              # PyCharm 的项目配置，Git 里应忽略
+├── venv/               # 虚拟环境（如果选了 Virtualenv）
+├── 01_你好Python/
+│   └── test.py
+├── 02_Python入门语法/
+│   └── 05_字符串的多种定义方式.py
+└── ...
+</code></pre>
+<p><strong>运行与调试</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>快捷键（Windows）</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Run</td>
+<td><code>Shift + F10</code></td>
+<td>运行当前文件</td>
+</tr>
+<tr>
+<td>Debug</td>
+<td><code>Shift + F9</code></td>
+<td>断点调试</td>
+</tr>
+<tr>
+<td>行断点</td>
+<td>行号左侧单击</td>
+<td>程序停在这一行</td>
+</tr>
+<tr>
+<td>Step Over</td>
+<td><code>F8</code></td>
+<td>执行当前行，不进函数</td>
+</tr>
+<tr>
+<td>Step Into</td>
+<td><code>F7</code></td>
+<td>进入被调用的函数</td>
+</tr>
+<tr>
+<td>Evaluate</td>
+<td><code>Alt + F8</code></td>
+<td>查看/计算当前作用域的表达式</td>
+</tr>
+</tbody>
+</table>
+<p>调试的本质是「把程序冻在某一刻，让你看每个变量的值」。新手最常见的用法：在报错行前一行的位置打断点，逐行走到报错，观察哪个变量是 <code>None</code> 或类型不对。</p>
+<h3>2.5 源文件规范：编码、缩进、注释、命名</h3>
+<p><strong>编码</strong>：Python 3 默认 UTF-8。文件头写 <code># -*- coding: utf-8 -*-</code> 是 Python 2 时代的习惯，现在可以省略，但遇到老项目仍会见到。</p>
+<p><strong>缩进</strong>：Python 用缩进表示代码块，官方规定 4 个空格。</p>
+<pre><code class="language-python">if True:
+    print("四个空格")
+    print("同一层")
+print("回到外层")
+</code></pre>
+<blockquote>
+<p>坑：Tab 和空格混用会触发 <code>TabError: inconsistent use of tabs and spaces in indentation</code>。PyCharm 设置里把 Tab 自动转 4 空格即可。</p>
+</blockquote>
+<p><strong>注释</strong>：</p>
+<pre><code class="language-python"># 单行注释，建议 # 后空一格
+
+"""
+多行注释 / 文档字符串
+可以写多行
+"""
+</code></pre>
+<p>三引号既是多行注释，也是字符串——被变量接收时它就是字符串，没被接收时才是注释。</p>
+<p><strong>标识符规则</strong>（变量、函数、类、模块的名字）：</p>
+<table>
+<thead>
+<tr>
+<th>规则</th>
+<th>说明</th>
+<th>合法</th>
+<th>非法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>内容限定</td>
+<td>字母、数字、下划线、中文</td>
+<td><code>name_1</code>、<code>_age</code></td>
+<td><code>my-name</code>、<code>1st</code></td>
+</tr>
+<tr>
+<td>数字不能开头</td>
+<td>开头必须是字母或下划线</td>
+<td><code>a1</code></td>
+<td><code>1a</code></td>
+</tr>
+<tr>
+<td>大小写敏感</td>
+<td><code>Age</code> 与 <code>age</code> 是两个名字</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>不能用关键字</td>
+<td><code>if</code>、<code>for</code>、<code>class</code> 等</td>
+<td>—</td>
+<td><code>for = 1</code></td>
+</tr>
+</tbody>
+</table>
+<p>查看关键字：</p>
+<pre><code class="language-python">import keyword
+print(keyword.kwlist)
+</code></pre>
+<p><strong>PEP 8 命名规范</strong>（规范不是规则，不遵守不会报错，但会显得不专业）：</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>规范</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>变量 / 函数</td>
+<td>全小写 + 下划线</td>
+<td><code>user_name</code>、<code>get_total()</code></td>
+</tr>
+<tr>
+<td>类</td>
+<td>大驼峰</td>
+<td><code>StudentInfo</code></td>
+</tr>
+<tr>
+<td>常量</td>
+<td>全大写 + 下划线</td>
+<td><code>MAX_RETRY</code></td>
+</tr>
+<tr>
+<td>私有成员</td>
+<td>前缀单下划线</td>
+<td><code>_cache</code></td>
+</tr>
+</tbody>
+</table>
+<p>核心原则：<strong>见名知意</strong>。<code>a</code>、<code>b</code>、<code>tmp</code> 只在三行以内的临时代码里用；跨函数的变量必须写清楚含义。</p>
+<h3>2.6 第一个程序与常见报错</h3>
+<pre><code class="language-python"># hello.py
+print("Hello, Python")
+print("你好", "Python", 3.10)   # 多参数默认用空格分隔
+</code></pre>
+<p>运行：</p>
+<pre><code class="language-bash">python hello.py
+</code></pre>
+<p>输出：</p>
+<pre><code class="language-text">Hello, Python
+你好 Python 3.1
+</code></pre>
+<p><code>3.10</code> 作为浮点数打印成 <code>3.1</code>，这是浮点显示的正常现象，不是精度丢失（后面 3.7 会解释）。</p>
+<p><strong>新手四类报错对照</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>报错</th>
+<th>典型原因</th>
+<th>怎么改</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SyntaxError: invalid syntax</code></td>
+<td>用了中文引号、中文冒号、漏括号</td>
+<td>切英文输入法，检查 <code>:</code> <code>()</code> <code>""</code></td>
+</tr>
+<tr>
+<td><code>IndentationError</code></td>
+<td>缩进不一致</td>
+<td>统一 4 空格</td>
+</tr>
+<tr>
+<td><code>NameError: name 'x' is not defined</code></td>
+<td>变量没定义 / 拼错 / 作用域不对</td>
+<td>检查定义位置与拼写</td>
+</tr>
+<tr>
+<td><code>TypeError</code></td>
+<td>类型不匹配，如 <code>"1" + 1</code></td>
+<td>用 <code>int()</code> / <code>str()</code> 转换</td>
+</tr>
+</tbody>
+</table>

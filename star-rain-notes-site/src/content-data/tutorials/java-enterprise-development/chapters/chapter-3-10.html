@@ -1,0 +1,10 @@
+<ol>
+<li>主键用自增 <code>BIGINT</code> 还是业务 ID？单库自增简单，分布式用雪花/号段。</li>
+<li>哪些列经常出现在 <code>WHERE/ORDER BY/JOIN</code>？给它们建联合索引，注意最左前缀。</li>
+<li>哪些列必须唯一？用唯一索引，不要只靠代码查重。</li>
+<li>哪些列允许 NULL？业务上尽量 <code>NOT NULL DEFAULT</code>，NULL 会让索引和统计变复杂。</li>
+<li>大字段（文本、JSON、图片）是否应该拆表？避免主表行过大。</li>
+<li>查询有没有 <code>SELECT *</code>？只取需要的列，才有覆盖索引的机会。</li>
+<li>分页是不是深分页？<code>LIMIT 100000, 20</code> 要改成基于游标的分页。</li>
+<li>统计口径是否明确？<code>COUNT(*)</code>、<code>COUNT(column)</code>、去重统计结果不同。</li>
+</ol>

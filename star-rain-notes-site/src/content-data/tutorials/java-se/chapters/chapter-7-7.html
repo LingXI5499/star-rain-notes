@@ -1,11 +1,44 @@
-<h2>本章知识点</h2>
+<h3>6.1 Properties（提纲 6 第 1—4）</h3>
+<pre><code class="language-java">Properties props = new Properties();
+try (InputStream in = Files.newInputStream(Path.of("app.properties"))) {
+    props.load(in);                       // 默认 ISO-8859-1，中文会乱
+}
+String name = props.getProperty("app.name", "默认");
+int port = Integer.parseInt(props.getProperty("server.port", "8080"));
+
+try (OutputStream out = Files.newOutputStream(Path.of("app.properties"))) {
+    props.store(out, "updated");
+}
+</code></pre>
 <ul>
-<li>filter</li>
-<li>map 与 flatMap</li>
-<li>distinct</li>
-<li>sorted</li>
-<li>limit 与 skip</li>
-<li>peek 的定位</li>
-<li>中间操作的惰性</li>
-<li>无状态与有状态操作的基本区别</li>
+<li><code>Properties</code> 是 <code>Hashtable&lt;Object,Object&gt;</code>，键值都是 String；</li>
+<li><code>load</code> 默认按 ISO-8859-1 解码，中文建议用 <code>load(Reader)</code> + UTF-8；</li>
+<li><code>classpath</code> 资源用 <code>ClassLoader.getResourceAsStream("app.properties")</code>，不要用绝对路径；</li>
+<li>生产项目更常用 YAML（Spring Boot <code>application.yml</code>）。</li>
 </ul>
+<h3>6.2 文本逐行读写（提纲 6 第 5—6）</h3>
+<pre><code class="language-java">List&lt;String&gt; lines = Files.readAllLines(Path.of("a.txt"), StandardCharsets.UTF_8);
+Files.write(Path.of("b.txt"), lines, StandardCharsets.UTF_8);
+</code></pre>
+<p>CSV 简单处理：</p>
+<pre><code class="language-java">String line = "1,张三,90";
+String[] cols = line.split(",");
+</code></pre>
+<p>复杂 CSV 用 OpenCSV/Jackson CSV，别自己处理引号转义。</p>
+<h3>6.3 大文件与日志统计（提纲 6 第 7—8）</h3>
+<p>大文件不能 <code>readAllBytes()</code>，要流式逐行：</p>
+<pre><code class="language-java">try (BufferedReader br = Files.newBufferedReader(Path.of("app.log"), StandardCharsets.UTF_8)) {
+    String line;
+    while ((line = br.readLine()) != null) {
+        if (line.contains("ERROR")) {
+            // 统计
+        }
+    }
+}
+</code></pre>
+<p><strong>自测三问</strong></p>
+<ol>
+<li><code>Properties.load</code> 为什么中文会乱？怎么解决？</li>
+<li><code>classpath</code> 资源和文件系统路径有什么区别？</li>
+<li>大文件为什么不能一次读进内存？</li>
+</ol>

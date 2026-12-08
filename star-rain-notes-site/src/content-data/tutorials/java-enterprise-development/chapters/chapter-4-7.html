@@ -1,0 +1,235 @@
+<h3>6.1 纯 JDBC：一次完整 CRUD</h3>
+<pre><code class="language-java">public class UserJdbcDao {
+
+    public User findById(long id) throws SQLException {
+        String sql = "select id, username, age from user where id = ?";
+        try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) return null;
+                User u = new User();
+                u.setId(rs.getLong("id"));
+                u.setUsername(rs.getString("username"));
+                u.setAge(rs.getInt("age"));
+                return u;
+            }
+        }
+    }
+
+    public int insert(User u) throws SQLException {
+        String sql = "insert into user(username, age) values(?, ?)";
+        try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
+             PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, u.getUsername());
+            ps.setInt(2, u.getAge());
+            int rows = ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) u.setId(keys.getLong(1));
+            }
+            return rows;
+        }
+    }
+}
+</code></pre>
+<p><strong>语法解析</strong>：</p>
+<ul>
+<li><code>try-with-resources</code> 会自动调用 <code>close()</code>，关闭顺序与声明顺序相反；<code>Connection</code>、<code>PreparedStatement</code>、<code>ResultSet</code> 都要关。</li>
+<li><code>PreparedStatement</code> 的 <code>?</code> 从 1 开始编号，不是 0。</li>
+<li><code>executeQuery()</code> 返回结果集，<code>executeUpdate()</code> 返回影响行数。</li>
+<li><code>RETURN_GENERATED_KEYS</code> 用来拿自增主键。</li>
+</ul>
+<p><strong>为什么不能拼 SQL</strong>：</p>
+<pre><code class="language-java">// 错误示范：用户输入 ' or '1'='1
+String sql = "select * from user where username = '" + username + "'";
+</code></pre>
+<p>拼接后 SQL 变成 <code>where username = '' or '1'='1'</code>，条件永远成立。用 <code>?</code> 预编译后，用户输入只会被当成字符串值，不会变成 SQL 语法。</p>
+<h3>6.2 连接池：不要每次请求都建连接</h3>
+<pre><code class="language-java">HikariConfig config = new HikariConfig();
+config.setJdbcUrl("jdbc:mysql://localhost:3306/demo");
+config.setUsername("root");
+config.setPassword(System.getenv("MYSQL_PASSWORD"));
+config.setMaximumPoolSize(10);
+config.setMinimumIdle(2);
+config.setConnectionTimeout(3000);
+DataSource dataSource = new HikariDataSource(config);
+</code></pre>
+<p><strong>原理</strong>：建立 TCP 连接 + 数据库认证很贵。连接池预先建好一批连接，用完归还而不是关闭。<code>maximumPoolSize</code> 不是越大越好，数据库连接数、线程数、下游容量要一起算。</p>
+<h3>6.3 MyBatis：Mapper 接口 + XML</h3>
+<pre><code class="language-java">@Mapper
+public interface UserMapper {
+    User findById(@Param("id") Long id);
+    List&lt;User&gt; search(@Param("name") String name);
+    int insert(User user);
+}
+</code></pre>
+<pre><code class="language-xml">&lt;mapper namespace="com.example.demo.mapper.UserMapper"&gt;
+
+  &lt;resultMap id="userMap" type="com.example.demo.pojo.User"&gt;
+    &lt;id property="id" column="id"/&gt;
+    &lt;result property="username" column="username"/&gt;
+    &lt;result property="age" column="age"/&gt;
+  &lt;/resultMap&gt;
+
+  &lt;select id="findById" resultMap="userMap"&gt;
+    select id, username, age from user where id = #{id}
+  &lt;/select&gt;
+
+  &lt;select id="search" resultType="com.example.demo.pojo.User"&gt;
+    select id, username, age from user
+    &lt;where&gt;
+      &lt;if test="name != null and name != ''"&gt;
+        and username like concat('%', #{name}, '%')
+      &lt;/if&gt;
+    &lt;/where&gt;
+    order by id desc
+  &lt;/select&gt;
+
+  &lt;insert id="insert" useGeneratedKeys="true" keyProperty="id"&gt;
+    insert into user(username, age) values(#{username}, #{age})
+  &lt;/insert&gt;
+&lt;/mapper&gt;
+</code></pre>
+<p><strong>语法解析</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>namespace</code></td>
+<td>必须等于 Mapper 接口全限定名</td>
+</tr>
+<tr>
+<td><code>resultType</code></td>
+<td>列名与属性名能自动对应时用</td>
+</tr>
+<tr>
+<td><code>resultMap</code></td>
+<td>列名不一致、关联对象、复杂映射时用</td>
+</tr>
+<tr>
+<td><code>useGeneratedKeys</code> + <code>keyProperty</code></td>
+<td>插入后把自增主键写回对象</td>
+</tr>
+<tr>
+<td><code>#{}</code></td>
+<td>预编译占位符，防注入</td>
+</tr>
+<tr>
+<td><code>${}</code></td>
+<td>字符串拼接，只用于表名/排序等白名单场景</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一对多映射</strong>：</p>
+<pre><code class="language-xml">&lt;resultMap id="deptMap" type="com.example.demo.pojo.Dept"&gt;
+  &lt;id property="id" column="id"/&gt;
+  &lt;result property="name" column="name"/&gt;
+  &lt;collection property="emps" ofType="com.example.demo.pojo.Emp"&gt;
+    &lt;id property="id" column="emp_id"/&gt;
+    &lt;result property="name" column="emp_name"/&gt;
+  &lt;/collection&gt;
+&lt;/resultMap&gt;
+
+&lt;select id="findDeptWithEmps" resultMap="deptMap"&gt;
+  select d.id, d.name, e.id as emp_id, e.name as emp_name
+  from dept d left join emp e on e.dept_id = d.id
+  where d.id = #{id}
+&lt;/select&gt;
+</code></pre>
+<p><strong>N+1 问题</strong>：先查部门列表，再循环查每个部门的员工，1 次 + N 次 SQL。用 JOIN + <code>collection</code> 一次查完，或者批量 <code>in</code> 查询，不要在主循环里访问数据库。</p>
+<h3>6.4 MyBatis-Plus：实体与 Mapper</h3>
+<pre><code class="language-java">@Data
+@TableName("user")
+public class User {
+    @TableId(type = IdType.AUTO)
+    private Long id;
+
+    @TableField("username")
+    private String username;
+
+    private Integer age;
+
+    @TableLogic
+    private Integer deleted;
+}
+</code></pre>
+<pre><code class="language-java">@Mapper
+public interface UserMapper extends BaseMapper&lt;User&gt; {
+}
+</code></pre>
+<pre><code class="language-java">@Service
+@RequiredArgsConstructor
+public class UserServiceImpl extends ServiceImpl&lt;UserMapper, User&gt; implements UserService {
+
+    public List&lt;User&gt; search(String name, Integer minAge) {
+        return lambdaQuery()
+                .like(name != null &amp;&amp; !name.isBlank(), User::getUsername, name)
+                .ge(minAge != null, User::getAge, minAge)
+                .orderByDesc(User::getId)
+                .list();
+    }
+
+    public Page&lt;User&gt; page(int pageNum, int pageSize) {
+        return page(new Page&lt;&gt;(pageNum, pageSize));
+    }
+}
+</code></pre>
+<p><strong>语法解析</strong>：</p>
+<ul>
+<li><code>BaseMapper&lt;T&gt;</code> 提供 <code>insert/deleteById/updateById/selectById/selectList/selectPage</code> 等单表方法。</li>
+<li><code>ServiceImpl&lt;M, T&gt;</code> 提供 <code>save/saveBatch/removeById/updateById/getById/list/page</code> 等 Service 层方法。</li>
+<li><code>lambdaQuery()</code> 用方法引用代替字段名字符串，重构时不会漏改。</li>
+<li><code>.list()</code>、<code>.one()</code>、<code>.count()</code>、<code>.page()</code> 是链式终点，不写终点不会执行 SQL。</li>
+</ul>
+<p><strong>分页插件</strong>：</p>
+<pre><code class="language-java">@Configuration
+public class MybatisPlusConfig {
+    @Bean
+    public MybatisPlusInterceptor mybatisPlusInterceptor() {
+        MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
+        PaginationInnerInterceptor page = new PaginationInnerInterceptor(DbType.MYSQL);
+        page.setMaxLimit(100L);
+        interceptor.addInnerInterceptor(page);
+        return interceptor;
+    }
+}
+</code></pre>
+<p>不注册这个插件，<code>Page</code> 只会在内存里分页，数据量大时非常危险。</p>
+<h3>6.5 事务：一个能复现的失效案例</h3>
+<pre><code class="language-java">@Service
+@RequiredArgsConstructor
+public class OrderService {
+
+    private final OrderMapper orderMapper;
+    private final StockMapper stockMapper;
+
+    @Transactional(rollbackFor = Exception.class)
+    public void createOrder(Long userId, Long productId) {
+        orderMapper.insert(new Order(userId, productId));
+        stockMapper.decrease(productId); // 抛异常，订单应回滚
+    }
+}
+</code></pre>
+<p><strong>失效场景 1：自调用</strong></p>
+<pre><code class="language-java">public void outer() {
+    this.createOrder(1L, 2L); // 不走代理，@Transactional 不生效
+}
+</code></pre>
+<p><strong>失效场景 2：异常被吞</strong></p>
+<pre><code class="language-java">@Transactional
+public void create() {
+    try {
+        orderMapper.insert(...);
+        int i = 1 / 0;
+    } catch (Exception e) {
+        log.error("ignored", e); // 没有抛出，事务提交
+    }
+}
+</code></pre>
+<p><strong>失效场景 3：非 public 方法</strong>。Spring 的代理只能拦截 public 方法。</p>
+<p><strong>正确做法</strong>：事务边界放在 Service 的 public 方法上；需要自调用时拆到另一个 Bean，或者用 <code>AopContext.currentProxy()</code>；捕获异常后要么重新抛出，要么手动 <code>TransactionAspectSupport.currentTransactionStatus().setRollbackOnly()</code>。</p>

@@ -1,0 +1,64 @@
+<h3>2.1 SpringBootWeb 入门</h3>
+<p><strong>要学什么</strong></p>
+<ul>
+<li>会创建 Spring Boot Web 工程，选对 starter。</li>
+<li>会写启动类、<code>@RestController</code>、<code>@RequestMapping</code>、<code>@GetMapping/@PostMapping</code>。</li>
+<li>会改端口、会打包 jar、会用 <code>java -jar</code> 启动。</li>
+</ul>
+<p><strong>要知道什么</strong></p>
+<ul>
+<li>Spring Boot 内嵌 Tomcat，不需要单独部署 Tomcat。</li>
+<li>starter 的作用：一个依赖带入一组约定好的库。</li>
+<li>约定优于配置：包扫描、配置文件位置、默认端口。</li>
+<li><code>application.properties</code> 与 <code>application.yml</code> 的等价关系。</li>
+</ul>
+<h3>2.2 REST 接口基础</h3>
+<p><strong>要学什么</strong></p>
+<ul>
+<li>会设计资源路径，会用 HTTP 方法表达增删改查。</li>
+<li>会返回 JSON，会用统一响应结构（code/message/data）。</li>
+<li>会用 <code>ResponseEntity</code> 设置状态码和响应头。</li>
+</ul>
+<p><strong>要知道什么</strong></p>
+<ul>
+<li>REST 是风格不是协议；资源名用名词，动作用方法表达。</li>
+<li>状态码与业务错误码的区别。</li>
+<li>接口版本、分页、筛选、排序的基本约定。</li>
+</ul>
+<h3>2.3 三层架构</h3>
+<p><strong>要学什么</strong></p>
+<ul>
+<li>能按 Controller → Service → Mapper 组织代码。</li>
+<li>会定义 Service 接口与实现类，会写 Mapper 接口。</li>
+</ul>
+<p><strong>要知道什么</strong></p>
+<ul>
+<li>Controller 只做参数/响应；Service 管业务与事务；Mapper 只碰数据库。</li>
+<li>为什么不要跨层调用；DTO/VO/Entity 的区别。</li>
+<li>分层的代价：类变多、转换变多，换来可维护性。</li>
+</ul>
+<h3>2.4 IOC 与 DI</h3>
+<p><strong>要学什么</strong></p>
+<ul>
+<li>会用 <code>@Component/@Service/@Repository/@RestController</code> 注册 Bean。</li>
+<li>会用构造器注入或 <code>@Autowired</code> 注入依赖。</li>
+</ul>
+<p><strong>要知道什么</strong></p>
+<ul>
+<li>IOC：对象创建权交给容器；DI：容器注入依赖。</li>
+<li>Bean 默认单例；单例下不要保存可变成员状态。</li>
+<li>为什么不要到处 <code>new</code>：耦合、难替换、难测试。</li>
+<li>Bean 的生命周期与作用域（singleton/prototype）。</li>
+</ul>
+<h3>2.5 Servlet 与 Tomcat（理解即可）</h3>
+<p><strong>要学什么</strong></p>
+<ul>
+<li>知道 Servlet 的 <code>init/service/destroy</code> 生命周期。</li>
+<li>知道 Filter、Listener 的用途；能看懂老项目的 <code>web.xml</code>。</li>
+</ul>
+<p><strong>要知道什么</strong></p>
+<ul>
+<li>Tomcat 是 Servlet 容器；Spring MVC 的 <code>DispatcherServlet</code> 负责请求分发。</li>
+<li>为什么现在不手写 Servlet：映射、参数、JSON、校验都被框架封装。</li>
+<li>JSP/EL/JSTL 的历史定位，知道即可。</li>
+</ul>

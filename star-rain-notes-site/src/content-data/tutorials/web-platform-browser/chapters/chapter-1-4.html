@@ -1,24 +1,182 @@
-<h2>浏览器兼容性、Baseline、Feature Detection 与 Polyfill</h2>
-<h3>一句话核心</h3>
-<p>本章要解决的问题是：在「Web 平台与浏览器」的「Web 标准与平台全景」模块中，理解并能够实际使用 <strong>浏览器兼容性、Baseline、Feature Detection 与 Polyfill</strong>。</p>
-<h3>本章知识点</h3>
-<ul>
-<li>明确 <strong>浏览器兼容性、Baseline、Feature Detection 与 Polyfill</strong> 是什么、解决什么问题，以及它在整个技术链中的位置。</li>
-<li>掌握该主题对应的核心语法、API、配置项、协议字段或运行机制，而不是只记操作步骤。</li>
-<li>能说明它与本课程前后知识点的依赖关系，并建立从浏览器前端到 Java / Spring Boot 后端的语义连接。</li>
-<li>能完成一个最小可运行示例，并把该能力迁移到星雨笔录、管理后台或苍穹外卖式业务场景。</li>
-<li>能识别至少一种常见错误，知道如何利用 DevTools、IDE、日志、Network 或后端日志定位问题。</li>
-</ul>
-<h3>实战任务</h3>
-<ol>
-<li>用自己的语言解释本章概念，不看教程完成 1 次口述。</li>
-<li>独立完成一个最小代码 / 配置实验并运行验证。</li>
-<li>将本章能力接入一个真实业务场景，说明输入、处理过程和输出。</li>
-<li>制造一个常见错误，再完成定位与修复。</li>
-</ol>
-<h3>秋招验收</h3>
-<ul>
-<li>能回答：<strong>是什么？为什么需要？底层或关键机制是什么？怎么使用？什么时候不应该使用？</strong></li>
-<li>能结合 Java 全栈项目给出真实例子，而不是只背定义。</li>
-<li>优先级：<strong>P0</strong>。</li>
-</ul>
+<h3>3.1 多进程架构</h3>
+<p>现代浏览器大致有这些进程：</p>
+<table>
+<thead>
+<tr>
+<th>进程</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Browser 主进程</td>
+<td>窗口、标签页、导航、权限</td>
+</tr>
+<tr>
+<td>Renderer 渲染进程</td>
+<td>解析、渲染、执行 JS（每个站点一个）</td>
+</tr>
+<tr>
+<td>Network 网络进程</td>
+<td>请求、缓存</td>
+</tr>
+<tr>
+<td>GPU 进程</td>
+<td>合成、绘制加速</td>
+</tr>
+<tr>
+<td>Plugin / Utility</td>
+<td>插件、解码等</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Site Isolation</strong>：不同站点放在不同渲染进程，一个站点崩了不拖垮整个浏览器，也防止跨站数据窃取。</p>
+<h3>3.2 渲染进程里的线程</h3>
+<table>
+<thead>
+<tr>
+<th>线程</th>
+<th>工作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主线程</td>
+<td>DOM、CSS、JS、大多数任务</td>
+</tr>
+<tr>
+<td>合成线程</td>
+<td>分层、合成</td>
+</tr>
+<tr>
+<td>Raster 线程</td>
+<td>光栅化</td>
+</tr>
+<tr>
+<td>Worker 线程</td>
+<td>Web Worker 里的计算</td>
+</tr>
+</tbody>
+</table>
+<p><strong>主线程是单线程的</strong>：JS 执行、样式计算、布局都在这里排队。JS 长任务会直接卡住页面。</p>
+<h3>3.3 调用栈与宿主环境</h3>
+<pre><code class="language-js">function a() { b() }
+function b() { c() }
+function c() { console.log('到底了') }
+a()
+</code></pre>
+<p>调用栈（Call Stack）记录函数调用顺序。栈溢出就是递归太深：</p>
+<pre><code class="language-text">RangeError: Maximum call stack size exceeded
+</code></pre>
+<p>JS 引擎本身只负责执行代码，<code>setTimeout</code>、<code>fetch</code>、DOM 事件这些能力来自<strong>宿主环境</strong>（浏览器）。所以 JS 是「单线程 + 异步」：主线程不阻塞，耗时任务交给宿主，完成后把回调排进队列。</p>
+<h3>3.4 事件循环：Task 与 Microtask</h3>
+<pre><code class="language-text">调用栈清空
+  → 取一个宏任务执行
+  → 清空所有微任务
+  → 渲染（如果需要）
+  → 取下一个宏任务
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>队列</th>
+<th>存放</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>宏任务（Task）</td>
+<td>一轮取一个</td>
+<td><code>setTimeout</code>、<code>setInterval</code>、I/O、事件回调</td>
+</tr>
+<tr>
+<td>微任务（Microtask）</td>
+<td>一轮全清</td>
+<td><code>Promise.then</code>、<code>queueMicrotask</code>、<code>MutationObserver</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>经典输出题</strong>：</p>
+<pre><code class="language-js">console.log('1')
+
+setTimeout(() =&gt; console.log('2'), 0)
+
+Promise.resolve().then(() =&gt; console.log('3'))
+
+console.log('4')
+
+// 输出：1 4 3 2
+</code></pre>
+<p>解释：同步代码先跑完（1、4）；然后清微任务（3）；再取宏任务（2）。</p>
+<p><strong>为什么页面会「卡」</strong>：</p>
+<pre><code class="language-js">// 长任务，阻塞渲染
+for (let i = 0; i &lt; 1e9; i++) {}
+</code></pre>
+<p>主线程被占满，事件循环没法进入「渲染」阶段，页面就不响应。</p>
+<h3>3.5 页面生命周期</h3>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DOMContentLoaded</code></td>
+<td>HTML 解析完，DOM 可用</td>
+</tr>
+<tr>
+<td><code>load</code></td>
+<td>图片、样式等资源加载完</td>
+</tr>
+<tr>
+<td><code>beforeunload</code></td>
+<td>即将离开</td>
+</tr>
+<tr>
+<td><code>unload</code> / <code>pagehide</code></td>
+<td>离开</td>
+</tr>
+<tr>
+<td>隐藏/可见</td>
+<td><code>document.visibilityState</code></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-js">document.addEventListener('DOMContentLoaded', () =&gt; {
+  console.log('DOM 好了')
+})
+
+window.addEventListener('load', () =&gt; {
+  console.log('资源全好了')
+})
+</code></pre>
+<p><strong>脚本执行时机</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;script&gt;</code></td>
+<td>立即下载并执行，阻塞解析</td>
+</tr>
+<tr>
+<td><code>&lt;script async&gt;</code></td>
+<td>下载完就执行，顺序不保证</td>
+</tr>
+<tr>
+<td><code>&lt;script defer&gt;</code></td>
+<td>解析完按顺序执行</td>
+</tr>
+<tr>
+<td><code>&lt;script type="module"&gt;</code></td>
+<td>默认 defer 行为</td>
+</tr>
+</tbody>
+</table>

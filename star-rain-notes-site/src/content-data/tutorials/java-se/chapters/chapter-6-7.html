@@ -1,10 +1,57 @@
-<h2>本章知识点</h2>
-<ul>
-<li>Set 的不重复语义</li>
-<li>Set 与 List 的区别</li>
-<li>add 返回值与重复判断</li>
-<li>equals 与重复元素判定</li>
-<li>HashSet、TreeSet 等实现差异</li>
-<li>集合去重场景</li>
-<li>可变对象作为 Set 元素的风险</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>语法</th>
+<th>含义</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>(a, b) -&gt; a + b</code></td>
+<td>Lambda</td>
+<td>只能用于函数式接口</td>
+</tr>
+<tr>
+<td><code>::</code></td>
+<td>方法引用</td>
+<td>静态/实例/构造器引用</td>
+</tr>
+<tr>
+<td><code>stream()</code></td>
+<td>创建流</td>
+<td>集合、数组、<code>Stream.of</code></td>
+</tr>
+<tr>
+<td><code>map/filter/sorted</code></td>
+<td>中间操作</td>
+<td>惰性，不调用终点不执行</td>
+</tr>
+<tr>
+<td><code>collect/forEach/count</code></td>
+<td>终点操作</td>
+<td>流只能消费一次</td>
+</tr>
+<tr>
+<td><code>Collectors.groupingBy</code></td>
+<td>分组</td>
+<td>可配合 <code>counting/summing</code></td>
+</tr>
+<tr>
+<td><code>Optional</code></td>
+<td>可能为空</td>
+<td>不要用 <code>get()</code> 裸取</td>
+</tr>
+</tbody>
+</table>
+<p><strong>代码示例</strong>：</p>
+<pre><code class="language-java">Map&lt;String, Long&gt; byDept = users.stream()
+    .filter(u -&gt; u.getStatus() == 1)
+    .collect(Collectors.groupingBy(User::getDept, Collectors.counting()));
+
+List&lt;String&gt; names = users.stream()
+    .map(User::getName)
+    .distinct()
+    .sorted()
+    .toList();
+</code></pre>

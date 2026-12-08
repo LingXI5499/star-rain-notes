@@ -1,0 +1,32 @@
+<pre><code class="language-text">CPU ↔ 前端总线 ↔ 北桥（内存、显卡）
+                ↔ 南桥 ↔ 磁盘、USB、网卡
+</code></pre>
+<p>现代平台把内存控制器集成进 CPU，北桥消失，但「越远的设备越慢」这个规律没变。</p>
+<p>三种 IO 方式：</p>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>特点</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>轮询</td>
+<td>CPU 反复查状态</td>
+<td>极短等待</td>
+</tr>
+<tr>
+<td>中断</td>
+<td>设备就绪时通知</td>
+<td>大多数场景</td>
+</tr>
+<tr>
+<td>DMA</td>
+<td>设备直接写内存，CPU 不参与搬运</td>
+<td>大块数据传输</td>
+</tr>
+</tbody>
+</table>
+<p>DMA 是「零拷贝」的基础：磁盘 → 内核缓冲区 → 用户缓冲区，每复制一次都要 CPU 参与；<code>sendfile</code> 让数据在内核里直接送到网卡，省掉一次拷贝。</p>

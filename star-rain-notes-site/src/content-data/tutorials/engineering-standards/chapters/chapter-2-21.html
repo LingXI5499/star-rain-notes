@@ -1,0 +1,33 @@
+<p><strong>核心问题</strong>：业务对象只能按照规定路径改变状态。</p>
+<p>订单状态示例：</p>
+<pre><code class="language-text">CREATED
+  |
+  | 支付成功
+  v
+PAID
+  |
+  | 商家发货
+  v
+SHIPPED
+  |
+  | 用户确认收货
+  v
+COMPLETED
+</code></pre>
+<p>每一次状态转换都需要：</p>
+<ul>
+<li>当前状态。</li>
+<li>触发事件。</li>
+<li>目标状态。</li>
+<li>转换条件。</li>
+<li>执行权限。</li>
+<li>失败处理。</li>
+</ul>
+<p>简单场景可以使用：</p>
+<ul>
+<li>Enum。</li>
+<li>Service 中的状态转换方法。</li>
+<li>条件 UPDATE。</li>
+<li>状态转换表。</li>
+</ul>
+<p>复杂动态流程再考虑状态机框架或 BPMN。</p>

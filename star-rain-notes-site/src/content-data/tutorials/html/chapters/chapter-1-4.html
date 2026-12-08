@@ -1,7 +1,173 @@
-<p><strong>核心：</strong> <code>title</code> 是标签页标题；<code>description</code> 为页面摘要元信息；<code>icon</code> 指定站点小图标。</p>
-<p><strong>最小示例：</strong></p>
-<pre><code class="language-html">&lt;title&gt;星雨笔录&lt;/title&gt;
-&lt;meta name="description" content="记录知识与作品"&gt;
-&lt;link rel="icon" href="favicon.ico"&gt;
+<h3>3.1 无序列表 ul</h3>
+<pre><code class="language-html">&lt;ul&gt;
+  &lt;li&gt;第一项&lt;/li&gt;
+  &lt;li&gt;第二项&lt;/li&gt;
+&lt;/ul&gt;
 </code></pre>
-<p><strong>学完能做：</strong> 设置网页标题、页面摘要与站点图标。</p>
+<p>规则：<code>ul</code> 里只能直接放 <code>li</code>，<code>li</code> 里可以放任何内容（图片、链接、嵌套列表）。</p>
+<p>用途：导航菜单、新闻列表、商品列表、页脚链接。<strong>导航用 ul 而不是一堆 a</strong>，这是语义和 SEO 的要求。</p>
+<h3>3.2 有序列表 ol</h3>
+<pre><code class="language-html">&lt;ol&gt;
+  &lt;li&gt;打开冰箱&lt;/li&gt;
+  &lt;li&gt;把大象放进去&lt;/li&gt;
+  &lt;li&gt;关上冰箱&lt;/li&gt;
+&lt;/ol&gt;
+</code></pre>
+<p>有先后顺序的步骤用 <code>ol</code>，浏览器自动编号。排行榜、教程步骤、法律条款都适合。</p>
+<h3>3.3 定义列表 dl</h3>
+<pre><code class="language-html">&lt;dl&gt;
+  &lt;dt&gt;HTML&lt;/dt&gt;
+  &lt;dd&gt;负责页面结构的标记语言&lt;/dd&gt;
+  &lt;dt&gt;CSS&lt;/dt&gt;
+  &lt;dd&gt;负责页面样式的样式表语言&lt;/dd&gt;
+&lt;/dl&gt;
+</code></pre>
+<p><code>dl</code> 里只能放 <code>dt</code> 和 <code>dd</code>，<code>dt</code> 是词条，<code>dd</code> 是解释。适合术语表、FAQ、商品参数。</p>
+<h3>3.4 表格基础</h3>
+<pre><code class="language-html">&lt;table border="1"&gt;
+  &lt;tr&gt;
+    &lt;th&gt;姓名&lt;/th&gt;
+    &lt;th&gt;语文&lt;/th&gt;
+    &lt;th&gt;数学&lt;/th&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+    &lt;td&gt;张三&lt;/td&gt;
+    &lt;td&gt;99&lt;/td&gt;
+    &lt;td&gt;100&lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/table&gt;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>标签</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>table</code></td>
+<td>表格容器</td>
+</tr>
+<tr>
+<td><code>tr</code></td>
+<td>一行</td>
+</tr>
+<tr>
+<td><code>th</code></td>
+<td>表头单元格（加粗居中）</td>
+</tr>
+<tr>
+<td><code>td</code></td>
+<td>数据单元格</td>
+</tr>
+<tr>
+<td><code>caption</code></td>
+<td>表格标题（可选，但无障碍推荐）</td>
+</tr>
+</tbody>
+</table>
+<p>表格默认没有边框，<code>border="1"</code> 只是开发期看结构用的，正式样式交给 CSS。</p>
+<h3>3.5 表格结构标签</h3>
+<pre><code class="language-html">&lt;table&gt;
+  &lt;caption&gt;期末成绩表&lt;/caption&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;&lt;th&gt;姓名&lt;/th&gt;&lt;th&gt;总分&lt;/th&gt;&lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;&lt;td&gt;张三&lt;/td&gt;&lt;td&gt;199&lt;/td&gt;&lt;/tr&gt;
+  &lt;/tbody&gt;
+  &lt;tfoot&gt;
+    &lt;tr&gt;&lt;td&gt;平均&lt;/td&gt;&lt;td&gt;198.5&lt;/td&gt;&lt;/tr&gt;
+  &lt;/tfoot&gt;
+&lt;/table&gt;
+</code></pre>
+<p><code>thead/tbody/tfoot</code> 可以省略，但写上结构更清晰，也方便 CSS 固定表头、JS 批量操作。</p>
+<h3>3.6 合并单元格</h3>
+<p>两步：保留最左上角的单元格，加属性，删掉被合并的单元格。</p>
+<pre><code class="language-html">&lt;table border="1"&gt;
+  &lt;tr&gt;
+    &lt;th&gt;姓名&lt;/th&gt;
+    &lt;th&gt;语文&lt;/th&gt;
+    &lt;th&gt;数学&lt;/th&gt;
+    &lt;th&gt;总分&lt;/th&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+    &lt;td&gt;张三&lt;/td&gt;
+    &lt;td&gt;99&lt;/td&gt;
+    &lt;td rowspan="2"&gt;100&lt;/td&gt;   &lt;!-- 跨 2 行 --&gt;
+    &lt;td&gt;199&lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+    &lt;td&gt;李四&lt;/td&gt;
+    &lt;td&gt;98&lt;/td&gt;
+    &lt;!-- 这里原来的数学单元格被合并，删掉 --&gt;
+    &lt;td&gt;198&lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+    &lt;td colspan="4"&gt;全市第一&lt;/td&gt;   &lt;!-- 跨 4 列 --&gt;
+  &lt;/tr&gt;
+&lt;/table&gt;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>方向</th>
+<th>保留哪个</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rowspan="n"</code></td>
+<td>跨行</td>
+<td>最上面的</td>
+</tr>
+<tr>
+<td><code>colspan="n"</code></td>
+<td>跨列</td>
+<td>最左边的</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>不能跨 <code>thead/tbody/tfoot</code> 合并，结构会被破坏。</p>
+</blockquote>
+<h3>3.7 案例：体育新闻列表</h3>
+<p>课程 day02 的案例，源码在 <code>code/day02/18-综合案例1-体育新闻/</code>。</p>
+<pre><code class="language-html">&lt;ul&gt;
+  &lt;li&gt;
+    &lt;img src="./images/1.jpg" alt=""&gt;
+    &lt;h3&gt;主帅安东尼奥回西班牙休假 国青抵达海口进行隔离&lt;/h3&gt;
+  &lt;/li&gt;
+  &lt;li&gt;
+    &lt;img src="./images/2.jpg" alt=""&gt;
+    &lt;h3&gt;梅州主帅：申花有强有力的教练组 球员体能水平高&lt;/h3&gt;
+  &lt;/li&gt;
+  &lt;li&gt;
+    &lt;img src="./images/3.jpg" alt=""&gt;
+    &lt;h3&gt;马德兴：00 后球员将首登亚洲舞台 调整心态才务实&lt;/h3&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;
+</code></pre>
+<p>结构本质：<code>ul &gt; li &gt; (img + h3)</code>。列表负责排列，图片和标题负责内容。CSS 阶段会把它们排成横向卡片。</p>
+<h3>3.8 表格的可访问性（补充）</h3>
+<pre><code class="language-html">&lt;table&gt;
+  &lt;caption&gt;2026 年销售额（万元）&lt;/caption&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;
+      &lt;th scope="col"&gt;季度&lt;/th&gt;
+      &lt;th scope="col"&gt;华北&lt;/th&gt;
+      &lt;th scope="col"&gt;华东&lt;/th&gt;
+    &lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;
+      &lt;th scope="row"&gt;Q1&lt;/th&gt;
+      &lt;td&gt;120&lt;/td&gt;
+      &lt;td&gt;200&lt;/td&gt;
+    &lt;/tr&gt;
+  &lt;/tbody&gt;
+&lt;/table&gt;
+</code></pre>
+<p><code>scope="col"</code> 表示这个表头管一列，<code>scope="row"</code> 表示管一行。屏幕阅读器靠它读「华北 Q1 120」，否则只会念数字。数据表格不要用 <code>div</code> 拼，这是无障碍的硬要求。</p>

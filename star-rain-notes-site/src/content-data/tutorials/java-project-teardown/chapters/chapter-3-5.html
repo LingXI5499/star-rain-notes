@@ -1,0 +1,60 @@
+<h3>4.1 关系建模</h3>
+<p><strong>是什么</strong>：按 1:N / N:M 建表，用主键、外键、唯一索引、普通索引约束数据。</p>
+<p><strong>为什么</strong>：数据库约束是最后一道防线，能防止脏数据。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li>一对多：子表放父表 ID。</li>
+<li>多对多：中间表放两边 ID，加联合唯一索引。</li>
+<li>高频查询列建索引；外键列建索引。</li>
+<li>字段加 <code>comment</code>，表加注释。</li>
+</ul>
+<p><strong>边界</strong>：索引不是越多越好；写多读少的表要控制索引数量。</p>
+<h3>4.2 外键删除策略</h3>
+<p><strong>是什么</strong>：<code>CASCADE</code> 级联删除、<code>SET NULL</code> 置空、<code>RESTRICT</code> 限制删除、<code>NO ACTION</code> 标准行为（MySQL 中等同 RESTRICT）。</p>
+<p><strong>为什么</strong>：父表删除时，子表数据必须有明确归宿；级联删除风险极高。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li>后台管理类数据优先 <code>RESTRICT</code>，有子记录就拒绝删除。</li>
+<li>只有确实“父子同生共死”的从属数据才用 <code>CASCADE</code>。</li>
+<li>允许孤立的可选关联才用 <code>SET NULL</code>。</li>
+</ul>
+<p><strong>边界</strong>：</p>
+<ul>
+<li>数据库约束报错不友好，要在全局异常里翻译。</li>
+<li>业务层仍要先查引用，不能只靠数据库报错。</li>
+</ul>
+<h3>4.3 完整性异常处理</h3>
+<p><strong>是什么</strong>：数据库抛 <code>SQLIntegrityConstraintViolationException</code>，Spring 转成 <code>DataIntegrityViolationException</code>。</p>
+<p><strong>为什么</strong>：直接抛底层异常会暴露 SQL、表名，用户体验也差。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li><code>@RestControllerAdvice</code> 里加 <code>@ExceptionHandler(DataIntegrityViolationException.class)</code>。</li>
+<li>判断异常信息是否含 <code>foreign</code>，返回“无法删除，有其他数据引用”。</li>
+<li>其他完整性冲突返回统一提示，不返回堆栈。</li>
+</ul>
+<p><strong>边界</strong>：异常信息是给用户看的，不是给开发排查的全部；日志里保留详细堆栈。</p>
+<h3>4.4 Druid 连接池</h3>
+<p><strong>是什么</strong>：<code>application-druid.yml</code> 配数据源，Druid 管连接复用、监控、SQL 统计。</p>
+<p><strong>为什么</strong>：频繁建连很贵；连接池控制并发和资源。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li>配 URL、用户名、密码、初始/最小/最大连接数。</li>
+<li>开慢 SQL 日志，定期看监控。</li>
+<li>生产配 <code>validationQuery</code>、超时、泄漏检测。</li>
+</ul>
+<p><strong>边界</strong>：连接数不是越大越好；超过数据库承载会拖垮库。</p>
+<h3>4.5 冗余字段与同步更新</h3>
+<p><strong>是什么</strong>：把父表的名称等字段冗余到子表，父表变更时同步更新子表。</p>
+<p><strong>为什么</strong>：列表查询只查单表，避免 JOIN，读性能最好；代价是写放大和一致性风险。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li>只冗余“读多写少、变更不频繁”的字段。</li>
+<li>在同一个事务里先更新父表，再按外键批量更新子表冗余字段。</li>
+<li>失败整体回滚；异步/事件方案要有补偿和对账。</li>
+</ul>
+<p><strong>边界</strong>：</p>
+<ul>
+<li>高频变更字段不要冗余，否则写放大严重。</li>
+<li>冗余字段要有修复脚本/对账任务，不能假设永远一致。</li>
+<li>事务只保证强一致到提交；跨服务/异步场景要考虑最终一致。</li>
+</ul>

@@ -1,0 +1,67 @@
+{
+  "slug": "oracle",
+  "title": "Oracle",
+  "description": "实例与 SGA、表空间、ROWNUM、PL/SQL、包、执行计划、RMAN、RAC 与闪回。",
+  "category": "数据库与中间件",
+  "categorySlug": "database-middleware",
+  "categoryId": "8",
+  "publishedAt": "2026-12-01",
+  "chapterCount": 6,
+  "wordCount": 7872,
+  "groups": [
+    {
+      "title": "Oracle",
+      "chapters": [
+        {
+          "slug": "chapter-1-1",
+          "title": "导读：Oracle 的定位",
+          "description": "维度 Oracle MySQL 定位 企业级、大型、收费 互联网、中小型、免费 架构 实例 + 数据库分离 一个实例一个…",
+          "path": "/tutorials/oracle/chapter-1-1/",
+          "wordCount": 164,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-2",
+          "title": "一、体系结构",
+          "description": "1.1 实例与数据库 实例（Instance）= 内存结构（SGA）+ 后台进程 数据库（Database）= 物理文件…",
+          "path": "/tutorials/oracle/chapter-1-2/",
+          "wordCount": 1153,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-3",
+          "title": "二、SQL 与 PL/SQL",
+          "description": "2.1 与 MySQL 的语法差异 项 MySQL Oracle 字符串拼接 CONCAT(a,b) a || b 空值…",
+          "path": "/tutorials/oracle/chapter-1-3/",
+          "wordCount": 2801,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-4",
+          "title": "三、管理与优化",
+          "description": "3.1 用户与权限 CREATE USER app IDENTIFIED BY \"Password123\"; GRANT…",
+          "path": "/tutorials/oracle/chapter-1-4/",
+          "wordCount": 1999,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-5",
+          "title": "四、高可用与备份",
+          "description": "4.1 RMAN rman target / BACKUP DATABASE PLUS ARCHIVELOG; BACK…",
+          "path": "/tutorials/oracle/chapter-1-5/",
+          "wordCount": 777,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-6",
+          "title": "五、对比与迁移",
+          "description": "5.1 三库对比 维度 Oracle MySQL PostgreSQL 成本 高 低 低 复杂查询 最强 中 强 高可用…",
+          "path": "/tutorials/oracle/chapter-1-6/",
+          "wordCount": 978,
+          "hasBody": true
+        }
+      ]
+    }
+  ],
+  "path": "/tutorials/oracle/"
+}

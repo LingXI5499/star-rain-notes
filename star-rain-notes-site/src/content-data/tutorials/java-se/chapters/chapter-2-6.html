@@ -1,10 +1,98 @@
-<h2>本章知识点</h2>
+<h3>5.1 多态是什么、条件（提纲 43—45）</h3>
+<p>多态：同一方法调用，因对象不同而执行不同实现。三个前提：</p>
+<ol>
+<li>有继承或实现关系；</li>
+<li>父类引用指向子类对象（向上转型）；</li>
+<li>子类重写了父类方法。</li>
+</ol>
+<pre><code class="language-java">Animal a1 = new Wolf();
+Animal a2 = new Tortoise();
+a1.run();   // 狼跑得快
+a2.run();   // 乌龟跑得慢
+</code></pre>
+<h3>5.2 向上转型与向下转型（提纲 46—47）</h3>
+<pre><code class="language-java">Animal a = new Wolf();          // 向上转型：自动、安全
+Wolf w = (Wolf) a;              // 向下转型：强制，可能 ClassCastException
+
+if (a instanceof Wolf wolf) {   // 先判断再转
+    wolf.eatSheep();
+}
+</code></pre>
 <ul>
-<li>单行注释、多行注释、文档注释</li>
-<li>注释与程序执行的关系</li>
-<li>Javadoc 的用途与文档注释标签基础</li>
-<li>Java 关键字、保留字与上下文关键字的基本认识</li>
-<li>标识符的合法规则</li>
-<li>类、方法、变量、常量、包的常用命名规范</li>
-<li>高价值注释与低价值注释的区别</li>
+<li>向上转型后，只能调用父类声明的方法，不能调用子类独有方法；</li>
+<li>向下转型前必须 <code>instanceof</code> 判断真实类型。</li>
 </ul>
+<h3>5.3 编译时类型与运行时类型（提纲 48—49）</h3>
+<table>
+<thead>
+<tr>
+<th>成员</th>
+<th>编译看谁</th>
+<th>运行看谁</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>实例方法</td>
+<td>左边（声明类型）</td>
+<td>右边（真实类型）</td>
+<td>动态绑定，执行子类重写版本</td>
+</tr>
+<tr>
+<td>成员变量</td>
+<td>左边</td>
+<td>左边</td>
+<td>取父类声明的字段</td>
+</tr>
+<tr>
+<td>静态方法</td>
+<td>左边</td>
+<td>左边</td>
+<td>不参与多态，按声明类型调用</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">class Animal {
+    String name = "动物";
+    public void run() { System.out.println("动物跑"); }
+    public static void staticRun() { System.out.println("Animal static"); }
+}
+
+class Wolf extends Animal {
+    String name = "狼";
+    @Override
+    public void run() { System.out.println("狼跑"); }
+    public static void staticRun() { System.out.println("Wolf static"); }
+}
+
+Animal a = new Wolf();
+a.run();                 // 狼跑（动态绑定）
+System.out.println(a.name);       // 动物（字段看左边）
+a.staticRun();           // Animal static（静态方法看左边）
+</code></pre>
+<blockquote>
+<p>结论：<strong>多态只发生在实例方法上</strong>；字段和静态方法都不算多态。不要把业务状态放在 public 字段上。</p>
+</blockquote>
+<h3>5.4 多态的好处与代价（提纲 50）</h3>
+<p>好处：</p>
+<ul>
+<li>父类类型作为参数，能接收所有子类对象，方法只需写一份；</li>
+<li>右边对象可替换，解耦；</li>
+<li>配合接口，实现“面向接口编程”。</li>
+</ul>
+<p>代价：</p>
+<ul>
+<li>多态下不能直接调用子类独有功能，需要向下转型；</li>
+<li>过度使用会让调用链不直观，需要看运行时类型。</li>
+</ul>
+<pre><code class="language-java">public static void feed(Animal animal) {
+    animal.eat();       // 不管传狼、乌龟、猫，都能吃
+}
+</code></pre>
+<p><strong>自测三问</strong></p>
+<ol>
+<li>多态的三个必要条件是什么？缺一个会怎样？</li>
+<li>为什么成员变量不参与多态？</li>
+<li>向下转型为什么可能抛 <code>ClassCastException</code>？怎么避免？</li>
+</ol>

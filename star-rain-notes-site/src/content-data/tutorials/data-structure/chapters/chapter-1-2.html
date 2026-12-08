@@ -1,0 +1,10 @@
+<p>数组是一段连续内存，靠 <code>基址 + 下标 × 元素大小</code> 直接定位，所以随机访问 O(1)。代价是插入删除要搬移元素，O(n)。</p>
+<p>动态数组（Java 的 <code>ArrayList</code>）在容量不足时扩容：</p>
+<pre><code class="language-java">private void grow() {
+    int newCap = capacity + (capacity &gt;&gt; 1);   // 1.5 倍
+    elements = Arrays.copyOf(elements, newCap);
+    capacity = newCap;
+}
+</code></pre>
+<p>1.5 倍而不是 2 倍，是为了让扩容后的空间更容易被复用，减少总浪费。均摊下来，末尾追加仍是 O(1)。</p>
+<p><strong>常见坑</strong>：<code>ArrayList</code> 边遍历边删除会跳元素，要用 <code>Iterator.remove</code> 或倒序遍历。</p>

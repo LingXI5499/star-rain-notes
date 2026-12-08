@@ -1,0 +1,49 @@
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>第一步</th>
+<th>第二步</th>
+<th>第三步</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>502</td>
+<td><code>systemctl status app</code></td>
+<td><code>journalctl -u app -n 200</code></td>
+<td>看端口 <code>ss -lntp</code></td>
+</tr>
+<tr>
+<td>504</td>
+<td>Nginx error log</td>
+<td>后端 GC/慢 SQL</td>
+<td>下游超时</td>
+</tr>
+<tr>
+<td>CPU 高</td>
+<td><code>top -Hp</code></td>
+<td><code>jstack</code> 找线程</td>
+<td>看死循环/正则/GC</td>
+</tr>
+<tr>
+<td>内存高</td>
+<td><code>jcmd GC.heap_info</code></td>
+<td><code>jmap -dump</code></td>
+<td>MAT 看引用链</td>
+</tr>
+<tr>
+<td>接口慢</td>
+<td>traceId 查链路</td>
+<td>看最慢 span</td>
+<td>SQL/缓存/远程调用</td>
+</tr>
+<tr>
+<td>连接池满</td>
+<td>连接池指标</td>
+<td><code>show processlist</code></td>
+<td>慢查询/泄漏</td>
+</tr>
+</tbody>
+</table>
+<p><strong>排障原则</strong>：先止损（回滚/限流/降级），再定位根因。不要在线上一边压测一边改代码。</p>

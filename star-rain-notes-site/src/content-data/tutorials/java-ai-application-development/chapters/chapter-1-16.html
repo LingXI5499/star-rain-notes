@@ -1,0 +1,28 @@
+<pre><code class="language-java">@Component
+public class OrderTools {
+
+    private final OrderService orderService;
+
+    @Tool(description = "根据订单号查询订单状态，订单号格式为 ORD 开头")
+    public String queryOrder(@ToolParam(description = "订单号") String orderNo) {
+        if (!orderNo.matches("ORD\\d{10}")) {
+            return "订单号格式不正确，请提供 ORD 开头的 10 位数字";
+        }
+        Order order = orderService.findByNo(orderNo);
+        return order == null ? "未找到该订单" : order.getStatus().getDesc();
+    }
+}
+</code></pre>
+<pre><code class="language-java">String answer = chatClient.prompt()
+    .user("帮我查一下 ORD2026120101 到哪了")
+    .tools(new OrderTools(orderService))
+    .call()
+    .content();
+</code></pre>
+<p><strong>安全边界</strong>：</p>
+<ul>
+<li>工具方法必须做参数校验和权限校验，不能假设模型传的参数可信。</li>
+<li>写操作（退款、发消息）必须二次确认，或只暴露只读工具。</li>
+<li>工具返回结构化、短小的结果，不要把整张表塞回模型。</li>
+<li>工具异常返回可读错误，让模型能纠正；不要直接抛 500。</li>
+</ul>

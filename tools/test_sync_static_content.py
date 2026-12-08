@@ -46,7 +46,8 @@ class ContentSyncIntegrationTest(unittest.TestCase):
                         self.assertEqual(chapter['title'], published[chapter['slug']]['title'])
                         self.assertEqual(str(next(c['id'] for c in SYNC.rows(self.db, 'SELECT id FROM sr_tutorial_chapter WHERE tutorial_id=%s AND slug=%s', (row['id'], chapter['slug'])))), published[chapter['slug']]['id'])
                         count += 1
-        self.assertEqual(2659, count)
+        expected = sum(len(group['chapters']) for course in self.bundle['courses'] for group in course['groups'])
+        self.assertEqual(expected, count)
 
     def test_blogs_are_published_with_source_text_and_taxonomy(self):
         for blog in self.bundle['blogs']:

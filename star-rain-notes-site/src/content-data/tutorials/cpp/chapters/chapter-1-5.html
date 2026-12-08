@@ -1,0 +1,24 @@
+<pre><code class="language-cpp">class Shape {
+public:
+    virtual ~Shape() = default;
+    virtual double area() const = 0;
+};
+
+class Circle : public Shape {
+public:
+    explicit Circle(double r) : r_(r) {}
+    double area() const override { return 3.14159 * r_ * r_; }
+private:
+    double r_;
+};
+</code></pre>
+<p>三条纪律：</p>
+<ol>
+<li>基类析构函数必须是 <code>virtual</code>，否则 <code>delete base</code> 不会调子类析构。</li>
+<li>用 <code>override</code> 让编译器检查是否真的重写。</li>
+<li>多态通过虚函数表实现，调用有一次间接寻址开销。</li>
+</ol>
+<h3>5.1 对象切片</h3>
+<pre><code class="language-cpp">void take(Shape s);      // 按值传递 → 切片，派生部分丢失
+void take(const Shape&amp; s); // 正确
+</code></pre>

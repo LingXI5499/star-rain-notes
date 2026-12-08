@@ -1,0 +1,41 @@
+<h3>5.1 Agent Skills</h3>
+<p>一个 Skill 是一个目录：<code>SKILL.md</code> 说明什么时候用、怎么用，附脚本与参考资料。核心是<strong>渐进式加载</strong>：先只读摘要，需要时再读细节，避免一次性塞满上下文。</p>
+<pre><code class="language-text">skill/
+├─ SKILL.md          # 触发条件与步骤
+├─ references/       # 细则
+└─ scripts/          # 可执行脚本
+</code></pre>
+<h3>5.2 Skills 与 Tools 的区别</h3>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Tool</th>
+<th>Skill</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>形态</td>
+<td>函数调用</td>
+<td>说明书 + 脚本 + 资源</td>
+</tr>
+<tr>
+<td>适用</td>
+<td>原子能力</td>
+<td>多步骤流程与领域知识</td>
+</tr>
+<tr>
+<td>加载</td>
+<td>常驻 schema</td>
+<td>按需读取</td>
+</tr>
+</tbody>
+</table>
+<h3>5.3 A2A</h3>
+<p>Agent 之间互相发现与委派任务。关键设计：身份认证、任务状态机（提交/进行/完成/失败）、结果交付格式、失败与超时处理。</p>
+<h3>5.4 三者关系</h3>
+<pre><code class="language-text">MCP：Agent ↔ 工具/数据
+Skills：Agent ↔ 领域知识与流程
+A2A：Agent ↔ Agent
+</code></pre>

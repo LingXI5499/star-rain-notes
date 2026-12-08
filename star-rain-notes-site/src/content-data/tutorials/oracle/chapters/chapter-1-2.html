@@ -1,0 +1,136 @@
+<h3>1.1 实例与数据库</h3>
+<pre><code class="language-text">实例（Instance）= 内存结构（SGA）+ 后台进程
+数据库（Database）= 物理文件（数据文件、控制文件、redo 日志）
+
+一个实例 挂载 一个数据库（RAC 是多个实例挂一个库）
+</code></pre>
+<p><strong>和 MySQL 的区别</strong>：MySQL 的「实例」约等于「运行的 mysqld 进程 + 它管的库」；Oracle 把「内存+进程」和「磁盘文件」明确分开。</p>
+<h3>1.2 SGA 与 PGA</h3>
+<table>
+<thead>
+<tr>
+<th>区域</th>
+<th>内容</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SGA</strong>（系统全局区）</td>
+<td>Buffer Cache、Shared Pool、Redo Log Buffer、Large Pool</td>
+<td>所有会话共享</td>
+</tr>
+<tr>
+<td><strong>PGA</strong>（程序全局区）</td>
+<td>排序区、哈希区、游标状态</td>
+<td>每个会话私有</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql">SHOW PARAMETER sga_target;
+SHOW PARAMETER pga_aggregate_target;
+</code></pre>
+<p><strong>Buffer Cache 是性能核心</strong>：缓存数据块，命中率高就不用读磁盘。调优第一步就是看它。</p>
+<h3>1.3 后台进程</h3>
+<table>
+<thead>
+<tr>
+<th>进程</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DBWR</code></td>
+<td>把脏块写回数据文件</td>
+</tr>
+<tr>
+<td><code>LGWR</code></td>
+<td>把 redo 写进日志文件（提交时触发）</td>
+</tr>
+<tr>
+<td><code>CKPT</code></td>
+<td>检查点，更新控制文件</td>
+</tr>
+<tr>
+<td><code>SMON</code></td>
+<td>实例恢复、清理临时段</td>
+</tr>
+<tr>
+<td><code>PMON</code></td>
+<td>清理失败进程</td>
+</tr>
+<tr>
+<td><code>ARCn</code></td>
+<td>归档 redo 日志</td>
+</tr>
+<tr>
+<td><code>MMON/MMNL</code></td>
+<td>自动工作负载仓库（AWR）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>记住 LGWR</strong>：提交（COMMIT）时它必须把 redo 落盘，这是 Oracle 持久性的关键。</p>
+<h3>1.4 物理结构</h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据文件 <code>.dbf</code></td>
+<td>存表数据</td>
+</tr>
+<tr>
+<td>控制文件 <code>.ctl</code></td>
+<td>数据库结构元信息</td>
+</tr>
+<tr>
+<td>redo 日志</td>
+<td>重做日志，循环写</td>
+</tr>
+<tr>
+<td>归档日志</td>
+<td>redo 的归档，用于恢复</td>
+</tr>
+<tr>
+<td>参数文件 <code>spfile</code></td>
+<td>启动参数</td>
+</tr>
+<tr>
+<td>密码文件</td>
+<td>远程认证</td>
+</tr>
+</tbody>
+</table>
+<h3>1.5 逻辑结构</h3>
+<pre><code class="language-text">数据库
+ └── 表空间（Tablespace）
+      └── 段（Segment，一张表/索引一个段）
+           └── 区（Extent，连续的数据块）
+                └── 块（Block，最小 IO 单位，默认 8KB）
+</code></pre>
+<pre><code class="language-sql">SELECT tablespace_name, file_name, bytes/1024/1024 AS mb
+FROM dba_data_files;
+
+SELECT segment_name, bytes/1024/1024 AS mb
+FROM user_segments
+ORDER BY mb DESC;
+</code></pre>
+<p><strong>块（Block）是 IO 单位</strong>：Oracle 一次读最少一个块，所以「行迁移」「行链接」会影响性能。</p>
+<h3>1.6 安装与连接</h3>
+<pre><code class="language-bash"># Linux 安装（简化）
+# 1. 建用户和组
+groupadd oinstall
+useradd -g oinstall oracle
+# 2. 解压安装包，运行 runInstaller
+# 3. 执行 root.sh
+# 4. 建库（DBCA）
+</code></pre>
+<pre><code class="language-bash">sqlplus / as sysdba
+sqlplus system/password@localhost:1521/orcl
+</code></pre>
+<p><strong>新手建议</strong>：本机装 Oracle 太重，用 Docker 镜像 <code>container-registry.oracle.com/database/free</code> 或云数据库试。</p>

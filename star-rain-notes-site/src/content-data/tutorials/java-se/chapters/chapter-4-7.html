@@ -1,10 +1,79 @@
-<h2>本章知识点</h2>
+<table>
+<thead>
+<tr>
+<th>API</th>
+<th>常用方法</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Objects</code></td>
+<td><code>equals/hash/requireNonNull/isNull/toString</code></td>
+<td>判空、生成 hash、参数校验</td>
+</tr>
+<tr>
+<td><code>Arrays</code></td>
+<td><code>sort/binarySearch/asList/copyOf/equals/toString/stream</code></td>
+<td>数组工具</td>
+</tr>
+<tr>
+<td><code>Collections</code></td>
+<td><code>sort/reverse/max/min/frequency/unmodifiableList/emptyList</code></td>
+<td>集合工具</td>
+</tr>
+<tr>
+<td><code>Math</code></td>
+<td><code>abs/max/min/round/floor/ceil/pow/sqrt/random</code></td>
+<td>数学计算</td>
+</tr>
+<tr>
+<td><code>Random</code></td>
+<td><code>nextInt/nextLong/nextDouble</code></td>
+<td>伪随机</td>
+</tr>
+<tr>
+<td><code>ThreadLocalRandom</code></td>
+<td><code>current().nextInt(a,b)</code></td>
+<td>多线程高性能随机</td>
+</tr>
+<tr>
+<td><code>SecureRandom</code></td>
+<td><code>nextBytes/nextInt</code></td>
+<td>安全随机（Token/盐）</td>
+</tr>
+<tr>
+<td><code>UUID</code></td>
+<td><code>randomUUID/fromString</code></td>
+<td>唯一标识</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">int[] arr = {3, 1, 2};
+Arrays.sort(arr);
+System.out.println(Arrays.toString(arr));          // [1, 2, 3]
+
+List&lt;Integer&gt; fixed = Arrays.asList(1, 2, 3);
+// fixed.add(4);                                    // UnsupportedOperationException
+List&lt;Integer&gt; mutable = new ArrayList&lt;&gt;(fixed);     // 需要可变就复制
+
+List&lt;String&gt; list = List.of("a", "b");              // 不可变
+Collections.unmodifiableList(list);
+
+System.out.println(Math.round(1.5));                // 2
+System.out.println(Math.round(-1.5));               // -1（向正无穷方向取整）
+System.out.println(Math.floor(-1.5));               // -2.0
+
+int r = ThreadLocalRandom.current().nextInt(1, 10); // [1, 10)
+byte[] token = new byte[16];
+new SecureRandom().nextBytes(token);
+String id = UUID.randomUUID().toString();
+</code></pre>
+<p><strong>坑</strong></p>
 <ul>
-<li>Objects.equals</li>
-<li>Objects.deepEquals</li>
-<li>Objects.hash 与 hashCode</li>
-<li>Objects.requireNonNull</li>
-<li>requireNonNullElse / ElseGet 的基本认识</li>
-<li>isNull 与 nonNull</li>
-<li>null 检查与 API 边界设计</li>
+<li><code>Arrays.asList(基本类型数组)</code> 得到的是 <code>List&lt;int[]&gt;</code>，不是 <code>List&lt;Integer&gt;</code>；要用包装类型或 <code>Arrays.stream(...).boxed()</code>。</li>
+<li><code>Arrays.asList</code> 返回固定长度列表，<code>add/remove</code> 抛异常。</li>
+<li><code>List.of</code> 不可变，且不允许 null。</li>
+<li><code>Math.round(-1.5)</code> 是 -1，不是 -2；要四舍五入到负方向用 <code>floor</code>。</li>
+<li><code>Random</code> 多线程竞争同一实例会退化，用 <code>ThreadLocalRandom</code>；涉及安全用 <code>SecureRandom</code>。</li>
 </ul>

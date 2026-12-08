@@ -13,7 +13,7 @@ const counts=Object.fromEntries(taxonomy.categories.flatMap(c=>[[c.code,articles
 ---
 {kind==='world-article'&&article?<Article article={article} module="world" siblings={articlesForTopic(worldArticles,article.topicCode!)}/>:<div class="english-module english-browse" data-english-page="world">
   <Breadcrumbs items={category?[{title:'世界',path:'/english/world/'},{title:category.title,path:topic?taxonomyPath('world',category.code):undefined},...(topic?[{title:topic.title}]:[])]:[{title:'世界'}]}/>
-  <header class="english-module__heading"><p class="public-eyebrow">WORLD</p><h1>世界</h1><p>通过英语探索外部世界，按知识领域与主题筛选阅读文章。</p></header>
+  <header class="english-module__heading"><p class="public-eyebrow">WORLD</p><h1>世界</h1><p>精选教材课文与四级真题原文，按知识领域与主题归档；读一篇，认识一个话题。</p></header>
   <TaxonomyFilters module="world" taxonomy={taxonomy} categoryCode={category?.code} topicCode={topic?.code} counts={counts} total={published.length}/>
   <h2 class="english-results-title">{topic?.title||category?.title||'全部文章'}</h2><p class="english-browse-status" data-english-navigation-status role="status" aria-live="polite"></p>
   <ArticleList module="world" articles={articles}/>

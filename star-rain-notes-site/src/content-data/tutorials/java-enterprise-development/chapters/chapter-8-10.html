@@ -1,0 +1,58 @@
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>作用</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SecurityFilterChain</code></td>
+<td>安全过滤器链</td>
+<td>配置放行、认证、异常</td>
+</tr>
+<tr>
+<td><code>UserDetailsService</code></td>
+<td>查用户</td>
+<td>返回 <code>UserDetails</code></td>
+</tr>
+<tr>
+<td><code>PasswordEncoder</code></td>
+<td>密码加密</td>
+<td>用 BCrypt</td>
+</tr>
+<tr>
+<td><code>AuthenticationManager</code></td>
+<td>认证入口</td>
+<td>登录时调用</td>
+</tr>
+<tr>
+<td><code>SecurityContextHolder</code></td>
+<td>当前用户上下文</td>
+<td>请求结束清理</td>
+</tr>
+<tr>
+<td><code>@PreAuthorize</code></td>
+<td>方法级权限</td>
+<td>需要 <code>@EnableMethodSecurity</code></td>
+</tr>
+<tr>
+<td><code>JwtAuthenticationFilter</code></td>
+<td>JWT 解析</td>
+<td>放在用户名密码过滤器前</td>
+</tr>
+</tbody>
+</table>
+<p><strong>代码示例</strong>：</p>
+<pre><code class="language-java">@Bean
+SecurityFilterChain chain(HttpSecurity http, JwtFilter jwtFilter) throws Exception {
+    return http
+        .csrf(AbstractHttpConfigurer::disable)
+        .authorizeHttpRequests(auth -&gt; auth
+            .requestMatchers("/login").permitAll()
+            .anyRequest().authenticated())
+        .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+        .build();
+}
+</code></pre>

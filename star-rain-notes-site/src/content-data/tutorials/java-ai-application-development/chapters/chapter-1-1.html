@@ -1,0 +1,27 @@
+<p>Java 不适合训练模型，但非常适合把模型接进企业系统：已有鉴权、事务、消息、监控，接一个大模型 API 比新建一套 Python 服务更省事。</p>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>用什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模型服务</td>
+<td>外部 API 或私有部署（vLLM / Ollama）</td>
+</tr>
+<tr>
+<td>编排</td>
+<td>Spring AI / LangChain4j</td>
+</tr>
+<tr>
+<td>业务集成</td>
+<td>Spring Boot + 事务 + MQ</td>
+</tr>
+<tr>
+<td>检索</td>
+<td>Elasticsearch / Milvus / pgvector</td>
+</tr>
+</tbody>
+</table>

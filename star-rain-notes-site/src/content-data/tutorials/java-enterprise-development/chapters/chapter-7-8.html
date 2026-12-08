@@ -1,0 +1,50 @@
+<h3>7.1 启动失败的排查顺序</h3>
+<ol>
+<li>看 <code>APPLICATION FAILED TO START</code> 下的 <code>Description</code>。</li>
+<li>找最内层 <code>Caused by</code>，Skip 掉框架栈。</li>
+<li>对照四类常见原因：</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Port 8080 was already in use</code></td>
+<td>端口占用</td>
+<td>换端口或杀进程</td>
+</tr>
+<tr>
+<td><code>Field xxx required a bean of type</code></td>
+<td>缺 bean / 扫描不到</td>
+<td>检查包路径、加注解</td>
+</tr>
+<tr>
+<td><code>Failed to bind properties under 'xxx'</code></td>
+<td>配置类型不匹配</td>
+<td>检查 yml 缩进与类型</td>
+</tr>
+<tr>
+<td><code>No qualifying bean of type ... expected single</code></td>
+<td>同类型多个 bean</td>
+<td><code>@Primary</code> 或 <code>@Qualifier</code></td>
+</tr>
+<tr>
+<td><code>Communications link failure</code></td>
+<td>数据库连不上</td>
+<td>检查地址、账号、防火墙</td>
+</tr>
+</tbody>
+</table>
+<h3>7.2 接口 404 的排查</h3>
+<ol>
+<li>类上有没有 <code>@RestController</code>。</li>
+<li>启动类包路径是否覆盖。</li>
+<li>路径是否重复前缀（<code>@RequestMapping("/api")</code> + <code>@GetMapping("/api/x")</code>）。</li>
+<li>是否被拦截器/CORS 预检挡住。</li>
+</ol>
+<hr />

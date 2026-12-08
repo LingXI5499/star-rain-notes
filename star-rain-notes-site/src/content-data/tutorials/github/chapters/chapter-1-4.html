@@ -1,0 +1,28 @@
+<h2>三种合并方式</h2>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>结果</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Merge commit</td>
+<td>保留所有提交 + 一个合并提交</td>
+<td>大功能</td>
+</tr>
+<tr>
+<td>Squash</td>
+<td>压成一个提交</td>
+<td>分支里提交很碎</td>
+</tr>
+<tr>
+<td>Rebase</td>
+<td>线性追加</td>
+<td>要求历史整洁</td>
+</tr>
+</tbody>
+</table>
+<p>合并前检查审批意见、测试状态和目标分支。用 Squash 时整理好合并后的提交说明，写清改动原因与验证方式，方便日后查找回归点。</p>

@@ -1,0 +1,61 @@
+<h3>7.1 URL 与 URLSearchParams</h3>
+<pre><code class="language-js">const url = new URL('https://example.com/list?page=2&amp;size=10')
+
+url.pathname        // '/list'
+url.searchParams.get('page')   // '2'
+url.searchParams.set('page', '3')
+url.searchParams.append('tag', 'js')
+url.toString()
+</code></pre>
+<pre><code class="language-js">const params = new URLSearchParams({ page: 1, size: 10 })
+params.toString()   // 'page=1&amp;size=10'
+</code></pre>
+<p>比手写字符串拼接安全，会自动编码。</p>
+<h3>7.2 FormData、Blob、File、FileReader</h3>
+<pre><code class="language-js">const fd = new FormData(form)
+fd.append('avatar', fileInput.files[0])
+fd.append('name', '小明')
+
+fetch('/upload', { method: 'POST', body: fd })
+</code></pre>
+<p>用 <code>FormData</code> 时<strong>不要手动设 <code>Content-Type</code></strong>，浏览器会自动加 boundary。</p>
+<pre><code class="language-js">const blob = new Blob(['hello'], { type: 'text/plain' })
+const url = URL.createObjectURL(blob)
+
+const reader = new FileReader()
+reader.onload = e =&gt; console.log(e.target.result)
+reader.readAsText(file)
+</code></pre>
+<p>用途：图片预览、本地文件读取、下载生成的文件。</p>
+<h3>7.3 剪贴板</h3>
+<pre><code class="language-js">await navigator.clipboard.writeText('复制的内容')
+const text = await navigator.clipboard.readText()
+</code></pre>
+<p>需要用户手势触发，且 HTTPS 环境；浏览器会弹权限提示。</p>
+<h3>7.4 IntersectionObserver 与 ResizeObserver</h3>
+<p><strong>懒加载</strong>：</p>
+<pre><code class="language-js">const io = new IntersectionObserver(entries =&gt; {
+  entries.forEach(entry =&gt; {
+    if (entry.isIntersecting) {
+      const img = entry.target
+      img.src = img.dataset.src
+      io.unobserve(img)
+    }
+  })
+})
+
+document.querySelectorAll('img[data-src]').forEach(img =&gt; io.observe(img))
+</code></pre>
+<p><strong>监听元素尺寸</strong>：</p>
+<pre><code class="language-js">const ro = new ResizeObserver(entries =&gt; {
+  console.log(entries[0].contentRect.width)
+})
+ro.observe(box)
+</code></pre>
+<p>比 <code>window.resize</code> 精确，能监听某个组件自身的尺寸变化。</p>
+<h3>7.5 History 与导航</h3>
+<pre><code class="language-js">history.pushState({ page: 1 }, '', '/list?page=1')
+history.replaceState({ page: 2 }, '', '/list?page=2')
+history.back()
+</code></pre>
+<p><code>pushState</code> 不会触发页面加载，但会改变地址栏。前端路由（Vue Router、React Router）就靠它。</p>

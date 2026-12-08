@@ -1,0 +1,276 @@
+<p>用列表、字典和文件读取把一组数据整理成折线图、地图或时间线。先用下面的示例验证环境，再把素材换成自己的数据。</p>
+<p>折线图和地图示例内含小样本。疫情趋势和 GDP 部分演示持有对应格式数据时的处理方法。图表生成的 HTML 默认加载 ECharts 静态资源，打开页面时需要能访问资源地址。</p>
+<h3>14.1 项目全貌</h3>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>做什么</th>
+<th>用到哪章</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据获取</td>
+<td>读取 <code>美国.txt</code>、<code>日本.txt</code>、<code>印度.txt</code></td>
+<td>文件操作</td>
+</tr>
+<tr>
+<td>数据清洗</td>
+<td>去掉 <code>jsonp_xxx(</code> 前缀和 <code>);</code> 后缀</td>
+<td>字符串切片、replace</td>
+</tr>
+<tr>
+<td>数据解析</td>
+<td><code>json.loads</code> 转成字典</td>
+<td>JSON</td>
+</tr>
+<tr>
+<td>数据提取</td>
+<td>取 <code>data[0]['trend']</code> 里的日期和确诊数</td>
+<td>字典、列表、切片</td>
+</tr>
+<tr>
+<td>图表生成</td>
+<td><code>Line</code> / <code>Map</code> / <code>Bar + Timeline</code></td>
+<td>pyecharts</td>
+</tr>
+<tr>
+<td>输出</td>
+<td><code>render()</code> 生成 HTML</td>
+<td>文件</td>
+</tr>
+</tbody>
+</table>
+<h3>14.2 JSON 清洗与解析</h3>
+<p>原始数据是 JSONP 格式（JSON 外面包了一层函数调用），不是纯 JSON：</p>
+<pre><code class="language-text">jsonp_1629350871167_29498({"data":[...]});
+</code></pre>
+<p>先去掉外壳，再解析：</p>
+<pre><code class="language-python">import json
+
+with open("日本.txt", "r", encoding="utf-8") as f:
+    raw = f.read()
+
+# 去掉前缀：找到第一个 "(" 之后的部分
+raw = raw[raw.index("(") + 1:]
+# 去掉后缀 ");"
+raw = raw[:-2]
+
+data = json.loads(raw)
+trend = data["data"][0]["trend"]
+
+x_data = trend["updateDate"][:314]          # 2020 年约 314 天
+y_data = trend["list"][0]["data"][:314]
+</code></pre>
+<p><strong>要点</strong>：</p>
+<ul>
+<li><code>json.loads</code> 只接受合法 JSON，多一个字符都不行。</li>
+<li>切片 <code>[:314]</code> 取 2020 年数据，因为原始数据从 2020-01-22 开始。</li>
+<li>中文写入 JSON 时加 <code>ensure_ascii=False</code>，否则会变成 <code>\uXXXX</code>。</li>
+</ul>
+<h3>14.3 pyecharts 入门</h3>
+<pre><code class="language-bash">python -m pip install pyecharts
+</code></pre>
+<p>最小折线图：</p>
+<pre><code class="language-python">from pyecharts.charts import Line
+from pyecharts import options as opts
+
+x = ["Mon", "Tue", "Wed", "Thu", "Fri"]
+y = [10, 20, 15, 30, 25]
+
+line = Line()
+line.add_xaxis(x)
+line.add_yaxis("销量", y)
+line.set_global_opts(
+    title_opts=opts.TitleOpts(title="一周销量", pos_left="center"),
+    yaxis_opts=opts.AxisOpts(name="件"),
+)
+line.render("line.html")
+</code></pre>
+<p>打开生成的 <code>line.html</code> 就能看到交互图表。<code>render()</code> 不传路径时默认生成 <code>render.html</code>。</p>
+<p><strong>两类配置项</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>方法</th>
+<th>管什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全局配置</td>
+<td><code>set_global_opts()</code></td>
+<td>标题、图例、坐标轴、工具箱、视觉映射</td>
+</tr>
+<tr>
+<td>系列配置</td>
+<td><code>add_yaxis(..., ...)</code> 里的参数</td>
+<td>线条样式、标签、点大小、颜色</td>
+</tr>
+</tbody>
+</table>
+<h3>14.4 案例：三国疫情折线图</h3>
+<p>对应课程源码 <code>10_可视化案例/03_折线图开发.py</code>。</p>
+<pre><code class="language-python">import json
+from pyecharts.charts import Line
+from pyecharts import options as opts
+
+def load_country(path, prefix):
+    with open(path, "r", encoding="utf-8") as f:
+        raw = f.read()
+    raw = raw.replace(prefix, "")[:-2]
+    trend = json.loads(raw)["data"][0]["trend"]
+    return trend["updateDate"][:314], trend["list"][0]["data"][:314]
+
+us_x, us_y = load_country("美国.txt", "jsonp_1629344292311_69436(")
+jp_x, jp_y = load_country("日本.txt", "jsonp_1629350871167_29498(")
+in_x, in_y = load_country("印度.txt", "jsonp_1629350745930_63180(")
+
+line = Line()
+line.add_xaxis(us_x)          # x 轴三国共用
+line.add_yaxis("美国确诊人数", us_y, label_opts=opts.LabelOpts(is_show=False))
+line.add_yaxis("日本确诊人数", jp_y, label_opts=opts.LabelOpts(is_show=False))
+line.add_yaxis("印度确诊人数", in_y, label_opts=opts.LabelOpts(is_show=False))
+line.set_global_opts(
+    title_opts=opts.TitleOpts(
+        title="2020年美日印三国确诊人数对比折线图",
+        pos_left="center",
+        pos_bottom="1%",
+    ),
+    legend_opts=opts.LegendOpts(pos_left="70%"),
+)
+line.render("疫情折线图.html")
+</code></pre>
+<p><strong>设计要点</strong>：</p>
+<ul>
+<li>三个国家的 x 轴日期相同，只用一份即可。</li>
+<li><code>label_opts=is_show=False</code> 关掉每个点上的数值标签，否则 314 个点会糊成一片。</li>
+<li>图例放右侧，避免挡住曲线。</li>
+</ul>
+<h3>14.5 案例：全国疫情地图</h3>
+<pre><code class="language-python">from pyecharts.charts import Map
+from pyecharts import options as opts
+
+data = [("广东", 1363), ("河南", 1273), ("浙江", 1215), ("湖北", 67800)]
+
+map_chart = Map()
+map_chart.add("确诊人数", data, "china")
+map_chart.set_global_opts(
+    title_opts=opts.TitleOpts(title="全国疫情地图"),
+    visualmap_opts=opts.VisualMapOpts(
+        is_piecewise=True,
+        pieces=[
+            {"min": 1, "max": 9, "label": "1-9人", "color": "#CCFFFF"},
+            {"min": 10, "max": 99, "label": "10-99人", "color": "#FFFF99"},
+            {"min": 100, "max": 499, "label": "100-499人", "color": "#FF9966"},
+            {"min": 500, "max": 999, "label": "500-999人", "color": "#FF6666"},
+            {"min": 1000, "max": 9999, "label": "1000-9999人", "color": "#CC3333"},
+            {"min": 10000, "label": "10000人以上", "color": "#990033"},
+        ],
+    ),
+)
+map_chart.render("全国疫情地图.html")
+</code></pre>
+<p><strong>要点</strong>：</p>
+<ul>
+<li>地图数据是 <code>(省份名, 数值)</code> 的列表，省份名必须和 pyecharts 内置的行政区划名一致（「内蒙古自治区」要写「内蒙古」）。</li>
+<li><code>is_piecewise=True</code> 开启分段配色，比连续渐变更适合疫情分级。</li>
+<li>省级地图把 <code>"china"</code> 换成 <code>"河南"</code> 这类省名即可。</li>
+</ul>
+<h3>14.6 案例：GDP 动态柱状图</h3>
+<p>目标：1960—2019 年各国 GDP 排名变化，按年份自动播放。</p>
+<p><strong>第一步：把数据整理成「年份 → [(国家, GDP), ...]」</strong></p>
+<p>原始 CSV 每行是 <code>年份,国家,GDP</code>，需要按年份聚合。</p>
+<pre><code class="language-python">gdp_data = {}
+with open("1960-2019全球GDP数据.csv", "r", encoding="gbk") as f:
+    next(f)                       # 跳过表头
+    for line in f:
+        year, country, value = line.strip().split(",")
+        year = int(year)
+        value = float(value)
+        gdp_data.setdefault(year, []).append((country, value))
+</code></pre>
+<p><strong>第二步：每年取前 8 名，GDP 换算成亿</strong></p>
+<pre><code class="language-python">for year, items in gdp_data.items():
+    items.sort(key=lambda x: x[1], reverse=True)
+    gdp_data[year] = [(c, round(v / 100000000, 2)) for c, v in items[:8]]
+</code></pre>
+<p><strong>第三步：时间线 + 柱状图</strong></p>
+<pre><code class="language-python">from pyecharts.charts import Bar, Timeline
+from pyecharts import options as opts
+
+timeline = Timeline({"theme": "LIGHT"})
+
+for year in sorted(gdp_data):
+    items = gdp_data[year][::-1]          # 反转，让第一名显示在顶部
+    countries = [i[0] for i in items]
+    values = [i[1] for i in items]
+
+    bar = (
+        Bar()
+        .add_xaxis(countries)
+        .add_yaxis("GDP(亿)", values, label_opts=opts.LabelOpts(position="right"))
+        .reversal_axis()                   # x/y 轴反转，变成横向条形图
+        .set_global_opts(
+            title_opts=opts.TitleOpts(title=f"{year}年全球GDP前8国家"),
+            xaxis_opts=opts.AxisOpts(name="GDP(亿)"),
+            yaxis_opts=opts.AxisOpts(name="国家"),
+        )
+    )
+    timeline.add(bar, str(year))
+
+timeline.add_schema(play_interval=1000, is_auto_play=True)
+timeline.render("GDP动态柱状图.html")
+</code></pre>
+<p><strong>要点</strong>：</p>
+<ul>
+<li><code>reversal_axis()</code> 把竖向柱状图转成横向条形图，国家名在 y 轴更好读。</li>
+<li><code>add_schema(play_interval=1000, is_auto_play=True)</code> 让时间线自动播放，每秒一年。</li>
+<li>每年一个 Bar 对象，Timeline 负责切换。</li>
+<li>排序后 <code>[::-1]</code> 是为了让第一名在图表顶部（横向条形图从下往上画）。</li>
+</ul>
+<h3>14.7 项目验收</h3>
+<p>做完三个图表，检查以下几点：</p>
+<table>
+<thead>
+<tr>
+<th>检查项</th>
+<th>及格标准</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据清洗</td>
+<td>能处理 JSONP 外壳，解析不报错</td>
+</tr>
+<tr>
+<td>图表内容</td>
+<td>三国折线图三条线、日期正确、2020 年 314 天</td>
+</tr>
+<tr>
+<td>地图</td>
+<td>省份名匹配、分段配色、数值正确</td>
+</tr>
+<tr>
+<td>动态图</td>
+<td>60 个年份、每年前 8 名、自动播放</td>
+</tr>
+<tr>
+<td>代码结构</td>
+<td>数据加载、清洗、绘图分函数，不写成一坨</td>
+</tr>
+<tr>
+<td>输出</td>
+<td>生成独立 HTML，双击能打开</td>
+</tr>
+</tbody>
+</table>
+<p><strong>进阶改造（可选）</strong>：</p>
+<ol>
+<li>把三个国家的折线图封装成函数，传入国家名和文件路径。</li>
+<li>给地图加「数据来源」注释和最大值标注。</li>
+<li>用 <code>pandas</code> 重写 CSV 聚合，对比纯 Python 的写法差异。</li>
+<li>把生成的 HTML 挂到 FastAPI 的静态目录，用浏览器访问——这就是下一篇 <a href="/tutorials/python-fastapi-ai/">FastAPI 与 AI 应用开发</a> 的起点。</li>
+</ol>

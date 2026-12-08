@@ -1,0 +1,47 @@
+<pre><code class="language-bash">mvn -v                                  # 版本与 JDK
+mvn help:effective-pom                  # 看最终生效的 POM
+mvn dependency:tree                     # 依赖树
+mvn dependency:tree -Dincludes=org.slf4j # 只看某组依赖
+mvn dependency:analyze                  # 声明了但没用/用了但没声明
+mvn clean install -DskipTests           # 本地安装
+mvn clean package -pl web -am           # 构建 web 及依赖模块
+mvn -o clean package                    # 离线构建
+mvn -U clean package                    # 强制更新快照
+</code></pre>
+<p><strong>常见错误</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Could not resolve dependencies</code></td>
+<td>私服/网络/坐标错</td>
+<td>看完整错误里的 artifact 坐标</td>
+</tr>
+<tr>
+<td><code>NoSuchMethodError</code></td>
+<td>运行时加载了旧版本</td>
+<td><code>dependency:tree</code> 找冲突，排除或锁版本</td>
+</tr>
+<tr>
+<td><code>ClassNotFoundException</code></td>
+<td>scope 错/没打包</td>
+<td>检查 <code>provided</code> 与 fat jar 插件</td>
+</tr>
+<tr>
+<td>编译版本不对</td>
+<td><code>maven.compiler.source</code> 未设</td>
+<td>用 <code>maven-compiler-plugin</code> 的 <code>&lt;release&gt;</code></td>
+</tr>
+<tr>
+<td>测试卡住</td>
+<td>端口占用/外部依赖</td>
+<td>配 <code>skipTests</code> 或 Testcontainers</td>
+</tr>
+</tbody>
+</table>

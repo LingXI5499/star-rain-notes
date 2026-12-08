@@ -1,0 +1,133 @@
+<h3>4.1 Cassandra</h3>
+<pre><code class="language-text">无中心节点，每个节点都对等
+一致性哈希决定数据落在哪
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>特点</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>写入极快</td>
+<td>顺序追加</td>
+</tr>
+<tr>
+<td>高可用</td>
+<td>无单点</td>
+</tr>
+<tr>
+<td>最终一致</td>
+<td>可调一致性级别</td>
+</tr>
+<tr>
+<td>查询受限</td>
+<td>只能按分区键查</td>
+</tr>
+</tbody>
+</table>
+<p><strong>适合</strong>：海量写入、时序、消息历史。<strong>不适合</strong>：复杂查询、事务。</p>
+<h3>4.2 Neo4j</h3>
+<pre><code class="language-cypher">CREATE (a:Person {name: '小明'})
+CREATE (b:Person {name: '小红'})
+CREATE (a)-[:FRIEND]-&gt;(b)
+
+MATCH (a:Person)-[:FRIEND*1..3]-&gt;(b:Person)
+RETURN b.name
+</code></pre>
+<p><strong>适合</strong>：社交关系、推荐、反欺诈、知识图谱。<strong>不适合</strong>：普通业务表。</p>
+<h3>4.3 时序数据库</h3>
+<table>
+<thead>
+<tr>
+<th>库</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>InfluxDB</td>
+<td>老牌，生态好</td>
+</tr>
+<tr>
+<td>TDengine</td>
+<td>国产，性能强，SQL 支持</td>
+</tr>
+<tr>
+<td>Prometheus</td>
+<td>监控专用</td>
+</tr>
+<tr>
+<td>ClickHouse</td>
+<td>列式，分析极快（不算严格时序库）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>时序数据特点</strong>：按时间写入、按时间范围查、老数据降采样。</p>
+<h3>4.4 选型对比</h3>
+<table>
+<thead>
+<tr>
+<th>需求</th>
+<th>选</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>缓存、计数、锁</td>
+<td>Redis</td>
+</tr>
+<tr>
+<td>商品/内容详情、字段多变</td>
+<td>MongoDB</td>
+</tr>
+<tr>
+<td>全文搜索、日志检索</td>
+<td>Elasticsearch</td>
+</tr>
+<tr>
+<td>海量写入、时序</td>
+<td>Cassandra / TDengine</td>
+</tr>
+<tr>
+<td>关系网络</td>
+<td>Neo4j</td>
+</tr>
+<tr>
+<td>报表分析</td>
+<td>ClickHouse</td>
+</tr>
+<tr>
+<td>强事务、账务</td>
+<td>MySQL / PostgreSQL</td>
+</tr>
+</tbody>
+</table>
+<h3>4.5 本篇自测</h3>
+<ol>
+<li>CAP 是什么？为什么实际是 CP 或 AP？</li>
+<li>BASE 和 ACID 的区别？</li>
+<li>MongoDB 内嵌和引用怎么选？</li>
+<li>MongoDB 聚合管道 <code>$match</code> 为什么要放最前？</li>
+<li>MongoDB 副本集怎么选举？</li>
+<li>分片键范围 vs 哈希的区别？</li>
+<li>ES 的倒排索引是什么？</li>
+<li><code>text</code> 和 <code>keyword</code> 的区别？</li>
+<li><code>must</code> 和 <code>filter</code> 的区别？</li>
+<li>为什么不能拿 ES 当主数据库？</li>
+<li>Cassandra 适合什么？不适合什么？</li>
+<li>图数据库适合什么场景？</li>
+</ol>
+<h3>4.6 本篇验收</h3>
+<ol>
+<li>Docker 起 MongoDB，插入 10 条嵌套文档。</li>
+<li>建复合索引，用 <code>explain</code> 对比有无索引的扫描数。</li>
+<li>写一个聚合管道：按用户分组求订单总额，取 Top5。</li>
+<li>Docker 起 ES，建索引，导入 20 条商品。</li>
+<li>写一个 <code>bool</code> 查询：关键词 + 价格区间 + 品牌过滤。</li>
+<li>写一个 <code>terms</code> 聚合，统计各品牌商品数。</li>
+<li>用一句话说清「什么数据放 MySQL，什么放 MongoDB，什么放 ES」。</li>
+</ol>
+<p>能做到「按数据特征选库，而不是按流行度选库」，NoSQL 这关就过了。下一篇 <a href="/tutorials/java-redis-mq/">Redis、Elasticsearch 与消息队列</a> 讲系统之间怎么解耦。</p>

@@ -1,0 +1,52 @@
+<h3>2.1 准备表</h3>
+<p><strong>是什么</strong>：一张符合规范的业务表，是代码生成的输入。</p>
+<p><strong>为什么</strong>：生成器读表元数据；表结构不规范，生成物就要大改。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li>主键自增或雪花 ID，字段有 <code>comment</code>。</li>
+<li>常用公共字段：<code>create_time</code>、<code>update_time</code>、<code>create_by</code>、<code>update_by</code>、<code>remark</code>。</li>
+<li>字段名用下划线，Java 属性用驼峰。</li>
+<li>需要查询的字段建索引。</li>
+</ul>
+<p><strong>边界</strong>：不要拿生产表直接生成；先在测试库验证。</p>
+<h3>2.2 导入与配置</h3>
+<p><strong>是什么</strong>：系统工具 → 代码生成 → 导入表 → 编辑生成配置。</p>
+<p><strong>为什么</strong>：同样一张表，配置不同会生成不同的页面、查询条件、校验和字典。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li>基本信息：表名、实体类名、包名、模块名、作者、表前缀。</li>
+<li>字段信息：
+<ul>
+<li>字段列名、描述、物理类型、Java 类型、Java 属性。</li>
+<li>插入/编辑/列表/查询：控制生成哪些列、哪些条件。</li>
+<li>查询方式：<code>=</code>、<code>like</code>、<code>between</code> 等。</li>
+<li>必填：生成后端校验与前端 <code>rules</code>。</li>
+<li>显示类型：输入框、下拉框、日期、文件上传等。</li>
+<li>字典类型：下拉框/单选/状态值的字典编码。</li>
+</ul>
+</li>
+<li>生成信息：单表、树表、主子表模板。</li>
+</ul>
+<p><strong>要知道什么</strong>：</p>
+<ul>
+<li>字段描述会影响页面 label；<code>comment</code> 写清楚。</li>
+<li>Java 属性必须驼峰，且与列名对应。</li>
+<li>前端是 Vue3/Element Plus 时，导入表要确认 <code>tplWebType</code> 与模板匹配（如 <code>element-plus</code>），否则可能生成 Vue2 模板。</li>
+</ul>
+<h3>2.3 生成与导入</h3>
+<p><strong>是什么</strong>：点“生成代码”得到 <code>ruoyi.zip</code>，里面是后端代码、前端代码、菜单 SQL。</p>
+<p><strong>为什么</strong>：生成物不是自动上线；要按项目结构放回对应目录。</p>
+<p><strong>怎么做</strong>：</p>
+<ol>
+<li>解压 ZIP。</li>
+<li>执行菜单 SQL，或手工在菜单管理里建目录/页面/按钮。</li>
+<li>后端代码放到对应模块的 <code>controller/service/mapper/domain</code>。</li>
+<li>前端 <code>api</code> 与 <code>views</code> 放到对应目录。</li>
+<li>重启后端，刷新前端，配角色权限，访问测试。</li>
+</ol>
+<p><strong>边界</strong>：</p>
+<ul>
+<li>生成代码要 review：包名、权限字符串、校验、事务、索引。</li>
+<li>菜单 SQL 里的组件路径、路由地址要和前端文件实际路径一致。</li>
+<li>生成后不要直接覆盖已有手写代码。</li>
+</ul>

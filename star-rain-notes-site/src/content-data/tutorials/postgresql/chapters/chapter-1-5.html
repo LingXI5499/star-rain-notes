@@ -1,0 +1,83 @@
+<h3>4.1 MVCC</h3>
+<pre><code class="language-text">每行有 xmin（创建事务）、xmax（删除事务）
+读的时候看快照：哪些事务已提交、哪些还在跑
+→ 决定这个版本可不可见
+</code></pre>
+<p><strong>与 MySQL 的区别</strong>：MySQL 的旧版本存在 undo log（回滚段），PG 的旧版本就留在表里（所以会膨胀）。</p>
+<h3>4.2 隔离级别</h3>
+<pre><code class="language-sql">SHOW transaction_isolation;   -- read committed（默认）
+
+BEGIN;
+SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+COMMIT;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>级别</th>
+<th>PG 行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read Committed</td>
+<td>每条语句一个快照</td>
+</tr>
+<tr>
+<td>Repeatable Read</td>
+<td>整个事务一个快照（不会幻读）</td>
+</tr>
+<tr>
+<td>Serializable</td>
+<td>可串行化，冲突会报错重试</td>
+</tr>
+</tbody>
+</table>
+<p><strong>PG 的 RR 就能防幻读</strong>，比 MySQL 的 RR 更严格。</p>
+<h3>4.3 行锁与表锁</h3>
+<pre><code class="language-sql">SELECT * FROM orders WHERE id = 1 FOR UPDATE;          -- 排他锁
+SELECT * FROM orders WHERE id = 1 FOR SHARE;           -- 共享锁
+SELECT * FROM orders WHERE id = 1 FOR UPDATE NOWAIT;   -- 拿不到立即报错
+SELECT * FROM orders WHERE id = 1 FOR UPDATE SKIP LOCKED;  -- 跳过已锁的（队列消费）
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>锁模式</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ACCESS SHARE</code></td>
+<td>普通 SELECT</td>
+</tr>
+<tr>
+<td><code>ROW SHARE</code></td>
+<td><code>FOR UPDATE</code></td>
+</tr>
+<tr>
+<td><code>EXCLUSIVE</code></td>
+<td>阻塞读写</td>
+</tr>
+<tr>
+<td><code>ACCESS EXCLUSIVE</code></td>
+<td><code>DROP</code>、<code>ALTER</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>SKIP LOCKED</code> 是做任务队列的神器</strong>：多个 worker 抢任务，不互相等。</p>
+<h3>4.4 咨询锁</h3>
+<pre><code class="language-sql">SELECT pg_try_advisory_lock(12345);
+SELECT pg_advisory_unlock(12345);
+</code></pre>
+<p><strong>用途</strong>：应用级互斥（比如「同一时间只允许一个定时任务跑」），不依赖表。</p>
+<h3>4.5 保存点</h3>
+<pre><code class="language-sql">BEGIN;
+INSERT INTO a VALUES (1);
+SAVEPOINT sp1;
+INSERT INTO b VALUES (2);   -- 失败
+ROLLBACK TO sp1;
+COMMIT;
+</code></pre>
+<p><strong>部分回滚</strong>：整个事务不回滚，只回到保存点。</p>

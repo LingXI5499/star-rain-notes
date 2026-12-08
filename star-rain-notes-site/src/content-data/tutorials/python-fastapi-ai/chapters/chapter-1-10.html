@@ -1,0 +1,56 @@
+<h2>一、学习目标</h2>
+<ul>
+<li>通过请求校验和响应字段断言，确认 API 改动是否符合约定。</li>
+<li>使用 TestClient 在同一个进程内执行接口测试。</li>
+<li>为引入上游模型前后的部署各准备一组检查。</li>
+</ul>
+<h2>二、核心知识</h2>
+<h3>2.1 验证接口契约</h3>
+<p>在 <a href="/tutorials/python-fastapi-ai/chapter-1-2/">最小服务</a> 的 <code>main.py</code> 所在目录新建 <code>test_main.py</code>。<code>TestClient</code> 向应用发送请求并得到 HTTP 响应，运行这些测试时无须启动 Uvicorn。正常请求要断言完整响应，非法数据则检查状态码和报错字段。</p>
+<pre><code class="language-python">import pytest
+from fastapi.testclient import TestClient
+
+from main import app
+
+client = TestClient(app)
+
+
+def test_answer() -&gt; None:
+    response = client.post(&quot;/ask&quot;, json={&quot;question&quot;: &quot;  你好  &quot;})
+    assert response.status_code == 200
+    assert response.json() == {&quot;answer&quot;: &quot;收到：你好&quot;, &quot;sources&quot;: []}
+
+
+@pytest.mark.parametrize(
+    (&quot;payload&quot;, &quot;field&quot;),
+    [
+        ({}, &quot;question&quot;),
+        ({&quot;question&quot;: &quot;   &quot;}, &quot;question&quot;),
+        ({&quot;question&quot;: &quot;你好&quot;, &quot;top_k&quot;: 11}, &quot;top_k&quot;),
+        ({&quot;question&quot;: &quot;你好&quot;, &quot;top_k&quot;: &quot;5&quot;}, &quot;top_k&quot;),
+    ],
+)
+def test_rejects_invalid_input(payload: dict, field: str) -&gt; None:
+    response = client.post(&quot;/ask&quot;, json=payload)
+    assert response.status_code == 422
+    assert any(error[&quot;loc&quot;] == [&quot;body&quot;, field] for error in response.json()[&quot;detail&quot;])
+</code></pre>
+<p>在 Windows PowerShell 运行 <code>.\.venv\Scripts\python.exe -m pytest -q</code>，预期显示 5 个测试通过。其中有 1 条确认成功响应，另外 4 条覆盖缺字段、空白字符串、超范围和错误类型。后两类输入都声明了 <code>top_k</code>，异常原因仍然不同。参数化用例跑同样的断言，测试输出能精确指出失败输入。</p>
+<h3>2.2 接入上游前后如何测</h3>
+<p>模型接入之后，把调用封装为依赖，在测试里为它提供固定返回值。除了成功响应，还要模拟超时、格式异常和服务限流。这样每次运行用例的成本和结果都一致，也可以验证客户端能否从状态码及错误体识别故障。流式接口另留一个用例，核对事件分隔和结束事件。</p>
+<h3>2.3 启动参数与部署验证</h3>
+<p>本地调试可以开启 <code>--reload</code>。作为独立服务运行时，使用已验证的依赖版本，去掉自动重载。下面的命令适合同机反向代理，外部流量由反向代理接入。</p>
+<pre><code class="language-powershell">.\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
+</code></pre>
+<p>用接口文档或测试请求检查服务是否响应正确。容器内若需要经映射端口访问，应绑定容器接口并按实际需要发布端口。启动多进程时，每个进程独立占用内存并有自己的连接池。使用真实模型后，先检查并发预算、总请求期限和代理流式设置，再决定进程数。</p>
+<h2>三、问题</h2>
+<ol>
+<li>回显内容改变后，为什么只断言 200 无法发现问题？哪些场景适合断言完整 JSON？</li>
+<li>同一套成功用例在本地稳定，通过代理后流式输出变慢。除了应用程序，还要排查哪一层？</li>
+</ol>
+<h2>四、练习题</h2>
+<ol>
+<li>添加两个参数化用例，让 <code>top_k</code> 分别等于 1 和 10。确认两次请求都返回 200。</li>
+<li>在练习目录临时修改回显内容，运行成功用例并观察断言差异。恢复原输出后，再运行整个文件确认通过。</li>
+</ol>
+<p>参考 <a href="https://fastapi.tiangolo.com/tutorial/testing/">FastAPI 测试文档</a>。</p>

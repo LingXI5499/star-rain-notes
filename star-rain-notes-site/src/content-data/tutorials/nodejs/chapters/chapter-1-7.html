@@ -1,0 +1,55 @@
+<h3>6.1 JWT</h3>
+<pre><code class="language-bash">npm i jsonwebtoken
+</code></pre>
+<pre><code class="language-js">import jwt from 'jsonwebtoken'
+
+const token = jwt.sign({ userId: 1 }, SECRET, { expiresIn: '7d' })
+
+const payload = jwt.verify(token, SECRET)
+</code></pre>
+<pre><code class="language-js">// 中间件
+function auth(req, res, next) {
+  try {
+    const token = req.headers.authorization?.split(' ')[1]
+    req.user = jwt.verify(token, SECRET)
+    next()
+  } catch {
+    res.status(401).json({ code: 401, msg: 'token 无效' })
+  }
+}
+</code></pre>
+<p><strong><code>SECRET</code> 从环境变量读</strong>，不能写死在代码里提交到 git。</p>
+<h3>6.2 密码哈希</h3>
+<pre><code class="language-bash">npm i bcrypt
+</code></pre>
+<pre><code class="language-js">import bcrypt from 'bcrypt'
+
+const hash = await bcrypt.hash(password, 10)
+const ok = await bcrypt.compare(input, hash)
+</code></pre>
+<p><strong>永远不要存明文密码</strong>，也不要用 MD5（可彩虹表反查）。</p>
+<h3>6.3 CORS 与安全头</h3>
+<pre><code class="language-js">import cors from 'cors'
+import helmet from 'helmet'
+
+app.use(cors({ origin: 'http://localhost:5173', credentials: true }))
+app.use(helmet())
+</code></pre>
+<p><code>helmet</code> 会设置一堆安全响应头（X-Frame-Options、CSP 等）。</p>
+<h3>6.4 输入校验</h3>
+<pre><code class="language-js">import { z } from 'zod'
+
+const schema = z.object({
+  name: z.string().min(1).max(20),
+  age: z.number().int().min(1).max(120)
+})
+
+const data = schema.parse(req.body)   // 不合法会抛错
+</code></pre>
+<p><strong>永远不要信任前端传来的数据</strong>：SQL 注入、XSS 都从这里来。</p>
+<pre><code class="language-js">// 错：拼接 SQL
+`SELECT * FROM user WHERE name = '${name}'`
+
+// 对：参数化
+'SELECT * FROM user WHERE name = ?', [name]
+</code></pre>

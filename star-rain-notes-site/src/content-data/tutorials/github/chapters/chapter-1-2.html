@@ -1,0 +1,16 @@
+<h3>2.1 HTTPS 与 SSH</h3>
+<pre><code class="language-bash"># HTTPS：需要 token
+git remote add origin https://github.com/you/repo.git
+
+# SSH：一次配置长期可用
+ssh-keygen -t ed25519 -C "you@example.com"
+cat ~/.ssh/id_ed25519.pub     # 复制到 GitHub → Settings → SSH keys
+ssh -T git@github.com         # 验证
+</code></pre>
+<p>推荐 SSH：不用每次输 token，也不会把 token 写进 URL。</p>
+<h3>2.2 克隆的三种深度</h3>
+<pre><code class="language-bash">git clone git@github.com:you/repo.git              # 完整历史
+git clone --depth 1 git@github.com:you/repo.git    # 只要最新一次提交
+git clone --filter=blob:none git@github.com:you/repo.git  # 部分克隆
+</code></pre>
+<p>大仓库用浅克隆能省大量时间，代价是看不到历史、不能直接切旧提交。</p>

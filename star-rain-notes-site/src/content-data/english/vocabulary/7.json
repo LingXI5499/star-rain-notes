@@ -426,7 +426,7 @@
       "phoneticUk": "muːn",
       "translation": "月球，月亮；卫星",
       "sceneMeaning": "月亮",
-      "examples": "[]"
+      "examples": "[{\"en\":\"The moon was bright last night.\",\"zh\":\"昨晚月亮很亮。\"}]"
     },
     {
       "word": "mountain",
@@ -435,7 +435,7 @@
       "phoneticUk": "ˈmaʊntən",
       "translation": "山，山岳；山脉",
       "sceneMeaning": "山；山脉",
-      "examples": "[]"
+      "examples": "[{\"en\":\"We climbed the mountain in three hours.\",\"zh\":\"我们用三小时爬上了山。\"}]"
     },
     {
       "word": "planet",
@@ -561,7 +561,7 @@
       "phoneticUk": "'flaʊə",
       "translation": "花，花卉；开花",
       "sceneMeaning": "花",
-      "examples": "[]"
+      "examples": "[{\"en\":\"She put a flower on the teacher's desk.\",\"zh\":\"她在老师桌上放了一朵花。\"}]"
     },
     {
       "word": "forest",

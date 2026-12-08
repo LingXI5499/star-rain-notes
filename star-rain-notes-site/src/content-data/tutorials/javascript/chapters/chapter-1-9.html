@@ -1,7 +1,88 @@
-<p><strong>核心：</strong> 模板字面量用反引号和 <code>${表达式}</code> 拼接文本；字符串方法可完成基本搜索。</p>
-<p><strong>最小示例：</strong></p>
-<pre><code class="language-js">const name = '小明';
-console.log(`你好，${name}`);
-console.log('JavaScript'.includes('Script')); // true
+<h3>8.1 throw 抛错</h3>
+<pre><code class="language-js">function counter(x, y) {
+  if (!x || !y) {
+    throw new Error('参数不能为空!')
+  }
+  return x + y
+}
+
+counter()    // 控制台报错，后面的代码不执行
 </code></pre>
-<p><strong>学完能做：</strong> 使用模板字符串组织可读的动态文本。</p>
+<p><code>throw</code> 之后函数立即终止。</p>
+<h3>8.2 try...catch...finally</h3>
+<pre><code class="language-js">function foo() {
+  try {
+    const p = document.querySelector('.p')
+    p.style.color = 'red'      // p 不存在时这里报错
+  } catch (error) {
+    console.log(error.message)
+    return
+  } finally {
+    console.log('无论成功失败都执行')
+  }
+  console.log('出错时不会走到这里')
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>块</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>try</code></td>
+<td>可能出错的代码</td>
+</tr>
+<tr>
+<td><code>catch</code></td>
+<td>出错后接管，参数是错误对象</td>
+</tr>
+<tr>
+<td><code>finally</code></td>
+<td>无论成败都执行，用来清理资源</td>
+</tr>
+</tbody>
+</table>
+<p><strong>错误对象常用属性</strong>：</p>
+<pre><code class="language-js">error.message    // 错误描述
+error.name       // 'TypeError'、'ReferenceError'
+error.stack      // 调用栈
+</code></pre>
+<p><strong>常见错误类型</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ReferenceError</code></td>
+<td>变量未定义</td>
+</tr>
+<tr>
+<td><code>TypeError</code></td>
+<td>对 undefined/null 取属性、调用非函数</td>
+</tr>
+<tr>
+<td><code>SyntaxError</code></td>
+<td>语法错误，整个脚本不执行</td>
+</tr>
+<tr>
+<td><code>RangeError</code></td>
+<td>递归过深、数组长度非法</td>
+</tr>
+</tbody>
+</table>
+<h3>8.3 不要吞掉错误</h3>
+<pre><code class="language-js">// 错误：catch 里什么都不做，出问题永远查不到
+try { doSomething() } catch (e) {}
+
+// 正确：至少记录
+try { doSomething() } catch (e) {
+  console.error('doSomething 失败', e)
+}
+</code></pre>

@@ -1,10 +1,72 @@
-<h2>本章知识点</h2>
-<ul>
-<li>字符串到字节的编码</li>
-<li>字节到字符串的解码</li>
-<li>String.getBytes(Charset)</li>
-<li>new String(bytes, Charset)</li>
-<li>编码与解码字符集不一致导致乱码</li>
-<li>文件编码、终端编码与源码编码的区别</li>
-<li>不可表示字符与替换策略基础</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>是什么</th>
+<th>为什么</th>
+<th>怎么做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–4 AQS、同步状态、FIFO 队列、独占/共享、与 ReentrantLock 的关系</td>
+<td>AQS 是 <code>state</code>（volatile int）+ CAS + CLH 变体双向等待队列；独占模式一次一个线程，共享模式多个线程</td>
+<td>把“排队、阻塞、唤醒”统一封装，ReentrantLock、Semaphore、CountDownLatch、读写锁都基于它</td>
+<td>理解 <code>acquire/release</code> 流程即可；自定义同步器实现 <code>tryAcquire/tryRelease</code>；生产直接用现成工具</td>
+</tr>
+<tr>
+<td>5 CountDownLatch</td>
+<td>倒计时门闩，<code>countDown()</code> 减到 0 时等待线程全部放行</td>
+<td>一次性的“等待 N 件事完成”或“发令枪”</td>
+<td><code>new CountDownLatch(n)</code>；<code>await()</code>；不能重置，要重用换 CyclicBarrier</td>
+</tr>
+<tr>
+<td>6 CyclicBarrier</td>
+<td>循环屏障，N 个线程都到齐才继续，可重复使用，可带栅栏动作</td>
+<td>分阶段并行计算，每阶段都要等所有人</td>
+<td><code>new CyclicBarrier(n, action)</code>；<code>await()</code>；注意 BrokenBarrierException</td>
+</tr>
+<tr>
+<td>7 Semaphore</td>
+<td>信号量，维护 N 个许可，<code>acquire</code> 拿许可、<code>release</code> 归还</td>
+<td>限流、连接池、控制同时访问下游的并发数</td>
+<td><code>new Semaphore(permits, fair)</code>；<code>tryAcquire(timeout)</code>；release 必须 finally</td>
+</tr>
+<tr>
+<td>8–9 Exchanger、Phaser</td>
+<td>Exchanger 两个线程交换数据；Phaser 可分阶段、可动态注册参与者</td>
+<td>两线程配对交换（遗传算法/流水线）；Phaser 比 barrier 更灵活</td>
+<td><code>exchange(v)</code> 配对阻塞；<code>phaser.arriveAndAwaitAdvance()</code></td>
+</tr>
+<tr>
+<td>10 同步工具选型</td>
+<td>一次性等待→Latch；可重用汇合→Barrier；限流→Semaphore；分阶段→Phaser；两线程交换→Exchanger</td>
+<td>工具语义不同，选错会导致不能重置或提前放行</td>
+<td>按“是否需要重用、是否需要限流、是否分阶段”选择</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">CountDownLatch ready = new CountDownLatch(5);
+CountDownLatch fire = new CountDownLatch(1);
+CountDownLatch done = new CountDownLatch(5);
+
+// 5 个任务：ready.countDown(); fire.await(); 执行; done.countDown();
+ready.await();
+long start = System.currentTimeMillis();
+fire.countDown();
+done.await();
+
+Semaphore semaphore = new Semaphore(3);   // 同时最多 3 个请求
+semaphore.acquire();
+try {
+    // 调用下游
+} finally {
+    semaphore.release();
+}
+</code></pre>
+<p><strong>自测三问</strong></p>
+<ol>
+<li>AQS 的 <code>state</code> 和等待队列分别解决什么问题？</li>
+<li>CountDownLatch 和 CyclicBarrier 的区别？为什么 Latch 不能重用？</li>
+<li>Semaphore 和线程池都能限流，区别是什么？</li>
+</ol>

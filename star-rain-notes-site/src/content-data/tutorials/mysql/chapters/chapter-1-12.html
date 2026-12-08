@@ -1,0 +1,61 @@
+<h3>11.1 主从原理</h3>
+<pre><code class="language-text">主库：写 binlog
+  ↓ 传给从库
+从库：写 relay log → 重放 → 数据一致
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>异步复制</td>
+<td>主库不等从库，最快，可能丢数据</td>
+</tr>
+<tr>
+<td>半同步</td>
+<td>至少一个从库确认，较安全</td>
+</tr>
+<tr>
+<td>全同步</td>
+<td>所有从库确认，最慢</td>
+</tr>
+</tbody>
+</table>
+<h3>11.2 读写分离</h3>
+<pre><code class="language-text">写 → 主库
+读 → 从库（多个）
+</code></pre>
+<p><strong>问题</strong>：复制延迟导致「刚写完读不到」。解法：强制走主库（关键读）、加缓存、接受最终一致。</p>
+<h3>11.3 分库分表</h3>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>拆什么</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>垂直分库</td>
+<td>按业务拆库</td>
+<td>用户库、订单库</td>
+</tr>
+<tr>
+<td>垂直分表</td>
+<td>冷热字段拆表</td>
+<td>主表 + 扩展表</td>
+</tr>
+<tr>
+<td>水平分表</td>
+<td>同表按行拆</td>
+<td>order_0 ~ order_15</td>
+</tr>
+</tbody>
+</table>
+<p><strong>分片键选择</strong>：<code>user_id</code> 取模最常见。要保证「同一用户的订单在同一张表」，否则跨表查询很痛苦。</p>
+<p><strong>代价</strong>：跨分片 JOIN、分布式事务、全局 ID、扩容迁移。<strong>能不分就不分</strong>，先优化索引和 SQL。</p>

@@ -1,0 +1,89 @@
+<h3>6.1 登录流程</h3>
+<pre><code class="language-text">小程序 wx.login()
+  → 拿到 code
+  → 传给后端 /api/wx/login
+  → 后端调微信接口（code + appid + secret）
+  → 拿到 openid、session_key
+  → 后端查/建用户，签发自己的 token
+  → 返回 token
+  → 小程序存 token
+</code></pre>
+<pre><code class="language-js">wx.login({
+  success: async ({ code }) =&gt; {
+    const res = await request({
+      url: '/wx/login',
+      method: 'POST',
+      data: { code }
+    })
+    wx.setStorageSync('token', res.token)
+  }
+})
+</code></pre>
+<pre><code class="language-java">// 后端
+String url = "https://api.weixin.qq.com/sns/jscode2session"
+    + "?appid=" + appId
+    + "&amp;secret=" + secret
+    + "&amp;js_code=" + code
+    + "&amp;grant_type=authorization_code";
+</code></pre>
+<p><strong><code>code</code> 只能用一次，5 分钟有效</strong>。</p>
+<h3>6.2 openid、unionid、session_key</h3>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>openid</td>
+<td>用户在<strong>当前小程序</strong>的唯一标识</td>
+</tr>
+<tr>
+<td>unionid</td>
+<td>用户在<strong>同一开放平台下所有应用</strong>的唯一标识</td>
+</tr>
+<tr>
+<td>session_key</td>
+<td>会话密钥，用于解密敏感数据，<strong>不能传给前端</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>业务用户表</strong>用 openid 关联，不要用微信昵称当唯一标识（昵称会改）。</p>
+<h3>6.3 敏感信息授权</h3>
+<pre><code class="language-js">// 手机号：需要 button open-type
+&lt;button open-type="getPhoneNumber" bindgetphonenumber="onGetPhone"&gt;
+  获取手机号
+&lt;/button&gt;
+</code></pre>
+<pre><code class="language-js">onGetPhone(e) {
+  const { code } = e.detail       // 新版返回 code，不是加密数据
+  // 传给后端，后端调微信接口换手机号
+}
+</code></pre>
+<p><strong>注意</strong>：新版（2023 后）手机号快速验证返回的是 <code>code</code>，不是 <code>encryptedData</code>。老教程里的解密方案已过时。</p>
+<h3>6.4 支付概览</h3>
+<pre><code class="language-text">小程序下单
+  → 后端调微信「统一下单」，拿到 prepay_id
+  → 后端签名，返回支付参数
+  → 小程序 wx.requestPayment(参数)
+  → 用户支付
+  → 微信回调后端 /notify
+  → 后端验签、更新订单、返回成功
+</code></pre>
+<pre><code class="language-js">wx.requestPayment({
+  timeStamp, nonceStr, package: `prepay_id=${prepayId}`,
+  signType: 'RSA',
+  paySign,
+  success() {},
+  fail() {}
+})
+</code></pre>
+<p><strong>三条铁律</strong>：</p>
+<ol>
+<li><strong>金额以后端为准</strong>，前端传的金额只做展示。</li>
+<li>回调必须<strong>验签</strong>，防止伪造。</li>
+<li>回调必须<strong>幂等</strong>，微信会重复通知。</li>
+</ol>
+<p><strong>支付需要企业主体和认证</strong>，个人开发者做不了。</p>

@@ -1,0 +1,33 @@
+<p>表是关系的实现：行是元组，列是属性，每个属性有定义域。</p>
+<pre><code class="language-text">学生(id, name, dept_id)
+课程(id, title)
+选课(student_id, course_id, score)
+</code></pre>
+<p>三种关系：一对一、一对多、多对多。多对多必须用中间表拆成两个一对多。</p>
+<h3>1.1 键</h3>
+<table>
+<thead>
+<tr>
+<th>键</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>超键</td>
+<td>能唯一标识一行的属性集合</td>
+</tr>
+<tr>
+<td>候选键</td>
+<td>最小超键</td>
+</tr>
+<tr>
+<td>主键</td>
+<td>选中的一个候选键</td>
+</tr>
+<tr>
+<td>外键</td>
+<td>引用另一张表的主键</td>
+</tr>
+</tbody>
+</table>

@@ -1,0 +1,6 @@
+<pre><code class="language-java">@Bean
+ChatMemory chatMemory() {
+    return MessageWindowChatMemory.builder().maxMessages(20).build();
+}
+</code></pre>
+<p>多轮对话不要无限拼接历史，用「窗口 + 摘要」：最近 N 轮原文，更早的压成摘要。</p>

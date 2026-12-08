@@ -1,0 +1,20 @@
+<pre><code class="language-java">@Bean
+ChatMemory chatMemory() {
+    return MessageWindowChatMemory.builder()
+        .maxMessages(20)
+        .build();
+}
+
+@Bean
+ChatClient chatClient(ChatClient.Builder builder, ChatMemory memory) {
+    return builder
+        .defaultAdvisors(MessageChatMemoryAdvisor.builder(memory).build())
+        .build();
+}
+</code></pre>
+<p><strong>策略</strong>：</p>
+<ul>
+<li>窗口记忆：只保留最近 N 条，简单但会忘早前信息。</li>
+<li>摘要记忆：把早期对话压成摘要，省 token。</li>
+<li>业务记忆：把用户 id、订单号、偏好存数据库，不依赖模型记忆。</li>
+</ul>

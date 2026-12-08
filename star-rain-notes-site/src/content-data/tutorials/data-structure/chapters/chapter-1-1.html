@@ -1,0 +1,67 @@
+<table>
+<thead>
+<tr>
+<th>需求</th>
+<th>首选结构</th>
+<th>时间复杂度</th>
+<th>典型场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>按下标随机访问</td>
+<td>数组</td>
+<td>O(1)</td>
+<td>列表、缓冲区</td>
+</tr>
+<tr>
+<td>频繁头尾增删</td>
+<td>双端队列</td>
+<td>O(1)</td>
+<td>滑动窗口、任务队列</td>
+</tr>
+<tr>
+<td>先进先出</td>
+<td>队列</td>
+<td>O(1)</td>
+<td>消息、BFS</td>
+</tr>
+<tr>
+<td>后进先出</td>
+<td>栈</td>
+<td>O(1)</td>
+<td>括号匹配、调用栈</td>
+</tr>
+<tr>
+<td>按 key 查</td>
+<td>哈希表</td>
+<td>平均 O(1)</td>
+<td>去重、计数、缓存</td>
+</tr>
+<tr>
+<td>有序动态集合</td>
+<td>平衡树 / 跳表</td>
+<td>O(log n)</td>
+<td>排行榜、区间查询</td>
+</tr>
+<tr>
+<td>最值反复取</td>
+<td>堆</td>
+<td>O(log n)</td>
+<td>Top-K、定时任务</td>
+</tr>
+<tr>
+<td>层级与分类</td>
+<td>树</td>
+<td>视操作</td>
+<td>菜单、组织架构</td>
+</tr>
+<tr>
+<td>关系与路径</td>
+<td>图</td>
+<td>视算法</td>
+<td>社交、路线、依赖</td>
+</tr>
+</tbody>
+</table>
+<p>结构的价值不是「实现得多巧」，而是「让某类操作变便宜」。选之前先问：我最频繁的操作是什么。</p>

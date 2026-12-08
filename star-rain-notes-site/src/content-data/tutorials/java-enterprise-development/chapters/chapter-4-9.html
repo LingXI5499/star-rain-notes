@@ -1,0 +1,8 @@
+<ol>
+<li><code>@TableId</code> 默认不是自增，数据库自增必须写 <code>IdType.AUTO</code>。</li>
+<li>驼峰映射没开时，<code>user_name</code> 不会自动映射到 <code>userName</code>。</li>
+<li><code>saveBatch</code> 不是一条多值 INSERT，底层仍是逐条 SQL，只是批量提交。</li>
+<li>逻辑删除只对 MP 生成的 SQL 生效，自定义 XML 要自己加 <code>deleted = 0</code>。</li>
+<li><code>resultMap</code> 的 <code>column</code> 是数据库列名，不是 Java 属性名。</li>
+<li>事务方法里调用远程接口、发消息、传文件，失败回滚不了外部系统，要做补偿或事务消息。</li>
+</ol>

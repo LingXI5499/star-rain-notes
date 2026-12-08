@@ -1,0 +1,45 @@
+<pre><code class="language-text">O(1) &lt; O(log n) &lt; O(n) &lt; O(n log n) &lt; O(n²) &lt; O(2ⁿ) &lt; O(n!)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>n</th>
+<th>log n</th>
+<th>n</th>
+<th>n log n</th>
+<th>n²</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10</td>
+<td>3</td>
+<td>10</td>
+<td>33</td>
+<td>100</td>
+</tr>
+<tr>
+<td>1000</td>
+<td>10</td>
+<td>1000</td>
+<td>10000</td>
+<td>100 万</td>
+</tr>
+<tr>
+<td>10 万</td>
+<td>17</td>
+<td>10 万</td>
+<td>170 万</td>
+<td>100 亿</td>
+</tr>
+</tbody>
+</table>
+<p>工程含义：n 到十万级，O(n log n) 尚可，O(n²) 已经不可接受。</p>
+<h3>1.1 递归的复杂度怎么算</h3>
+<pre><code class="language-text">T(n) = 2T(n/2) + O(n)  →  O(n log n)   归并排序
+T(n) = T(n/2) + O(1)   →  O(log n)     二分查找
+T(n) = T(n-1) + O(n)   →  O(n²)        快排最坏
+</code></pre>
+<p>主定理不用背，画递归树最快：每层总代价 × 层数。</p>
+<h3>1.2 空间复杂度也算</h3>
+<p>递归深度就是栈空间。归并排序的 <code>O(n)</code> 辅助数组、BFS 的队列，都要算进去。</p>

@@ -1,0 +1,80 @@
+[
+  {
+    "id": "1200",
+    "title": "核心功能",
+    "type": "FEATURE_LIST",
+    "html": "",
+    "data": {
+      "items": [
+        {
+          "title": "星系漫游",
+          "description": "历史长河、朝代星门、诗人星辰与作品星座，可旋转、缩放、平移与自动巡航。"
+        },
+        {
+          "title": "分期知识图谱",
+          "description": "诗人按人生分期展开作品，每期独立成卡，标注年份与阶段。"
+        },
+        {
+          "title": "学段与体裁筛选",
+          "description": "按小学、初中、高中、拓展与诗、词、曲、文点亮相关星辰。"
+        },
+        {
+          "title": "全文检索",
+          "description": "按诗题、诗人、诗句、名句、主题检索，Ctrl/Cmd + K 聚焦。"
+        },
+        {
+          "title": "朗读与复制",
+          "description": "调用系统中文语音朗读原文，一键复制标题、作者与正文。"
+        }
+      ]
+    },
+    "media": []
+  },
+  {
+    "id": "1201",
+    "title": "技术要点",
+    "type": "MARKDOWN",
+    "html": "<p>场景由 7200 颗背景星、亮星层、星云 sprite 与远处螺旋星系构成；历史长河用 CatmullRomCurve3 加三层 TubeGeometry 叠出辉光，900 颗星尘沿曲线流动；朝代星门按曲线切线自动定向；诗人星辰用黄金角螺旋分布在星门周围，大小与作品数相关；聚焦诗人时河流与星门退场，避免穿模。</p>",
+    "data": {},
+    "media": []
+  },
+  {
+    "id": "1202",
+    "title": "技术栈",
+    "type": "TECH_STACK",
+    "html": "",
+    "data": {
+      "items": [
+        {
+          "name": "three.js",
+          "group": ""
+        },
+        {
+          "name": "WebGL",
+          "group": ""
+        },
+        {
+          "name": "Canvas 2D",
+          "group": ""
+        },
+        {
+          "name": "原生 JavaScript",
+          "group": ""
+        },
+        {
+          "name": "SpeechSynthesis",
+          "group": ""
+        }
+      ]
+    },
+    "media": []
+  },
+  {
+    "id": "1203",
+    "title": "边界说明",
+    "type": "MARKDOWN",
+    "html": "<p>长篇作品按教材惯例以节选呈现；原文以通行版本为准；赏析与主题为整理文本，用于学习与教学，不作为学术定本。</p>",
+    "data": {},
+    "media": []
+  }
+]

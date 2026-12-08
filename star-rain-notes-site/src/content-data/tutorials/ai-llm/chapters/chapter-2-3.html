@@ -1,0 +1,44 @@
+<h3>3.1 数据形态</h3>
+<pre><code class="language-json">{"messages":[
+  {"role":"system","content":"你是严谨的技术编辑，只回答有依据的内容。"},
+  {"role":"user","content":"什么是幂等？"},
+  {"role":"assistant","content":"同一操作执行多次，结果与执行一次相同……"}
+]}
+</code></pre>
+<h3>3.2 质量检查清单</h3>
+<ul>
+<li>[ ] 答案正确，无事实错误</li>
+<li>[ ] 风格一致（同一套口吻、同一套格式）</li>
+<li>[ ] 长度分布合理，不要全是长答案</li>
+<li>[ ] 覆盖边界情况：拒答、追问、信息不足</li>
+<li>[ ] 无敏感信息、无个人隐私</li>
+<li>[ ] 去重，避免同一问答反复出现</li>
+</ul>
+<p><strong>1000 条干净数据 &gt; 10 万条噪声数据</strong>。这条在微调里几乎是铁律。</p>
+<h3>3.3 数据量参考</h3>
+<table>
+<thead>
+<tr>
+<th>目标</th>
+<th>样本量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>调整输出风格</td>
+<td>500–2000</td>
+</tr>
+<tr>
+<td>学会固定格式</td>
+<td>1000–5000</td>
+</tr>
+<tr>
+<td>领域任务</td>
+<td>5000–50000</td>
+</tr>
+<tr>
+<td>新语言能力</td>
+<td>十万级以上</td>
+</tr>
+</tbody>
+</table>

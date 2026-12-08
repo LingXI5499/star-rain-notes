@@ -1,0 +1,41 @@
+<h3>15.1 服务注册</h3>
+<pre><code class="language-yaml">spring:
+  application:
+    name: order-service
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
+        namespace: dev
+        group: DEFAULT_GROUP
+</code></pre>
+<pre><code class="language-java">@SpringBootApplication
+@EnableDiscoveryClient
+public class OrderApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(OrderApplication.class, args);
+    }
+}
+</code></pre>
+<p><strong>原理</strong>：服务启动时把 <code>ip:port</code>、服务名、元数据写到 Nacos；消费者按服务名拉取实例列表，客户端负载均衡选一个调用。Nacos 通过心跳判断实例健康，临时实例失联会被剔除。</p>
+<h3>15.2 配置中心与热更新</h3>
+<pre><code class="language-yaml">spring:
+  config:
+    import: nacos:order-service-dev.yaml
+  cloud:
+    nacos:
+      config:
+        server-addr: 127.0.0.1:8848
+        namespace: dev
+        group: DEFAULT_GROUP
+</code></pre>
+<pre><code class="language-java">@Component
+@RefreshScope
+@ConfigurationProperties(prefix = "order")
+@Data
+public class OrderProperties {
+    private int timeoutSeconds = 3;
+    private int maxRetry = 2;
+}
+</code></pre>
+<p><strong>语法解析</strong>：<code>@RefreshScope</code> 让 Bean 在配置变更时重新创建；<code>@ConfigurationProperties</code> 把 <code>order.timeout-seconds</code> 绑定到字段。配置优先级：命令行 &gt; 环境变量 &gt; Nacos &gt; 本地 <code>application.yml</code>。</p>

@@ -1,15 +1,11 @@
-<h2>本章知识点</h2>
-<ul>
-<li>程序计数器</li>
-<li>Java 虚拟机栈</li>
-<li>栈帧</li>
-<li>局部变量表与操作数栈的高层概念</li>
-<li>堆</li>
-<li>方法区概念与 Metaspace 实现区别</li>
-<li>运行时常量池</li>
-<li>线程私有与线程共享区域</li>
-<li>本地方法栈在 JVMS 运行时数据区中的定位</li>
-<li>StackOverflowError 与栈深度问题</li>
-<li>Java heap、Metaspace 与直接内存问题的边界</li>
-<li>OutOfMemoryError 不是只有“Java 堆满了”一种原因</li>
-</ul>
+<pre><code class="language-java">User u = new User("tom");
+</code></pre>
+<ol>
+<li>检查类是否已加载，未加载先走类加载。</li>
+<li>在堆上分配内存（指针碰撞或空闲列表）。</li>
+<li>成员变量赋零值。</li>
+<li>设置对象头（Mark Word、类型指针）。</li>
+<li>执行构造方法。</li>
+</ol>
+<p><strong>指针压缩</strong>：64 位 JVM 默认开启 <code>-XX:+UseCompressedOops</code>，把对象引用压成 32 位，堆小于 32G 时能显著省内存。这也是很多团队把堆定在 31G 左右的原因。</p>
+<p><strong>对象逃逸分析</strong>：如果对象只在方法内使用，JIT 可能直接把它分配在栈上或标量替换，减少 GC 压力。</p>

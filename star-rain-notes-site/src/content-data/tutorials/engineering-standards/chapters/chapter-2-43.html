@@ -1,0 +1,20 @@
+<p>单体项目中可以直接通过 Spring
+依赖注入调用其他模块的应用服务，但应控制依赖方向。</p>
+<p>推荐：</p>
+<pre><code class="language-text">OrderService
+    ↓
+InventoryApplicationService
+    ↓
+InventoryMapper
+</code></pre>
+<p>不推荐：</p>
+<pre><code class="language-text">OrderController
+    ↓
+直接操作 InventoryMapper
+</code></pre>
+<p>模块之间不要随意访问对方的数据库实体和
+Mapper。优先暴露明确的业务服务接口。</p>
+<p>如果订单模块需要通知多个模块，可以发布应用内事件；如果需要可靠的异步投递，再考虑
+Outbox + MQ。</p>
+<hr />
+<h1>8. 关键业务设计模式与实现模板</h1>

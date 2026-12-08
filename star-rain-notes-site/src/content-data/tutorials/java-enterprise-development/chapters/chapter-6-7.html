@@ -1,0 +1,49 @@
+<h3>6.1 上传</h3>
+<pre><code class="language-java">@PostMapping("/upload")
+public Result&lt;String&gt; upload(@RequestPart MultipartFile file) throws IOException {
+    if (file.isEmpty()) throw new BizException(400, "文件为空");
+    if (file.getSize() &gt; 10 * 1024 * 1024) throw new BizException(400, "超过 10MB");
+    String ext = StringUtils.getFilenameExtension(file.getOriginalFilename());
+    if (!Set.of("jpg", "png", "pdf").contains(ext.toLowerCase())) {
+        throw new BizException(400, "不支持的文件类型");
+    }
+    String key = UUID.randomUUID() + "." + ext;
+    storage.save(key, file.getInputStream());
+    return Result.ok("/files/" + key);
+}
+</code></pre>
+<pre><code class="language-yaml">spring:
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
+</code></pre>
+<p>校验三件事：<strong>大小、扩展名、真实内容</strong>。只校验扩展名可以被伪造，重要场景要读文件头（magic number）。</p>
+<h3>6.2 下载</h3>
+<pre><code class="language-java">@GetMapping("/files/{key}")
+public ResponseEntity&lt;Resource&gt; download(@PathVariable String key) {
+    Resource resource = storage.load(key);
+    return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + key + "\"")
+            .contentType(MediaType.APPLICATION_OCTET_STREAM)
+            .body(resource);
+}
+</code></pre>
+<h3>6.3 跨域</h3>
+<p>前后端分离时，浏览器同源策略会拦截跨域请求。两种解法：</p>
+<pre><code class="language-java">@Configuration
+public class CorsConfig implements WebMvcConfigurer {
+    @Override
+    public void addCorsMappings(CorsRegistry registry) {
+        registry.addMapping("/api/**")
+                .allowedOrigins("http://localhost:5173")
+                .allowedMethods("GET", "POST", "PUT", "DELETE")
+                .allowedHeaders("*")
+                .allowCredentials(true)
+                .maxAge(3600);
+    }
+}
+</code></pre>
+<p>生产更推荐用 Nginx 反向代理把前后端放到同一域名下，从根上避免跨域。</p>
+<p>注意：<code>allowCredentials(true)</code> 时 <code>allowedOrigins</code> 不能写 <code>*</code>，否则浏览器直接拒绝。</p>
+<hr />

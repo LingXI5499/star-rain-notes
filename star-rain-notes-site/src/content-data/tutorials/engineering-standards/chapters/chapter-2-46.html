@@ -1,0 +1,33 @@
+<p>建立幂等记录：</p>
+<pre><code class="language-sql">CREATE TABLE idempotency_record (
+    id BIGINT PRIMARY KEY,
+    idempotency_key VARCHAR(128) NOT NULL,
+    user_id BIGINT NOT NULL,
+    business_type VARCHAR(64) NOT NULL,
+    status VARCHAR(32) NOT NULL,
+    result_json JSON,
+    created_at TIMESTAMP NOT NULL,
+    UNIQUE KEY uk_idempotency (
+        idempotency_key,
+        user_id,
+        business_type
+    )
+);
+</code></pre>
+<p>处理流程：</p>
+<pre><code class="language-text">接收请求
+  ↓
+读取幂等键
+  ↓
+尝试建立唯一记录
+  ↓
+是否首次请求？
+ ├── 否：读取原结果或处理中状态
+ └── 是：执行业务
+          ↓
+        保存结果
+          ↓
+        返回响应
+</code></pre>
+<p>注意：幂等记录与业务数据的事务边界必须经过设计。不能只在 Redis
+中设置一个 Key 就认为所有异常和并发场景都已经解决。</p>

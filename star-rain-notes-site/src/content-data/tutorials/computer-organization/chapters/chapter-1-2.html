@@ -1,0 +1,40 @@
+<h3>2.1 整数</h3>
+<table>
+<thead>
+<tr>
+<th>表示</th>
+<th>规则</th>
+<th>范围（8 位）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原码</td>
+<td>最高位符号</td>
+<td>-127 ~ 127</td>
+</tr>
+<tr>
+<td>反码</td>
+<td>负数按位取反</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>补码</td>
+<td>负数取反加一</td>
+<td>-128 ~ 127</td>
+</tr>
+</tbody>
+</table>
+<p>计算机用补码，因为<strong>减法可以变加法</strong>：<code>a - b = a + (-b)</code>，同一套加法电路就能完成两种运算，硬件更简单。<code>-128</code> 没有对应的正数，这就是补码范围不对称的原因。</p>
+<h3>2.2 溢出</h3>
+<p>两个大正数相加变成负数，就是溢出。Java 的 <code>int</code> 溢出不会报错，只会静默回绕：</p>
+<pre><code class="language-java">int a = Integer.MAX_VALUE;
+System.out.println(a + 1);   // -2147483648
+</code></pre>
+<p>所以金额用 <code>long</code> 或 <code>BigDecimal</code>，并要求范围校验。</p>
+<h3>2.3 浮点数</h3>
+<p>IEEE 754 单精度：1 位符号 + 8 位阶码 + 23 位尾数。</p>
+<pre><code class="language-text">0.1 的二进制是无限循环的 0.0001100110011...
+存储时被截断 → 0.1 + 0.2 != 0.3
+</code></pre>
+<p>结论：<strong>浮点数不能用于精确比较</strong>，要比较就用「差值小于 epsilon」，要精确就用整数或 <code>BigDecimal</code>。</p>

@@ -1,0 +1,44 @@
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>训练什么</th>
+<th>显存</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全参微调</td>
+<td>全部权重</td>
+<td>极高</td>
+<td>有大规模数据与算力</td>
+</tr>
+<tr>
+<td>LoRA</td>
+<td>低秩旁路矩阵</td>
+<td>低</td>
+<td>绝大多数场景</td>
+</tr>
+<tr>
+<td>QLoRA</td>
+<td>4bit 量化 + LoRA</td>
+<td>更低</td>
+<td>单卡也能跑</td>
+</tr>
+</tbody>
+</table>
+<h3>2.1 LoRA 的直觉</h3>
+<pre><code class="language-text">W' = W + BA     B: d×r, A: r×d, r &lt;&lt; d
+</code></pre>
+<p>只训练 A 与 B，参数量降到千分之一。推理时可把 <code>BA</code> 合并回 <code>W</code>，不增加延迟。</p>
+<pre><code class="language-python">from peft import LoraConfig, get_peft_model
+
+config = LoraConfig(
+    r=16, lora_alpha=32, lora_dropout=0.05,
+    target_modules=["q_proj", "k_proj", "v_proj", "o_proj"],
+    task_type="CAUSAL_LM",
+)
+model = get_peft_model(base_model, config)
+</code></pre>
+<p><code>r</code> 越大容量越强、越容易过拟合；8~32 是常见起点。</p>

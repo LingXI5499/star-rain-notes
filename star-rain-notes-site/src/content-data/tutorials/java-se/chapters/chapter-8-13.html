@@ -1,15 +1,20 @@
-<h2>本章知识点</h2>
 <ul>
-<li>BIO、NIO、AIO 的概念边界：阻塞/非阻塞与同步/异步不要混为一谈</li>
-<li>Buffer 的 capacity、limit、position</li>
-<li>flip、clear、compact、rewind 的状态变化</li>
-<li>ByteBuffer 的 allocate、wrap 与 direct buffer 基础</li>
-<li>Channel 与传统 Stream 的差异</li>
-<li>FileChannel 的 read、write、position、transferTo / transferFrom 基础</li>
-<li>SocketChannel、ServerSocketChannel 与 DatagramChannel 的定位</li>
-<li>SelectableChannel、Selector、SelectionKey</li>
-<li>多路复用与单线程管理多个连接的事件循环思想</li>
-<li>非阻塞 I/O 中 read / write 可能返回 0 的语义</li>
-<li>AsynchronousChannel / AIO 只建立概念，不深入实现</li>
-<li>DirectByteBuffer、MappedByteBuffer、零拷贝只作工程认知，不进入底层细节</li>
+<li>[ ] 能解释进程、线程、并发、并行、同步、异步、阻塞与非阻塞</li>
+<li>[ ] 能使用 Thread、Runnable、Callable 创建和执行线程任务</li>
+<li>[ ] 理解线程生命周期、中断机制与线程安全退出</li>
+<li>[ ] 能分析竞态条件，并使用 synchronized 或 Lock 解决线程安全问题</li>
+<li>[ ] 理解 wait、notify、notifyAll 的线程协作机制</li>
+<li>[ ] 能解释 JMM、happens-before 与三大特性</li>
+<li>[ ] 能说清 volatile 能保证什么、不能保证什么</li>
+<li>[ ] 理解 CAS、ABA 问题与 Atomic 原子类</li>
+<li>[ ] 能解释 ThreadLocal 的实现原理与内存泄漏风险</li>
+<li>[ ] 能使用 jstack 定位一次人为构造的死锁，并说明修复方案</li>
+<li>[ ] 理解 AQS 的核心设计思想与常见同步工具</li>
+<li>[ ] 能解释线程池七大参数、任务提交流程与拒绝策略</li>
+<li>[ ] 能根据 CPU 密集型、IO 密集型任务选择合理的线程池参数</li>
+<li>[ ] 熟练使用 ConcurrentHashMap、BlockingQueue 等并发容器</li>
+<li>[ ] 能使用 CompletableFuture 编排查商品、查库存、查价格等并行任务</li>
+<li>[ ] 理解虚拟线程与平台线程的区别，能够使用 JDK 21 创建虚拟线程</li>
+<li>[ ] 能使用 JFR 或其他工具分析线程运行状态</li>
+<li>[ ] 独立完成一个带监控指标的并发任务调度器</li>
 </ul>

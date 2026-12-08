@@ -1,0 +1,31 @@
+{
+  "slug": "java-fullstack-evolution",
+  "title": "Java 全栈进化实验室",
+  "description": "十个独立项目快照，从员工 CRUD、API 契约、三种 HTTP 客户端，一路走到 Vue 全栈、Session、Spring Security、JWT 轮换、账户生命周期与生产交付。",
+  "category": "软件项目",
+  "format": "系列项目",
+  "techStack": [
+    "Java 17",
+    "Spring Boot 3.5",
+    "MyBatis",
+    "MySQL 8.4",
+    "Vue 3",
+    "Spring Security",
+    "JWT"
+  ],
+  "status": "COMPLETED",
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-01",
+  "startedOn": null,
+  "endedOn": null,
+  "featured": true,
+  "screenshots": [],
+  "links": [
+    {
+      "label": "查看代码",
+      "url": "https://github.com/LingXI5499/ai-coding-portfolio/tree/main/java-fullstack-evolution",
+      "type": "GITHUB"
+    }
+  ],
+  "path": "/portfolio/java-fullstack-evolution/"
+}

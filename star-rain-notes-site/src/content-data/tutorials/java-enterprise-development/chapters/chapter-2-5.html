@@ -1,0 +1,27 @@
+<h3>4.1 JDBC</h3>
+<p><strong>要学什么</strong></p>
+<ul>
+<li>会用 <code>DriverManager</code>、<code>Connection</code>、<code>PreparedStatement</code>、<code>ResultSet</code>。</li>
+<li>会写查询与增删改；会用 try-with-resources 关资源。</li>
+</ul>
+<p><strong>要知道什么</strong></p>
+<ul>
+<li>JDBC 是规范，MySQL Driver 是实现。</li>
+<li>为什么用 <code>PreparedStatement</code>：防注入、预编译。</li>
+<li>连接是昂贵资源，为什么需要连接池（HikariCP/Druid）。</li>
+</ul>
+<h3>4.2 MyBatis</h3>
+<p><strong>要学什么</strong></p>
+<ul>
+<li>会写 Mapper 接口 + <code>@Mapper</code>；会用注解或 XML 写 SQL。</li>
+<li>会做参数映射、结果映射、驼峰转换。</li>
+<li>会写动态 SQL：<code>if/foreach/choose</code>。</li>
+<li>会用 PageHelper 做分页。</li>
+</ul>
+<p><strong>要知道什么</strong></p>
+<ul>
+<li>MyBatis 是半自动 ORM：SQL 自己写，映射框架做。</li>
+<li><code>#{}</code> 预编译占位符与 <code>${}</code> 字符串拼接的区别与风险。</li>
+<li>一级缓存（SqlSession）与二级缓存（Mapper）的大致作用。</li>
+<li>Mapper 接口为什么不需要实现类（JDK 动态代理）。</li>
+</ul>

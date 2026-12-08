@@ -1,0 +1,43 @@
+<h3>6.1 四个区</h3>
+<pre><code class="language-text">工作区 --add--&gt; 暂存区 --commit--&gt; 本地仓库 --push--&gt; 远程仓库
+</code></pre>
+<h3>6.2 分支与合并</h3>
+<pre><code class="language-bash">git switch -c feature/login        # 建分支
+git add -p                         # 分块暂存，避免把调试代码提交
+git commit -m "feat: 登录接口"
+git fetch origin &amp;&amp; git rebase origin/main
+git push -u origin feature/login
+</code></pre>
+<p><code>merge</code> 保留分支历史，<code>rebase</code> 把提交线性重放。团队规范里常见「功能分支 rebase，主干 merge」。</p>
+<p>危险操作边界：</p>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>影响</th>
+<th>何时用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>reset --soft</code></td>
+<td>只回退提交，改动留在暂存区</td>
+<td>合并提交</td>
+</tr>
+<tr>
+<td><code>reset --hard</code></td>
+<td>丢弃所有改动</td>
+<td>确定不要了，慎用</td>
+</tr>
+<tr>
+<td><code>revert</code></td>
+<td>新增一次反向提交</td>
+<td>已推送的提交</td>
+</tr>
+<tr>
+<td><code>rebase</code></td>
+<td>改写历史</td>
+<td>只对未推送的本地提交</td>
+</tr>
+</tbody>
+</table>

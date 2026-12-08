@@ -1,0 +1,89 @@
+<h3>5.1 SELECT</h3>
+<pre><code class="language-sql">SELECT * FROM student;
+
+SELECT name, age FROM student;
+
+SELECT name AS 姓名, age AS 年龄 FROM student;
+
+SELECT DISTINCT gender FROM student;
+</code></pre>
+<p><strong><code>SELECT *</code> 在生产里少用</strong>：字段多了浪费 IO，表结构变了还可能出问题。</p>
+<h3>5.2 WHERE</h3>
+<pre><code class="language-sql">SELECT * FROM student WHERE age &gt; 30;
+
+SELECT * FROM student WHERE age &gt;= 30 AND gender = '男';
+
+SELECT * FROM student WHERE age &lt; 18 OR age &gt; 60;
+
+SELECT * FROM student WHERE name LIKE '张%';      -- 以张开头
+SELECT * FROM student WHERE name LIKE '%杰%';     -- 包含杰
+SELECT * FROM student WHERE name LIKE '_杰%';     -- 第二个字是杰
+
+SELECT * FROM student WHERE age BETWEEN 20 AND 30;
+
+SELECT * FROM student WHERE age IN (18, 20, 30);
+
+SELECT * FROM student WHERE email IS NULL;
+SELECT * FROM student WHERE email IS NOT NULL;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>运算符</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>=</code> <code>!=</code> <code>&lt;&gt;</code></td>
+<td>等于、不等于</td>
+</tr>
+<tr>
+<td><code>&gt;</code> <code>&lt;</code> <code>&gt;=</code> <code>&lt;=</code></td>
+<td>比较</td>
+</tr>
+<tr>
+<td><code>AND</code> <code>OR</code> <code>NOT</code></td>
+<td>逻辑</td>
+</tr>
+<tr>
+<td><code>LIKE</code></td>
+<td>模糊，<code>%</code> 任意多字符，<code>_</code> 一个</td>
+</tr>
+<tr>
+<td><code>BETWEEN</code></td>
+<td>闭区间</td>
+</tr>
+<tr>
+<td><code>IN</code></td>
+<td>在集合中</td>
+</tr>
+<tr>
+<td><code>IS NULL</code></td>
+<td>判空（<strong>不能用 <code>= NULL</code></strong>）</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>%</code> 开头的 LIKE 用不上索引</strong>，这是最常见的慢查询原因之一。</p>
+<h3>5.3 ORDER BY</h3>
+<pre><code class="language-sql">SELECT * FROM student ORDER BY age DESC;
+
+SELECT * FROM student ORDER BY age ASC, id DESC;
+</code></pre>
+<p><code>ASC</code> 升序（默认），<code>DESC</code> 降序。</p>
+<h3>5.4 LIMIT</h3>
+<pre><code class="language-sql">SELECT * FROM student LIMIT 5;              -- 前 5 条
+SELECT * FROM student LIMIT 0, 5;           -- 第 1 页，每页 5
+SELECT * FROM student LIMIT 5, 5;           -- 第 2 页
+SELECT * FROM student ORDER BY age DESC LIMIT 3;
+</code></pre>
+<p><strong><code>LIMIT offset, size</code></strong>：offset 是跳过多少条，size 是取多少条。</p>
+<h3>5.5 执行顺序</h3>
+<pre><code class="language-text">FROM → WHERE → GROUP BY → 聚合函数 → HAVING → SELECT → ORDER BY → LIMIT
+</code></pre>
+<p><strong>这条顺序决定了</strong>：</p>
+<ul>
+<li><code>WHERE</code> 里不能用聚合函数（那时还没分组）。</li>
+<li><code>SELECT</code> 的别名在 <code>WHERE</code> 里用不了（还没执行到 SELECT）。</li>
+<li><code>ORDER BY</code> 可以用别名（在 SELECT 之后）。</li>
+</ul>

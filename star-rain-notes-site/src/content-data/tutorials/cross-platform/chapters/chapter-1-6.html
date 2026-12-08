@@ -1,0 +1,88 @@
+<h3>5.1 uni-app</h3>
+<pre><code class="language-bash">npx degit dcloudio/uni-preset-vue#vite my-app
+</code></pre>
+<pre><code class="language-vue">&lt;template&gt;
+  &lt;view class="page"&gt;
+    &lt;text&gt;{{ title }}&lt;/text&gt;
+    &lt;button @click="go"&gt;跳转&lt;/button&gt;
+  &lt;/view&gt;
+&lt;/template&gt;
+
+&lt;script setup&gt;
+import { ref } from 'vue'
+const title = ref('首页')
+
+function go() {
+  uni.navigateTo({ url: '/pages/detail/detail' })
+}
+&lt;/script&gt;
+</code></pre>
+<p><strong>一套代码编译到</strong>：微信/支付宝/抖音小程序、H5、App（iOS/Android）。</p>
+<p><strong>代价</strong>：平台差异要写条件编译。</p>
+<pre><code class="language-js">// #ifdef MP-WEIXIN
+console.log('只在微信小程序')
+// #endif
+
+// #ifdef H5
+console.log('只在 H5')
+// #endif
+</code></pre>
+<h3>5.2 Taro</h3>
+<pre><code class="language-bash">npm i -g @tarojs/cli
+taro init my-app
+</code></pre>
+<pre><code class="language-jsx">import { View, Text, Button } from '@tarojs/components'
+
+export default function Index() {
+  return (
+    &lt;View&gt;
+      &lt;Text&gt;Hello Taro&lt;/Text&gt;
+      &lt;Button&gt;点我&lt;/Button&gt;
+    &lt;/View&gt;
+  )
+}
+</code></pre>
+<p><strong>Taro 用 React 语法写小程序</strong>，适合 React 团队。</p>
+<h3>5.3 与原生小程序对比</h3>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>原生小程序</th>
+<th>uni-app / Taro</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>性能</td>
+<td>最好</td>
+<td>略差（多一层编译）</td>
+</tr>
+<tr>
+<td>多端</td>
+<td>只能微信</td>
+<td>一套多端</td>
+</tr>
+<tr>
+<td>生态</td>
+<td>官方最全</td>
+<td>依赖框架适配</td>
+</tr>
+<tr>
+<td>调试</td>
+<td>官方工具</td>
+<td>官方工具 + 框架工具</td>
+</tr>
+<tr>
+<td>适合</td>
+<td>只做微信、追求性能</td>
+<td>要多端、团队会 Vue/React</td>
+</tr>
+</tbody>
+</table>
+<p><strong>现实建议</strong>：</p>
+<ul>
+<li>只做微信小程序 → 原生。</li>
+<li>要同时上 H5 + 小程序 + App → uni-app。</li>
+<li>团队是 React 且要多端 → Taro。</li>
+</ul>

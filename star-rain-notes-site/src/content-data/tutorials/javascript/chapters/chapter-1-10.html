@@ -1,7 +1,237 @@
-<p><strong>核心：</strong> <code>split</code> 拆分、<code>slice</code> 截取、<code>indexOf</code> 查找、<code>replace</code> 替换字符串内容。</p>
-<p><strong>最小示例：</strong></p>
-<pre><code class="language-js">const text = 'HTML,CSS,JS';
-console.log(text.split(',')); // ['HTML','CSS','JS']
-console.log(text.slice(0, 4), text.replace('JS', 'JavaScript'));
+<h3>9.1 DOM 是什么</h3>
+<p><strong>Document Object Model</strong>，把整个 HTML 文档解析成一棵由对象组成的树。每个标签都是一个对象（节点），操作这些对象就能动态改页面。</p>
+<pre><code class="language-text">document
+└── html
+    ├── head
+    │   └── title
+    └── body
+        ├── h1
+        └── div
 </code></pre>
-<p><strong>学完能做：</strong> 完成字符串拆分、查找、截取和替换。</p>
+<p>节点分三种：<strong>元素节点</strong>（标签）、<strong>属性节点</strong>（class、href）、<strong>文本节点</strong>（文字内容）。</p>
+<p><code>document</code> 是入口对象：</p>
+<pre><code class="language-js">console.log(document.documentElement)   // html
+console.log(document.body)              // body
+console.log(document.title)             // 标题
+</code></pre>
+<h3>9.2 获取元素</h3>
+<pre><code class="language-js">// 1. 选第一个匹配的
+const box = document.querySelector('.box')
+const firstLi = document.querySelector('li')
+
+// 2. 选所有匹配的，返回 NodeList（伪数组）
+const lis = document.querySelectorAll('li')
+lis.forEach(li =&gt; console.log(li))    // NodeList 有 forEach
+
+// 3. 老写法
+const header = document.getElementById('header')     // 不用加 #
+const divs = document.getElementsByTagName('div')    // HTMLCollection，没有 forEach
+const items = document.getElementsByClassName('item')
+</code></pre>
+<p><strong>选择器写法</strong>和 CSS 完全一致：</p>
+<pre><code class="language-js">document.querySelector('.nav .active')
+document.querySelector('ul &gt; li:first-child')
+document.querySelector('input[name="gender"]:checked')
+</code></pre>
+<p><strong>NodeList 与 HTMLCollection 的区别</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>NodeList（querySelectorAll）</th>
+<th>HTMLCollection（getElementsByTagName）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>forEach</td>
+<td>有</td>
+<td>没有</td>
+</tr>
+<tr>
+<td>动态性</td>
+<td>静态快照</td>
+<td>实时更新</td>
+</tr>
+<tr>
+<td>转数组</td>
+<td><code>[...list]</code></td>
+<td><code>[...list]</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><code>querySelectorAll</code> 拿到的是「拍照那一刻」的列表，后来新增的元素不会自动进列表。要操作新元素，重新查一次或用事件委托。</p>
+</blockquote>
+<h3>9.3 改内容</h3>
+<pre><code class="language-js">const intro = document.querySelector('.intro')
+
+intro.innerText = '嗨，我叫李雷'              // 纯文本，标签不解析
+intro.innerHTML = '&lt;h4&gt;嗨，我叫韩梅梅&lt;/h4&gt;'   // 标签会解析
+intro.textContent = '纯文本'                 // 类似 innerText，但不受 CSS 影响
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>标签</th>
+<th>性能</th>
+<th>场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>innerText</code></td>
+<td>不解析</td>
+<td>较慢（触发重排）</td>
+<td>纯文本</td>
+</tr>
+<tr>
+<td><code>innerHTML</code></td>
+<td>解析</td>
+<td>较快</td>
+<td>需要插入标签</td>
+</tr>
+<tr>
+<td><code>textContent</code></td>
+<td>不解析</td>
+<td>快</td>
+<td>纯文本、读取隐藏元素文字</td>
+</tr>
+</tbody>
+</table>
+<p><strong>安全警告</strong>：<code>innerHTML</code> 直接拼用户输入会导致 <strong>XSS</strong>（跨站脚本攻击）。</p>
+<pre><code class="language-js">// 危险：用户输入 &lt;img src=x onerror=alert(1)&gt;
+box.innerHTML = userInput
+
+// 安全：用 textContent，或对内容转义
+box.textContent = userInput
+</code></pre>
+<h3>9.4 改属性</h3>
+<p><strong>直接改标准属性</strong>：</p>
+<pre><code class="language-js">const pic = document.querySelector('.pic')
+pic.src = './images/lion.webp'
+pic.width = 400
+pic.alt = '图片不见了'
+pic.href = '/home'
+</code></pre>
+<p><strong>改样式</strong>：</p>
+<pre><code class="language-js">box.style.color = 'red'
+box.style.width = '300px'
+box.style.backgroundColor = 'pink'   // CSS 的 - 要转驼峰
+</code></pre>
+<p><strong>改类名</strong>（推荐，样式交给 CSS）：</p>
+<pre><code class="language-js">box.className = 'pink'                  // 整体替换，会丢掉原来的类
+box.classList.add('active')             // 追加
+box.classList.remove('active')          // 移除
+box.classList.toggle('active')          // 有就删，没有就加
+box.classList.contains('active')        // 是否包含，返回 boolean
+box.classList.replace('old', 'new')     // 替换
+</code></pre>
+<blockquote>
+<p>优先用 <code>classList</code>，不要用 <code>className</code> 覆盖。<code>className</code> 会把之前所有类名冲掉，这是新手最常犯的样式 bug。</p>
+</blockquote>
+<p><strong>表单属性</strong>：</p>
+<pre><code class="language-js">const input = document.querySelector('input')
+input.value = '小米手机'        // 改值
+input.type = 'password'         // 改类型（密码可见/隐藏）
+input.disabled = false          // 启用
+input.checked = true            // 勾选
+input.readOnly = true           // 只读
+</code></pre>
+<p><strong>自定义属性 data-</strong>：</p>
+<pre><code class="language-html">&lt;div data-id="1" data-user-name="小明"&gt;自定义属性&lt;/div&gt;
+</code></pre>
+<pre><code class="language-js">const div = document.querySelector('div')
+console.log(div.dataset.id)          // '1'
+console.log(div.dataset.userName)    // 小明，data-user-name → userName
+</code></pre>
+<h3>9.5 增删节点</h3>
+<p><strong>创建</strong>：</p>
+<pre><code class="language-js">const p = document.createElement('p')
+p.innerText = '新建的 p 标签'
+p.className = 'info'
+</code></pre>
+<p><strong>插入</strong>：</p>
+<pre><code class="language-js">const box = document.querySelector('.box')
+
+box.appendChild(p)                         // 放到最后
+box.insertBefore(p, box.firstChild)        // 放到某个子节点前
+box.append(p, '文本')                       // 可插多个，支持字符串
+box.prepend(p)                              // 放到最前
+box.before(p)                               // 放到 box 前面（兄弟）
+box.after(p)                                // 放到 box 后面
+
+// 现代写法：一次插入多个
+box.append(...items)
+</code></pre>
+<p><strong>删除</strong>：</p>
+<pre><code class="language-js">const ul = document.querySelector('ul')
+ul.removeChild(ul.children[0])   // 老写法，必须通过父节点
+
+p.remove()                        // 新写法，自己删自己
+</code></pre>
+<p><strong>替换</strong>：</p>
+<pre><code class="language-js">oldNode.replaceWith(newNode)
+</code></pre>
+<p><strong>克隆</strong>：</p>
+<pre><code class="language-js">const copy = node.cloneNode(true)    // true 深克隆，连子节点一起
+const shallow = node.cloneNode(false) // 只克隆自己
+</code></pre>
+<p><strong>批量渲染（最常用的套路）</strong>：</p>
+<pre><code class="language-js">const data = [
+  { name: 'HTML', price: 100 },
+  { name: 'CSS', price: 200 }
+]
+
+const ul = document.querySelector('.list')
+
+data.forEach(item =&gt; {
+  const li = document.createElement('li')
+  li.innerHTML = `&lt;span&gt;${item.name}&lt;/span&gt;&lt;em&gt;￥${item.price}&lt;/em&gt;`
+  ul.appendChild(li)
+})
+</code></pre>
+<blockquote>
+<p>循环里频繁 <code>appendChild</code> 会多次触发页面重排。数据量大时先把所有节点拼成一个字符串或 DocumentFragment，最后一次性插入。</p>
+</blockquote>
+<pre><code class="language-js">// 字符串拼接版（数据里没有用户输入时可用）
+ul.innerHTML = data.map(item =&gt; `&lt;li&gt;${item.name}&lt;/li&gt;`).join('')
+
+// DocumentFragment 版（性能最好）
+const frag = document.createDocumentFragment()
+data.forEach(item =&gt; {
+  const li = document.createElement('li')
+  li.textContent = item.name
+  frag.appendChild(li)
+})
+ul.appendChild(frag)
+</code></pre>
+<h3>9.6 找亲戚：节点关系</h3>
+<pre><code class="language-js">const ul = document.querySelector('ul')
+
+ul.parentNode              // 父节点
+ul.children                // 所有元素子节点（推荐）
+ul.childNodes              // 所有子节点，包含换行产生的文本节点
+ul.firstElementChild       // 第一个元素子节点
+ul.lastElementChild        // 最后一个
+ul.nextElementSibling      // 下一个兄弟元素
+ul.previousElementSibling  // 上一个兄弟元素
+</code></pre>
+<p><strong><code>children</code> 与 <code>childNodes</code> 的区别</strong>：<code>childNodes</code> 会把标签之间的换行、空格当成文本节点算进去，长度经常比预期多。做元素操作一律用 <code>children</code> 系列。</p>
+<p><strong>实战：点按钮给整行变色</strong></p>
+<pre><code class="language-html">&lt;table&gt;
+  &lt;tr&gt;
+    &lt;td&gt;&lt;span&gt;HTML&lt;/span&gt;&lt;/td&gt;
+    &lt;td&gt;&lt;button&gt;变色&lt;/button&gt;&lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/table&gt;
+</code></pre>
+<pre><code class="language-js">const buttons = document.querySelectorAll('table button')
+for (let i = 0; i &lt; buttons.length; i++) {
+  buttons[i].addEventListener('click', function () {
+    // this 是 button，this.parentNode 是 td，再上一级是 tr
+    this.parentNode.parentNode.style.color = 'red'
+  })
+}
+</code></pre>

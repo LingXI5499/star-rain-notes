@@ -1,0 +1,247 @@
+<h3>2.1 与 MySQL 的语法差异</h3>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>MySQL</th>
+<th>Oracle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>字符串拼接</td>
+<td><code>CONCAT(a,b)</code></td>
+<td><code>a || b</code></td>
+</tr>
+<tr>
+<td>空值处理</td>
+<td><code>IFNULL</code></td>
+<td><code>NVL</code>、<code>COALESCE</code></td>
+</tr>
+<tr>
+<td>分页</td>
+<td><code>LIMIT</code></td>
+<td><code>ROWNUM</code> / <code>OFFSET FETCH</code></td>
+</tr>
+<tr>
+<td>自增</td>
+<td><code>AUTO_INCREMENT</code></td>
+<td><strong>序列 Sequence</strong></td>
+</tr>
+<tr>
+<td>当前时间</td>
+<td><code>NOW()</code></td>
+<td><code>SYSDATE</code>、<code>SYSTIMESTAMP</code></td>
+</tr>
+<tr>
+<td>字符串长度</td>
+<td><code>LENGTH</code></td>
+<td><code>LENGTH</code>（按字符）</td>
+</tr>
+<tr>
+<td>双引号</td>
+<td>无特殊含义</td>
+<td><strong>标识符</strong>（区分大小写）</td>
+</tr>
+<tr>
+<td>单引号</td>
+<td>字符串</td>
+<td>字符串</td>
+</tr>
+<tr>
+<td>空字符串</td>
+<td><code>''</code> = NULL（近似）</td>
+<td><code>''</code> <strong>就是 NULL</strong></td>
+</tr>
+<tr>
+<td>日期类型</td>
+<td><code>DATETIME</code></td>
+<td><code>DATE</code>（含时分秒）、<code>TIMESTAMP</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>''</code> 就是 NULL</strong> 是 Oracle 最坑的设定之一，<code>WHERE name = ''</code> 永远不成立。</p>
+<h3>2.2 伪列</h3>
+<pre><code class="language-sql">SELECT ROWID, id, name FROM user_t;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>伪列</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ROWID</code></td>
+<td>行在数据文件中的物理地址（最快定位）</td>
+</tr>
+<tr>
+<td><code>ROWNUM</code></td>
+<td>结果集的序号（<strong>在排序前生成</strong>）</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>ROWNUM</code> 的坑</strong>：</p>
+<pre><code class="language-sql">-- 错：想取第 10—20 行，结果取不到
+SELECT * FROM t WHERE ROWNUM BETWEEN 10 AND 20;
+
+-- 对：子查询先排序编号，再过滤
+SELECT * FROM (
+    SELECT a.*, ROWNUM rn FROM (SELECT * FROM t ORDER BY id) a
+    WHERE ROWNUM &lt;= 20
+) WHERE rn &gt; 10;
+</code></pre>
+<h3>2.3 分页三种写法</h3>
+<pre><code class="language-sql">-- 1. ROWNUM（经典）
+SELECT * FROM (
+    SELECT a.*, ROWNUM rn FROM (SELECT * FROM t ORDER BY id) a WHERE ROWNUM &lt;= 20
+) WHERE rn &gt; 10;
+
+-- 2. 12c 之后
+SELECT * FROM t ORDER BY id OFFSET 10 ROWS FETCH NEXT 10 ROWS ONLY;
+
+-- 3. 分析函数
+SELECT * FROM (
+    SELECT t.*, ROW_NUMBER() OVER (ORDER BY id) rn FROM t
+) WHERE rn BETWEEN 11 AND 20;
+</code></pre>
+<h3>2.4 序列与同义词</h3>
+<pre><code class="language-sql">CREATE SEQUENCE seq_user START WITH 1 INCREMENT BY 1;
+
+INSERT INTO user_t (id, name) VALUES (seq_user.NEXTVAL, 'tom');
+
+SELECT seq_user.CURRVAL FROM dual;
+</code></pre>
+<pre><code class="language-sql">CREATE SYNONYM user_t FOR app.user_t;
+</code></pre>
+<p><strong>序列替代自增</strong>：Oracle 12c 之前没有 <code>IDENTITY</code>，全靠序列。12c 后支持 <code>GENERATED AS IDENTITY</code>。</p>
+<p><strong>同义词</strong>：给表/视图起别名，简化跨模式访问。</p>
+<h3>2.5 集合运算与连接</h3>
+<pre><code class="language-sql">SELECT * FROM a UNION SELECT * FROM b;
+SELECT * FROM a UNION ALL SELECT * FROM b;
+SELECT * FROM a MINUS SELECT * FROM b;     -- 差集
+SELECT * FROM a INTERSECT SELECT * FROM b; -- 交集
+</code></pre>
+<p><strong>Oracle 用 <code>MINUS</code>，MySQL 用 <code>EXCEPT</code></strong>。</p>
+<pre><code class="language-sql">-- 老式连接（Oracle 特色）
+SELECT * FROM a, b WHERE a.id = b.a_id;
+
+-- 外连接旧写法
+SELECT * FROM a, b WHERE a.id = b.a_id(+);
+</code></pre>
+<p><strong>新项目一律写 <code>JOIN ... ON</code></strong>，可读性好。</p>
+<h3>2.6 PL/SQL 基础</h3>
+<pre><code class="language-sql">DECLARE
+    v_count NUMBER := 0;
+BEGIN
+    SELECT COUNT(*) INTO v_count FROM user_t;
+    DBMS_OUTPUT.PUT_LINE('总数：' || v_count);
+EXCEPTION
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('出错：' || SQLERRM);
+END;
+/
+</code></pre>
+<p><strong>块结构三部分</strong>：声明（DECLARE）、执行（BEGIN...END）、异常（EXCEPTION）。</p>
+<h3>2.7 存储过程与函数</h3>
+<pre><code class="language-sql">CREATE OR REPLACE PROCEDURE add_user(
+    p_name IN VARCHAR2,
+    p_age  IN NUMBER
+) IS
+BEGIN
+    INSERT INTO user_t (id, name, age)
+    VALUES (seq_user.NEXTVAL, p_name, p_age);
+    COMMIT;
+END;
+/
+
+BEGIN
+    add_user('tom', 18);
+END;
+/
+</code></pre>
+<pre><code class="language-sql">CREATE OR REPLACE FUNCTION get_user_count RETURN NUMBER IS
+    v_count NUMBER;
+BEGIN
+    SELECT COUNT(*) INTO v_count FROM user_t;
+    RETURN v_count;
+END;
+/
+</code></pre>
+<h3>2.8 游标</h3>
+<pre><code class="language-sql">DECLARE
+    CURSOR c_user IS SELECT id, name FROM user_t;
+    v_id user_t.id%TYPE;
+    v_name user_t.name%TYPE;
+BEGIN
+    OPEN c_user;
+    LOOP
+        FETCH c_user INTO v_id, v_name;
+        EXIT WHEN c_user%NOTFOUND;
+        DBMS_OUTPUT.PUT_LINE(v_id || ' ' || v_name);
+    END LOOP;
+    CLOSE c_user;
+END;
+/
+</code></pre>
+<p><strong><code>%TYPE</code> 是 Oracle 的神器</strong>：字段类型变了，变量自动跟着变。</p>
+<h3>2.9 包</h3>
+<pre><code class="language-sql">-- 规范（声明）
+CREATE OR REPLACE PACKAGE user_pkg AS
+    PROCEDURE add_user(p_name VARCHAR2, p_age NUMBER);
+    FUNCTION get_count RETURN NUMBER;
+END user_pkg;
+/
+
+-- 包体（实现）
+CREATE OR REPLACE PACKAGE BODY user_pkg AS
+    PROCEDURE add_user(p_name VARCHAR2, p_age NUMBER) IS
+    BEGIN
+        INSERT INTO user_t (id, name, age)
+        VALUES (seq_user.NEXTVAL, p_name, p_age);
+    END;
+
+    FUNCTION get_count RETURN NUMBER IS
+        v NUMBER;
+    BEGIN
+        SELECT COUNT(*) INTO v FROM user_t;
+        RETURN v;
+    END;
+END user_pkg;
+/
+</code></pre>
+<p><strong>包的价值</strong>：把相关过程/函数组织在一起，支持重载、私有成员、会话变量。</p>
+<h3>2.10 触发器</h3>
+<pre><code class="language-sql">CREATE OR REPLACE TRIGGER trg_user_audit
+AFTER INSERT ON user_t
+FOR EACH ROW
+BEGIN
+    INSERT INTO audit_log (action, user_id, created_at)
+    VALUES ('INSERT', :NEW.id, SYSDATE);
+END;
+/
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BEFORE</code> / <code>AFTER</code></td>
+<td>触发时机</td>
+</tr>
+<tr>
+<td><code>FOR EACH ROW</code></td>
+<td>行级（否则语句级）</td>
+</tr>
+<tr>
+<td><code>:NEW</code> / <code>:OLD</code></td>
+<td>新/旧值</td>
+</tr>
+</tbody>
+</table>
+<p><strong>触发器慎用</strong>：隐式逻辑难排查，能放应用层就放应用层。</p>

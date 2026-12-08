@@ -1,6 +1,300 @@
-<p><strong>核心：</strong> <code>Math.random()</code> 产生 [0,1) 的随机数；结合 <code>Math.floor</code> 可取整数。</p>
-<p><strong>最小示例：</strong></p>
-<pre><code class="language-js">const n = Math.floor(Math.random() * 10) + 1; // 1~10
-const picks = [...new Set([2, 3, 2])]; // 去重后 [2,3]
+<h3>12.1 基本使用</h3>
+<pre><code class="language-js">const reg = /web/           // 字面量
+const str = 'web前端开发'
+
+console.log(reg.test(str))       // true
+console.log(reg.test('java开发')) // false
 </code></pre>
-<p><strong>学完能做：</strong> 生成指定范围随机数并避免重复抽取。</p>
+<p><code>test()</code> 返回 boolean，是最常用的方法。</p>
+<p>构造函数写法（规则是动态的时候用）：</p>
+<pre><code class="language-js">const keyword = 'web'
+const reg2 = new RegExp(keyword)
+</code></pre>
+<h3>12.2 元字符</h3>
+<p><strong>边界符</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>符号</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>^</code></td>
+<td>开头</td>
+</tr>
+<tr>
+<td><code>$</code></td>
+<td>结尾</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-js">/^web/.test('web前端')      // true
+/web$/.test('前端web')      // true
+/^web$/.test('web')         // true，精确匹配
+/^web$/.test('webweb')      // false
+</code></pre>
+<p><strong>量词</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>符号</th>
+<th>次数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>*</code></td>
+<td>≥ 0</td>
+</tr>
+<tr>
+<td><code>+</code></td>
+<td>≥ 1</td>
+</tr>
+<tr>
+<td><code>?</code></td>
+<td>0 或 1</td>
+</tr>
+<tr>
+<td><code>{n}</code></td>
+<td>正好 n</td>
+</tr>
+<tr>
+<td><code>{n,}</code></td>
+<td>≥ n</td>
+</tr>
+<tr>
+<td><code>{n,m}</code></td>
+<td>n 到 m</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-js">/^w*$/.test('')      // true
+/^w+$/.test('')      // false
+/^w?$/.test('ww')    // false
+/^w{3}$/.test('www') // true
+/^w{2,4}$/.test('wwwww') // false
+</code></pre>
+<blockquote>
+<p>逗号两侧千万不要加空格，<code>{2, 4}</code> 会匹配失败。</p>
+</blockquote>
+<p><strong>范围</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[abc]</code></td>
+<td>任意一个</td>
+</tr>
+<tr>
+<td><code>[a-z]</code></td>
+<td>小写字母</td>
+</tr>
+<tr>
+<td><code>[a-zA-Z0-9]</code></td>
+<td>字母或数字</td>
+</tr>
+<tr>
+<td><code>[^a-z]</code></td>
+<td>取反，不是小写字母</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-js">/^[abc]$/.test('a')       // true
+/^[abc]$/.test('ab')      // false，只能一个字符
+/^[a-zA-Z0-9_]{6,16}$/.test('ABcd12_')  // true
+</code></pre>
+<p><strong>字符类</strong>（常用简写）：</p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>等价于</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.</code></td>
+<td>—</td>
+<td>除换行外任意字符</td>
+</tr>
+<tr>
+<td><code>\d</code></td>
+<td><code>[0-9]</code></td>
+<td>数字</td>
+</tr>
+<tr>
+<td><code>\D</code></td>
+<td><code>[^0-9]</code></td>
+<td>非数字</td>
+</tr>
+<tr>
+<td><code>\w</code></td>
+<td><code>[a-zA-Z0-9_]</code></td>
+<td>字母数字下划线</td>
+</tr>
+<tr>
+<td><code>\W</code></td>
+<td><code>[^a-zA-Z0-9_]</code></td>
+<td>非单词字符</td>
+</tr>
+<tr>
+<td><code>\s</code></td>
+<td>—</td>
+<td>空白符</td>
+</tr>
+<tr>
+<td><code>\S</code></td>
+<td>—</td>
+<td>非空白符</td>
+</tr>
+</tbody>
+</table>
+<h3>12.3 修饰符</h3>
+<table>
+<thead>
+<tr>
+<th>修饰符</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>i</code></td>
+<td>ignore，忽略大小写</td>
+</tr>
+<tr>
+<td><code>g</code></td>
+<td>global，全局匹配</td>
+</tr>
+<tr>
+<td><code>m</code></td>
+<td>multiline，多行</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-js">const str = '欢迎大家学习前端，相信大家一定能学好前端'
+
+str.replace(/前端/, 'web')     // 只替换第一个
+str.replace(/前端/g, 'web')    // 全部替换
+/A/i.test('a')                  // true
+</code></pre>
+<h3>12.4 提取与替换</h3>
+<p><strong>match</strong>：</p>
+<pre><code class="language-js">const str = '我的手机号是 13812345678'
+const reg = /1[3-9]\d{9}/
+console.log(str.match(reg))     // ['13812345678', index: 7, ...]
+
+// 全局匹配返回所有结果
+'13812345678 13900001111'.match(/1[3-9]\d{9}/g)   // ['13812345678','13900001111']
+</code></pre>
+<p><strong>replace</strong>：</p>
+<pre><code class="language-js">'2020-05-01'.replace(/-/g, '/')     // '2020/05/01'
+
+// 用捕获组重排
+'2020-05-01'.replace(/(\d{4})-(\d{2})-(\d{2})/, '$2/$3/$1')
+// '05/01/2020'
+</code></pre>
+<p><strong>exec</strong>（带捕获组，适合逐个提取）：</p>
+<pre><code class="language-js">const reg = /(\d{4})-(\d{2})-(\d{2})/
+const result = reg.exec('2020-05-01')
+console.log(result[1], result[2], result[3])   // '2020' '05' '01'
+</code></pre>
+<h3>12.5 常用正则清单</h3>
+<pre><code class="language-js">// 手机号（中国大陆）
+/^1[3-9]\d{9}$/
+
+// 邮箱（简化版，够用）
+/^[\w.-]+@[\w-]+(\.[\w-]+)+$/
+
+// 6—16 位，字母数字下划线
+/^[a-zA-Z0-9_]{6,16}$/
+
+// 密码：8—20 位，至少包含字母和数字
+/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,20}$/
+
+// 身份证（18 位，最后可为 X）
+/^\d{17}[\dXx]$/
+
+// 中文姓名 2—4 字
+/^[\u4e00-\u9fa5]{2,4}$/
+
+// 邮编
+/^\d{6}$/
+
+// 日期 YYYY-MM-DD
+/^\d{4}-\d{2}-\d{2}$/
+
+// URL
+/^https?:\/\/[\w.-]+(\/[\w./?%&amp;=-]*)?$/
+
+// 整数或小数
+/^-?\d+(\.\d+)?$/
+</code></pre>
+<blockquote>
+<p>邮箱的完整 RFC 正则非常长，实际项目用「简化版 + 后端验证」即可。手机号规则也会随号段变化，别写死。</p>
+</blockquote>
+<h3>12.6 表单验证案例</h3>
+<pre><code class="language-html">&lt;form class="register"&gt;
+  &lt;input type="text" name="username" placeholder="用户名"&gt;
+  &lt;span class="tip"&gt;&lt;/span&gt;
+  &lt;input type="password" name="password" placeholder="密码"&gt;
+  &lt;span class="tip"&gt;&lt;/span&gt;
+  &lt;button type="submit"&gt;注册&lt;/button&gt;
+&lt;/form&gt;
+</code></pre>
+<pre><code class="language-js">const rules = {
+  username: {
+    reg: /^[a-zA-Z0-9_]{6,16}$/,
+    msg: '用户名需 6—16 位，只能包含字母、数字、下划线'
+  },
+  password: {
+    reg: /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,20}$/,
+    msg: '密码需 8—20 位，且同时包含字母和数字'
+  }
+}
+
+const form = document.querySelector('.register')
+
+form.addEventListener('submit', function (e) {
+  e.preventDefault()
+
+  let valid = true
+
+  Object.keys(rules).forEach(name =&gt; {
+    const input = form.querySelector(`[name="${name}"]`)
+    const tip = input.nextElementSibling
+    const { reg, msg } = rules[name]
+
+    if (!reg.test(input.value)) {
+      tip.innerText = msg
+      tip.style.color = 'red'
+      input.classList.add('error')
+      valid = false
+    } else {
+      tip.innerText = ''
+      input.classList.remove('error')
+    }
+  })
+
+  if (valid) {
+    console.log('校验通过，提交数据')
+  }
+})
+</code></pre>
+<p><strong>实时校验 + 防抖</strong>：</p>
+<pre><code class="language-js">form.querySelector('[name="username"]').addEventListener(
+  'input',
+  debounce(function () {
+    const ok = rules.username.reg.test(this.value)
+    this.classList.toggle('error', !ok)
+  }, 300)
+)
+</code></pre>

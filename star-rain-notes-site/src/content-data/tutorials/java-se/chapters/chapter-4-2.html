@@ -1,11 +1,154 @@
-<h2>本章知识点</h2>
+<h3>1.1 是什么：不可变的字符序列</h3>
+<p><strong>是什么</strong>：<code>String</code> 是不可变对象，内部用 <code>byte[]</code>（JDK 9+，配合 coder 区分 LATIN1/UTF-16）保存字符；一旦创建，内容不能改。</p>
+<p><strong>为什么</strong></p>
 <ul>
-<li>length、charAt、substring</li>
-<li>indexOf、lastIndexOf、contains</li>
-<li>startsWith、endsWith</li>
-<li>equals、equalsIgnoreCase、compareTo</li>
-<li>replace、split、trim、strip</li>
-<li>大小写转换与空白判断</li>
-<li>Text Block 多行字符串</li>
-<li>常见文本解析与清洗思路</li>
+<li>不可变 → 天然线程安全，可以放心共享。</li>
+<li>可以缓存 <code>hashCode</code>，作为 <code>HashMap</code> 的 key 很快。</li>
+<li>字符串常量池可以复用对象，节省内存。</li>
+<li>但“每次拼接都产生新对象”，循环里大量拼接会产生垃圾。</li>
+</ul>
+<p><strong>怎么做</strong>：少量拼接直接用 <code>+</code>（编译器会优化成 <code>StringBuilder</code>）；循环拼接用 <code>StringBuilder</code>；频繁比较/查找注意大小写和空白。</p>
+<h3>1.2 创建、比较与常量池</h3>
+<pre><code class="language-java">String a = "java";                 // 常量池
+String b = "java";                 // 复用常量池同一对象
+System.out.println(a == b);        // true
+
+String c = new String("java");     // 堆上新对象
+System.out.println(a == c);        // false
+System.out.println(a.equals(c));   // true
+
+String d = c.intern();             // 放入常量池并返回池中引用
+System.out.println(a == d);        // true
+</code></pre>
+<p><strong>是什么</strong>：<code>==</code> 比较引用地址；<code>equals</code> 比较内容。</p>
+<p><strong>为什么</strong>：字符串常量池只保存字面量/<code>intern()</code> 的字符串；<code>new String()</code> 一定在堆上新建。</p>
+<p><strong>怎么做</strong>：业务比较一律 <code>equals</code>；忽略大小写用 <code>equalsIgnoreCase</code>；判空用 <code>isEmpty()</code>/<code>isBlank()</code>（<code>isBlank</code> 会把全空白当空）。</p>
+<h3>1.3 常用方法速查</h3>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>length()</code></td>
+<td>长度</td>
+<td><code>"java".length()</code> → 4</td>
+</tr>
+<tr>
+<td><code>charAt(i)</code></td>
+<td>取字符</td>
+<td><code>"java".charAt(0)</code> → <code>j</code></td>
+</tr>
+<tr>
+<td><code>indexOf(s)</code> / <code>lastIndexOf(s)</code></td>
+<td>查找位置</td>
+<td>找不到返回 -1</td>
+</tr>
+<tr>
+<td><code>substring(begin, end)</code></td>
+<td>截取 <code>[begin, end)</code></td>
+<td><code>"java".substring(0, 2)</code> → <code>ja</code></td>
+</tr>
+<tr>
+<td><code>contains(s)</code></td>
+<td>是否包含</td>
+<td><code>"java".contains("av")</code></td>
+</tr>
+<tr>
+<td><code>startsWith/endsWith</code></td>
+<td>前缀/后缀</td>
+<td>判断文件类型</td>
+</tr>
+<tr>
+<td><code>equals/equalsIgnoreCase</code></td>
+<td>内容比较</td>
+<td>登录名比较</td>
+</tr>
+<tr>
+<td><code>compareTo</code></td>
+<td>字典序比较</td>
+<td>排序</td>
+</tr>
+<tr>
+<td><code>trim()</code> / <code>strip()</code></td>
+<td>去首尾空白</td>
+<td><code>strip</code> 支持 Unicode 空白</td>
+</tr>
+<tr>
+<td><code>replace(a, b)</code></td>
+<td>替换（字面量）</td>
+<td><code>replace("-", "")</code></td>
+</tr>
+<tr>
+<td><code>replaceAll(regex, s)</code></td>
+<td>正则替换</td>
+<td><code>replaceAll("\\s+", "")</code></td>
+</tr>
+<tr>
+<td><code>split(regex)</code></td>
+<td>按正则切分</td>
+<td><code>split(",")</code></td>
+</tr>
+<tr>
+<td><code>join(delim, elems)</code></td>
+<td>拼接</td>
+<td><code>String.join(",", list)</code></td>
+</tr>
+<tr>
+<td><code>format(fmt, args)</code></td>
+<td>格式化</td>
+<td><code>String.format("%02d", 5)</code></td>
+</tr>
+<tr>
+<td><code>toCharArray()</code></td>
+<td>转字符数组</td>
+<td>逐字符处理</td>
+</tr>
+<tr>
+<td><code>getBytes(charset)</code></td>
+<td>转字节</td>
+<td>网络/文件传输</td>
+</tr>
+<tr>
+<td><code>valueOf(x)</code></td>
+<td>转字符串</td>
+<td><code>String.valueOf(123)</code></td>
+</tr>
+<tr>
+<td><code>repeat(n)</code></td>
+<td>重复</td>
+<td><code>"a".repeat(3)</code></td>
+</tr>
+<tr>
+<td><code>lines()</code></td>
+<td>按行切分</td>
+<td>处理文本块</td>
+</tr>
+</tbody>
+</table>
+<h3>1.4 编码、文本块与格式化</h3>
+<pre><code class="language-java">byte[] bytes = "你好".getBytes(StandardCharsets.UTF_8);
+String text = new String(bytes, StandardCharsets.UTF_8);
+
+String json = """
+        {
+          "name": "Java",
+          "version": 21
+        }
+        """;                                // 文本块（JDK 15+）
+
+String msg = String.format("用户 %s 余额 %.2f", "张三", 199.5);
+</code></pre>
+<p><strong>为什么编码要显式指定</strong>：平台默认编码在不同系统/容器里可能不同，<code>getBytes()</code> 不传 charset 会得到“看起来随机”的乱码。<strong>统一用 UTF-8</strong>。</p>
+<h3>1.5 常见坑</h3>
+<ul>
+<li><code>split</code> 的参数是正则：<code>"a.b".split(".")</code> 得到空数组，应该写 <code>split("\\.")</code>。</li>
+<li><code>substring</code> 的 end 不包含；越界抛 <code>StringIndexOutOfBoundsException</code>。</li>
+<li>循环里 <code>s += x</code> 每次都新建对象，O(n²)；用 <code>StringBuilder</code>。</li>
+<li><code>trim()</code> 只去 ASCII 空白；中文全角空格用 <code>strip()</code>。</li>
+<li>字符串拼接 <code>null</code> 会变成 <code>"null"</code>，先判空。</li>
 </ul>

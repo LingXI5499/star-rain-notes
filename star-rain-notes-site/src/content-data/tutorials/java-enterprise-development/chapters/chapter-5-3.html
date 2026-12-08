@@ -1,0 +1,56 @@
+<h3>2.1 作用域</h3>
+<table>
+<thead>
+<tr>
+<th>作用域</th>
+<th>说明</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>singleton</code>（默认）</td>
+<td>容器内一个实例</td>
+<td><strong>必须无状态</strong>，不要存用户数据</td>
+</tr>
+<tr>
+<td><code>prototype</code></td>
+<td>每次获取都新建</td>
+<td>由容器创建后不再管理销毁</td>
+</tr>
+<tr>
+<td><code>request</code></td>
+<td>每个 HTTP 请求一个</td>
+<td>仅 Web 环境</td>
+</tr>
+<tr>
+<td><code>session</code></td>
+<td>每个会话一个</td>
+<td>仅 Web 环境</td>
+</tr>
+</tbody>
+</table>
+<p>最容易踩的坑：单例 bean 里塞了可变成员变量当「缓存」或「当前用户」，并发时互相污染。</p>
+<pre><code class="language-java">@Service
+public class BadService {
+    private String currentUser;      // 错误：单例里存请求数据
+    public void setUser(String u) { this.currentUser = u; }
+}
+</code></pre>
+<h3>2.2 生命周期回调</h3>
+<pre><code>实例化 → 依赖注入 → Aware 回调 → BeanPostProcessor 前置
+      → @PostConstruct → InitializingBean.afterPropertiesSet
+      → 自定义 init-method → BeanPostProcessor 后置（AOP 代理在这里生成）
+      → 使用 → @PreDestroy → DisposableBean.destroy → 自定义 destroy-method
+</code></pre>
+<pre><code class="language-java">@Component
+public class CacheWarmer {
+    @PostConstruct
+    public void warmUp() { /* 容器启动后加载热点数据 */ }
+
+    @PreDestroy
+    public void flush() { /* 容器关闭前刷盘 */ }
+}
+</code></pre>
+<p><code>@PostConstruct</code> 此时其他 bean 可能还没就绪，别在这里做重依赖的远程调用；需要「全部就绪后执行」用 <code>ApplicationRunner</code> 或 <code>CommandLineRunner</code>。</p>
+<hr />

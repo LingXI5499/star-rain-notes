@@ -1,0 +1,27 @@
+<h3>7.1 主从复制</h3>
+<pre><code class="language-text">主库写 binlog → 从库 IO 线程拉取写 relay log → SQL 线程重放
+</code></pre>
+<p>延迟来自「重放速度」，读多写少场景用读写分离要接受短暂不一致。</p>
+<h3>7.2 分库分表</h3>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>优点</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>垂直拆分</td>
+<td>按业务解耦</td>
+<td>跨库 join 难</td>
+</tr>
+<tr>
+<td>水平拆分</td>
+<td>突破单表容量</td>
+<td>分页、聚合、事务复杂</td>
+</tr>
+</tbody>
+</table>
+<p>分片键选择决定一切：选得不好会出现热点。扩容时用一致性哈希或双倍扩容 + 数据迁移。</p>

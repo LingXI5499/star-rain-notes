@@ -1,0 +1,33 @@
+<pre><code class="language-cpp">class Buffer {
+public:
+    explicit Buffer(size_t n) : data_(new char[n]), size_(n) {}
+    ~Buffer() { delete[] data_; }
+
+    Buffer(const Buffer&amp; other)                 // 拷贝构造：深拷贝
+        : data_(new char[other.size_]), size_(other.size_) {
+        std::copy(other.data_, other.data_ + size_, data_);
+    }
+
+    Buffer&amp; operator=(const Buffer&amp; other) {    // 拷贝赋值
+        if (this != &amp;other) {
+            Buffer tmp(other);
+            std::swap(data_, tmp.data_);
+            std::swap(size_, tmp.size_);
+        }
+        return *this;
+    }
+
+    Buffer(Buffer&amp;&amp; other) noexcept             // 移动构造：偷指针
+        : data_(other.data_), size_(other.size_) {
+        other.data_ = nullptr;
+        other.size_ = 0;
+    }
+
+private:
+    char* data_;
+    size_t size_;
+};
+</code></pre>
+<p><strong>三法则</strong>：需要自定义析构、拷贝构造、拷贝赋值中的任意一个，通常三个都要。
+<strong>五法则</strong>：C++11 后再加上移动构造与移动赋值。</p>
+<p><code>noexcept</code> 很重要：标准库在扩容时优先用移动，如果移动可能抛异常，会退回拷贝。</p>

@@ -1,10 +1,199 @@
-<h2>本章知识点</h2>
+<h3>1.1 反射是什么（提纲 1）</h3>
+<p>反射 = 程序运行时<strong>加载类、解剖类</strong>，拿到 <code>Class</code> 对象后，可以创建对象、读写字段、调用方法，哪怕这些成员是私有的。</p>
+<pre><code class="language-java">Class&lt;?&gt; clazz = Student.class;
+Constructor&lt;?&gt; c = clazz.getDeclaredConstructor(String.class, int.class);
+Object student = c.newInstance("张三", 18);
+
+Method m = clazz.getDeclaredMethod("study");
+m.invoke(student);
+</code></pre>
+<p>正常调用是“编译期就知道调谁”；反射是“运行期才知道调谁”，所以框架可以靠配置/注解动态处理任意类。</p>
+<h3>1.2 获取 Class 对象的三种方式（提纲 1）</h3>
+<pre><code class="language-java">Class&lt;?&gt; c1 = Student.class;                       // 类名.class
+Class&lt;?&gt; c2 = Class.forName("com.itheima.Student"); // 全类名（会触发类加载）
+Class&lt;?&gt; c3 = new Student().getClass();            // 对象.getClass()
+Class&lt;?&gt; c4 = Student.class.getClassLoader().loadClass("com.itheima.Student");
+
+System.out.println(c1 == c2 &amp;&amp; c2 == c3);          // true，同一个类只有一个 Class 对象
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>适用</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>类名.class</code></td>
+<td>编译期已知类</td>
+<td>不会初始化类</td>
+</tr>
+<tr>
+<td><code>Class.forName</code></td>
+<td>配置/字符串驱动</td>
+<td>会初始化类，抛 <code>ClassNotFoundException</code></td>
+</tr>
+<tr>
+<td><code>getClass()</code></td>
+<td>已有对象</td>
+<td>运行期类型</td>
+</tr>
+<tr>
+<td><code>ClassLoader.loadClass</code></td>
+<td>框架加载</td>
+<td>不初始化，需配合 <code>newInstance</code></td>
+</tr>
+</tbody>
+</table>
+<h3>1.3 构造器（提纲 2）</h3>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>getConstructors()</code></td>
+<td>全部 <code>public</code> 构造器</td>
+</tr>
+<tr>
+<td><code>getDeclaredConstructors()</code></td>
+<td>全部构造器（含私有）</td>
+</tr>
+<tr>
+<td><code>getConstructor(Class...)</code></td>
+<td>指定 <code>public</code> 构造器</td>
+</tr>
+<tr>
+<td><code>getDeclaredConstructor(Class...)</code></td>
+<td>指定构造器（含私有）</td>
+</tr>
+<tr>
+<td><code>newInstance(Object...)</code></td>
+<td>创建对象</td>
+</tr>
+<tr>
+<td><code>setAccessible(true)</code></td>
+<td>关闭访问检查（暴力反射）</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">Class&lt;?&gt; clazz = Dog.class;
+Constructor&lt;?&gt; c = clazz.getDeclaredConstructor(String.class, int.class);
+c.setAccessible(true);
+Dog dog = (Dog) c.newInstance("小黑", 3);
+</code></pre>
+<blockquote>
+<p>JDK 9+ 模块系统下，<code>setAccessible</code> 可能被模块限制；JDK 17 强封装更严格，框架也在适配。</p>
+</blockquote>
+<h3>1.4 成员变量（提纲 2）</h3>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>getFields()</code> / <code>getDeclaredFields()</code></td>
+<td>全部 <code>public</code> / 全部字段</td>
+</tr>
+<tr>
+<td><code>getField(name)</code> / <code>getDeclaredField(name)</code></td>
+<td>指定字段</td>
+</tr>
+<tr>
+<td><code>set(obj, value)</code></td>
+<td>赋值</td>
+</tr>
+<tr>
+<td><code>get(obj)</code></td>
+<td>取值</td>
+</tr>
+<tr>
+<td><code>setAccessible(true)</code></td>
+<td>访问私有</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">Field field = clazz.getDeclaredField("hobby");
+field.setAccessible(true);
+field.set(dog, "社交");
+String hobby = (String) field.get(dog);
+</code></pre>
+<h3>1.5 成员方法（提纲 2）</h3>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>getMethods()</code> / <code>getDeclaredMethods()</code></td>
+<td>全部 <code>public</code> / 全部方法</td>
+</tr>
+<tr>
+<td><code>getMethod(name, Class...)</code> / <code>getDeclaredMethod(...)</code></td>
+<td>指定方法</td>
+</tr>
+<tr>
+<td><code>invoke(obj, args...)</code></td>
+<td>调用方法</td>
+</tr>
+<tr>
+<td><code>setAccessible(true)</code></td>
+<td>访问私有</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">Method eat = clazz.getDeclaredMethod("eat", String.class);
+eat.setAccessible(true);
+Object result = eat.invoke(dog, "牛肉");
+</code></pre>
+<blockquote>
+<p><code>invoke</code> 的返回值是 <code>Object</code>；静态方法传 <code>null</code> 作为 obj；参数类型必须严格匹配（<code>int.class</code> 与 <code>Integer.class</code> 不同）。</p>
+</blockquote>
+<h3>1.6 反射能做什么、不能做什么（提纲 3）</h3>
+<p><strong>能</strong>：</p>
 <ul>
-<li>InetAddress 与主机地址解析</li>
-<li>主机名与 IP 地址</li>
-<li>URI 的统一资源标识概念</li>
-<li>URL 作为可定位资源标识</li>
-<li>scheme、host、port、path、query、fragment</li>
-<li>URI 与 URL 的区别</li>
-<li>网络地址解析中的异常</li>
+<li>运行时创建任意对象、调用任意方法；</li>
+<li>读取泛型、注解、修饰符；</li>
+<li>破坏封装（访问私有）；</li>
+<li>绕过泛型检查（向 <code>List&lt;String&gt;</code> 塞 <code>Integer</code>）；</li>
+<li>实现通用框架（对象保存、ORM 映射、依赖注入）。</li>
 </ul>
+<p><strong>不能/慎用</strong>：</p>
+<ul>
+<li>性能比直接调用慢（有方法查找、参数装箱、访问检查）；</li>
+<li>破坏类型安全，编译期查不出错；</li>
+<li>私有 API 在 JDK 升级后可能不可用；</li>
+<li>生产环境尽量用框架封装好的反射，不要到处手写。</li>
+</ul>
+<p><strong>反射综合案例：把任意对象的字段保存到文件</strong></p>
+<pre><code class="language-java">public class SaveObjectFramework {
+    public static void save(Object obj, String file) throws Exception {
+        Class&lt;?&gt; clazz = obj.getClass();
+        try (PrintStream ps = new PrintStream(new FileOutputStream(file, true))) {
+            ps.println("==== " + clazz.getSimpleName() + " ====");
+            for (Field field : clazz.getDeclaredFields()) {
+                field.setAccessible(true);
+                ps.println(field.getName() + "=" + field.get(obj));
+            }
+        }
+    }
+}
+</code></pre>
+<p>这个案例就是“框架思维”：方法不知道传进来的是什么类，靠反射拿到字段名和值，通用处理。</p>
+<p><strong>自测三问</strong></p>
+<ol>
+<li>三种获取 <code>Class</code> 的方式有什么区别？</li>
+<li><code>getDeclaredMethod</code> 和 <code>getMethod</code> 的区别？私有方法怎么调？</li>
+<li>反射为什么慢？什么场景必须用反射？</li>
+</ol>

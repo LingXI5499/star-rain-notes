@@ -1,0 +1,34 @@
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>常见原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>服务列表为空</td>
+<td>注册中心连不上、命名空间错</td>
+</tr>
+<tr>
+<td>调用偶发超时</td>
+<td>没配超时、下游慢查询</td>
+</tr>
+<tr>
+<td>全链路雪崩</td>
+<td>无熔断，故障向上蔓延</td>
+</tr>
+<tr>
+<td>配置不生效</td>
+<td>没加 <code>@RefreshScope</code></td>
+</tr>
+<tr>
+<td>数据不一致</td>
+<td>缺幂等或补偿</td>
+</tr>
+<tr>
+<td>排查困难</td>
+<td>没有 traceId</td>
+</tr>
+</tbody>
+</table>

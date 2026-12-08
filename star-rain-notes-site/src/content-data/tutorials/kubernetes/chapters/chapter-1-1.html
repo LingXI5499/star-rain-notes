@@ -1,0 +1,44 @@
+<p>Docker 解决的是「一个容器怎么跑」，K8s 解决的是「一百个容器怎么管」。</p>
+<p>单机 Compose 的问题在规模化时全部暴露：</p>
+<ul>
+<li>某台机器挂了，上面的容器谁来重拉起？</li>
+<li>流量涨了，怎么从 3 个副本扩到 10 个？</li>
+<li>发布新版本，怎么做到不停机、出问题秒回滚？</li>
+<li>上百个服务之间的服务发现、配置分发、密钥管理怎么做？</li>
+</ul>
+<p>K8s 就是这套「容器集群操作系统」。它的核心承诺只有一句：<strong>你告诉它「我要 3 个副本一直活着」，它自己想办法做到，并且持续保证。</strong></p>
+<table>
+<thead>
+<tr>
+<th>你要的</th>
+<th>K8s 的说法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>跑 3 个实例</td>
+<td><code>replicas: 3</code></td>
+</tr>
+<tr>
+<td>挂了自动重启</td>
+<td>控制器调谐（reconcile）</td>
+</tr>
+<tr>
+<td>不停机发布</td>
+<td>滚动更新 + 就绪探针</td>
+</tr>
+<tr>
+<td>服务互相调用</td>
+<td>Service + DNS</td>
+</tr>
+<tr>
+<td>配置与密钥</td>
+<td>ConfigMap / Secret</td>
+</tr>
+<tr>
+<td>数据持久化</td>
+<td>PV / PVC</td>
+</tr>
+</tbody>
+</table>
+<hr />

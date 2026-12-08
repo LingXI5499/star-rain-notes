@@ -1,0 +1,119 @@
+<h3>1.1 为什么快</h3>
+<table>
+<thead>
+<tr>
+<th>原因</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>内存操作</td>
+<td>不碰磁盘</td>
+</tr>
+<tr>
+<td>单线程</td>
+<td>无锁竞争、无上下文切换</td>
+</tr>
+<tr>
+<td>IO 多路复用</td>
+<td>一个线程处理大量连接</td>
+</tr>
+<tr>
+<td>高效数据结构</td>
+<td>SDS、跳表、压缩列表</td>
+</tr>
+</tbody>
+</table>
+<p><strong>「单线程」指命令执行是单线程</strong>，网络 IO 在 6.0 后是多线程的。</p>
+<p><strong>单线程的好处</strong>：所有命令原子执行，不用考虑并发。<strong>代价</strong>：一个慢命令会阻塞所有人。</p>
+<pre><code class="language-bash"># 千万别在生产执行
+KEYS *
+</code></pre>
+<p><code>KEYS *</code> 会遍历所有键，几百万键能把 Redis 卡死几十秒。</p>
+<h3>1.2 安装</h3>
+<pre><code class="language-bash"># Docker（推荐）
+docker run -d --name redis -p 6379:6379 redis:7
+
+# 带密码
+docker run -d --name redis -p 6379:6379 redis:7 redis-server --requirepass 123456
+</code></pre>
+<pre><code class="language-bash"># Linux
+yum install -y redis
+systemctl enable --now redis
+</code></pre>
+<p><strong>Windows</strong>：官方不支持，用 WSL2、Docker 或 Memurai 替代。</p>
+<h3>1.3 redis-cli</h3>
+<pre><code class="language-bash">redis-cli
+redis-cli -h 127.0.0.1 -p 6379 -a 123456
+
+127.0.0.1:6379&gt; PING
+PONG
+127.0.0.1:6379&gt; SET name tom
+OK
+127.0.0.1:6379&gt; GET name
+"tom"
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>INFO</code></td>
+<td>运行状态</td>
+</tr>
+<tr>
+<td><code>DBSIZE</code></td>
+<td>键数量</td>
+</tr>
+<tr>
+<td><code>SELECT 1</code></td>
+<td>切库（0—15）</td>
+</tr>
+<tr>
+<td><code>FLUSHDB</code></td>
+<td>清当前库（危险）</td>
+</tr>
+<tr>
+<td><code>MONITOR</code></td>
+<td>实时看命令（调试用，影响性能）</td>
+</tr>
+</tbody>
+</table>
+<h3>1.4 与 Memcached 对比</h3>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>Redis</th>
+<th>Memcached</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据结构</td>
+<td>String/List/Hash/Set/ZSet</td>
+<td>只有 key-value</td>
+</tr>
+<tr>
+<td>持久化</td>
+<td>支持</td>
+<td>不支持</td>
+</tr>
+<tr>
+<td>集群</td>
+<td>原生 Cluster</td>
+<td>客户端分片</td>
+</tr>
+<tr>
+<td>适用</td>
+<td>缓存 + 中间件</td>
+<td>纯缓存</td>
+</tr>
+</tbody>
+</table>
+<p><strong>现在基本只用 Redis</strong>。</p>

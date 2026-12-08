@@ -1,0 +1,54 @@
+<h3>11.1 资源限制</h3>
+<pre><code class="language-bash">docker run -d --name app \
+  --cpus=2 \
+  -m 1g --memory-swap 1g \
+  --pids-limit 200 \
+  --ulimit nofile=65535:65535 \
+  myapp:1.0
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>作用</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--cpus</code></td>
+<td>CPU 核数上限</td>
+<td>1.5 表示 1.5 核</td>
+</tr>
+<tr>
+<td><code>-m</code></td>
+<td>内存上限</td>
+<td>超了触发 OOM Kill</td>
+</tr>
+<tr>
+<td><code>--memory-swap</code></td>
+<td>内存+swap</td>
+<td>设为与 <code>-m</code> 相同可禁用 swap</td>
+</tr>
+<tr>
+<td><code>--pids-limit</code></td>
+<td>进程数上限</td>
+<td>防 fork 炸弹</td>
+</tr>
+<tr>
+<td><code>--ulimit</code></td>
+<td>文件句柄</td>
+<td>高并发服务必调</td>
+</tr>
+</tbody>
+</table>
+<h3>11.2 安全清单</h3>
+<ol>
+<li>基础镜像用官方或经审计的，定期重建打补丁。</li>
+<li>非 root 运行，<code>USER app</code>。</li>
+<li>只读根文件系统：<code>--read-only</code>，需要写的地方挂 <code>--tmpfs /tmp</code>。</li>
+<li>去掉不必要的能力：<code>--cap-drop ALL --cap-add NET_BIND_SERVICE</code>。</li>
+<li>不把密钥写进镜像：用环境变量、Secret 或挂载。镜像层里的历史记录能翻出来，<code>ENV PASSWORD=xxx</code> 等于公开。</li>
+<li>镜像扫描：<code>docker scout cves myapp:1.0</code> 或 Trivy。</li>
+</ol>
+<hr />

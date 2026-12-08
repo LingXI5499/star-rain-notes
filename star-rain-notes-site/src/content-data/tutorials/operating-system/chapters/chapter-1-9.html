@@ -1,0 +1,6 @@
+<ol>
+<li><strong>以为线程越多并发越高</strong>：受 CPU 核数与 IO 能力限制，线程过多反而更慢。</li>
+<li><strong>用 <code>sleep</code> 做同步</strong>：时序不可靠，应使用锁或信号量。</li>
+<li><strong>忽略文件描述符上限</strong>：高并发服务要调 <code>ulimit -n</code>。</li>
+<li><strong>认为 <code>kill -9</code> 无害</strong>：进程无法清理临时文件与连接。</li>
+</ol>

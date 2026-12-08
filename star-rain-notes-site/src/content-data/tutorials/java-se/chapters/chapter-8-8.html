@@ -1,11 +1,45 @@
-<h2>本章知识点</h2>
-<ul>
-<li>FileInputStream</li>
-<li>FileOutputStream</li>
-<li>read、write</li>
-<li>单字节与字节数组读写</li>
-<li>EOF 返回值</li>
-<li>文件复制的基础流程</li>
-<li>append 模式</li>
-<li>二进制文件处理</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>是什么</th>
+<th>为什么</th>
+<th>怎么做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–5 并发容器、ConcurrentHashMap 使用与原理、CopyOnWriteArrayList/Set</td>
+<td>CHM：JDK 8 为 Node 数组 + CAS + synchronized 锁桶头 + ForwardingNode 协助扩容；COW：写时复制，读无锁</td>
+<td>HashMap 并发 put 会覆盖/丢数据；Hashtable 全表锁吞吐差；COW 适合读多写极少</td>
+<td>CHM 用 <code>computeIfAbsent/merge/putIfAbsent</code> 做原子复合操作；COW 只用于监听器/白名单等写极少场景</td>
+</tr>
+<tr>
+<td>6–12 BlockingQueue、Array/Linked/Priority/Delay/Synchronous、ConcurrentLinkedQueue</td>
+<td>阻塞队列支持 <code>put/take</code> 阻塞；Array 有界数组，Linked 链表（默认无界），Priority 按优先级，Delay 到期才可取，Synchronous 容量 0 手递手；ConcurrentLinkedQueue 无界非阻塞</td>
+<td>生产者消费者解耦；有界队列形成背压；Synchronous 适合直接移交；Delay 适合定时/重试</td>
+<td>线程池用 ArrayBlockingQueue；延迟任务用 DelayQueue；高吞吐无界用 ConcurrentLinkedQueue；<code>put/take</code> 阻塞、<code>offer/poll</code> 带超时、<code>add/remove</code> 抛异常</td>
+</tr>
+<tr>
+<td>13–14 同步包装集合与并发容器区别、选型</td>
+<td><code>Collections.synchronizedXxx</code> 是全部方法加同一把锁的包装；并发容器是专门设计的细粒度/无锁结构</td>
+<td>包装集合迭代仍需手动同步，复合操作也不原子；并发容器为并发访问优化</td>
+<td>高并发键值→CHM；读多写极少→COW；生产者消费者→BlockingQueue；有序并发→ConcurrentSkipListMap</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">ConcurrentHashMap&lt;String, Long&gt; cache = new ConcurrentHashMap&lt;&gt;();
+cache.computeIfAbsent("key", k -&gt; loadFromDb(k));  // 原子，别写成 get + put
+cache.merge("count", 1L, Long::sum);
+
+BlockingQueue&lt;String&gt; queue = new ArrayBlockingQueue&lt;&gt;(10);
+queue.put("msg");                                   // 满则阻塞
+String msg = queue.take();                          // 空则阻塞
+</code></pre>
+<p><strong>坑</strong>：<code>computeIfAbsent</code> 的映射函数里不要做远程调用/长耗时，会锁住桶；不要在映射函数里递归更新同一个 map。</p>
+<p><strong>自测三问</strong></p>
+<ol>
+<li>CHM 1.8 的 <code>get</code> 为什么基本无锁？<code>put</code> 呢？</li>
+<li>CopyOnWriteArrayList 适合什么场景？代价是什么？</li>
+<li>有界队列和无界队列对线程池行为有什么影响？</li>
+</ol>

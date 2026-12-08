@@ -1,0 +1,99 @@
+{
+  "slug": "react",
+  "title": "React",
+  "description": "JSX、state、Hooks、Context、Router 与性能优化。",
+  "category": "前端开发",
+  "categorySlug": "546626728421",
+  "categoryId": "7",
+  "publishedAt": "2026-12-01",
+  "chapterCount": 10,
+  "wordCount": 10265,
+  "groups": [
+    {
+      "title": "React",
+      "chapters": [
+        {
+          "slug": "chapter-1-1",
+          "title": "导读：Vue 与 React 的心智差别",
+          "description": "维度 Vue React 数据 响应式代理，改了就更新 不可变，必须 setState 模板 SFC 模板 JSX（JS…",
+          "path": "/tutorials/react/chapter-1-1/",
+          "wordCount": 216,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-2",
+          "title": "一、React 基础与 JSX",
+          "description": "1.1 创建项目 npm create vite@latest my-app -- --template react-t…",
+          "path": "/tutorials/react/chapter-1-2/",
+          "wordCount": 963,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-3",
+          "title": "二、数据与渲染",
+          "description": "2.1 props function UserCard({ name, age = 0, onDelete }) { r…",
+          "path": "/tutorials/react/chapter-1-3/",
+          "wordCount": 753,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-4",
+          "title": "三、添加交互",
+          "description": "3.1 事件处理 function Button() { function handleClick(e) { conso…",
+          "path": "/tutorials/react/chapter-1-4/",
+          "wordCount": 1442,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-5",
+          "title": "四、状态管理",
+          "description": "4.1 选择 State 结构 // 差：多个关联状态容易不同步 const [isLoading, setIsLoad…",
+          "path": "/tutorials/react/chapter-1-5/",
+          "wordCount": 2301,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-6",
+          "title": "五、进阶组件能力",
+          "description": "5.1 useRef const count = useRef(0) count.current++ // 不触发重渲染…",
+          "path": "/tutorials/react/chapter-1-6/",
+          "wordCount": 1098,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-7",
+          "title": "六、React Router",
+          "description": "6.1 路由表 import { createBrowserRouter, RouterProvider } from …",
+          "path": "/tutorials/react/chapter-1-7/",
+          "wordCount": 912,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-8",
+          "title": "七、性能优化",
+          "description": "7.1 memo、useMemo、useCallback // 组件：props 没变就不重渲染 const UserC…",
+          "path": "/tutorials/react/chapter-1-8/",
+          "wordCount": 817,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-9",
+          "title": "八、工程化与生态",
+          "description": "8.1 TypeScript interface User { id: number name: string } in…",
+          "path": "/tutorials/react/chapter-1-9/",
+          "wordCount": 968,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-10",
+          "title": "九、综合实战",
+          "description": "9.1 后台管理 src/ ├── api/ ├── components/ ├── hooks/ ├── pages/…",
+          "path": "/tutorials/react/chapter-1-10/",
+          "wordCount": 795,
+          "hasBody": true
+        }
+      ]
+    }
+  ],
+  "path": "/tutorials/react/"
+}

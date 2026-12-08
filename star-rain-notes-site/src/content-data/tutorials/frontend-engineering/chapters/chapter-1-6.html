@@ -1,0 +1,96 @@
+<h3>5.1 一个能扩展的目录</h3>
+<pre><code class="language-text">src/
+├── api/              # 接口定义，按模块分文件
+│   ├── user.js
+│   └── order.js
+├── assets/           # 静态资源（会被构建处理）
+├── components/       # 通用组件
+│   ├── base/         # 基础组件（按钮、输入框）
+│   └── business/     # 业务组件
+├── composables/      # 组合式函数（Vue 3）
+├── layouts/          # 布局
+├── router/           # 路由
+├── stores/           # 状态管理
+├── styles/           # 全局样式、变量
+├── utils/            # 工具函数
+├── views/            # 页面
+├── App.vue
+└── main.js
+</code></pre>
+<p><strong>分层原则</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>能依赖谁</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>utils</code></td>
+<td>不依赖业务</td>
+</tr>
+<tr>
+<td><code>components/base</code></td>
+<td>只依赖 utils</td>
+</tr>
+<tr>
+<td><code>components/business</code></td>
+<td>可依赖 base、api</td>
+</tr>
+<tr>
+<td><code>views</code></td>
+<td>可依赖以上所有</td>
+</tr>
+<tr>
+<td><code>api</code></td>
+<td>只依赖 request 封装</td>
+</tr>
+</tbody>
+</table>
+<p><strong>反向依赖是灾难</strong>：<code>utils</code> 里 import 了 <code>views</code>，就会循环依赖、无法复用。</p>
+<h3>5.2 命名约定</h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>规范</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>组件文件</td>
+<td>大驼峰</td>
+<td><code>UserCard.vue</code></td>
+</tr>
+<tr>
+<td>普通 js</td>
+<td>小驼峰/短横线</td>
+<td><code>formatDate.js</code></td>
+</tr>
+<tr>
+<td>常量</td>
+<td>全大写下划线</td>
+<td><code>MAX_SIZE</code></td>
+</tr>
+<tr>
+<td>CSS 类</td>
+<td>短横线 BEM</td>
+<td><code>.user-card__title</code></td>
+</tr>
+<tr>
+<td>接口</td>
+<td>动词开头</td>
+<td><code>getUserList</code></td>
+</tr>
+</tbody>
+</table>
+<h3>5.3 组件拆分原则</h3>
+<p>拆不拆看三条：</p>
+<ol>
+<li><strong>职责是否单一</strong>：一个组件干三件事，拆。</li>
+<li><strong>是否复用</strong>：两处以上用，抽到 <code>components</code>。</li>
+<li><strong>是否太长</strong>：超过 300 行，考虑拆。</li>
+</ol>
+<p><strong>不要为了拆而拆</strong>：三个 20 行的组件互相传 8 个 props，不如合成一个。</p>

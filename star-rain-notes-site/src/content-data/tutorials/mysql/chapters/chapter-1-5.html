@@ -1,0 +1,61 @@
+<h3>4.1 INSERT</h3>
+<pre><code class="language-sql">INSERT INTO student (id, name, age) VALUES (10001, '周杰轮', 31);
+
+-- 插入全部列时可省略列名
+INSERT INTO student VALUES (10002, '王力鸿', 33);
+
+-- 批量插入
+INSERT INTO student VALUES
+(10003, '林俊节', 35),
+(10004, '张学油', 36),
+(10005, '刘德滑', 30);
+</code></pre>
+<p><strong>要点</strong>：</p>
+<ol>
+<li>字符串必须单引号。</li>
+<li>批量插入比循环单条快得多（一次网络往返）。</li>
+<li>列名顺序要和 values 对应。</li>
+</ol>
+<h3>4.2 DELETE</h3>
+<pre><code class="language-sql">DELETE FROM student WHERE name = '林俊节';   -- 注意引号
+DELETE FROM student WHERE age &gt; 33;
+DELETE FROM student;                          -- 删全部
+</code></pre>
+<p><strong><code>DELETE</code> vs <code>TRUNCATE</code> vs <code>DROP</code></strong>：</p>
+<table>
+<thead>
+<tr>
+<th>语句</th>
+<th>删什么</th>
+<th>能回滚</th>
+<th>自增</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DELETE</code></td>
+<td>行</td>
+<td>能（在事务里）</td>
+<td>不重置</td>
+</tr>
+<tr>
+<td><code>TRUNCATE</code></td>
+<td>全部行</td>
+<td>不能</td>
+<td>重置</td>
+</tr>
+<tr>
+<td><code>DROP</code></td>
+<td>整张表</td>
+<td>不能</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>生产删数据前必须备份</strong>，且优先 <code>WHERE</code> 精确条件。</p>
+<h3>4.3 UPDATE</h3>
+<pre><code class="language-sql">UPDATE student SET name = '陈一讯' WHERE id = 10001;
+UPDATE student SET age = 11;                          -- 改全部
+UPDATE student SET age = age + 1 WHERE age &lt; 30;      -- 基于原值计算
+</code></pre>
+<p><strong>没有 <code>WHERE</code> 就是改全表</strong>，这是最危险的手滑之一。</p>

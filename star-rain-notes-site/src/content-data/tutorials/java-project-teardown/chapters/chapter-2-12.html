@@ -1,0 +1,9 @@
+<ul>
+<li><strong>后台管理系统</strong>：用户、角色、菜单、部门、字典、日志、定时任务。</li>
+<li><strong>快速交付项目</strong>：代码生成器把 CRUD 从几天压到几小时。</li>
+<li><strong>企业内训/毕设</strong>：想学 Spring Security + Vue admin 的完整套路。</li>
+<li><strong>二次开发底座</strong>：在 RuoYi 上改业务，而不是从零搭权限。</li>
+<li><strong>多租户/SaaS</strong>：在部门、角色、数据权限上扩展租户隔离。</li>
+</ul>
+<p><strong>语法解析</strong>：<code>@PreAuthorize("@ss.hasPermi('system:user:list')")</code> 走 Spring Security 方法级鉴权；<code>@DataScope</code> 是自定义注解 + AOP；<code>@Log</code> 是操作日志注解；<code>BaseController.startPage()</code> 依赖 PageHelper。</p>
+<p><strong>学习建议</strong>：先跑通登录和代码生成，再读 Security 过滤器链；不要一上来啃 <code>ruoyi-framework</code> 所有类。</p>

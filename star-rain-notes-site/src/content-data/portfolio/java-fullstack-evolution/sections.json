@@ -1,0 +1,84 @@
+[
+  {
+    "id": "900",
+    "title": "版本路线",
+    "type": "FEATURE_LIST",
+    "html": "",
+    "data": {
+      "items": [
+        {
+          "title": "V01—V04 基础链路",
+          "description": "CRUD、契约、HTTP 客户端与 Vue 全栈单页应用。"
+        },
+        {
+          "title": "V05—V07 会话与安全",
+          "description": "手写 Session、安全加固、Spring Security 接管。"
+        },
+        {
+          "title": "V08—V09 令牌与生命周期",
+          "description": "JWT 刷新轮换、账户状态与权限边界。"
+        },
+        {
+          "title": "V10 生产交付",
+          "description": "数据库迁移、自动化测试与部署。"
+        }
+      ]
+    },
+    "media": []
+  },
+  {
+    "id": "901",
+    "title": "技术栈",
+    "type": "TECH_STACK",
+    "html": "",
+    "data": {
+      "items": [
+        {
+          "name": "Java 17",
+          "group": ""
+        },
+        {
+          "name": "Spring Boot 3.5",
+          "group": ""
+        },
+        {
+          "name": "MyBatis",
+          "group": ""
+        },
+        {
+          "name": "MySQL 8.4",
+          "group": ""
+        },
+        {
+          "name": "Vue 3",
+          "group": ""
+        },
+        {
+          "name": "Spring Security",
+          "group": ""
+        },
+        {
+          "name": "JWT",
+          "group": ""
+        }
+      ]
+    },
+    "media": []
+  },
+  {
+    "id": "902",
+    "title": "源码与文档",
+    "type": "LINKS",
+    "html": "",
+    "data": {
+      "items": [
+        {
+          "url": "https://github.com/LingXI5499/ai-coding-portfolio/tree/main/java-fullstack-evolution",
+          "label": "GitHub 目录",
+          "description": "含十个版本的 README、后端、前端与数据库脚本"
+        }
+      ]
+    },
+    "media": []
+  }
+]

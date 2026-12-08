@@ -1,7 +1,241 @@
-<p><strong>核心：</strong> <code>++</code> 自增，比较与算术运算有优先级；先用括号表达预期顺序。</p>
-<p><strong>最小示例：</strong></p>
-<pre><code class="language-js">let n = 2;
-console.log(n++, n); // 2 3
-console.log((1 + 2) * 3); // 9
+<h3>5.1 声明与调用</h3>
+<pre><code class="language-js">function sayHi() {
+  console.log('嗨~')
+}
+
+sayHi()
+sayHi()      // 可以重复调用
 </code></pre>
-<p><strong>学完能做：</strong> 正确使用自增、比较和运算符优先级。</p>
+<p>函数名命名规则和变量一致，动词开头：<code>getUser</code>、<code>calcTotal</code>、<code>renderList</code>。</p>
+<h3>5.2 参数：形参与实参</h3>
+<pre><code class="language-js">function count(x, y) {
+  console.log(x + y)
+}
+
+count(10, 5)    // 15
+</code></pre>
+<ul>
+<li><strong>形参</strong>：声明时括号里的变量，相当于函数内部的局部变量。</li>
+<li><strong>实参</strong>：调用时传入的值，按顺序赋值给形参。</li>
+</ul>
+<pre><code class="language-js">function sayHi(name) {
+  console.log('嗨~' + name)
+}
+sayHi('小明')
+sayHi('小红')
+</code></pre>
+<p>实参多了会被忽略，少了就是 <code>undefined</code>：</p>
+<pre><code class="language-js">function f(a, b) { console.log(a, b) }
+f(1)          // 1 undefined
+f(1, 2, 3)    // 1 2
+</code></pre>
+<h3>5.3 返回值</h3>
+<pre><code class="language-js">function count(a, b) {
+  let s = a + b
+  return s
+}
+
+let total = count(5, 12)
+</code></pre>
+<p>四条规则：</p>
+<ol>
+<li><code>return</code> 把结果交给函数外部。</li>
+<li><code>return</code> 之后的代码不再执行。</li>
+<li>函数没有 <code>return</code> 时，返回 <code>undefined</code>。</li>
+<li>只能返回一个值，想返回多个就包成数组或对象。</li>
+</ol>
+<pre><code class="language-js">function getInfo() {
+  return { name: '小明', age: 18 }
+}
+</code></pre>
+<p><strong>return 换行的坑</strong>：</p>
+<pre><code class="language-js">function f() {
+  return
+  1 + 1        // 永远不执行，因为 ASI 自动补了分号
+}
+</code></pre>
+<h3>5.4 作用域与作用域链</h3>
+<table>
+<thead>
+<tr>
+<th>作用域</th>
+<th>范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全局</td>
+<td>最外层，整个 script 或 js 文件</td>
+</tr>
+<tr>
+<td>函数</td>
+<td>函数内部</td>
+</tr>
+<tr>
+<td>块级</td>
+<td><code>{}</code> 内部（if、for、单独代码块）</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-js">let global = '全局'
+
+function outer() {
+  let local = '局部'
+  function inner() {
+    console.log(global)   // 能访问
+    console.log(local)    // 能访问（父级）
+  }
+  inner()
+}
+</code></pre>
+<p><strong>作用域链查找规则</strong>：从当前作用域开始，逐级往上找，找到就用，找不到就报错（<code>ReferenceError</code>）。子级能访问父级，父级不能访问子级。</p>
+<p><strong>三条禁忌</strong>：</p>
+<pre><code class="language-js">function f() {
+  undeclared = 1     // 不加关键字 → 隐式全局变量，污染全局
+}
+window.x = 1         // 给 window 加属性 → 也是全局
+</code></pre>
+<h3>5.5 匿名函数与函数表达式</h3>
+<pre><code class="language-js">// 具名函数
+function foo() {}
+
+// 函数表达式：把一个匿名函数赋给变量
+const bar = function () {
+  console.log('函数表达式')
+}
+bar()
+
+// 立即执行函数 IIFE
+(function () {
+  console.log('立刻执行')
+})()
+
+// 箭头版
+(() =&gt; {
+  console.log('立刻执行')
+})()
+</code></pre>
+<p>IIFE 的作用：创建一个独立作用域，避免变量污染全局。老项目里常见，现在多用模块。</p>
+<h3>5.6 箭头函数</h3>
+<pre><code class="language-js">const fn1 = () =&gt; { console.log(123) }
+const fn2 = (x) =&gt; { console.log(x) }
+const fn3 = x =&gt; { console.log(x) }          // 一个参数可省括号
+const fn4 = x =&gt; console.log(x)             // 一行代码可省大括号
+const fn5 = x =&gt; x + x                      // 一行代码自动 return
+const fn6 = (uname) =&gt; ({ uname })          // 返回对象要包括号
+</code></pre>
+<p><strong>箭头函数与普通函数的四个差异</strong>：</p>
+<ol>
+<li>箭头函数没有 <code>arguments</code>，用 <code>...rest</code>。</li>
+<li>箭头函数没有自己的 <code>this</code>，沿用外层。</li>
+<li>箭头函数不能用 <code>new</code>。</li>
+<li>箭头函数没有 <code>prototype</code>。</li>
+</ol>
+<p><strong>this 的判定口诀</strong>：</p>
+<pre><code class="language-js">// 普通函数：谁调用，this 就是谁
+const obj = {
+  name: 'andy',
+  sayHi: function () {
+    console.log(this)     // obj
+  }
+}
+obj.sayHi()
+
+// 箭头函数：看定义时外层作用域的 this
+const obj2 = {
+  name: 'pink',
+  sayHi: () =&gt; {
+    console.log(this)     // window
+  }
+}
+obj2.sayHi()
+</code></pre>
+<p><strong>实战结论</strong>：DOM 事件回调、对象方法、原型方法用普通函数；数组的 <code>map/filter/forEach</code> 回调用箭头函数（不需要 this）。</p>
+<h3>5.7 参数进阶</h3>
+<p><strong>默认参数</strong>：</p>
+<pre><code class="language-js">function sayHi(name = '小明', age = 18) {
+  console.log(`我叫${name}，今年${age}岁`)
+}
+sayHi()
+sayHi('小红')
+sayHi('小刚', 21)
+</code></pre>
+<p><strong>arguments</strong>（普通函数专属伪数组）：</p>
+<pre><code class="language-js">function sum() {
+  let s = 0
+  for (let i = 0; i &lt; arguments.length; i++) {
+    s += arguments[i]
+  }
+  return s
+}
+sum(5, 10)      // 15
+sum(1, 2, 4)    // 7
+</code></pre>
+<p><strong>剩余参数</strong>（真数组，推荐）：</p>
+<pre><code class="language-js">function config(baseURL, ...other) {
+  console.log(baseURL)   // 'http://baidu.com'
+  console.log(other)     // ['get', 'json']
+}
+config('http://baidu.com', 'get', 'json')
+</code></pre>
+<p><strong>展开运算符</strong>：</p>
+<pre><code class="language-js">const arr1 = [1, 2]
+const arr2 = [3, 4]
+console.log([...arr1, ...arr2])     // [1,2,3,4]
+
+const obj1 = { a: 1 }
+const obj2 = { b: 2 }
+console.log({ ...obj1, ...obj2 })   // {a:1, b:2}
+
+Math.max(...[10, 21, 7])            // 21
+</code></pre>
+<h3>5.8 闭包</h3>
+<p><strong>定义</strong>：内层函数 + 外层函数的变量。</p>
+<pre><code class="language-js">function outer() {
+  let count = 1
+  function fn() {
+    count++
+    console.log(`函数被调用${count}次`)
+  }
+  return fn
+}
+
+const re = outer()
+re()    // 2
+re()    // 3
+</code></pre>
+<p><strong>作用</strong>：让变量私有化，外部只能通过返回的函数访问，不能直接改。</p>
+<p><strong>问题</strong>：变量被引用后不会回收，滥用会造成内存泄漏。不需要时把引用置 null。</p>
+<p><strong>经典应用：防抖</strong></p>
+<pre><code class="language-js">function debounce(fn, delay = 300) {
+  let timer = null
+  return function (...args) {
+    clearTimeout(timer)
+    timer = setTimeout(() =&gt; {
+      fn.apply(this, args)
+    }, delay)
+  }
+}
+</code></pre>
+<h3>5.9 变量提升与函数提升</h3>
+<pre><code class="language-js">console.log(str + 'world')   // 'undefinedworld'，不报错
+var str = 'hello '
+</code></pre>
+<p><code>var</code> 声明会被提到作用域顶部，值为 <code>undefined</code>；<code>let/const</code> 不会，在声明前访问直接报错（暂时性死区）。</p>
+<p>函数声明整体提升：</p>
+<pre><code class="language-js">foo()          // 可以，函数声明被提升
+function foo() { console.log('ok') }
+
+bar()          // 报错，函数表达式不提升
+var bar = function () {}
+</code></pre>
+<p><strong>结论</strong>：用 <code>let/const</code> + 先声明后使用，可以完全绕过这些坑。</p>
+<h3>5.10 递归</h3>
+<p>函数内部调用自己：</p>
+<pre><code class="language-js">function factorial(n) {
+  if (n &lt;= 1) return 1      // 必须有出口
+  return n * factorial(n - 1)
+}
+console.log(factorial(5))    // 120
+</code></pre>
+<p>没有出口就是 <code>RangeError: Maximum call stack size exceeded</code>（栈溢出）。</p>

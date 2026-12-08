@@ -1,0 +1,80 @@
+<h3>5.1 后端 Controller 的固定套路</h3>
+<p><strong>是什么</strong>：若依生成的 Controller 基本是“列表 + 详情 + 新增 + 修改 + 删除 + 导出”。</p>
+<p><strong>为什么</strong>：统一套路能让代码生成、权限、日志、分页全部复用。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li>类上加 <code>@RestController</code>、<code>@RequestMapping</code>，继承 <code>BaseController</code>。</li>
+<li>列表：<code>@PreAuthorize</code> → <code>startPage()</code> → <code>service.selectXxxList()</code> → <code>getDataTable(list)</code>。</li>
+<li>详情：<code>@GetMapping("/{id}")</code> → <code>success(service.selectXxxById(id))</code>。</li>
+<li>新增/修改/删除：<code>@Log</code> + <code>toAjax(service.xxx())</code>。</li>
+<li>导出：<code>ExcelUtil</code> + <code>HttpServletResponse</code>。</li>
+</ul>
+<p><strong>边界</strong>：<code>startPage()</code> 只对紧随其后的查询生效；不要中间插别的查询。</p>
+<h3>5.2 BaseController、TableDataInfo、AjaxResult、BaseEntity</h3>
+<table>
+<thead>
+<tr>
+<th>类</th>
+<th>作用</th>
+<th>关键点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BaseController</code></td>
+<td>Controller 基类</td>
+<td><code>startPage()</code>、<code>getDataTable()</code>、<code>toAjax()</code>、<code>success()</code>、<code>error()</code></td>
+</tr>
+<tr>
+<td><code>TableDataInfo</code></td>
+<td>分页返回</td>
+<td><code>total</code>、<code>rows</code>、<code>code</code>、<code>msg</code></td>
+</tr>
+<tr>
+<td><code>AjaxResult</code></td>
+<td>增删改查返回</td>
+<td><code>code</code>、<code>msg</code>、<code>data</code>；继承 <code>HashMap</code></td>
+</tr>
+<tr>
+<td><code>BaseEntity</code></td>
+<td>实体基类</td>
+<td><code>searchValue</code>、<code>createBy</code>、<code>createTime</code>、<code>updateBy</code>、<code>updateTime</code>、<code>remark</code>、<code>params</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>要知道什么</strong>：</p>
+<ul>
+<li><code>AjaxResult</code> 继承 <code>HashMap</code>，Swagger/Knife4j 解析可能异常；可换 <code>R</code> 或明确结构。</li>
+<li><code>BaseEntity.params</code> 是数据权限等动态条件的载体。</li>
+<li><code>TableDataInfo</code> 的 <code>rows</code> 是当前页数据，不是全量。</li>
+</ul>
+<h3>5.3 前端页面的固定套路</h3>
+<p><strong>是什么</strong>：搜索表单、按钮区、表格、分页、新增/修改弹窗、<code>script setup</code>。</p>
+<p><strong>为什么</strong>：后台页面 80% 是同一套交互，照着套路写最快。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li><code>queryParams</code> 放 <code>pageNum/pageSize</code> 与查询条件。</li>
+<li><code>getList()</code> 调 <code>listXxx</code>，把 <code>rows/total</code> 写回。</li>
+<li><code>handleQuery()</code> 重置页码；<code>resetQuery()</code> 清表单再查。</li>
+<li><code>handleSelectionChange()</code> 维护 <code>ids/single/multiple</code>。</li>
+<li><code>handleAdd/Update/Delete/Export</code> 对应按钮。</li>
+<li><code>submitForm()</code> 先 <code>validate</code>，再按 <code>id</code> 判断新增/修改。</li>
+<li>页面加载时直接 <code>getList()</code>（<code>&lt;script setup&gt;</code> 顶层会执行）。</li>
+</ul>
+<p><strong>边界</strong>：</p>
+<ul>
+<li><code>v-hasPermi</code> 只控制按钮显示；接口仍要后端权限。</li>
+<li>字典变量必须在脚本里声明，否则表格/下拉框报错。</li>
+<li><code>resetForm</code> 要传对 <code>ref</code> 名称。</li>
+</ul>
+<h3>5.4 前后端交互与跨域</h3>
+<p><strong>是什么</strong>：前端 request 封装统一加 token、处理 <code>code/msg/data</code>；开发环境用代理解决跨域。</p>
+<p><strong>为什么</strong>：浏览器同源策略会拦不同域请求；代理让请求看起来同源。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li>请求头带 <code>Authorization: Bearer &lt;token&gt;</code>。</li>
+<li>后端统一返回 <code>code/msg/data</code>，前端拦截器处理 401、错误提示。</li>
+<li>Vite 项目在 <code>vite.config.js</code> 配 <code>server.proxy</code>，把 <code>/dev-api</code> 转到后端。</li>
+<li>生产用 Nginx 反向代理或后端 CORS 白名单。</li>
+</ul>
+<p><strong>边界</strong>：<code>vue.config.js</code> 是 Vue CLI 的配置，Vite 项目不识别；照搬会不生效。</p>

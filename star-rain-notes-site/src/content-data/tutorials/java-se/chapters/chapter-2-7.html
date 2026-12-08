@@ -1,10 +1,143 @@
-<h2>本章知识点</h2>
+<h3>6.1 抽象类（提纲 51—54）</h3>
+<p><code>abstract</code> 修饰类 → 抽象类；修饰方法 → 抽象方法（只有签名，没有方法体）。</p>
+<p>规则：</p>
 <ul>
-<li>整型、浮点型、字符、字符串、布尔和 null 字面量</li>
-<li>字符与字符串字面量的区别</li>
-<li>常见转义字符</li>
-<li>变量的声明、初始化、赋值与重新赋值</li>
-<li>局部变量读取前必须赋值</li>
-<li>块作用域与变量可见范围</li>
-<li>同名局部变量与作用域重叠规则</li>
+<li>抽象类不能 <code>new</code>，只能作为父类；</li>
+<li>抽象类可以有普通字段、方法、构造器；</li>
+<li>抽象类不一定有抽象方法；有抽象方法的类必须是抽象类；</li>
+<li>子类必须重写全部抽象方法，否则子类也得是抽象类。</li>
 </ul>
+<pre><code class="language-java">public abstract class Animal {
+    public abstract void cry();
+
+    public void sleep() {
+        System.out.println("睡觉");
+    }
+}
+
+class Cat extends Animal {
+    @Override
+    public void cry() { System.out.println("喵"); }
+}
+</code></pre>
+<p><strong>模板方法模式</strong>：父类定义固定流程，把可变步骤做成抽象方法交给子类。</p>
+<pre><code class="language-java">public abstract class Writer {
+    public final void writeArticle() {
+        System.out.println("标题");
+        writeBody();
+        System.out.println("结尾");
+    }
+    protected abstract void writeBody();
+}
+</code></pre>
+<h3>6.2 接口（提纲 55—58）</h3>
+<p><code>interface</code> 定义接口，<code>implements</code> 实现接口。接口是“能力/契约”，不是“is-a”。</p>
+<pre><code class="language-java">public interface Switch {
+    void press();
+}
+
+class Lamp implements Switch {
+    private boolean on;
+    @Override
+    public void press() { on = !on; }
+}
+</code></pre>
+<p>接口成员：</p>
+<ul>
+<li>JDK 8 之前：常量（默认 <code>public static final</code>）+ 抽象方法（默认 <code>public abstract</code>）；</li>
+<li>JDK 8：新增 <code>default</code> 默认方法、<code>static</code> 静态方法；</li>
+<li>JDK 9：新增 <code>private</code> 私有方法（供接口内部默认/静态方法复用）。</li>
+</ul>
+<pre><code class="language-java">public interface Greeting {
+    String PREFIX = "Hello, ";              // 常量
+
+    void say();                              // 抽象方法
+
+    default void sayTwice() {                // 默认方法，实现类对象调用
+        say();
+        say();
+    }
+
+    static void info() {                     // 静态方法，接口名调用
+        System.out.println("Greeting");
+    }
+
+    private void log() {                     // JDK 9，接口内部使用
+        System.out.println("log");
+    }
+}
+</code></pre>
+<h3>6.3 多实现与默认方法冲突（提纲 59）</h3>
+<ul>
+<li>一个类可以实现多个接口，必须实现全部抽象方法；</li>
+<li>接口可以多继承（<code>interface A extends B, C</code>）；</li>
+<li>多个接口默认方法同名冲突：实现类必须重写；</li>
+<li>父类与接口默认方法同名：<strong>父类优先</strong>。</li>
+</ul>
+<pre><code class="language-java">interface A { default void go() { System.out.println("A"); } }
+interface B { default void go() { System.out.println("B"); } }
+
+class C implements A, B {
+    @Override
+    public void go() { System.out.println("C"); }  // 必须重写
+}
+</code></pre>
+<h3>6.4 抽象类 vs 接口（提纲 60—61）</h3>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>抽象类</th>
+<th>接口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本质</td>
+<td>类的特殊形式，可含实现</td>
+<td>契约，偏抽象声明</td>
+</tr>
+<tr>
+<td>继承/实现</td>
+<td>单继承</td>
+<td>多实现</td>
+</tr>
+<tr>
+<td>字段</td>
+<td>各种字段</td>
+<td>只能常量</td>
+</tr>
+<tr>
+<td>构造器</td>
+<td>有</td>
+<td>无</td>
+</tr>
+<tr>
+<td>方法</td>
+<td>抽象 + 具体</td>
+<td>抽象 + default/static/private</td>
+</tr>
+<tr>
+<td>适用</td>
+<td>有共享实现、需要模板流程</td>
+<td>定义能力、解耦、跨实现替换</td>
+</tr>
+</tbody>
+</table>
+<p><strong>面向接口编程</strong>：方法参数/返回值用接口类型，运行时再注入具体实现，方便替换与测试。</p>
+<pre><code class="language-java">public interface ClassDataInter {
+    void printAll();
+    void printAverage();
+}
+
+public class Service {
+    private final ClassDataInter data;   // 依赖接口，不依赖实现
+    public Service(ClassDataInter data) { this.data = data; }
+}
+</code></pre>
+<p><strong>自测三问</strong></p>
+<ol>
+<li>抽象类能不能没有抽象方法？接口能不能有方法体？</li>
+<li><code>default</code> 方法解决了什么问题？多个接口默认方法冲突怎么办？</li>
+<li>什么时候用抽象类，什么时候用接口？</li>
+</ol>

@@ -1,0 +1,213 @@
+<h3>13.1 第一个脚本</h3>
+<pre><code class="language-bash">#!/bin/bash
+echo "Hello, $USER"
+</code></pre>
+<pre><code class="language-bash">chmod +x hello.sh
+./hello.sh
+bash hello.sh        # 不用执行权限
+</code></pre>
+<p><strong><code>#!/bin/bash</code> 是 shebang</strong>，告诉系统用哪个解释器。</p>
+<h3>13.2 变量</h3>
+<pre><code class="language-bash">NAME="tom"
+echo $NAME
+echo ${NAME}
+
+readonly PI=3.14
+unset NAME
+</code></pre>
+<p><strong>等号两边不能有空格</strong>，这是最常见的语法错误。</p>
+<h3>13.3 特殊变量</h3>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$0</code></td>
+<td>脚本名</td>
+</tr>
+<tr>
+<td><code>$1</code>—<code>$9</code></td>
+<td>第 1—9 个参数</td>
+</tr>
+<tr>
+<td><code>${10}</code></td>
+<td>第 10 个参数</td>
+</tr>
+<tr>
+<td><code>$#</code></td>
+<td>参数个数</td>
+</tr>
+<tr>
+<td><code>$@</code></td>
+<td>所有参数</td>
+</tr>
+<tr>
+<td><code>$?</code></td>
+<td>上一条命令的退出码</td>
+</tr>
+<tr>
+<td><code>$$</code></td>
+<td>当前进程 PID</td>
+</tr>
+</tbody>
+</table>
+<h3>13.4 条件判断</h3>
+<pre><code class="language-bash">if [ $? -eq 0 ]; then
+  echo "成功"
+else
+  echo "失败"
+fi
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>判断</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-f file</code></td>
+<td>是文件</td>
+</tr>
+<tr>
+<td><code>-d dir</code></td>
+<td>是目录</td>
+</tr>
+<tr>
+<td><code>-e path</code></td>
+<td>存在</td>
+</tr>
+<tr>
+<td><code>-r/-w/-x</code></td>
+<td>可读/可写/可执行</td>
+</tr>
+<tr>
+<td><code>-z str</code></td>
+<td>空字符串</td>
+</tr>
+<tr>
+<td><code>-n str</code></td>
+<td>非空</td>
+</tr>
+<tr>
+<td><code>-eq/-ne/-gt/-lt</code></td>
+<td>数值比较</td>
+</tr>
+<tr>
+<td><code>= / !=</code></td>
+<td>字符串比较</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-bash"># 推荐用 [[ ]]，更安全
+if [[ -f "$FILE" &amp;&amp; "$NAME" == "tom" ]]; then
+  echo yes
+fi
+</code></pre>
+<h3>13.5 循环</h3>
+<pre><code class="language-bash">for i in 1 2 3; do
+  echo $i
+done
+
+for f in /var/log/*.log; do
+  echo "$f"
+done
+
+while read -r line; do
+  echo "$line"
+done &lt; list.txt
+</code></pre>
+<h3>13.6 函数</h3>
+<pre><code class="language-bash">log() {
+  echo "[$(date +%F' '%T)] $*"
+}
+
+log "开始备份"
+</code></pre>
+<h3>13.7 数组</h3>
+<pre><code class="language-bash">arr=("a" "b" "c")
+echo ${arr[0]}
+echo ${#arr[@]}        # 长度
+
+for item in "${arr[@]}"; do
+  echo "$item"
+done
+</code></pre>
+<p><strong><code>"${arr[@]}"</code> 必须加引号</strong>，否则元素里有空格会被拆开。</p>
+<h3>13.8 严格模式</h3>
+<pre><code class="language-bash">set -euo pipefail
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-e</code></td>
+<td>命令失败立即退出</td>
+</tr>
+<tr>
+<td><code>-u</code></td>
+<td>用未定义变量报错</td>
+</tr>
+<tr>
+<td><code>-o pipefail</code></td>
+<td>管道中任一失败就算失败</td>
+</tr>
+</tbody>
+</table>
+<p><strong>生产脚本必须加</strong>，否则出错会静默继续，造成更大事故。</p>
+<h3>13.9 trap</h3>
+<pre><code class="language-bash">cleanup() {
+  rm -f "$TMP_FILE"
+  echo "清理完成"
+}
+trap cleanup EXIT
+</code></pre>
+<p><strong>用途</strong>：脚本中断时也能清理临时文件、释放锁。</p>
+<h3>13.10 实战：部署脚本</h3>
+<pre><code class="language-bash">#!/bin/bash
+set -euo pipefail
+
+APP_NAME="app"
+APP_DIR="/opt/$APP_NAME"
+JAR="$APP_DIR/$APP_NAME.jar"
+BACKUP_DIR="$APP_DIR/backup"
+LOG="/var/log/$APP_NAME/deploy.log"
+
+log() { echo "[$(date +'%F %T')] $*" | tee -a "$LOG"; }
+
+log "开始部署"
+
+if [[ -f "$JAR" ]]; then
+  mkdir -p "$BACKUP_DIR"
+  cp "$JAR" "$BACKUP_DIR/$APP_NAME-$(date +%F-%H%M%S).jar"
+  log "已备份旧版本"
+fi
+
+scp app.jar root@127.0.0.1:"$JAR"
+systemctl restart "$APP_NAME"
+
+sleep 5
+if systemctl is-active --quiet "$APP_NAME"; then
+  log "部署成功"
+else
+  log "部署失败，回滚"
+  cp "$(ls -t $BACKUP_DIR/*.jar | head -1)" "$JAR"
+  systemctl restart "$APP_NAME"
+  exit 1
+fi
+</code></pre>
+<h3>13.11 脚本质量</h3>
+<pre><code class="language-bash">shellcheck deploy.sh
+shfmt -w deploy.sh
+</code></pre>
+<p><code>shellcheck</code> 能查出未加引号、变量未定义、<code>cd</code> 失败没判断等常见坑。</p>

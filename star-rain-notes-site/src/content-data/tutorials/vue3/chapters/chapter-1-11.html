@@ -1,0 +1,150 @@
+<h3>10.1 Virtual DOM 与 Diff</h3>
+<pre><code class="language-text">数据变化
+  → 生成新 VNode 树
+  → 和旧 VNode 树对比（Diff）
+  → 只把差异应用到真实 DOM
+</code></pre>
+<p><strong>为什么快</strong>：不是「虚拟 DOM 比真实 DOM 快」，而是「批量算完差异，只改必要的部分」，避免了大量无意义的 DOM 操作。</p>
+<p><strong>Diff 的核心假设</strong>：</p>
+<ol>
+<li>同层比较，不跨层移动。</li>
+<li>类型不同直接替换。</li>
+<li>用 <code>key</code> 识别同一节点。</li>
+</ol>
+<pre><code class="language-js">// 有 key：精准复用
+&lt;li v-for="item in list" :key="item.id"&gt;
+
+// 无 key：按位置复用，可能错位
+&lt;li v-for="item in list"&gt;
+</code></pre>
+<h3>10.2 批量更新与 nextTick</h3>
+<pre><code class="language-js">count.value++
+count.value++
+count.value++
+// 只触发一次更新
+</code></pre>
+<p>Vue 把同一轮的所有修改收集起来，在微任务里统一更新一次。这就是「改三次数据，只渲染一次」。</p>
+<p><code>nextTick</code> 就是等这批更新做完。</p>
+<h3>10.3 性能优化</h3>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>手段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>首屏太大</td>
+<td>路由懒加载、异步组件</td>
+</tr>
+<tr>
+<td>大列表卡</td>
+<td>虚拟滚动、分页</td>
+</tr>
+<tr>
+<td>频繁重渲染</td>
+<td><code>v-once</code>、<code>v-memo</code>、<code>shallowRef</code></td>
+</tr>
+<tr>
+<td>图片多</td>
+<td>懒加载、WebP</td>
+</tr>
+<tr>
+<td>组件太重</td>
+<td>拆组件、computed 缓存</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-js">// 路由懒加载
+const routes = [
+  { path: '/user', component: () =&gt; import('../views/User.vue') }
+]
+</code></pre>
+<pre><code class="language-vue">&lt;!-- 静态内容只渲染一次 --&gt;
+&lt;div v-once&gt;{{ staticContent }}&lt;/div&gt;
+
+&lt;!-- 条件不满足就不更新 --&gt;
+&lt;div v-memo="[item.id === selectedId]"&gt;
+</code></pre>
+<p><strong>先测量再优化</strong>：用 Vue DevTools 看哪个组件渲染最频繁，别凭感觉。</p>
+<h3>10.4 调试</h3>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vue DevTools</td>
+<td>看组件树、props、状态、事件</td>
+</tr>
+<tr>
+<td><code>console.log</code></td>
+<td>快速定位</td>
+</tr>
+<tr>
+<td>断点</td>
+<td>复杂逻辑</td>
+</tr>
+<tr>
+<td>Performance</td>
+<td>渲染耗时</td>
+</tr>
+</tbody>
+</table>
+<p><strong>常见 Bug</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据改了视图没变</td>
+<td>解构丢响应式、整体替换 reactive</td>
+</tr>
+<tr>
+<td>子组件不更新</td>
+<td>props 是对象且原地改</td>
+</tr>
+<tr>
+<td>内存泄漏</td>
+<td>定时器/监听没清</td>
+</tr>
+<tr>
+<td>页面白屏</td>
+<td>路由/组件引入错误</td>
+</tr>
+</tbody>
+</table>
+<h3>10.5 高频面试题</h3>
+<ol>
+<li><code>ref</code> 和 <code>reactive</code> 的区别？</li>
+<li><code>computed</code> 和 <code>watch</code> 的区别？</li>
+<li><code>v-if</code> 和 <code>v-show</code> 的区别？</li>
+<li><code>key</code> 的作用？为什么不能用 index？</li>
+<li><code>v-model</code> 的原理？自定义组件怎么实现？</li>
+<li><code>props</code> 能不能修改？为什么？</li>
+<li><code>provide/inject</code> 的使用场景？</li>
+<li>生命周期有哪些？请求应该发在哪个钩子？</li>
+<li><code>nextTick</code> 的作用？</li>
+<li>Vue 的响应式原理（Proxy）？</li>
+<li>Diff 算法的核心思路？</li>
+<li>怎么做权限控制（路由级 + 按钮级）？</li>
+</ol>
+<h3>10.6 本篇验收</h3>
+<p><strong>做一个完整的用户管理页</strong>，必须包含：</p>
+<ol>
+<li>列表：分页、搜索、loading、空状态、错误重试。</li>
+<li>新增/编辑：弹窗、表单校验、提交防重复。</li>
+<li>删除：二次确认、成功提示、列表刷新。</li>
+<li>请求封装：统一 token、错误处理。</li>
+<li>组件拆分：至少一个业务组件 + 一个基础组件。</li>
+<li>一个 composable（如 <code>useRequest</code> 或 <code>useTable</code>）。</li>
+</ol>
+<p>能做到「页面状态齐全、组件边界清楚、请求有统一出口」，Vue 这一关就过了。下一篇 <a href="/tutorials/vue-router-pinia/">Vue Router 与 Pinia</a> 解决「多页面怎么组织」和「状态放哪」。</p>

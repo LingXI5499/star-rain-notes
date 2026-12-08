@@ -1,0 +1,68 @@
+<h3>11.1 按状态查</h3>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>常见原因</th>
+<th>排查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Pending</code></td>
+<td>资源不足、亲和性不满足、PVC 没绑上</td>
+<td><code>describe</code> 看 Events</td>
+</tr>
+<tr>
+<td><code>ImagePullBackOff</code></td>
+<td>镜像名错、私有仓库没配 Secret</td>
+<td><code>describe</code> 看具体报错；配 <code>imagePullSecrets</code></td>
+</tr>
+<tr>
+<td><code>CrashLoopBackOff</code></td>
+<td>应用启动就挂</td>
+<td><code>logs --previous</code> 看上次日志</td>
+</tr>
+<tr>
+<td><code>Running</code> 但 <code>0/1 Ready</code></td>
+<td>就绪探针不过</td>
+<td><code>describe</code> 看探针失败原因；<code>exec</code> 里手动 curl</td>
+</tr>
+<tr>
+<td><code>OOMKilled</code></td>
+<td>超内存 limit</td>
+<td>提 limit 或查泄漏；<code>describe</code> 里 <code>Last State</code> 有记录</td>
+</tr>
+<tr>
+<td><code>Terminating</code> 卡住</td>
+<td>有 finalizer 或进程不响应 SIGTERM</td>
+<td><code>describe</code>，必要时 <code>delete --grace-period=0 --force</code></td>
+</tr>
+</tbody>
+</table>
+<h3>11.2 常用命令组合</h3>
+<pre><code class="language-bash"># 一看事件
+kubectl describe pod &lt;pod&gt; | tail -30
+# 二看日志（含上次崩溃）
+kubectl logs &lt;pod&gt; --previous
+# 三进容器验证网络
+kubectl exec -it &lt;pod&gt; -- sh -c "curl -sv http://blog-app:80/actuator/health"
+# 四看 Service 有没有选中 Pod
+kubectl get endpoints blog-app
+# 五看资源配置
+kubectl get pod &lt;pod&gt; -o jsonpath='{.spec.containers[*].resources}'
+</code></pre>
+<p><code>kubectl get endpoints</code> 是最容易被忽略的一招：如果 endpoints 为空，说明 Service 的 selector 和 Pod 的 label 没对上，或者 Pod 没 Ready。</p>
+<h3>11.3 部署前检查清单</h3>
+<ul>
+<li>[ ] 镜像 tag 是明确版本，不是 <code>latest</code></li>
+<li>[ ] 有 readinessProbe 和 livenessProbe，Java 加了 startupProbe</li>
+<li>[ ] requests/limits 都写了，内存 limit 是 requests 的 1.5—2 倍</li>
+<li>[ ] 副本数 ≥ 2，配了反亲和</li>
+<li>[ ] 配置走 ConfigMap，密码走 Secret，没有硬编码</li>
+<li>[ ] 有 <code>terminationGracePeriodSeconds</code> 且应用支持优雅停机</li>
+<li>[ ] 日志输出到 stdout，没有写本地文件（容器删了就没了）</li>
+<li>[ ] 时区已设 <code>TZ=Asia/Shanghai</code></li>
+<li>[ ] HPA 目标服务的 requests.cpu 已写</li>
+</ul>
+<hr />

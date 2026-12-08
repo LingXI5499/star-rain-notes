@@ -1,0 +1,6 @@
+<p>前端 <code>POST /api/orders</code> 带着 JSON，后端返回 <code>{"code":0,"data":{...}}</code>。中间经过的这些步骤，就是 Spring MVC 的全部工作：</p>
+<pre><code>请求 → DispatcherServlet → HandlerMapping 找方法 → HandlerAdapter 调方法
+     → 参数绑定（JSON→对象） → 方法执行 → 返回值 → HttpMessageConverter 序列化 → 响应
+</code></pre>
+<p>理解这条链路，才能回答「为什么我的参数是 null」「为什么 404」「为什么日期格式不对」。</p>
+<hr />

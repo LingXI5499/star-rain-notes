@@ -1,0 +1,66 @@
+<h3>3.1 Bitmap</h3>
+<pre><code class="language-bash">SETBIT sign:2026:12:1:user1001 0 1
+GETBIT sign:2026:12:1:user1001 0
+BITCOUNT sign:2026:12:1:user1001
+</code></pre>
+<p><strong>用途</strong>：签到、活跃用户统计。一个用户一个月只要 4 个字节。</p>
+<pre><code class="language-bash"># 统计连续签到（简化：统计总数）
+BITCOUNT sign:user:1001
+</code></pre>
+<h3>3.2 HyperLogLog</h3>
+<pre><code class="language-bash">PFADD uv:2026-12-01 "user1" "user2"
+PFCOUNT uv:2026-12-01
+PFMERGE uv:month uv:2026-12-01 uv:2026-12-02
+</code></pre>
+<p><strong>用途</strong>：UV 统计。<strong>误差 0.81%，只占 12KB</strong>，不能取具体元素。</p>
+<h3>3.3 GEO</h3>
+<pre><code class="language-bash">GEOADD shops 116.40 39.90 "店A" 116.41 39.91 "店B"
+GEODIST shops "店A" "店B" km
+GEOSEARCH shops FROMLONLAT 116.40 39.90 BYRADIUS 5 km ASC
+</code></pre>
+<p><strong>用途</strong>：「附近的门店」「附近的人」。</p>
+<h3>3.4 Stream</h3>
+<pre><code class="language-bash">XADD orders * userId 1001 amount 99
+XLEN orders
+XRANGE orders - +
+XREAD COUNT 10 BLOCK 1000 STREAMS orders $
+XGROUP CREATE orders group1 0
+XREADGROUP GROUP group1 consumer1 COUNT 1 STREAMS orders &gt;
+XACK orders group1 1234567890-0
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>List</th>
+<th>Stream</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>消费确认</td>
+<td>无</td>
+<td>有 ACK</td>
+</tr>
+<tr>
+<td>消费组</td>
+<td>无</td>
+<td>有</td>
+</tr>
+<tr>
+<td>消息回溯</td>
+<td>难</td>
+<td>支持</td>
+</tr>
+<tr>
+<td>适合</td>
+<td>简单队列</td>
+<td>可靠消息</td>
+</tr>
+</tbody>
+</table>
+<h3>3.5 发布订阅</h3>
+<pre><code class="language-bash">SUBSCRIBE news
+PUBLISH news "hello"
+</code></pre>
+<p><strong>缺点</strong>：消息不持久，订阅者不在线就丢。<strong>生产用 Stream 或专业 MQ</strong>。</p>

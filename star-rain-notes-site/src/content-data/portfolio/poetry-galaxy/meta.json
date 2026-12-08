@@ -1,0 +1,29 @@
+{
+  "slug": "poetry-galaxy",
+  "title": "Poetry Galaxy · 诗银河",
+  "description": "以三维星系漫游中小学必背古诗文：334 篇诗文、145 位诗人、10 个朝代，诗人按人生分期展开作品星座，纯前端、离线可读、可直接双击打开。",
+  "category": "软件项目",
+  "format": "三维可视化",
+  "techStack": [
+    "three.js",
+    "WebGL",
+    "Canvas 2D",
+    "原生 JavaScript",
+    "SpeechSynthesis"
+  ],
+  "status": "COMPLETED",
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-01",
+  "startedOn": null,
+  "endedOn": null,
+  "featured": true,
+  "screenshots": [],
+  "links": [
+    {
+      "label": "项目说明",
+      "url": "https://github.com/LingXI5499",
+      "type": "GITHUB"
+    }
+  ],
+  "path": "/portfolio/poetry-galaxy/"
+}

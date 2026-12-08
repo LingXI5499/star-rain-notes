@@ -1,0 +1,119 @@
+<h3>8.1 三态模型</h3>
+<pre><code class="language-js">const loading = ref(false)
+const data = ref(null)
+const error = ref(null)
+
+async function load() {
+  loading.value = true
+  error.value = null
+  try {
+    data.value = await fetchUser(id.value)
+  } catch (e) {
+    error.value = e.message
+  } finally {
+    loading.value = false
+  }
+}
+</code></pre>
+<pre><code class="language-vue">&lt;template&gt;
+  &lt;div v-if="loading"&gt;加载中...&lt;/div&gt;
+  &lt;div v-else-if="error"&gt;
+    {{ error }}
+    &lt;button @click="load"&gt;重试&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div v-else-if="!data"&gt;暂无数据&lt;/div&gt;
+  &lt;UserInfo v-else :user="data" /&gt;
+&lt;/template&gt;
+</code></pre>
+<p><strong>三态必须写全</strong>：只写「有数据」的情况，是最常见的线上事故来源。</p>
+<h3>8.2 请求竞态</h3>
+<p>快速切页签，旧请求后返回会覆盖新数据：</p>
+<pre><code class="language-js">let requestId = 0
+
+async function load() {
+  const id = ++requestId
+  const res = await fetchList(page.value)
+  if (id !== requestId) return      // 不是最新请求，丢弃
+  list.value = res.list
+}
+</code></pre>
+<p>或者用 <code>AbortController</code> 取消旧请求：</p>
+<pre><code class="language-js">let controller = null
+
+async function load() {
+  controller?.abort()
+  controller = new AbortController()
+  const res = await fetch(`/api/list?page=${page.value}`, {
+    signal: controller.signal
+  })
+}
+</code></pre>
+<h3>8.3 列表页标准结构</h3>
+<pre><code class="language-js">const query = reactive({ keyword: '', page: 1, size: 10 })
+const list = ref([])
+const total = ref(0)
+const loading = ref(false)
+
+async function fetchList() {
+  loading.value = true
+  try {
+    const res = await getUsers(query)
+    list.value = res.list
+    total.value = res.total
+  } finally {
+    loading.value = false
+  }
+}
+
+function search() {
+  query.page = 1
+  fetchList()
+}
+
+function changePage(p) {
+  query.page = p
+  fetchList()
+}
+</code></pre>
+<pre><code class="language-vue">&lt;el-input v-model="query.keyword" @keyup.enter="search" /&gt;
+&lt;UserTable :list="list" :loading="loading" /&gt;
+&lt;Pagination :total="total" :page="query.page" @change="changePage" /&gt;
+</code></pre>
+<h3>8.4 API Model 与 View Model</h3>
+<pre><code class="language-js">// 后端返回
+{ id: 1, user_name: 'xm', created_at: '2026-01-01', status: 1 }
+
+// 转成前端好用的
+function toUserVO(dto) {
+  return {
+    id: dto.id,
+    name: dto.user_name,
+    createdAt: formatDate(dto.created_at),
+    statusText: dto.status === 1 ? '启用' : '禁用'
+  }
+}
+</code></pre>
+<p><strong>为什么要转换</strong>：</p>
+<ul>
+<li>后端字段命名（下划线）和前端习惯（驼峰）不一致。</li>
+<li>状态码要转成可读文案。</li>
+<li>时间格式要统一。</li>
+</ul>
+<p><strong>转换层放在 <code>api</code> 里</strong>，组件只拿「已经能直接用」的数据。</p>
+<h3>8.5 CRUD 页面的完整状态流</h3>
+<pre><code class="language-text">进入页面
+  → loading
+  → 请求成功 → data / 空状态
+  → 请求失败 → error + 重试
+
+新增
+  → 打开弹窗 → 填表单 → 校验
+  → 提交（按钮禁用）→ 成功 → 关弹窗 → 刷新列表 → 提示
+
+删除
+  → 二次确认 → 提交 → 成功 → 刷新 → 提示
+
+编辑
+  → 回填数据 → 改 → 提交 → 刷新
+</code></pre>
+<p><strong>每个「成功」后面都要有反馈</strong>：刷新列表、关弹窗、toast 提示。少一个，用户就会重复操作。</p>

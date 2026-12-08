@@ -1,0 +1,54 @@
+<h3>10.1 查看容量</h3>
+<pre><code class="language-bash">df -h                # 各分区使用率
+df -i                # inode 使用率
+du -sh /var/log      # 目录占用
+du -sh * | sort -rh | head -10    # 当前目录最大的 10 个
+</code></pre>
+<h3>10.2 磁盘与分区</h3>
+<pre><code class="language-bash">lsblk                # 块设备树
+fdisk -l             # 分区表
+parted -l
+</code></pre>
+<h3>10.3 挂载</h3>
+<pre><code class="language-bash">mount /dev/sdb1 /data
+umount /data
+</code></pre>
+<p><strong>开机自动挂载</strong> <code>/etc/fstab</code>：</p>
+<pre><code class="language-text">/dev/sdb1  /data  ext4  defaults  0  0
+</code></pre>
+<p><strong>改了 fstab 必须测试</strong>：</p>
+<pre><code class="language-bash">mount -a
+</code></pre>
+<p>写错了会导致开不了机（要进救援模式）。</p>
+<h3>10.4 LVM</h3>
+<pre><code class="language-bash">pvcreate /dev/sdb
+vgcreate vg_data /dev/sdb
+lvcreate -L 50G -n lv_app vg_data
+mkfs.ext4 /dev/vg_data/lv_app
+mount /dev/vg_data/lv_app /opt/app
+</code></pre>
+<p><strong>扩容</strong>：</p>
+<pre><code class="language-bash">lvextend -L +20G /dev/vg_data/lv_app
+resize2fs /dev/vg_data/lv_app       # ext4
+xfs_growfs /opt/app                 # xfs
+</code></pre>
+<p><strong>LVM 的价值</strong>：磁盘不够了能在线扩，不用停机。</p>
+<h3>10.5 Swap</h3>
+<pre><code class="language-bash">free -h
+swapon --show
+
+# 加 2G swap
+dd if=/dev/zero of=/swapfile bs=1M count=2048
+chmod 600 /swapfile
+mkswap /swapfile
+swapon /swapfile
+</code></pre>
+<p>写入 <code>/etc/fstab</code> 才能开机生效：</p>
+<pre><code class="language-text">/swapfile swap swap defaults 0 0
+</code></pre>
+<h3>10.6 磁盘满排查</h3>
+<pre><code class="language-bash">df -h                      # 哪个分区满
+du -sh /* | sort -rh       # 哪一级占最多
+lsof | grep deleted        # 已删除但被进程占用的文件
+</code></pre>
+<p><strong>「删了文件空间没释放」</strong>：进程还拿着文件描述符。重启进程或 <code>&gt; /proc/PID/fd/N</code> 清空。</p>

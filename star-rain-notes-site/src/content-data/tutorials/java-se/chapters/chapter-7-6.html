@@ -1,11 +1,69 @@
-<h2>本章知识点</h2>
+<h3>5.1 序列化与反序列化（提纲 5）</h3>
+<p>序列化：把对象转成字节流，便于存盘/网络传输；反序列化：字节流还原对象。</p>
+<pre><code class="language-java">public class User implements Serializable {
+    private static final long serialVersionUID = 1L;
+    private String name;
+    private transient String password;   // 不序列化
+
+    public User(String name, String password) {
+        this.name = name;
+        this.password = password;
+    }
+}
+
+try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("user.obj"))) {
+    oos.writeObject(new User("tom", "123"));
+}
+
+try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream("user.obj"))) {
+    User user = (User) ois.readObject();
+}
+</code></pre>
+<h3>5.2 关键点（提纲 5 第 4—9）</h3>
+<table>
+<thead>
+<tr>
+<th>点</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Serializable</code></td>
+<td>标记接口，不实现就抛 <code>NotSerializableException</code></td>
+</tr>
+<tr>
+<td><code>serialVersionUID</code></td>
+<td>版本号；不写则序列化运行时按类结构自动计算，类一改就可能变，导致反序列化失败</td>
+</tr>
+<tr>
+<td><code>transient</code></td>
+<td>修饰的字段不参与序列化</td>
+</tr>
+<tr>
+<td><code>Externalizable</code></td>
+<td>完全自定义读写，需实现 <code>writeExternal/readExternal</code></td>
+</tr>
+<tr>
+<td>对象图</td>
+<td>引用关系会一起序列化，循环引用靠句柄处理</td>
+</tr>
+<tr>
+<td>静态字段</td>
+<td>不序列化（属于类）</td>
+</tr>
+</tbody>
+</table>
+<h3>5.3 安全与替代（提纲 5 第 10—11）</h3>
 <ul>
-<li>Stream 与集合的区别</li>
-<li>数据源、管道与终结操作</li>
-<li>内部迭代</li>
-<li>惰性求值</li>
-<li>Stream 不存储数据</li>
-<li>Stream 通常不可重复消费</li>
-<li>Collection、数组与 Stream.of 创建流</li>
-<li>无限流的基础认识</li>
+<li>反序列化不可信数据是高危操作，可能触发 gadget 链 RCE；</li>
+<li>Java 9+ 用 <code>ObjectInputFilter</code> 限制类白名单；</li>
+<li>现代项目优先 JSON（Jackson/Gson）、Protobuf，不依赖 Java 原生序列化；</li>
+<li>分布式缓存/消息队列里不要用原生序列化存跨版本对象。</li>
 </ul>
+<p><strong>自测三问</strong></p>
+<ol>
+<li><code>serialVersionUID</code> 不写会怎样？</li>
+<li><code>transient</code> 和 <code>static</code> 字段会被序列化吗？</li>
+<li>为什么说反序列化不可信数据很危险？</li>
+</ol>

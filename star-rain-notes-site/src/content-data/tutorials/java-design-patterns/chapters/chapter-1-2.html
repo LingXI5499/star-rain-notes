@@ -1,0 +1,31 @@
+<h3>2.1 单例</h3>
+<pre><code class="language-java">public enum Config {
+    INSTANCE;
+    private final Map&lt;String, String&gt; values = new HashMap&lt;&gt;();
+    public String get(String key) { return values.get(key); }
+}
+</code></pre>
+<p>枚举实现天然防反射、防序列化破坏，是最省心的写法。双重检查锁必须给实例加 <code>volatile</code>，否则可能拿到未初始化完成的对象。</p>
+<h3>2.2 工厂</h3>
+<pre><code class="language-java">public interface PayChannel { void pay(BigDecimal amount); }
+
+public class PayChannelFactory {
+    private final Map&lt;String, PayChannel&gt; channels = new HashMap&lt;&gt;();
+    public PayChannelFactory(List&lt;PayChannel&gt; list) {
+        list.forEach(c -&gt; channels.put(c.name(), c));
+    }
+    public PayChannel get(String name) {
+        PayChannel c = channels.get(name);
+        if (c == null) throw new IllegalArgumentException("不支持的支付方式：" + name);
+        return c;
+    }
+}
+</code></pre>
+<p>Spring 会自动把所有实现注入 <code>List</code>，这就是工厂 + 策略的组合，新增渠道不用改工厂。</p>
+<h3>2.3 建造者</h3>
+<p>参数超过四个、且有可选参数时用建造者，避免「一长串构造参数」和「setter 满天飞」。</p>
+<pre><code class="language-java">Order order = Order.builder()
+    .userId(1L).amount(new BigDecimal("99.00")).remark("尽快发货").build();
+</code></pre>
+<h3>2.4 原型</h3>
+<p>对象创建成本高（大量查询、复杂计算）时，克隆一个已有实例。注意浅拷贝与深拷贝的差别。</p>

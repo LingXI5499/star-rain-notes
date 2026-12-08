@@ -1,0 +1,195 @@
+<h3>一、这门课要解决什么</h3>
+<p>零散地学 HTML、学 Spring Boot、学 MySQL，最大的问题是「每块都会一点，但拼不成一个项目」。</p>
+<p>这条主线的做法是：只做一个系统（Tlias 后台管理），每讲补一块能力，讲完就能在同一个项目里看到效果。</p>
+<h3>二、二十讲怎么压缩成八个阶段</h3>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>对应原课程</th>
+<th>产出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 地图</td>
+<td>概述</td>
+<td>知道每块知识落在项目哪一层</td>
+</tr>
+<tr>
+<td>2 前端基础</td>
+<td>01 HTML+CSS、02 JS+Vue+Ajax</td>
+<td>能写登录页与列表页</td>
+</tr>
+<tr>
+<td>3 后端基础</td>
+<td>03 Maven、04 Web 基础、14 SpringBoot 原理</td>
+<td>能跑起一个接口服务</td>
+</tr>
+<tr>
+<td>4 数据层</td>
+<td>05 数据库、06 Java 操作数据库</td>
+<td>表能建、数据能查</td>
+</tr>
+<tr>
+<td>5 业务实战</td>
+<td>07 部门、08–11 员工管理</td>
+<td>完整 CRUD + 分页 + 条件查询</td>
+</tr>
+<tr>
+<td>6 认证</td>
+<td>12 登录认证</td>
+<td>登录、令牌、拦截</td>
+</tr>
+<tr>
+<td>7 进阶</td>
+<td>13 AOP、15 Vue 工程化 + Element</td>
+<td>统一日志、前后端分离联调</td>
+</tr>
+<tr>
+<td>8 部署</td>
+<td>16–18 Tlias 案例、19 Linux、20 Docker</td>
+<td>能在服务器上跑起来</td>
+</tr>
+</tbody>
+</table>
+<p>原课程的每一讲在这条线上都有位置，不遗漏、不重复。</p>
+<h3>三、项目长什么样</h3>
+<pre><code class="language-text">浏览器（Vue 3 + Element Plus）
+        │  HTTP / JSON
+        ▼
+Spring Boot（Controller → Service → Mapper）
+        │  MyBatis
+        ▼
+MySQL（dept / emp / clazz / student）
+        │
+        └─ 上传的图片存在本地目录或对象存储
+</code></pre>
+<h4>3.1 四张核心表</h4>
+<pre><code class="language-sql">CREATE TABLE dept (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(20) NOT NULL UNIQUE,
+  create_time DATETIME NOT NULL,
+  update_time DATETIME NOT NULL
+);
+
+CREATE TABLE emp (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  username VARCHAR(20) NOT NULL UNIQUE,
+  password VARCHAR(64) NOT NULL,
+  name VARCHAR(20) NOT NULL,
+  gender TINYINT NOT NULL,
+  dept_id BIGINT,
+  entry_date DATE,
+  image VARCHAR(255),
+  create_time DATETIME NOT NULL,
+  update_time DATETIME NOT NULL
+);
+</code></pre>
+<p><code>clazz</code> 与 <code>student</code> 结构类似，后面按需扩展。</p>
+<h4>3.2 分层职责</h4>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>职责</th>
+<th>不该做的事</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Controller</td>
+<td>接参、校验、返回统一结果</td>
+<td>写业务判断</td>
+</tr>
+<tr>
+<td>Service</td>
+<td>业务规则、事务边界</td>
+<td>直接拼 SQL</td>
+</tr>
+<tr>
+<td>Mapper</td>
+<td>数据访问</td>
+<td>处理业务分支</td>
+</tr>
+<tr>
+<td>Entity / DTO / VO</td>
+<td>数据载体</td>
+<td>塞逻辑</td>
+</tr>
+</tbody>
+</table>
+<h3>四、统一返回与统一异常</h3>
+<p>从第一行代码就定好规范，后面不用返工。</p>
+<pre><code class="language-java">public record Result&lt;T&gt;(int code, String msg, T data) {
+    public static &lt;T&gt; Result&lt;T&gt; ok(T data) { return new Result&lt;&gt;(1, "success", data); }
+    public static &lt;T&gt; Result&lt;T&gt; fail(String msg) { return new Result&lt;&gt;(0, msg, null); }
+}
+</code></pre>
+<pre><code class="language-java">@RestControllerAdvice
+public class GlobalExceptionHandler {
+    @ExceptionHandler(BusinessException.class)
+    public Result&lt;Void&gt; handleBusiness(BusinessException e) {
+        return Result.fail(e.getMessage());
+    }
+    @ExceptionHandler(Exception.class)
+    public Result&lt;Void&gt; handleOther(Exception e) {
+        log.error("未处理异常", e);
+        return Result.fail("服务器内部错误");
+    }
+}
+</code></pre>
+<p>约定：<code>code=1</code> 成功、<code>code=0</code> 失败、<code>401</code> 未登录。前端只写一次判断逻辑。</p>
+<h3>五、环境与版本</h3>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>版本建议</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JDK</td>
+<td>17 或 21</td>
+<td>Spring Boot 3 要求 17+</td>
+</tr>
+<tr>
+<td>Maven</td>
+<td>3.9+</td>
+<td>用 <code>mvn -v</code> 确认</td>
+</tr>
+<tr>
+<td>MySQL</td>
+<td>8.0+</td>
+<td>注意时区与大小写</td>
+</tr>
+<tr>
+<td>Node.js</td>
+<td>20 LTS</td>
+<td>前端工程化需要</td>
+</tr>
+<tr>
+<td>Spring Boot</td>
+<td>3.5.x</td>
+<td>与 JDK 17 匹配</td>
+</tr>
+</tbody>
+</table>
+<h3>六、学习方式建议</h3>
+<ol>
+<li><strong>先跑通再理解</strong>：每讲先让项目跑起来，再回头读代码。</li>
+<li><strong>一次只改一处</strong>：改完立刻验证，别攒着一起调。</li>
+<li><strong>留下笔记</strong>：每讲记录一个「我踩过的坑」，比抄代码有用。</li>
+<li><strong>接口先行</strong>：先定接口文档，再写前后端，减少返工。</li>
+</ol>
+<h3>七、本篇验收</h3>
+<ul>
+<li>[ ] 能画出浏览器到数据库的四层结构图</li>
+<li>[ ] 说清 Controller / Service / Mapper 各自的边界</li>
+<li>[ ] 写出统一返回结构与全局异常处理</li>
+<li>[ ] 建好 <code>dept</code> 与 <code>emp</code> 两张表，字段类型合理</li>
+<li>[ ] 说明原课程 20 讲分别落在哪个阶段</li>
+</ul>
+<hr />

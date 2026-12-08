@@ -48,7 +48,7 @@
       "phoneticUk": "prəˈdʒekt; ˈprɒdʒekt",
       "translation": "方案，工程；伸出；工程；课题、作业",
       "sceneMeaning": "项目；课题",
-      "examples": "[]"
+      "examples": "[{\"en\":\"The project was finished a week early.\",\"zh\":\"项目提前一周完成。\"}]"
     },
     {
       "word": "apply",
@@ -111,7 +111,7 @@
       "phoneticUk": "klɑːs",
       "translation": "班，班级；阶级",
       "sceneMeaning": "班级；课",
-      "examples": "[]"
+      "examples": "[{\"en\":\"Our class has forty-two students.\",\"zh\":\"我们班有四十二个学生。\"}]"
     },
     {
       "word": "computer",
@@ -156,7 +156,7 @@
       "phoneticUk": "ɪk'spleɪn",
       "translation": "解释；为…辩解",
       "sceneMeaning": "解释",
-      "examples": "[]"
+      "examples": "[{\"en\":\"Could you explain the last step again?\",\"zh\":\"你能再解释一遍最后一步吗？\"}]"
     },
     {
       "word": "history",
@@ -201,7 +201,7 @@
       "phoneticUk": "lɜːn",
       "translation": "学，学习",
       "sceneMeaning": "学习；学会",
-      "examples": "[]"
+      "examples": "[{\"en\":\"Children learn languages faster than adults.\",\"zh\":\"孩子学语言比成年人快。\"}]"
     },
     {
       "word": "letter",
@@ -318,7 +318,7 @@
       "phoneticUk": "'les(ə)n",
       "translation": "功课，课；课程",
       "sceneMeaning": "课；教训",
-      "examples": "[]"
+      "examples": "[{\"en\":\"Today's lesson is about weather.\",\"zh\":\"今天的课讲天气。\"}]"
     },
     {
       "word": "method",
@@ -363,7 +363,7 @@
       "phoneticUk": "ɪg'zæm; eg-",
       "translation": "考试；检查，细查",
       "sceneMeaning": "考试",
-      "examples": "[]"
+      "examples": "[{\"en\":\"The exam covers the first six chapters.\",\"zh\":\"考试范围是前六章。\"}]"
     },
     {
       "word": "practical",

@@ -1,0 +1,143 @@
+<h3>11.1 坐标</h3>
+<pre><code class="language-xml">&lt;groupId&gt;com.example&lt;/groupId&gt;
+&lt;artifactId&gt;order-service&lt;/artifactId&gt;
+&lt;version&gt;1.0.0-SNAPSHOT&lt;/version&gt;
+&lt;packaging&gt;jar&lt;/packaging&gt;
+</code></pre>
+<ul>
+<li><code>groupId</code> 一般是组织域名倒写。</li>
+<li><code>artifactId</code> 是模块名。</li>
+<li><code>version</code> 带 <code>-SNAPSHOT</code> 表示开发中的快照版本，每次构建可能覆盖。</li>
+<li><code>packaging</code> 默认 <code>jar</code>，Web 应用可以是 <code>war</code>，父工程用 <code>pom</code>。</li>
+</ul>
+<h3>11.2 父工程与聚合</h3>
+<p>父工程 <code>pom.xml</code>：</p>
+<pre><code class="language-xml">&lt;groupId&gt;com.example&lt;/groupId&gt;
+&lt;artifactId&gt;demo-parent&lt;/artifactId&gt;
+&lt;version&gt;1.0.0&lt;/version&gt;
+&lt;packaging&gt;pom&lt;/packaging&gt;
+
+&lt;modules&gt;
+  &lt;module&gt;common&lt;/module&gt;
+  &lt;module&gt;service&lt;/module&gt;
+  &lt;module&gt;web&lt;/module&gt;
+&lt;/modules&gt;
+
+&lt;properties&gt;
+  &lt;java.version&gt;21&lt;/java.version&gt;
+  &lt;spring-boot.version&gt;3.3.5&lt;/spring-boot.version&gt;
+&lt;/properties&gt;
+
+&lt;dependencyManagement&gt;
+  &lt;dependencies&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+      &lt;artifactId&gt;spring-boot-dependencies&lt;/artifactId&gt;
+      &lt;version&gt;${spring-boot.version}&lt;/version&gt;
+      &lt;type&gt;pom&lt;/type&gt;
+      &lt;scope&gt;import&lt;/scope&gt;
+    &lt;/dependency&gt;
+  &lt;/dependencies&gt;
+&lt;/dependencyManagement&gt;
+</code></pre>
+<p>子模块：</p>
+<pre><code class="language-xml">&lt;parent&gt;
+  &lt;groupId&gt;com.example&lt;/groupId&gt;
+  &lt;artifactId&gt;demo-parent&lt;/artifactId&gt;
+  &lt;version&gt;1.0.0&lt;/version&gt;
+&lt;/parent&gt;
+
+&lt;artifactId&gt;web&lt;/artifactId&gt;
+&lt;dependencies&gt;
+  &lt;dependency&gt;
+    &lt;groupId&gt;com.example&lt;/groupId&gt;
+    &lt;artifactId&gt;service&lt;/artifactId&gt;
+    &lt;version&gt;${project.version}&lt;/version&gt;
+  &lt;/dependency&gt;
+&lt;/dependencies&gt;
+</code></pre>
+<p><strong>区别</strong>：</p>
+<ul>
+<li><code>&lt;modules&gt;</code> 是<strong>聚合</strong>：父工程执行 <code>mvn package</code> 时，按顺序构建子模块。</li>
+<li><code>&lt;parent&gt;</code> 是<strong>继承</strong>：子模块继承父工程的依赖管理、插件、属性。</li>
+<li><code>&lt;dependencyManagement&gt;</code> 只锁版本，不真正引入依赖；子模块要自己声明 <code>groupId/artifactId</code>，版本可省略。</li>
+</ul>
+<h3>11.3 scope</h3>
+<table>
+<thead>
+<tr>
+<th>scope</th>
+<th>编译</th>
+<th>测试</th>
+<th>运行</th>
+<th>打包</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>compile</code></td>
+<td>是</td>
+<td>是</td>
+<td>是</td>
+<td>是</td>
+<td>默认，Spring、工具库</td>
+</tr>
+<tr>
+<td><code>provided</code></td>
+<td>是</td>
+<td>是</td>
+<td>否</td>
+<td>否</td>
+<td>Servlet API、Lombok</td>
+</tr>
+<tr>
+<td><code>runtime</code></td>
+<td>否</td>
+<td>是</td>
+<td>是</td>
+<td>是</td>
+<td>JDBC 驱动</td>
+</tr>
+<tr>
+<td><code>test</code></td>
+<td>否</td>
+<td>是</td>
+<td>否</td>
+<td>否</td>
+<td>JUnit、Mockito</td>
+</tr>
+<tr>
+<td><code>system</code></td>
+<td>是</td>
+<td>是</td>
+<td>是</td>
+<td>否</td>
+<td>本地 jar，不推荐</td>
+</tr>
+</tbody>
+</table>
+<h3>11.4 插件与执行阶段</h3>
+<pre><code class="language-xml">&lt;build&gt;
+  &lt;plugins&gt;
+    &lt;plugin&gt;
+      &lt;groupId&gt;org.apache.maven.plugins&lt;/groupId&gt;
+      &lt;artifactId&gt;maven-surefire-plugin&lt;/artifactId&gt;
+      &lt;configuration&gt;
+        &lt;skipTests&gt;${skipTests}&lt;/skipTests&gt;
+      &lt;/configuration&gt;
+    &lt;/plugin&gt;
+    &lt;plugin&gt;
+      &lt;groupId&gt;org.jacoco&lt;/groupId&gt;
+      &lt;artifactId&gt;jacoco-maven-plugin&lt;/artifactId&gt;
+      &lt;version&gt;0.8.12&lt;/version&gt;
+      &lt;executions&gt;
+        &lt;execution&gt;
+          &lt;goals&gt;&lt;goal&gt;prepare-agent&lt;/goal&gt;&lt;/goals&gt;
+        &lt;/execution&gt;
+      &lt;/executions&gt;
+    &lt;/plugin&gt;
+  &lt;/plugins&gt;
+&lt;/build&gt;
+</code></pre>
+<p>插件通过 <code>&lt;executions&gt;&lt;execution&gt;&lt;phase&gt;</code> 绑定到生命周期阶段，不写 phase 时用插件默认阶段。</p>

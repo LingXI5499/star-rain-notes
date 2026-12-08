@@ -1,0 +1,174 @@
+<h3>一、先定接口，再写代码</h3>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>接口</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>部门</td>
+<td><code>GET/POST/PUT/DELETE /depts</code></td>
+<td>增删改查</td>
+</tr>
+<tr>
+<td>员工</td>
+<td><code>GET /emps?page&amp;size&amp;name&amp;gender&amp;begin&amp;end</code></td>
+<td>分页 + 条件</td>
+</tr>
+<tr>
+<td>员工</td>
+<td><code>POST /emps</code>、<code>PUT /emps</code>、<code>DELETE /emps</code></td>
+<td>维护</td>
+</tr>
+<tr>
+<td>员工</td>
+<td><code>POST /emps/{id}/avatar</code></td>
+<td>头像上传</td>
+</tr>
+<tr>
+<td>通用</td>
+<td><code>GET /depts/options</code></td>
+<td>下拉选项</td>
+</tr>
+</tbody>
+</table>
+<p>先写接口文档，前端可以对着 mock 数据开发，两边不互相等。</p>
+<h3>二、部门管理：把简单的做扎实</h3>
+<h4>2.1 列表要带统计</h4>
+<p>部门列表实际要显示「部门 + 人数」：</p>
+<pre><code class="language-sql">SELECT d.id, d.name, d.create_time, COUNT(e.id) AS emp_count
+FROM dept d LEFT JOIN emp e ON e.dept_id = d.id
+GROUP BY d.id, d.name, d.create_time
+ORDER BY d.update_time DESC;
+</code></pre>
+<p><code>LEFT JOIN</code> 保证没有员工的部门也出现，<code>COUNT(e.id)</code> 而不是 <code>COUNT(*)</code> 才能得到 0。</p>
+<h4>2.2 删除的三条规则</h4>
+<ol>
+<li>部门下有员工，禁止删除（返回明确提示）。</li>
+<li>删除前二次确认，前端弹窗写清「将删除该部门」。</li>
+<li>新增与修改要校验同名。</li>
+</ol>
+<pre><code class="language-java">public void delete(Long id) {
+    if (empMapper.countByDept(id) &gt; 0) {
+        throw new BusinessException("该部门下还有员工，不能删除");
+    }
+    deptMapper.deleteById(id);
+}
+</code></pre>
+<h3>三、员工管理：分页与条件查询</h3>
+<h4>3.1 查询对象</h4>
+<pre><code class="language-java">public record EmpQuery(
+    Integer page, Integer size, String name,
+    Short gender, LocalDate begin, LocalDate end) {
+
+    public EmpQuery {
+        if (page == null || page &lt; 1) page = 1;
+        if (size == null || size &lt; 1 || size &gt; 100) size = 10;
+    }
+}
+</code></pre>
+<p>分页参数一定要设上限，否则有人传 <code>size=100000</code> 会直接把数据库拖慢。</p>
+<h4>3.2 返回结构</h4>
+<pre><code class="language-json">{ "code": 1, "msg": "success", "data": { "total": 128, "rows": [ ... ] } }
+</code></pre>
+<p><code>total</code> 与 <code>rows</code> 分开，前端分页组件直接用。</p>
+<h4>3.3 关联查询不要 N+1</h4>
+<p>错误写法：先查 10 个员工，再循环查 10 次部门。正确写法：一次 <code>LEFT JOIN</code> 带出部门名，或先收集 <code>dept_id</code> 再批量查一次。</p>
+<h3>四、新增员工：事务与密码</h3>
+<pre><code class="language-java">@Transactional(rollbackFor = Exception.class)
+public void add(EmpForm form) {
+    if (empMapper.existsByUsername(form.username())) {
+        throw new BusinessException("登录名已存在");
+    }
+    String salt = RandomUtil.randomString(8);
+    String encoded = DigestUtil.sha256(form.password() + salt);
+    empMapper.insert(form, encoded, salt);
+}
+</code></pre>
+<p>密码永远不存明文。即便课程演示，也要从一开始养成加盐哈希的习惯。</p>
+<h3>五、文件上传</h3>
+<pre><code class="language-java">@PostMapping("/upload")
+public Result&lt;String&gt; upload(@RequestPart("file") MultipartFile file) throws IOException {
+    if (file.isEmpty()) throw new BusinessException("文件为空");
+    String original = file.getOriginalFilename();
+    String ext = original == null ? "" : original.substring(original.lastIndexOf('.')).toLowerCase();
+    if (!Set.of(".jpg", ".jpeg", ".png", ".webp").contains(ext)) {
+        throw new BusinessException("只支持 jpg / png / webp");
+    }
+    if (file.getSize() &gt; 5 * 1024 * 1024) {
+        throw new BusinessException("文件不能超过 5MB");
+    }
+    String name = UUID.randomUUID() + ext;
+    Path dir = Paths.get(uploadDir).toAbsolutePath().normalize();
+    Files.createDirectories(dir);
+    file.transferTo(dir.resolve(name).toFile());
+    return Result.ok("/files/" + name);
+}
+</code></pre>
+<p>四个必须做的检查：非空、扩展名、大小、路径不能被文件名控制。用 UUID 重命名是最省事的防路径穿越手段。</p>
+<h3>六、跨域与静态资源</h3>
+<p>前后端分离开发时端口不同，需要跨域：</p>
+<pre><code class="language-java">@Configuration
+public class WebConfig implements WebMvcConfigurer {
+    @Override
+    public void addCorsMappings(CorsRegistry registry) {
+        registry.addMapping("/**")
+            .allowedOriginPatterns("http://localhost:*")
+            .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+            .allowedHeaders("*")
+            .allowCredentials(true)
+            .maxAge(3600);
+    }
+}
+</code></pre>
+<p>生产环境不要写 <code>*</code>，列具体域名。</p>
+<h3>七、常见业务坑</h3>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>原因</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>列表查不到刚加的数据</td>
+<td>事务未提交或缓存未失效</td>
+<td>确认提交与刷新策略</td>
+</tr>
+<tr>
+<td>修改后时间没变</td>
+<td><code>update_time</code> 没更新</td>
+<td>SQL 里显式 <code>NOW()</code></td>
+</tr>
+<tr>
+<td>删除后页面还在</td>
+<td>前端没重新拉列表</td>
+<td>删除成功后重新查询</td>
+</tr>
+<tr>
+<td>上传成功但访问 404</td>
+<td>静态资源没映射</td>
+<td>配 <code>addResourceHandlers</code></td>
+</tr>
+<tr>
+<td>分页 total 不对</td>
+<td><code>COUNT</code> 带了 <code>LIMIT</code></td>
+<td>单独写 count 语句</td>
+</tr>
+</tbody>
+</table>
+<h3>八、验收标准</h3>
+<ul>
+<li>[ ] 部门列表能显示每个部门的人数</li>
+<li>[ ] 部门下有员工时删除被拒绝，并有明确提示</li>
+<li>[ ] 员工列表支持姓名、性别、入职日期区间三个条件组合</li>
+<li>[ ] 新增员工会校验登录名唯一，密码加盐存储</li>
+<li>[ ] 头像上传限制类型与大小，文件名用 UUID</li>
+<li>[ ] 说清列表接口为什么不能循环查关联表</li>
+</ul>
+<hr />

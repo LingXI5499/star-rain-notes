@@ -1,5 +1,180 @@
-<p><strong>核心：</strong> <code>id</code> 唯一标识、<code>class</code> 可复用分类、<code>title</code> 提示、<code>data-*</code> 存自定义数据。</p>
-<p><strong>最小示例：</strong></p>
-<pre><code class="language-html">&lt;button id="save" class="btn" title="保存" data-state="draft"&gt;保存&lt;/button&gt;
+<h3>5.1 div 与 span</h3>
+<pre><code class="language-html">&lt;div&gt;独占一行，用来划分区域&lt;/div&gt;
+&lt;span&gt;不换行，用来包裹一小段文字&lt;/span&gt;
 </code></pre>
-<p><strong>学完能做：</strong> 使用 id、class、title、data-* 等全局属性。</p>
+<ul>
+<li><code>div</code>：块级容器，无语义，纯布局用。</li>
+<li><code>span</code>：行内容器，无语义，包裹局部文字（改颜色、加图标）。</li>
+</ul>
+<p>它们是「最后的选择」：能用语义标签就别用 div。</p>
+<h3>5.2 语义化布局标签</h3>
+<pre><code class="language-html">&lt;body&gt;
+  &lt;header&gt;页头：logo、导航&lt;/header&gt;
+  &lt;nav&gt;导航链接&lt;/nav&gt;
+  &lt;main&gt;
+    &lt;section&gt;
+      &lt;h2&gt;新闻列表&lt;/h2&gt;
+      &lt;article&gt;一篇完整的内容&lt;/article&gt;
+    &lt;/section&gt;
+    &lt;aside&gt;侧边栏：广告、推荐&lt;/aside&gt;
+  &lt;/main&gt;
+  &lt;footer&gt;页脚：版权、备案号&lt;/footer&gt;
+&lt;/body&gt;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>标签</th>
+<th>语义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>header</code></td>
+<td>页头/区块头部</td>
+</tr>
+<tr>
+<td><code>nav</code></td>
+<td>导航</td>
+</tr>
+<tr>
+<td><code>main</code></td>
+<td>页面唯一主体（一个页面只能一个）</td>
+</tr>
+<tr>
+<td><code>section</code></td>
+<td>一个主题区块，通常带标题</td>
+</tr>
+<tr>
+<td><code>article</code></td>
+<td>独立完整的内容（新闻、帖子、商品卡）</td>
+</tr>
+<tr>
+<td><code>aside</code></td>
+<td>附属内容（侧栏、广告）</td>
+</tr>
+<tr>
+<td><code>footer</code></td>
+<td>页脚</td>
+</tr>
+</tbody>
+</table>
+<p>语义化的三个好处：<strong>SEO 友好、屏幕阅读器能跳转、团队看代码一眼懂结构</strong>。它不会让页面变好看，但会让代码变专业。</p>
+<h3>5.3 字符实体</h3>
+<p>HTML 里 <code>&lt;</code>、<code>&gt;</code>、<code>&amp;</code> 有特殊含义，要显示它们本身必须转义：</p>
+<table>
+<thead>
+<tr>
+<th>实体</th>
+<th>显示</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&amp;lt;</code></td>
+<td><code>&lt;</code></td>
+</tr>
+<tr>
+<td><code>&amp;gt;</code></td>
+<td><code>&gt;</code></td>
+</tr>
+<tr>
+<td><code>&amp;amp;</code></td>
+<td><code>&amp;</code></td>
+</tr>
+<tr>
+<td><code>&amp;nbsp;</code></td>
+<td>不换行空格</td>
+</tr>
+<tr>
+<td><code>&amp;copy;</code></td>
+<td>©</td>
+</tr>
+<tr>
+<td><code>&amp;quot;</code></td>
+<td><code>"</code></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-html">&lt;p&gt;在 HTML 里，&amp;lt;div&amp;gt; 是一个标签。&lt;/p&gt;
+</code></pre>
+<blockquote>
+<p><code>&amp;nbsp;</code> 不要滥用。它是不换行空格，用来防止「100 元」被拆行；拿它做缩进会被屏幕阅读器念成一串「空格」。</p>
+</blockquote>
+<h3>5.4 原生折叠 details</h3>
+<pre><code class="language-html">&lt;details&gt;
+  &lt;summary&gt;点击展开答案&lt;/summary&gt;
+  &lt;p&gt;HTML 是超文本标记语言。&lt;/p&gt;
+&lt;/details&gt;
+</code></pre>
+<p>不写 JS 就能折叠/展开，<code>open</code> 属性默认展开。适合 FAQ、答案、长说明。</p>
+<h3>5.5 原生对话框 dialog</h3>
+<pre><code class="language-html">&lt;dialog id="confirm"&gt;
+  &lt;p&gt;确定删除吗？&lt;/p&gt;
+  &lt;button&gt;取消&lt;/button&gt;
+  &lt;button&gt;确定&lt;/button&gt;
+&lt;/dialog&gt;
+
+&lt;script&gt;
+  document.getElementById("confirm").showModal();
+&lt;/script&gt;
+</code></pre>
+<p><code>showModal()</code> 打开后自带遮罩、焦点锁定、Esc 关闭。比手写 div 弹窗更规范，但样式定制要注意 <code>::backdrop</code>。</p>
+<h3>5.6 progress 与 meter</h3>
+<pre><code class="language-html">&lt;progress value="70" max="100"&gt;70%&lt;/progress&gt;   &lt;!-- 任务进度 --&gt;
+&lt;meter value="0.6" min="0" max="1"&gt;60%&lt;/meter&gt;  &lt;!-- 度量值，如磁盘占用 --&gt;
+</code></pre>
+<p><code>progress</code> 表示「完成了多少」，<code>meter</code> 表示「处于什么水平」，语义不同。</p>
+<h3>5.7 template：可复用片段</h3>
+<pre><code class="language-html">&lt;template id="card"&gt;
+  &lt;div class="card"&gt;
+    &lt;h3&gt;&lt;/h3&gt;
+    &lt;p&gt;&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+</code></pre>
+<p><code>template</code> 里的内容不会渲染，JS 克隆后插入页面。做列表渲染、组件复用时用。</p>
+<h3>5.8 iframe</h3>
+<pre><code class="language-html">&lt;iframe src="https://example.com" width="600" height="400" title="示例页面"&gt;&lt;/iframe&gt;
+</code></pre>
+<p>在一个页面里嵌入另一个页面。常见用途：嵌入地图、视频、第三方表单。</p>
+<p>安全问题：只嵌入可信来源；跨域时父页面不能直接操作 iframe 内部 DOM；加 <code>sandbox</code> 限制权限。</p>
+<h3>5.9 语义化与无障碍检查清单</h3>
+<table>
+<thead>
+<tr>
+<th>检查项</th>
+<th>做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>图片有 alt</td>
+<td>内容图描述，装饰图 <code>alt=""</code></td>
+</tr>
+<tr>
+<td>表单有 label</td>
+<td><code>for</code> 绑定或包裹</td>
+</tr>
+<tr>
+<td>按钮有文字</td>
+<td>不要只有图标，或加 <code>aria-label</code></td>
+</tr>
+<tr>
+<td>标题层级</td>
+<td>h1 → h2 → h3，不跳级</td>
+</tr>
+<tr>
+<td>颜色不是唯一信息</td>
+<td>错误提示同时给文字</td>
+</tr>
+<tr>
+<td>键盘可操作</td>
+<td>链接用 <code>a</code>，按钮用 <code>button</code>，别用 div 加 onclick</td>
+</tr>
+<tr>
+<td>语言声明</td>
+<td><code>&lt;html lang="zh-CN"&gt;</code></td>
+</tr>
+</tbody>
+</table>

@@ -1,0 +1,72 @@
+<h3>0.1 官方版本</h3>
+<p><strong>是什么</strong>：若依官方针对不同场景提供多套脚手架。</p>
+<table>
+<thead>
+<tr>
+<th>版本</th>
+<th>技术形态</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RuoYi</td>
+<td>Spring Boot + Bootstrap，前后端混合</td>
+<td>传统 Web、快速单体应用</td>
+</tr>
+<tr>
+<td>RuoYi-Vue</td>
+<td>Spring Boot + Vue，前后端分离</td>
+<td>现代化后台管理，最常用</td>
+</tr>
+<tr>
+<td>RuoYi-Cloud</td>
+<td>Spring Cloud &amp; Alibaba</td>
+<td>微服务、分布式系统</td>
+</tr>
+<tr>
+<td>RuoYi-App</td>
+<td>Uniapp</td>
+<td>跨平台移动端</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么</strong>：选型先看“部署形态”和“团队技术栈”，不是看功能多少。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li>学习和单体后台：选 RuoYi-Vue。</li>
+<li>想用 Vue3 + Element Plus + Vite：选 RuoYi-Vue3 扩展版。</li>
+<li>微服务：选 RuoYi-Cloud。</li>
+<li>移动端：选 RuoYi-App。</li>
+</ul>
+<p><strong>要知道什么</strong>：</p>
+<ul>
+<li>官方 RuoYi-Vue 原版是 Vue2 + Element UI；课程里讲的 Vue3 + Element Plus 是 RuoYi-Vue3 扩展版，两者不是同一个仓库。</li>
+<li>版本选错，后面代码生成模板、页面语法、构建工具都会对不上。</li>
+</ul>
+<h3>0.2 非官方扩展</h3>
+<p><strong>是什么</strong>：社区基于若依核心继续增强的版本。</p>
+<table>
+<thead>
+<tr>
+<th>版本</th>
+<th>增强点</th>
+<th>适合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RuoYi-Vue3</td>
+<td>Vue3 + Element Plus + Vite</td>
+<td>想用新前端栈</td>
+</tr>
+<tr>
+<td>RuoYi-Vue-Plus</td>
+<td>MyBatis-Plus、Hutool、OSS、分布式锁等</td>
+<td>想直接上企业级组件</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么</strong>：扩展版省去自己集成常用组件的时间，但要多一层版本兼容成本。</p>
+<p><strong>怎么做</strong>：先跑通官方版，再换扩展版；换版时重点核对包名、依赖版本、前端模板、数据库脚本。</p>
+<p><strong>边界</strong>：扩展版不是“官方升级”，出问题要按扩展仓库的文档排查。</p>

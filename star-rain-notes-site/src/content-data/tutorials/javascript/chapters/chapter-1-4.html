@@ -1,6 +1,292 @@
-<p><strong>核心：</strong> <code>===</code> 不做隐式类型转换，<code>==</code> 可能自动转换；实际开发优先严格比较。</p>
-<p><strong>最小示例：</strong></p>
-<pre><code class="language-js">console.log(1 === '1'); // false
-console.log(1 == '1');  // true
+<h3>3.1 算术运算符</h3>
+<pre><code class="language-js">console.log(1 + 2 * 3 / 2)   // 4，先乘除后加减
+console.log(4 % 2)           // 0
+console.log(5 % 3)           // 2
+console.log(3 % 5)           // 3
 </code></pre>
-<p><strong>学完能做：</strong> 判断类型转换对相等比较的影响。</p>
+<p><code>%</code> 取余的常见用途：判断奇偶、判断整除、循环取值。</p>
+<pre><code class="language-js">if (num % 2 === 0) console.log('偶数')
+</code></pre>
+<h3>3.2 赋值与自增</h3>
+<pre><code class="language-js">let num = 1
+num += 3      // 等价 num = num + 3
+num -= 1
+num *= 2
+num /= 2
+num %= 3
+
+let i = 1
+i++           // 后置：先取值再加
+++i           // 前置：先加再取值
+</code></pre>
+<p>前置后置的区别只在「参与表达式」时体现：</p>
+<pre><code class="language-js">let i = 1
+console.log(i++ + 1)   // 2（先用 1，i 变 2）
+i = 1
+console.log(++i + 1)   // 3（先变 2，再 +1）
+</code></pre>
+<p><strong>面试级坑题</strong>：</p>
+<pre><code class="language-js">let i = 1
+console.log(i++ + ++i + i)   // 1 + 3 + 3 = 7
+</code></pre>
+<p>实际开发中不要写这种代码，<code>i++</code> 单独一行就好。</p>
+<h3>3.3 比较运算符</h3>
+<pre><code class="language-js">console.log(3 &gt; 5)         // false
+console.log(3 &gt;= 3)        // true
+console.log(2 == '2')      // true，只比值，隐式转换
+console.log(2 === '2')     // false，值和类型都比
+console.log(NaN === NaN)   // false
+console.log(2 != '2')      // false
+console.log(2 !== '2')     // true
+</code></pre>
+<p><strong>铁律：判断相等一律用 <code>===</code>（全等）</strong>。<code>==</code> 的隐式转换规则复杂到不值得记。</p>
+<p>字符串比较按字典序（逐字符比 Unicode）：</p>
+<pre><code class="language-js">console.log('a' &lt; 'b')      // true
+console.log('aa' &lt; 'ab')    // true
+console.log('aa' &lt; 'aac')   // true
+console.log('10' &lt; '9')     // true！字符串比较不是数字比较
+</code></pre>
+<h3>3.4 逻辑运算符</h3>
+<table>
+<thead>
+<tr>
+<th>运算符</th>
+<th>名称</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&amp;&amp;</code></td>
+<td>与</td>
+<td>一假则假</td>
+</tr>
+<tr>
+<td><code>||</code></td>
+<td>或</td>
+<td>一真则真</td>
+</tr>
+<tr>
+<td><code>!</code></td>
+<td>非</td>
+<td>取反</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-js">console.log(true &amp;&amp; false)   // false
+console.log(true || false)   // true
+console.log(!true)           // false
+</code></pre>
+<p><strong>短路求值</strong>（重点）：</p>
+<pre><code class="language-js">// &amp;&amp; 左边为假，右边不执行
+const user = null
+user &amp;&amp; user.name       // null，不会报错
+
+// || 左边为真，右边不执行
+const name = input || '匿名'
+
+// ?? 空值合并：只有 null/undefined 才取右边
+const count = 0
+count ?? 10             // 0（|| 会得到 10，?? 更准确）
+
+// ?. 可选链：对象可能为 null 时安全访问
+user?.name              // undefined，不报错
+</code></pre>
+<p><strong>逻辑运算符返回的不一定是布尔值</strong>：</p>
+<pre><code class="language-js">console.log(1 &amp;&amp; 2)     // 2
+console.log(0 &amp;&amp; 2)     // 0
+console.log(1 || 2)     // 1
+console.log('' || '默认') // '默认'
+</code></pre>
+<p><code>&amp;&amp;</code> 返回第一个假值或最后一个真值；<code>||</code> 返回第一个真值或最后一个假值。</p>
+<h3>3.5 运算符优先级</h3>
+<p>从高到低（常用部分）：</p>
+<pre><code class="language-text">括号 () 
+一元：!、++、--、typeof
+算术：* / %  →  + -
+比较：&gt; &lt; &gt;= &lt;=
+相等：== === != !==
+逻辑：&amp;&amp;  →  ||
+赋值：= += -= ...
+</code></pre>
+<p>记不住就加括号。<strong>加括号不丢人，算错才丢人</strong>。</p>
+<h3>3.6 if 分支</h3>
+<pre><code class="language-js">// 单分支
+if (score &gt;= 700) {
+  alert('恭喜')
+}
+
+// 双分支
+if (uname === 'pink' &amp;&amp; pwd === '123456') {
+  alert('登录成功')
+} else {
+  alert('用户名或密码错误')
+}
+
+// 多分支：从上往下判断，命中就跳出
+if (score &gt;= 90) {
+  alert('优秀')
+} else if (score &gt;= 70) {
+  alert('良好')
+} else if (score &gt;= 60) {
+  alert('及格')
+} else {
+  alert('不及格')
+}
+</code></pre>
+<p><strong>多分支的顺序不能乱</strong>：如果把 <code>score &gt;= 60</code> 写在最前面，90 分也会先命中它。</p>
+<h3>3.7 三元运算符</h3>
+<pre><code class="language-js">条件 ? 表达式1 : 表达式2
+</code></pre>
+<pre><code class="language-js">// 补零
+let num = prompt('请输入一个数字')
+num = num &gt;= 10 ? num : 0 + num
+alert(num)
+
+// 简单二选一
+const label = isVip ? '会员' : '普通用户'
+</code></pre>
+<p>三元适合「一句话二选一」，嵌套三元可读性差，超过两层改用 if。</p>
+<h3>3.8 switch</h3>
+<pre><code class="language-js">switch (re) {
+  case 1:
+    console.log('存钱')
+    break
+  case 2:
+    console.log('取钱')
+    break
+  case 3:
+    console.log('查余额')
+    break
+  default:
+    console.log('无效操作')
+}
+</code></pre>
+<p>三条规则：</p>
+<ol>
+<li><code>switch</code> 是<strong>全等比较</strong>（<code>===</code>），<code>case '1'</code> 和 <code>case 1</code> 不同。</li>
+<li>不写 <code>break</code> 会<strong>穿透</strong>到下一个 case。</li>
+<li>适合「等值判断」，区间判断用 if。</li>
+</ol>
+<p><strong>穿透也能用</strong>：</p>
+<pre><code class="language-js">switch (day) {
+  case 1:
+  case 2:
+  case 3:
+  case 4:
+  case 5:
+    console.log('工作日')
+    break
+  case 6:
+  case 7:
+    console.log('周末')
+    break
+}
+</code></pre>
+<h3>3.9 while 循环</h3>
+<pre><code class="language-js">let i = 1
+while (i &lt;= 3) {
+  document.write('月薪过万不是梦&lt;br&gt;')
+  i++      // 忘了这句就是死循环
+}
+</code></pre>
+<p>循环三要素：<strong>初始值、终止条件、变化量</strong>。缺一不可。</p>
+<h3>3.10 for 循环</h3>
+<pre><code class="language-js">for (let i = 1; i &lt;= 6; i++) {
+  document.write(`&lt;h${i}&gt;循环控制，即重复执行&lt;/h${i}&gt;`)
+}
+</code></pre>
+<p><code>for</code> 把三要素写在一行，最常用。明确循环次数用 <code>for</code>，不明确用 <code>while</code>。</p>
+<p><strong>遍历数组的标准写法</strong>：</p>
+<pre><code class="language-js">const arr = ['html', 'css', 'js']
+for (let i = 0; i &lt; arr.length; i++) {
+  console.log(arr[i])
+}
+</code></pre>
+<h3>3.11 break 与 continue</h3>
+<pre><code class="language-js">// break：整个循环结束
+for (let i = 1; i &lt;= 5; i++) {
+  if (i === 3) break
+  console.log(i)      // 1 2
+}
+
+// continue：跳过本次，继续下一次
+for (let i = 1; i &lt;= 5; i++) {
+  if (i === 3) continue
+  console.log(i)      // 1 2 4 5
+}
+</code></pre>
+<p><strong>注意</strong>：<code>while</code> 里用 <code>continue</code> 时，变化量要写在 <code>continue</code> 之前，否则死循环。</p>
+<pre><code class="language-js">let i = 1
+while (i &lt;= 5) {
+  if (i === 3) {
+    i++          // 必须先加，否则 i 永远停在 3
+    continue
+  }
+  console.log(i)
+  i++
+}
+</code></pre>
+<h3>3.12 无限循环</h3>
+<pre><code class="language-js">while (true) {
+  let love = prompt('你爱我吗？')
+  if (love === '爱') break
+}
+
+for (;;) {
+  // 同理，靠 break 退出
+}
+</code></pre>
+<p>无限循环是「菜单」「监听」「等待某个条件」的标准结构，但必须有 <code>break</code> 出口。</p>
+<h3>3.13 循环嵌套</h3>
+<pre><code class="language-js">for (let i = 1; i &lt;= 5; i++) {
+  for (let j = 1; j &lt;= i; j++) {
+    document.write('★')
+  }
+  document.write('&lt;br&gt;')
+}
+</code></pre>
+<p><strong>口诀：外层循环一次，内层循环全部。</strong></p>
+<p><strong>九九乘法表</strong>：</p>
+<pre><code class="language-js">for (let i = 1; i &lt;= 9; i++) {
+  for (let j = 1; j &lt;= i; j++) {
+    document.write(`&lt;div&gt;${j} x ${i} = ${j * i}&lt;/div&gt;`)
+  }
+  document.write('&lt;br&gt;')
+}
+</code></pre>
+<h3>3.14 案例：ATM 存取款机</h3>
+<p>课程第 2 天的综合案例，完整逻辑：</p>
+<pre><code class="language-js">let money = 100
+
+while (true) {
+  let re = +prompt(`
+请您选择操作：
+1.存钱
+2.取钱
+3.查看余额
+4.退出
+`)
+
+  if (re === 4) break
+
+  switch (re) {
+    case 1: {
+      let cun = +prompt('请输入存款金额')
+      money = money + cun
+      break
+    }
+    case 2: {
+      let qu = +prompt('请输入取款金额')
+      money = money - qu
+      break
+    }
+    case 3:
+      alert(`您的银行卡余额是${money}`)
+      break
+    default:
+      alert('无效操作')
+  }
+}
+</code></pre>
+<p>这个案例练的是：无限循环 + break + switch + 变量累加 + 模板字符串。能独立写出来，流程控制就过关了。</p>

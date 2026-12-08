@@ -1,6 +1,197 @@
-<p><strong>核心：</strong> <code>||</code> 把 0、false、空字符串也当作默认值触发条件；<code>??</code> 只处理空值。</p>
-<p><strong>最小示例：</strong></p>
-<pre><code class="language-js">console.log(0 || 10); // 10
-console.log(0 ?? 10); // 0
+<h3>7.1 构造函数</h3>
+<pre><code class="language-js">function Person(name, age) {
+  this.name = name
+  this.age = age
+  this.sayHi = function () {
+    console.log('嗨，我是' + this.name)
+  }
+}
+
+const p1 = new Person('小明', 18)
+const p2 = new Person('小红', 20)
+p1.sayHi()
 </code></pre>
-<p><strong>学完能做：</strong> 区分逻辑或默认值与空值默认值。</p>
+<p><code>new</code> 做了四件事：</p>
+<ol>
+<li>创建一个空对象。</li>
+<li>把构造函数的 <code>this</code> 指向这个空对象。</li>
+<li>执行构造函数体（挂属性）。</li>
+<li>返回这个对象。</li>
+</ol>
+<p><strong>实例成员 vs 静态成员</strong>：</p>
+<pre><code class="language-js">function Person(name) {
+  this.name = name        // 实例成员，每个实例一份
+}
+
+Person.eyes = 2           // 静态成员，挂在构造函数上
+Person.walk = function () {
+  console.log(this.eyes)  // this 指向 Person
+}
+</code></pre>
+<p><strong>构造函数的问题</strong>：每个实例都复制一份方法，1000 个实例就有 1000 个 <code>sayHi</code> 函数，浪费内存。解决办法是原型。</p>
+<h3>7.2 prototype 原型对象</h3>
+<pre><code class="language-js">function Person() {}
+
+Person.prototype.sayHi = function () {
+  console.log('Hi~')
+}
+
+const p1 = new Person()
+p1.sayHi()      // 能找到原型上的方法
+</code></pre>
+<p>三条规则：</p>
+<ol>
+<li>每个函数都有 <code>prototype</code> 属性，指向一个对象。</li>
+<li>挂在 <code>prototype</code> 上的方法被所有实例<strong>共享</strong>，只存一份。</li>
+<li>构造函数和原型里的 <code>this</code> 都指向实例。</li>
+</ol>
+<p><strong>查找顺序</strong>：先找实例自己，再找原型。</p>
+<pre><code class="language-js">function Person() {
+  this.sayHi = function () { console.log('嗨!') }
+}
+Person.prototype.sayHi = function () { console.log('Hi~') }
+
+new Person().sayHi()    // 嗨!，实例自己的覆盖原型的
+</code></pre>
+<h3>7.3 constructor 与 <strong>proto</strong></h3>
+<pre><code class="language-js">Person.prototype.constructor === Person    // true
+p1.__proto__ === Person.prototype          // true
+p1.__proto__.constructor === Person         // true
+</code></pre>
+<ul>
+<li><code>constructor</code> 指向「创建我的构造函数」，用来识别类型。</li>
+<li><code>__proto__</code> 是实例指向原型的链接（非标准属性，标准写法 <code>Object.getPrototypeOf</code>）。</li>
+</ul>
+<p><strong>整体替换原型时要补 constructor</strong>：</p>
+<pre><code class="language-js">Person.prototype = {
+  constructor: Person,      // 必须补，否则指向 Object
+  sayHi() { console.log('hi') }
+}
+</code></pre>
+<h3>7.4 原型链</h3>
+<pre><code class="language-js">p1.__proto__              // Person.prototype
+Person.prototype.__proto__ // Object.prototype
+Object.prototype.__proto__ // null，链的终点
+</code></pre>
+<p>访问属性的查找路径：<strong>实例 → 构造函数原型 → Object 原型 → null</strong>。找不到就返回 <code>undefined</code>。</p>
+<p><code>instanceof</code> 判断构造函数的 prototype 是否在对象的原型链上：</p>
+<pre><code class="language-js">p1 instanceof Person     // true
+p1 instanceof Object     // true
+[] instanceof Array      // true
+</code></pre>
+<h3>7.5 原型继承</h3>
+<pre><code class="language-js">function Person() {
+  this.eyes = 2
+  this.head = 1
+}
+
+function Woman() {}
+
+Woman.prototype = new Person()      // 子类原型 = 父类实例
+Woman.prototype.constructor = Woman // 修正 constructor
+Woman.prototype.baby = function () {
+  console.log('宝贝')
+}
+
+const red = new Woman()
+console.log(red.eyes)     // 2，继承来的
+</code></pre>
+<p>这是 ES5 的继承写法。ES6 的 <code>class</code> 是它的语法糖，本质一样。</p>
+<h3>7.6 class 语法（现代写法）</h3>
+<pre><code class="language-js">class Person {
+  constructor(name, age) {
+    this.name = name
+    this.age = age
+  }
+
+  sayHi() {
+    console.log(`我是${this.name}`)
+  }
+
+  static create(name) {
+    return new Person(name)
+  }
+}
+
+class Student extends Person {
+  constructor(name, age, school) {
+    super(name, age)      // 必须先调 super
+    this.school = school
+  }
+
+  study() {
+    console.log('学习')
+  }
+}
+
+const s = new Student('小明', 18, '山西大学')
+s.sayHi()
+s.study()
+</code></pre>
+<p><strong>class 与构造函数的对应关系</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>class 写法</th>
+<th>等价于</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>constructor</code></td>
+<td>构造函数体</td>
+</tr>
+<tr>
+<td>普通方法</td>
+<td><code>prototype</code> 上的方法</td>
+</tr>
+<tr>
+<td><code>static</code> 方法</td>
+<td>挂在类本身</td>
+</tr>
+<tr>
+<td><code>extends</code></td>
+<td>原型继承</td>
+</tr>
+<tr>
+<td><code>super()</code></td>
+<td>调用父类构造函数</td>
+</tr>
+</tbody>
+</table>
+<h3>7.7 深浅拷贝</h3>
+<p><strong>浅拷贝</strong>：只复制第一层，嵌套对象还是共享地址。</p>
+<pre><code class="language-js">const obj = { a: 1, b: { c: 2 } }
+
+const shallow1 = Object.assign({}, obj)
+const shallow2 = { ...obj }
+
+const arr = [1, [2, 3]]
+const shallowArr = [...arr]
+</code></pre>
+<p><strong>深拷贝</strong>：递归复制所有层级，互不影响。</p>
+<pre><code class="language-js">function deepCopy(newObj, oldObj) {
+  for (let k in oldObj) {
+    if (oldObj[k] instanceof Array) {
+      newObj[k] = []
+      deepCopy(newObj[k], oldObj[k])
+    } else if (oldObj[k] instanceof Object) {
+      newObj[k] = {}
+      deepCopy(newObj[k], oldObj[k])
+    } else {
+      newObj[k] = oldObj[k]
+    }
+  }
+  return newObj
+}
+</code></pre>
+<p><strong>JSON 大法</strong>（有局限）：</p>
+<pre><code class="language-js">const copy = JSON.parse(JSON.stringify(obj))
+</code></pre>
+<p>局限：会丢掉 <code>undefined</code>、函数、<code>Symbol</code>，<code>Date</code> 会变成字符串，循环引用会报错。</p>
+<p><strong>现代 API</strong>：</p>
+<pre><code class="language-js">const copy = structuredClone(obj)   // 推荐，浏览器原生支持
+</code></pre>
+<p><strong>lodash</strong>：</p>
+<pre><code class="language-js">const copy = _.cloneDeep(obj)
+</code></pre>

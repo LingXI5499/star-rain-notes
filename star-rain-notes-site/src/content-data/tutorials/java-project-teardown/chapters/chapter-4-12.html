@@ -1,0 +1,216 @@
+<h3>10.1 后端配置</h3>
+<pre><code class="language-yaml"># application.yml
+server:
+  port: 8080
+spring:
+  profiles:
+    active: druid
+  redis:
+    host: 127.0.0.1
+    port: 6379
+    database: 0
+    password: ${REDIS_PASSWORD}
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://127.0.0.1:3306/ry-vue?useUnicode=true&amp;characterEncoding=utf8&amp;serverTimezone=Asia/Shanghai
+    username: root
+    password: ${MYSQL_PASSWORD}
+</code></pre>
+<pre><code class="language-yaml"># application-druid.yml
+spring:
+  datasource:
+    druid:
+      initial-size: 5
+      min-idle: 10
+      max-active: 20
+      max-wait: 60000
+      validation-query: SELECT 1
+      stat-view-servlet:
+        enabled: true
+        login-username: admin
+        login-password: ${DRUID_PASSWORD}
+</code></pre>
+<p><strong>语法解析</strong>：<code>spring.profiles.active=druid</code> 才会加载 <code>application-druid.yml</code>；生产要把 Druid 监控页关掉或加权限；数据库密码用环境变量。</p>
+<h3>10.2 代码生成配置</h3>
+<pre><code class="language-yaml"># gen.yml
+author: star-rain
+packageName: com.starrain.system
+autoRemovePre: false
+tablePrefix: sys_
+</code></pre>
+<pre><code class="language-text">1. 建表：biz_device
+2. 系统工具 → 代码生成 → 导入表
+3. 编辑字段：列表/查询/查询方式/显示类型/字典类型
+4. 生成：后端 zip + vue zip + menu.sql
+5. 后端代码放 ruoyi-system，前端放 src/views/system/device
+6. 执行 menu.sql，给角色授权
+</code></pre>
+<p><strong>字段配置</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>列表</td>
+<td>是否在表格显示</td>
+</tr>
+<tr>
+<td>查询</td>
+<td>是否作为搜索条件</td>
+</tr>
+<tr>
+<td>查询方式</td>
+<td><code>=</code>、<code>LIKE</code>、<code>BETWEEN</code></td>
+</tr>
+<tr>
+<td>显示类型</td>
+<td>输入框、下拉、日期、文件</td>
+</tr>
+<tr>
+<td>字典类型</td>
+<td>下拉值从字典表来</td>
+</tr>
+</tbody>
+</table>
+<h3>10.3 生成的 Controller</h3>
+<pre><code class="language-java">@RestController
+@RequestMapping("/system/device")
+public class DeviceController extends BaseController {
+
+    @Autowired
+    private IDeviceService deviceService;
+
+    @PreAuthorize("@ss.hasPermi('system:device:list')")
+    @GetMapping("/list")
+    public TableDataInfo list(Device device) {
+        startPage();
+        List&lt;Device&gt; list = deviceService.selectDeviceList(device);
+        return getDataTable(list);
+    }
+
+    @PreAuthorize("@ss.hasPermi('system:device:add')")
+    @Log(title = "设备", businessType = BusinessType.INSERT)
+    @PostMapping
+    public AjaxResult add(@Validated @RequestBody Device device) {
+        return toAjax(deviceService.insertDevice(device));
+    }
+
+    @PreAuthorize("@ss.hasPermi('system:device:edit')")
+    @Log(title = "设备", businessType = BusinessType.UPDATE)
+    @PutMapping
+    public AjaxResult edit(@Validated @RequestBody Device device) {
+        return toAjax(deviceService.updateDevice(device));
+    }
+
+    @PreAuthorize("@ss.hasPermi('system:device:remove')")
+    @Log(title = "设备", businessType = BusinessType.DELETE)
+    @DeleteMapping("/{ids}")
+    public AjaxResult remove(@PathVariable Long[] ids) {
+        return toAjax(deviceService.deleteDeviceByIds(ids));
+    }
+}
+</code></pre>
+<p><strong>语法解析</strong>：<code>startPage()</code> 从请求里取 <code>pageNum/pageSize</code> 并交给 PageHelper；<code>getDataTable</code> 包装 <code>total/rows</code>；<code>toAjax</code> 把影响行数转成 <code>AjaxResult</code>；<code>@Log</code> 走 AOP 记录操作日志。</p>
+<h3>10.4 生成的 Vue 页面骨架</h3>
+<pre><code class="language-vue">&lt;template&gt;
+  &lt;div class="app-container"&gt;
+    &lt;el-form :model="queryParams" :inline="true"&gt;
+      &lt;el-form-item label="设备名称"&gt;
+        &lt;el-input v-model="queryParams.name" placeholder="请输入" @keyup.enter="handleQuery" /&gt;
+      &lt;/el-form-item&gt;
+      &lt;el-form-item&gt;
+        &lt;el-button type="primary" @click="handleQuery"&gt;搜索&lt;/el-button&gt;
+        &lt;el-button @click="resetQuery"&gt;重置&lt;/el-button&gt;
+      &lt;/el-form-item&gt;
+    &lt;/el-form&gt;
+
+    &lt;el-table v-loading="loading" :data="deviceList"&gt;
+      &lt;el-table-column label="设备名称" prop="name" /&gt;
+      &lt;el-table-column label="状态" prop="status"&gt;
+        &lt;template #default="{ row }"&gt;
+          &lt;dict-tag :options="dict.type.sys_normal_disable" :value="row.status" /&gt;
+        &lt;/template&gt;
+      &lt;/el-table-column&gt;
+      &lt;el-table-column label="操作" width="180"&gt;
+        &lt;template #default="{ row }"&gt;
+          &lt;el-button v-hasPermi="['system:device:edit']" link @click="handleUpdate(row)"&gt;修改&lt;/el-button&gt;
+          &lt;el-button v-hasPermi="['system:device:remove']" link @click="handleDelete(row)"&gt;删除&lt;/el-button&gt;
+        &lt;/template&gt;
+      &lt;/el-table-column&gt;
+    &lt;/el-table&gt;
+
+    &lt;pagination v-show="total &gt; 0" v-model:page="queryParams.pageNum"
+                v-model:limit="queryParams.pageSize" :total="total" @pagination="getList" /&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;script setup name="Device"&gt;
+import { listDevice, delDevice } from '@/api/system/device'
+
+const { proxy } = getCurrentInstance()
+const { sys_normal_disable } = proxy.useDict('sys_normal_disable')
+
+const deviceList = ref([])
+const total = ref(0)
+const loading = ref(false)
+const queryParams = reactive({ pageNum: 1, pageSize: 10, name: undefined })
+
+async function getList() {
+  loading.value = true
+  try {
+    const res = await listDevice(queryParams)
+    deviceList.value = res.rows
+    total.value = res.total
+  } finally {
+    loading.value = false
+  }
+}
+
+function handleQuery() {
+  queryParams.pageNum = 1
+  getList()
+}
+
+function resetQuery() {
+  queryParams.name = undefined
+  handleQuery()
+}
+
+getList()
+&lt;/script&gt;
+</code></pre>
+<p><strong>语法解析</strong>：<code>v-hasPermi</code> 只控制按钮显示；<code>useDict</code> 从字典表取标签；<code>pagination</code> 是全局组件；<code>getList</code> 的 <code>res.rows/total</code> 对应后端 <code>TableDataInfo</code>。</p>
+<h3>10.5 新建子模块</h3>
+<pre><code class="language-xml">&lt;!-- 父 pom 的 dependencyManagement --&gt;
+&lt;dependency&gt;
+  &lt;groupId&gt;com.starrain&lt;/groupId&gt;
+  &lt;artifactId&gt;starrain-device&lt;/artifactId&gt;
+  &lt;version&gt;${starrain.version}&lt;/version&gt;
+&lt;/dependency&gt;
+</code></pre>
+<pre><code class="language-xml">&lt;!-- ruoyi-admin 引入 --&gt;
+&lt;dependency&gt;
+  &lt;groupId&gt;com.starrain&lt;/groupId&gt;
+  &lt;artifactId&gt;starrain-device&lt;/artifactId&gt;
+&lt;/dependency&gt;
+</code></pre>
+<p><strong>步骤</strong>：建模块 → 继承父工程 → 加依赖 → 在 admin 引入 → 建包结构 → 写 Controller/Service/Mapper → 配 Mapper XML 扫描 → 启动验证。</p>
+<h3>10.6 Vite 代理</h3>
+<pre><code class="language-js">// vite.config.js
+export default defineConfig({
+  server: {
+    proxy: {
+      '/dev-api': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+        rewrite: path =&gt; path.replace(/^\/dev-api/, '')
+      }
+    }
+  }
+})
+</code></pre>
+<p><strong>区别</strong>：Vite 代理只在开发服务器生效；生产要用 Nginx 反代。Vue3 项目没有 <code>vue.config.js</code>，不要照抄 Vue2 的配置。</p>

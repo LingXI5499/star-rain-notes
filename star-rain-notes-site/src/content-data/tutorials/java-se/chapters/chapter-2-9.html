@@ -1,10 +1,103 @@
-<h2>本章知识点</h2>
+<h3>8.1 高内聚、低耦合（提纲 69—70）</h3>
 <ul>
-<li>bit、byte 与二进制表示</li>
-<li>二进制、八进制、十进制、十六进制</li>
-<li>Java 整数字面量的不同进制写法</li>
-<li>有符号整数与二进制补码的基本思想</li>
-<li>整数类型的有限范围</li>
-<li>整数溢出与回绕现象</li>
-<li>进制表示、数值本身与显示形式的区别</li>
+<li><strong>高内聚</strong>：一个类只做一类事，字段和方法围绕同一职责；</li>
+<li><strong>低耦合</strong>：类之间尽量少依赖，依赖接口而不是具体实现；</li>
+<li>判断标准：改一个需求，需要改几个类？改得越少越好。</li>
 </ul>
+<h3>8.2 IoC 与 DI（提纲 71—72）</h3>
+<ul>
+<li><strong>IoC（控制反转）</strong>：对象的创建权从程序内部交给容器/框架；</li>
+<li><strong>DI（依赖注入）</strong>：需要什么依赖，由外部传进来，而不是自己 <code>new</code>。</li>
+</ul>
+<pre><code class="language-java">// 写法 A：自己 new，强耦合，测试难替换
+class UserServiceA {
+    private final UserDao dao = new UserDaoImpl();
+}
+
+// 写法 B：构造器注入，测试可传 Mock
+class UserServiceB {
+    private final UserDao dao;
+    public UserServiceB(UserDao dao) { this.dao = dao; }
+}
+</code></pre>
+<h3>8.3 SOLID 五原则（提纲 73—75）</h3>
+<table>
+<thead>
+<tr>
+<th>原则</th>
+<th>一句话</th>
+<th>反例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S 单一职责</td>
+<td>一个类只负责一件事</td>
+<td>一个类又查数据库又发短信</td>
+</tr>
+<tr>
+<td>O 开闭原则</td>
+<td>对扩展开放，对修改关闭</td>
+<td>每加一种支付就往 <code>if</code> 里塞分支</td>
+</tr>
+<tr>
+<td>L 里氏替换</td>
+<td>子类能替代父类而不破坏行为</td>
+<td>子类重写后返回 <code>null</code> 让调用方崩</td>
+</tr>
+<tr>
+<td>I 接口隔离</td>
+<td>接口要小而专</td>
+<td>一个接口塞 20 个不相关方法</td>
+</tr>
+<tr>
+<td>D 依赖倒置</td>
+<td>依赖抽象，不依赖实现</td>
+<td>Service 直接 <code>new</code> 具体 Dao</td>
+</tr>
+</tbody>
+</table>
+<h3>8.4 设计模式入门（提纲 76）</h3>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>解决什么问题</th>
+<th>生活类比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单例</td>
+<td>全局只要一个对象</td>
+<td>一个学校只有一个校长</td>
+</tr>
+<tr>
+<td>工厂</td>
+<td>创建逻辑集中，调用方不关心怎么造</td>
+<td>点外卖，不关心厨房怎么做</td>
+</tr>
+<tr>
+<td>代理</td>
+<td>在目标方法前后加逻辑</td>
+<td>明星经纪人代为接洽</td>
+</tr>
+<tr>
+<td>策略</td>
+<td>多种算法可替换</td>
+<td>导航选最快/最短/避开拥堵</td>
+</tr>
+<tr>
+<td>观察者</td>
+<td>状态变化通知多方</td>
+<td>公众号推文，订阅者收到</td>
+</tr>
+</tbody>
+</table>
+<p>本篇只需知道“解决什么问题”；完整实现与 Spring 中的应用见 <code>16-Spring框架.md</code> 与 <code>25-设计模式与系统设计.md</code>。</p>
+<p><strong>自测三问</strong></p>
+<ol>
+<li>高内聚和低耦合是否矛盾？怎么同时做到？</li>
+<li>IoC 和 DI 的区别是什么？</li>
+<li>开闭原则和“少改代码”矛盾吗？怎么理解“扩展”？</li>
+</ol>

@@ -1,0 +1,18 @@
+<h3>7.1 SLF4J + Logback</h3>
+<pre><code class="language-java">private static final Logger log = LoggerFactory.getLogger(OrderService.class);
+log.info("创建订单 orderId={} userId={}", orderId, userId);
+</code></pre>
+<p>用占位符而不是字符串拼接，级别不满足时不会产生拼接开销。</p>
+<pre><code class="language-xml">&lt;pattern&gt;%d{HH:mm:ss.SSS} [%thread] %-5level [%X{traceId}] %logger{36} - %msg%n&lt;/pattern&gt;
+</code></pre>
+<p><code>%X{traceId}</code> 从 MDC 取链路 ID，配合网关生成的 traceId 就能串起一次请求的所有日志。</p>
+<h3>7.2 配置分层</h3>
+<pre><code class="language-text">application.yml            公共配置
+application-dev.yml        开发
+application-prod.yml       生产，敏感值走环境变量
+</code></pre>
+<pre><code class="language-yaml">spring:
+  datasource:
+    password: ${DB_PASSWORD}
+</code></pre>
+<p>密码、密钥永远不进仓库，这是硬规则。</p>

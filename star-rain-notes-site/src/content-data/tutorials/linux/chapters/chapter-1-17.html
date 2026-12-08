@@ -1,0 +1,77 @@
+<h3>16.1 主机安全基线</h3>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SSH</td>
+<td>禁 root 登录、禁密码、改端口</td>
+</tr>
+<tr>
+<td>账号</td>
+<td>删无用用户、限制 sudo</td>
+</tr>
+<tr>
+<td>端口</td>
+<td>只开 22/80/443/业务端口</td>
+</tr>
+<tr>
+<td>更新</td>
+<td>定期 <code>yum update</code> 安全补丁</td>
+</tr>
+<tr>
+<td>日志</td>
+<td>保留登录日志、定期审计</td>
+</tr>
+<tr>
+<td>备份</td>
+<td>数据库 + 配置 + 代码</td>
+</tr>
+</tbody>
+</table>
+<h3>16.2 SELinux</h3>
+<pre><code class="language-bash">getenforce           # Enforcing / Permissive / Disabled
+setenforce 0         # 临时关闭（重启失效）
+</code></pre>
+<p><strong>症状</strong>：文件权限都对，但服务就是读不了。查：</p>
+<pre><code class="language-bash">ausearch -m avc -ts recent
+</code></pre>
+<p><strong>正确做法</strong>：改 SELinux 上下文，不是直接关。</p>
+<pre><code class="language-bash">semanage fcontext -a -t httpd_sys_content_t "/var/www/html(/.*)?"
+restorecon -Rv /var/www/html
+</code></pre>
+<h3>16.3 常见攻击面</h3>
+<table>
+<thead>
+<tr>
+<th>风险</th>
+<th>防护</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>弱密码</td>
+<td>强密码 + 密钥登录</td>
+</tr>
+<tr>
+<td>暴露数据库端口</td>
+<td>只监听 127.0.0.1</td>
+</tr>
+<tr>
+<td>应用用 root 跑</td>
+<td>专用用户</td>
+</tr>
+<tr>
+<td>日志含敏感信息</td>
+<td>脱敏</td>
+</tr>
+<tr>
+<td>未打补丁</td>
+<td>定期更新</td>
+</tr>
+</tbody>
+</table>

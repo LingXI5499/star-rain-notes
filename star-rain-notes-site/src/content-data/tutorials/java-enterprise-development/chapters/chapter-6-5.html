@@ -1,0 +1,36 @@
+<h3>4.1 统一响应体</h3>
+<pre><code class="language-java">public record Result&lt;T&gt;(int code, String message, T data) {
+    public static &lt;T&gt; Result&lt;T&gt; ok(T data) { return new Result&lt;&gt;(0, "success", data); }
+    public static &lt;T&gt; Result&lt;T&gt; fail(int code, String message) { return new Result&lt;&gt;(code, message, null); }
+}
+</code></pre>
+<pre><code class="language-java">public record PageResult&lt;T&gt;(long total, List&lt;T&gt; list) {}
+</code></pre>
+<p>约定三件事：<strong>HTTP 状态码表示协议层结果，业务 code 表示业务结果，message 只给人看</strong>。前端只判断 code，不要解析 message。</p>
+<h3>4.2 全局异常处理</h3>
+<pre><code class="language-java">@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(BizException.class)
+    public ResponseEntity&lt;Result&lt;Void&gt;&gt; handleBiz(BizException e) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(Result.fail(e.getCode(), e.getMessage()));
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity&lt;Result&lt;Void&gt;&gt; handleValid(MethodArgumentNotValidException e) {
+        String msg = e.getBindingResult().getFieldErrors().stream()
+                .map(f -&gt; f.getField() + ": " + f.getDefaultMessage())
+                .collect(Collectors.joining("; "));
+        return ResponseEntity.badRequest().body(Result.fail(400, msg));
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity&lt;Result&lt;Void&gt;&gt; handleOther(Exception e) {
+        log.error("未处理异常", e);
+        return ResponseEntity.status(500).body(Result.fail(500, "服务器内部错误"));
+    }
+}
+</code></pre>
+<p>注意：兜底的 <code>Exception</code> 处理器<strong>不要把堆栈返回给前端</strong>，日志里记全，响应里只给一句通用提示。</p>
+<hr />

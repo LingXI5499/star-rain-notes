@@ -1,0 +1,32 @@
+<pre><code class="language-xml">&lt;dependency&gt;
+  &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+  &lt;artifactId&gt;spring-ai-openai-spring-boot-starter&lt;/artifactId&gt;
+&lt;/dependency&gt;
+</code></pre>
+<pre><code class="language-yaml">spring:
+  ai:
+    openai:
+      api-key: ${LLM_API_KEY}
+      base-url: https://api.example.com
+      chat:
+        options:
+          model: gpt-4o-mini
+          temperature: 0.2
+</code></pre>
+<pre><code class="language-java">@RestController
+public class ChatController {
+
+    private final ChatClient chatClient;
+
+    public ChatController(ChatClient.Builder builder) {
+        this.chatClient = builder
+            .defaultSystem("你是严谨的技术助手，只回答有依据的内容。")
+            .build();
+    }
+
+    @GetMapping("/chat")
+    public String chat(@RequestParam String q) {
+        return chatClient.prompt().user(q).call().content();
+    }
+}
+</code></pre>

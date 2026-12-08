@@ -1,0 +1,12 @@
+<pre><code class="language-bash">git config --global user.name "你的名字"
+git config --global user.email "you@example.com"
+git config --global core.autocrlf input    # 跨平台换行
+git config --global init.defaultBranch main
+
+git init
+git add .
+git commit -m "chore: 初始化项目"
+git remote add origin git@github.com:you/repo.git
+git push -u origin main
+</code></pre>
+<p><code>-u</code> 记住上游分支，之后 <code>git push</code> 即可。</p>

@@ -1,0 +1,111 @@
+<h3>14.1 四个基础指标</h3>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>命令</th>
+<th>看什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU</td>
+<td><code>top</code>、<code>vmstat</code></td>
+<td>us 高是计算，wa 高是 IO</td>
+</tr>
+<tr>
+<td>内存</td>
+<td><code>free -h</code></td>
+<td>available 还剩多少</td>
+</tr>
+<tr>
+<td>磁盘</td>
+<td><code>df -h</code>、<code>iostat</code></td>
+<td>使用率、IO 等待</td>
+</tr>
+<tr>
+<td>网络</td>
+<td><code>ss</code>、<code>sar -n DEV</code></td>
+<td>连接数、流量</td>
+</tr>
+</tbody>
+</table>
+<h3>14.2 Load Average</h3>
+<pre><code class="language-bash">uptime
+# load average: 0.52, 0.58, 0.43
+</code></pre>
+<p><strong>三个数是 1/5/15 分钟平均值</strong>。经验判断：<strong>超过 CPU 核数就紧张，超过 2 倍就严重</strong>。</p>
+<pre><code class="language-bash">nproc        # 核数
+</code></pre>
+<p><strong>Load 高但 CPU 不高</strong>：多半是 IO 等待（<code>wa</code> 高）或大量不可中断进程。</p>
+<h3>14.3 内存</h3>
+<pre><code class="language-bash">free -h
+</code></pre>
+<pre><code class="language-text">              total   used   free   shared  buff/cache  available
+Mem:           3.7G   2.1G   200M    100M      1.4G       1.2G
+Swap:          2.0G   500M   1.5G
+</code></pre>
+<p><strong>看 <code>available</code> 不是 <code>free</code></strong>：<code>buff/cache</code> 可回收，<code>free</code> 少不代表内存不够。</p>
+<h3>14.4 vmstat</h3>
+<pre><code class="language-bash">vmstat 1 5
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>列</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>r</code></td>
+<td>运行队列长度</td>
+</tr>
+<tr>
+<td><code>b</code></td>
+<td>阻塞进程数</td>
+</tr>
+<tr>
+<td><code>si/so</code></td>
+<td>换入/换出（非 0 说明在用 swap）</td>
+</tr>
+<tr>
+<td><code>us/sy/id/wa</code></td>
+<td>CPU 分配</td>
+</tr>
+</tbody>
+</table>
+<h3>14.5 iostat</h3>
+<pre><code class="language-bash">iostat -x 1
+</code></pre>
+<p>看 <code>%util</code>（设备使用率）和 <code>await</code>（平均等待）。<code>%util</code> 接近 100% 说明磁盘是瓶颈。</p>
+<h3>14.6 lsof</h3>
+<pre><code class="language-bash">lsof -i:8080                  # 谁占用了 8080
+lsof -p 1234                  # 进程打开的文件
+lsof +D /var/log              # 目录下被打开的文件
+</code></pre>
+<h3>14.7 strace</h3>
+<pre><code class="language-bash">strace -p 1234
+strace -f -e trace=file java -jar app.jar
+</code></pre>
+<p><strong>用途</strong>：进程卡住时，看它到底在等哪个系统调用。</p>
+<h3>14.8 dmesg</h3>
+<pre><code class="language-bash">dmesg | tail -50
+dmesg | grep -i "oom\|error"
+</code></pre>
+<p><strong>内核级问题都在这</strong>：OOM、磁盘错误、网卡异常。</p>
+<h3>14.9 OOM</h3>
+<pre><code class="language-bash">dmesg | grep -i "out of memory"
+grep -i "killed process" /var/log/messages
+</code></pre>
+<p><strong>Java 应用被 OOM Killer 杀掉</strong>：调小 <code>-Xmx</code>，或加内存，或限制容器内存。</p>
+<h3>14.10 标准排障流程</h3>
+<pre><code class="language-text">1. 现象是什么（502？超时？打不开？）
+2. 服务在不在（systemctl status、ps）
+3. 端口通不通（ss、telnet）
+4. 日志说什么（journalctl、app.log）
+5. 资源够不够（top、free、df）
+6. 网络通不通（ping、curl）
+7. 最近改了什么（git log、部署记录）
+</code></pre>
+<p><strong>第 7 条最重要</strong>：90% 的线上故障是「刚改了什么」。</p>

@@ -1,11 +1,32 @@
-<h2>本章知识点</h2>
-<ul>
-<li>网络通信中的主机与进程</li>
-<li>IP 地址</li>
-<li>端口</li>
-<li>协议</li>
-<li>TCP/IP 分层的最小认知</li>
-<li>Socket 作为通信端点</li>
-<li>客户端与服务端</li>
-<li>本机回环地址与常见网络边界</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>技术</th>
+<th>一句话</th>
+<th>框架里的典型应用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>反射</td>
+<td>运行时拿到类的构造器、字段、方法并调用</td>
+<td>Spring 创建 Bean、MyBatis 映射结果集、JUnit 调测试方法</td>
+</tr>
+<tr>
+<td>注解</td>
+<td>给代码贴标签，让程序在运行时读取标签做事</td>
+<td><code>@Autowired</code>、<code>@RequestMapping</code>、<code>@Test</code></td>
+</tr>
+<tr>
+<td>动态代理</td>
+<td>不直接调用目标，先经过代理加逻辑</td>
+<td>Spring AOP、MyBatis Mapper、事务、日志</td>
+</tr>
+<tr>
+<td>SPI</td>
+<td>接口 + 配置文件，运行时发现实现</td>
+<td>JDBC Driver、SLF4J、Dubbo</td>
+</tr>
+</tbody>
+</table>
+<p>一条主线：<strong>注解打标记 → 反射读标记 → 代理加行为</strong>。框架的“自动”，本质都是这三步。</p>

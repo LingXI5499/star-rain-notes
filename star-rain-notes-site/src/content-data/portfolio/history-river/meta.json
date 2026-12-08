@@ -1,0 +1,29 @@
+{
+  "slug": "history-river",
+  "title": "History River · 时间长河",
+  "description": "一部可以「航行」的三维世界史：138 亿年压成一条发光的河，198 个历史瞬间、116 位人物、10 张历史地图与一张人物关系星图全部离线运行。",
+  "category": "软件项目",
+  "format": "三维可视化",
+  "techStack": [
+    "three.js",
+    "WebGL",
+    "Canvas 2D",
+    "ES Modules",
+    "Natural Earth"
+  ],
+  "status": "COMPLETED",
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-01",
+  "startedOn": null,
+  "endedOn": null,
+  "featured": true,
+  "screenshots": [],
+  "links": [
+    {
+      "label": "项目说明",
+      "url": "https://github.com/LingXI5499",
+      "type": "GITHUB"
+    }
+  ],
+  "path": "/portfolio/history-river/"
+}

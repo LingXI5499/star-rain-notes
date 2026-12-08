@@ -1,0 +1,109 @@
+<h3>5.1 映射类型</h3>
+<pre><code class="language-ts">type ReadonlyUser = {
+  readonly [K in keyof User]: User[K]
+}
+</code></pre>
+<p>内置工具类型就是映射类型实现的。</p>
+<h3>5.2 条件类型与 infer</h3>
+<pre><code class="language-ts">type IsString&lt;T&gt; = T extends string ? true : false
+
+type ElementType&lt;T&gt; = T extends (infer U)[] ? U : never
+
+type Return&lt;T&gt; = T extends (...args: any[]) =&gt; infer R ? R : never
+</code></pre>
+<p><code>infer</code> 在条件类型里「占位并推断」类型。</p>
+<h3>5.3 常用工具类型</h3>
+<table>
+<thead>
+<tr>
+<th>工具类型</th>
+<th>作用</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Partial&lt;T&gt;</code></td>
+<td>全部变可选</td>
+<td>草稿对象</td>
+</tr>
+<tr>
+<td><code>Required&lt;T&gt;</code></td>
+<td>全部变必填</td>
+<td>校验后数据</td>
+</tr>
+<tr>
+<td><code>Readonly&lt;T&gt;</code></td>
+<td>全部只读</td>
+<td>配置常量</td>
+</tr>
+<tr>
+<td><code>Pick&lt;T, K&gt;</code></td>
+<td>挑几个字段</td>
+<td>列表项精简</td>
+</tr>
+<tr>
+<td><code>Omit&lt;T, K&gt;</code></td>
+<td>排除几个字段</td>
+<td>去掉 password</td>
+</tr>
+<tr>
+<td><code>Record&lt;K, V&gt;</code></td>
+<td>构造字典</td>
+<td>映射表</td>
+</tr>
+<tr>
+<td><code>Exclude&lt;T, U&gt;</code></td>
+<td>联合类型排除</td>
+<td>状态过滤</td>
+</tr>
+<tr>
+<td><code>Extract&lt;T, U&gt;</code></td>
+<td>联合类型保留</td>
+<td>子集</td>
+</tr>
+<tr>
+<td><code>NonNullable&lt;T&gt;</code></td>
+<td>去掉 null/undefined</td>
+<td>收窄后</td>
+</tr>
+<tr>
+<td><code>ReturnType&lt;T&gt;</code></td>
+<td>函数返回类型</td>
+<td>复用</td>
+</tr>
+<tr>
+<td><code>Parameters&lt;T&gt;</code></td>
+<td>函数参数类型</td>
+<td>包装函数</td>
+</tr>
+<tr>
+<td><code>Awaited&lt;T&gt;</code></td>
+<td>Promise 解包</td>
+<td>async 返回值</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-ts">interface User {
+  id: number
+  name: string
+  password: string
+}
+
+type PublicUser = Omit&lt;User, 'password'&gt;
+type UserPreview = Pick&lt;User, 'id' | 'name'&gt;
+type UserDraft = Partial&lt;User&gt;
+type UserMap = Record&lt;string, User&gt;
+</code></pre>
+<p><strong>工程用法</strong>：</p>
+<pre><code class="language-ts">// 后端返回的 DTO → 前端 VO，去掉敏感字段
+type UserVO = Omit&lt;UserDTO, 'password' | 'isDeleted'&gt;
+
+// 查询参数全部可选
+type UserQuery = Partial&lt;Pick&lt;User, 'name' | 'age'&gt;&gt;
+</code></pre>
+<h3>5.4 模板字面量类型</h3>
+<pre><code class="language-ts">type EventName = 'click' | 'change'
+type HandlerName = `on${Capitalize&lt;EventName&gt;}`   // 'onClick' | 'onChange'
+</code></pre>
+<p>类型体操可以做，但<strong>有工程边界</strong>：类型是为了让代码更好维护，不是为了炫技。复杂到同事看不懂的类型，不如写简单点加注释。</p>

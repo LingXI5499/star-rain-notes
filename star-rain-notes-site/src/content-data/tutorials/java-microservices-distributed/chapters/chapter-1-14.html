@@ -1,0 +1,41 @@
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>作用</th>
+<th>关键注解/配置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nacos Discovery</td>
+<td>注册中心</td>
+<td><code>@EnableDiscoveryClient</code>、<code>spring.cloud.nacos.discovery</code></td>
+</tr>
+<tr>
+<td>Nacos Config</td>
+<td>配置中心</td>
+<td><code>@RefreshScope</code>、<code>spring.config.import</code></td>
+</tr>
+<tr>
+<td>OpenFeign</td>
+<td>声明式远程调用</td>
+<td><code>@FeignClient</code>、<code>@EnableFeignClients</code></td>
+</tr>
+<tr>
+<td>Gateway</td>
+<td>统一入口</td>
+<td><code>spring.cloud.gateway.routes</code>、<code>GlobalFilter</code></td>
+</tr>
+<tr>
+<td>Sentinel</td>
+<td>限流熔断</td>
+<td><code>@SentinelResource</code>、Dashboard 规则</td>
+</tr>
+<tr>
+<td>Seata</td>
+<td>分布式事务</td>
+<td><code>@GlobalTransactional</code></td>
+</tr>
+</tbody>
+</table>

@@ -1,0 +1,18 @@
+<p><strong>是什么</strong>：从环境到上线的标准顺序。</p>
+<ol>
+<li>Git 克隆父工程/前端工程。</li>
+<li>Maven 拉依赖，编译通过。</li>
+<li>建库、导 SQL、改 Druid/Redis 配置。</li>
+<li>启动后端，启动前端 <code>npm install &amp;&amp; npm run dev</code>。</li>
+<li>用代码生成器生成基础 CRUD。</li>
+<li>改造页面、接口、校验、权限。</li>
+<li>接文件存储、Excel、Knife4j。</li>
+<li>联调支付/多端接口。</li>
+<li>跑通主流程，补日志、异常、监控。</li>
+</ol>
+<p><strong>边界</strong>：</p>
+<ul>
+<li>生成代码先审查再提交。</li>
+<li>配置、密钥、证书不入库。</li>
+<li>每接一个第三方服务，先做通最小 Demo，再进项目。</li>
+</ul>

@@ -175,10 +175,13 @@ def backup_database(options, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', default=str(ROOT / 'backend/application-local-secret.yml'))
+    parser.add_argument('--tutorials-only', action='store_true', help='Synchronize the tutorial catalog and chapters')
     parser.add_argument('--apply', action='store_true')
     args = parser.parse_args()
     config, options = load_config(args.config)
     bundle = json.loads(BUNDLE.read_text(encoding='utf-8'))
+    if args.tutorials_only:
+        bundle['blogs'] = []
     connection = pymysql.connect(**options)
     try:
         # Preflight rows are rolled back. MySQL can leave unused auto-increment IDs.

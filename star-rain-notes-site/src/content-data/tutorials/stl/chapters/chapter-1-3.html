@@ -1,0 +1,23 @@
+<pre><code class="language-cpp">std::vector&lt;int&gt; v;
+v.reserve(1000);              // 预留容量，避免反复扩容
+
+for (int i = 0; i &lt; 1000; ++i) v.push_back(i);
+
+v.emplace_back(1001);         // 原地构造
+v.pop_back();
+
+int first = v.front();
+int last  = v.back();
+</code></pre>
+<h3>3.1 扩容与迭代器失效</h3>
+<p><code>vector</code> 扩容时重新分配内存，所有指向旧内存的指针、引用、迭代器全部失效。</p>
+<pre><code class="language-cpp">for (auto it = v.begin(); it != v.end(); ) {
+    if (*it % 2 == 0) it = v.erase(it);   // erase 返回下一个有效迭代器
+    else ++it;
+}
+</code></pre>
+<p><code>erase</code> 之后原来的 <code>it</code> 已失效，必须用返回值。</p>
+<h3>3.2 与 C 数组互操作</h3>
+<pre><code class="language-cpp">const int* raw = v.data();     // 只读访问底层数组
+std::vector&lt;int&gt; copy(arr, arr + n);
+</code></pre>

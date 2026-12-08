@@ -1,0 +1,61 @@
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>可迁移到</th>
+<th>关键点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RuoYi 多模块</td>
+<td>任何后台管理项目</td>
+<td>admin/framework/system/common 分层</td>
+</tr>
+<tr>
+<td>代码生成器</td>
+<td>重复 CRUD</td>
+<td>表元数据 + Velocity 模板 + 生成配置</td>
+</tr>
+<tr>
+<td>MyBatis 嵌套查询</td>
+<td>复杂对象映射</td>
+<td>association/collection、N+1</td>
+</tr>
+<tr>
+<td>外键 RESTRICT + 全局异常</td>
+<td>有父子关系的数据</td>
+<td>防误删、友好提示</td>
+</tr>
+<tr>
+<td>Redis 原子自增</td>
+<td>序列号/计数</td>
+<td>setIfAbsent + increment + TTL/Lua</td>
+</tr>
+<tr>
+<td>x-file-storage</td>
+<td>多存储平台</td>
+<td>统一接口、配置切换</td>
+</tr>
+<tr>
+<td>EasyExcel</td>
+<td>大数据导入导出</td>
+<td>流式读写、分批、校验</td>
+</tr>
+<tr>
+<td>Knife4j</td>
+<td>接口契约</td>
+<td>注解、生产关闭、兼容性</td>
+</tr>
+<tr>
+<td>支付回调</td>
+<td>任何支付接入</td>
+<td>验签、幂等、状态机、对账</td>
+</tr>
+<tr>
+<td>三端统一领域服务</td>
+<td>Web/App/H5</td>
+<td>端上适配，领域复用</td>
+</tr>
+</tbody>
+</table>

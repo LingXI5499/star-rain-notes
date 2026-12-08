@@ -1,0 +1,25 @@
+{
+  "slug": "interactive-novel",
+  "title": "互动小说创作系统",
+  "description": "面向创作者与读者的互动小说平台，支持多分支剧情编辑、角色与世界观设定、阅读进度与选择记录。Java 后端 + Vue 3 前端，配套完整开题报告、任务书与答辩材料。",
+  "category": "软件项目",
+  "format": "毕业设计",
+  "techStack": [
+    "Java",
+    "Spring Boot",
+    "MyBatis-Plus",
+    "MySQL",
+    "Vue 3",
+    "TypeScript",
+    "Vite"
+  ],
+  "status": "BUILDING",
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-01",
+  "startedOn": null,
+  "endedOn": null,
+  "featured": false,
+  "screenshots": [],
+  "links": [],
+  "path": "/portfolio/interactive-novel/"
+}

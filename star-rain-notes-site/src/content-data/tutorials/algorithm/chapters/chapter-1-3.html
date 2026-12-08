@@ -1,0 +1,21 @@
+<pre><code class="language-java">int lo = 0, hi = n - 1;
+while (lo &lt;= hi) {
+    int mid = lo + (hi - lo) / 2;     // 防止溢出
+    if (nums[mid] == target) return mid;
+    if (nums[mid] &lt; target) lo = mid + 1;
+    else hi = mid - 1;
+}
+return -1;
+</code></pre>
+<p><code>mid = (lo + hi) / 2</code> 在 lo、hi 很大时会溢出，写 <code>lo + (hi - lo) / 2</code>。</p>
+<h3>3.1 二分答案</h3>
+<p>当「判断某个值是否可行」比「直接求最优值」容易时，二分答案：</p>
+<pre><code class="language-text">最小化最大值 / 最大化最小值 → 二分答案 + 贪心校验
+</code></pre>
+<p>例：把数组分成 k 段使最大段和最小。二分「最大段和」，用贪心数段数，判断是否 ≤ k。</p>
+<h3>3.2 二分的前提</h3>
+<ul>
+<li>单调性：答案空间有序。</li>
+<li>边界清晰：<code>lo</code>、<code>hi</code> 的初始值与循环条件匹配，别写出死循环。</li>
+<li>边界用例：空数组、单元素、全相同、目标在两端。</li>
+</ul>

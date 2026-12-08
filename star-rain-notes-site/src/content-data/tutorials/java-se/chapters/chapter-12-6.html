@@ -1,11 +1,15 @@
-<h2>本章知识点</h2>
-<ul>
-<li>垃圾对象判定问题</li>
-<li>GC Roots</li>
-<li>可达性分析</li>
-<li>强引用</li>
-<li>软引用</li>
-<li>弱引用</li>
-<li>虚引用</li>
-<li>finalization 的历史地位与不推荐边界</li>
-</ul>
+<h3>6.1 解释执行与即时编译</h3>
+<p>热点代码（方法调用计数、循环回边计数）会被 C1/C2 编译成本地代码。所以同一个方法跑够次数后会突然变快，这叫「预热」。</p>
+<p><code>-XX:+PrintCompilation</code> 能看到编译过程；<code>-Xint</code> 强制纯解释执行，用于对比。</p>
+<h3>6.2 五件套</h3>
+<pre><code class="language-bash">jps -l                 # 列出 Java 进程
+jstack &lt;pid&gt;           # 线程栈，查死锁与卡住
+jmap -heap &lt;pid&gt;       # 堆概况
+jmap -dump:format=b,file=heap.hprof &lt;pid&gt;   # 导出堆
+jstat -gc &lt;pid&gt; 1000   # 每秒 GC 统计
+</code></pre>
+<p>排查 CPU 飙高的固定套路：</p>
+<pre><code class="language-bash">top -Hp &lt;pid&gt;            # 找到占 CPU 的线程
+printf '%x\n' &lt;tid&gt;      # 转成十六进制
+jstack &lt;pid&gt; | grep -A 30 &lt;hex&gt;   # 找到对应栈
+</code></pre>

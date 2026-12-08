@@ -1,0 +1,79 @@
+<h3>7.1 memo、useMemo、useCallback</h3>
+<pre><code class="language-jsx">// 组件：props 没变就不重渲染
+const UserCard = memo(function UserCard({ user }) {
+  return &lt;div&gt;{user.name}&lt;/div&gt;
+})
+
+// 值：依赖没变就复用
+const sorted = useMemo(() =&gt; {
+  return [...list].sort((a, b) =&gt; a.age - b.age)
+}, [list])
+
+// 函数：依赖没变就复用引用
+const handleDelete = useCallback((id) =&gt; {
+  setList(list =&gt; list.filter(i =&gt; i.id !== id))
+}, [])
+</code></pre>
+<p><strong>注意</strong>：</p>
+<ul>
+<li><code>memo</code> 只做浅比较，对象/数组每次新建都会失效。</li>
+<li><code>useMemo</code> / <code>useCallback</code> 本身也有开销，不要无脑加。</li>
+<li><strong>先测量再优化</strong>。</li>
+</ul>
+<h3>7.2 长列表</h3>
+<pre><code class="language-jsx">// 虚拟列表：只渲染可视区域的项
+import { FixedSizeList } from 'react-window'
+
+&lt;FixedSizeList
+  height={600}
+  itemCount={list.length}
+  itemSize={50}
+  width="100%"
+&gt;
+  {({ index, style }) =&gt; (
+    &lt;div style={style}&gt;{list[index].name}&lt;/div&gt;
+  )}
+&lt;/FixedSizeList&gt;
+</code></pre>
+<p><strong>十万条数据</strong>，普通渲染会卡死，虚拟列表只渲染十几条。</p>
+<h3>7.3 Profiler</h3>
+<p>React DevTools 的 Profiler 面板：</p>
+<ol>
+<li>点 Record。</li>
+<li>操作页面。</li>
+<li>看哪个组件耗时最长、为什么重渲染。</li>
+</ol>
+<p><strong>常见原因</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>整棵树重渲染</td>
+<td>父组件 state 变了</td>
+</tr>
+<tr>
+<td>子组件无谓重渲染</td>
+<td>props 是新对象/新函数</td>
+</tr>
+<tr>
+<td>列表卡</td>
+<td>没虚拟化、key 用 index</td>
+</tr>
+</tbody>
+</table>
+<h3>7.4 优化清单</h3>
+<ul>
+<li>[ ] 列表有稳定 key</li>
+<li>[ ] 大列表用虚拟滚动</li>
+<li>[ ] 重组件用 <code>memo</code></li>
+<li>[ ] 回调用 <code>useCallback</code></li>
+<li>[ ] 大计算用 <code>useMemo</code></li>
+<li>[ ] 路由/组件懒加载</li>
+<li>[ ] 图片懒加载、压缩</li>
+<li>[ ] 避免在渲染函数里创建大对象</li>
+</ul>

@@ -1,0 +1,123 @@
+<h3>8.1 项目结构</h3>
+<pre><code class="language-text">pages/
+├── index/          首页（店铺、分类）
+├── menu/           菜单
+├── cart/           购物车
+├── order/          订单确认
+├── orderList/      订单列表
+└── user/           我的
+components/
+├── dish-item/
+├── cart-bar/
+└── order-card/
+</code></pre>
+<h3>8.2 购物车逻辑</h3>
+<pre><code class="language-js">// 加购
+addToCart(dish) {
+  const cart = this.data.cart
+  const idx = cart.findIndex(i =&gt; i.id === dish.id)
+
+  if (idx &gt; -1) {
+    cart[idx].count++
+  } else {
+    cart.push({ ...dish, count: 1 })
+  }
+
+  this.setData({ cart })
+  this.calcTotal()
+}
+
+calcTotal() {
+  const total = this.data.cart.reduce((sum, i) =&gt; sum + i.price * i.count, 0)
+  this.setData({ total: total.toFixed(2) })
+}
+</code></pre>
+<p><strong>金额用「分」存整数</strong>：<code>9.9</code> 存 <code>990</code>。浮点数算钱会出现 <code>0.1 + 0.2 = 0.30000000000000004</code>。</p>
+<h3>8.3 下单流程</h3>
+<pre><code class="language-text">选菜品 → 加购物车 → 去结算
+  → 选地址 → 选配送时间 → 备注
+  → 提交订单（按钮禁用）
+  → 后端创建订单、返回 orderId
+  → 调起支付
+  → 支付成功 → 跳订单详情
+  → 轮询/WebSocket 查订单状态
+</code></pre>
+<h3>8.4 订单状态与实时通知</h3>
+<pre><code class="language-js">// 轮询（简单）
+const timer = setInterval(async () =&gt; {
+  const order = await getOrder(id)
+  if (order.status === 'PAID') {
+    clearInterval(timer)
+    this.setData({ status: 'PAID' })
+  }
+}, 3000)
+</code></pre>
+<p><strong>页面卸载要清定时器</strong>：</p>
+<pre><code class="language-js">onUnload() {
+  clearInterval(this.timer)
+}
+</code></pre>
+<h3>8.5 发布流程</h3>
+<table>
+<thead>
+<tr>
+<th>版本</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>开发版</td>
+<td>开发者工具预览</td>
+</tr>
+<tr>
+<td>体验版</td>
+<td>扫码给测试用</td>
+</tr>
+<tr>
+<td>审核版</td>
+<td>提交微信审核</td>
+</tr>
+<tr>
+<td>线上版</td>
+<td>审核通过后发布</td>
+</tr>
+</tbody>
+</table>
+<p><strong>流程</strong>：上传代码 → 提交审核 → 审核通过 → 发布 → 全量或分阶段。</p>
+<h3>8.6 秋招验收</h3>
+<p><strong>做一个完整的外卖小程序 + Spring Boot 后端</strong>：</p>
+<ol>
+<li>登录：<code>wx.login</code> → 后端换 openid → 签发 token。</li>
+<li>首页：店铺列表、分类、搜索。</li>
+<li>菜单：分类切换、加购、购物车角标。</li>
+<li>购物车：增减、删除、算总价（分为单位）。</li>
+<li>下单：地址、备注、提交、防重复。</li>
+<li>订单：列表、详情、状态。</li>
+<li>我的：订单入口、地址管理。</li>
+</ol>
+<p><strong>面试会问</strong>：</p>
+<ol>
+<li>小程序和 H5 的区别？</li>
+<li>双线程模型是什么？<code>setData</code> 为什么慢？</li>
+<li><code>rpx</code> 怎么换算？</li>
+<li><code>navigateTo</code> 和 <code>switchTab</code> 的区别？</li>
+<li>登录流程讲一遍？<code>code</code> 有什么用？</li>
+<li><code>openid</code> 和 <code>unionid</code> 的区别？</li>
+<li>分包怎么配？主包上限多少？</li>
+<li>审核被拒常见原因？</li>
+</ol>
+<h3>8.7 本篇自测</h3>
+<ol>
+<li>小程序为什么没有 DOM？</li>
+<li><code>bindtap</code> 和 <code>catchtap</code> 的区别？</li>
+<li><code>wx:key</code> 不写会怎样？</li>
+<li><code>rpx</code> 和 <code>px</code> 怎么换算？</li>
+<li><code>setData</code> 怎么优化？</li>
+<li>页面栈最多几层？超了怎么办？</li>
+<li><code>navigateTo</code> 跳 tabBar 页会怎样？</li>
+<li>Storage 上限多少？同步和异步怎么选？</li>
+<li>手机号授权新版返回什么？</li>
+<li>支付回调为什么要幂等？</li>
+</ol>
+<p>能做到「从登录到下单跑通一条链路，且知道每一步为什么这么做」，小程序这关就过了。下一篇 <a href="/tutorials/react/"><code>13-React.md</code></a> 换一套框架思维。</p>

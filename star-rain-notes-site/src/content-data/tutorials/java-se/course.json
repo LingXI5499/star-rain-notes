@@ -1,422 +1,212 @@
 {
   "slug": "java-se",
-  "title": "JavaSE",
-  "description": "以 JDK 21 为教学基线，覆盖 Java 基础语法、面向对象、核心 API、异常与泛型、集合、Lambda/Stream、IO/NIO、并发、网络、高级技术、JVM 与综合实验。",
+  "title": "Java SE 核心",
+  "description": "从语法、面向对象、异常泛型到集合、Stream、IO、多线程、网络编程、反射与单元测试，构成 Java 语言内核的完整路径。",
   "category": "Java全栈知识体系",
   "categorySlug": "javaquanzhan",
-  "publishedAt": "2026-10-11",
-  "chapterCount": 149,
-  "wordCount": 18583,
   "categoryId": "1",
+  "publishedAt": "2026-12-01",
+  "chapterCount": 136,
+  "wordCount": 150815,
   "groups": [
     {
-      "title": "学习指南",
+      "title": "Java基础语法",
       "chapters": [
         {
           "slug": "chapter-1-1",
-          "title": "Java 程序设计学习路线与教程导航",
-          "description": "本章覆盖：教程定位、适用对象与学习目标；JDK 21 教学基线与版本边界；整套课程的 Group 结构与依赖关系；从基础语法到 OOP、API、集合、IO、并发、网络、JVM 的学习路径；每章建议的学习方式：阅读、手写、验证、复盘；JavaSE 与后续 JavaWeb / 数据库 / 框架课程的边界。",
+          "title": "导读：基础语法只解决三件事",
+          "description": "要解决的问题 对应知识 学完能做到 数据放哪、怎么表示 变量、数据类型、进制、类型转换 不溢出、不乱码、金额算得准 代码…",
           "path": "/tutorials/java-se/chapter-1-1/",
-          "wordCount": 141,
+          "wordCount": 214,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-2",
+          "title": "一、学习路线与教程导航",
+          "description": "提纲 这一节回答什么 建议投入 1. 学习路线与教程导航 先学什么、后学什么，哪些是后面框架的地基 0.5 天，先看地图…",
+          "path": "/tutorials/java-se/chapter-1-2/",
+          "wordCount": 329,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-3",
+          "title": "二、Java 语言与开发环境",
+          "description": "2.1 Java 是什么、能做什么（提纲 1—4） 问题 要点 起源 1995 年 Sun 公司推出；2009 年被 O…",
+          "path": "/tutorials/java-se/chapter-1-3/",
+          "wordCount": 1751,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-4",
+          "title": "三、程序结构与基础语法",
+          "description": "3.1 源文件、编译与运行（提纲 1—3） 一个 .java 文件可以写多个类，但只能有一个 public 类，且文件名…",
+          "path": "/tutorials/java-se/chapter-1-4/",
+          "wordCount": 4933,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-5",
+          "title": "四、流程控制",
+          "description": "4.1 三种基本结构 结构 关键字 用途 顺序 无 自上而下执行 分支 if 、 switch 按条件选择执行 循环 f…",
+          "path": "/tutorials/java-se/chapter-1-5/",
+          "wordCount": 2123,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-6",
+          "title": "五、数组",
+          "description": "5.1 数组是什么、在内存里长什么样（提纲 1、5—6） 数组是 同类型、定长、连续 的数据容器。 int[] arr …",
+          "path": "/tutorials/java-se/chapter-1-6/",
+          "wordCount": 1987,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-7",
+          "title": "六、方法",
+          "description": "6.1 方法的定义、调用与返回（提纲 1—3、6） 修饰符 返回值类型 方法名(形参列表) { 方法体; return …",
+          "path": "/tutorials/java-se/chapter-1-7/",
+          "wordCount": 1881,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-8",
+          "title": "七、基础综合练习",
+          "description": "练习 覆盖知识 验收标准 健康计算器（BMI/BMR） 变量、类型转换、运算符、Scanner 输入身高体重，输出 BM…",
+          "path": "/tutorials/java-se/chapter-1-8/",
+          "wordCount": 1140,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-9",
+          "title": "应用场景：基础语法在真实代码里长什么样",
+          "description": "接口参数处理 ： String 、 int 、 boolean 、数组、 List 是 Controller 入参的常见…",
+          "path": "/tutorials/java-se/chapter-1-9/",
+          "wordCount": 312,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-10",
+          "title": "语法解析：基础语法的高频规则",
+          "description": "语法 规则 常见坑 变量 先声明后使用，局部变量必须初始化 成员变量有默认值，局部变量没有 类型转换 小转大自动，大转小…",
+          "path": "/tutorials/java-se/chapter-1-10/",
+          "wordCount": 459,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-11",
+          "title": "八、本篇验收",
+          "description": "1. 开发环境与程序运行 [ ] 不查资料能安装 JDK 21，配置 JAVA_HOME / Path 并验证版本 [ …",
+          "path": "/tutorials/java-se/chapter-1-11/",
+          "wordCount": 723,
           "hasBody": true
         }
       ]
     },
     {
-      "title": "Java 基础语法",
+      "title": "Java面向对象",
       "chapters": [
         {
           "slug": "chapter-2-1",
-          "title": "Java 起源、发展与技术体系",
-          "description": "本章覆盖：Java 的定位：编程语言、平台与生态；Sun Microsystems、Oracle、James Gosling 与 Java 的历史关系；Java 的关键发展阶段与版本演进；Java SE、Jakarta EE、Java ME 的定位与关系；Java 语言、Java SE API、JDK、JVM、第三方框架的层次区别；JDK 21 作为本课程教学基线的原因与边界。",
+          "title": "导读：面向对象到底在做什么",
+          "description": "面向对象不是“多写几个类”，而是把 数据 和 操作数据的方法 放进同一个模型里，让业务变化只改一处。 层次 要解决的问题…",
           "path": "/tutorials/java-se/chapter-2-1/",
-          "wordCount": 179,
+          "wordCount": 244,
           "hasBody": true
         },
         {
           "slug": "chapter-2-2",
-          "title": "JDK、JRE、JVM 与跨平台原理",
-          "description": "本章覆盖：JDK、JRE、JVM 的定义与职责；JDK、运行时环境、标准类库与 JVM 的协作关系；Java 源文件、字节码、Class 文件与机器指令的关系；javac 编译与 java 启动的基本链路；JVM 为什么需要针对不同操作系统和硬件实现；“一次编译，到处运行”的机制、前提与边界。",
+          "title": "一、面向对象基础（OOP Fundamentals）",
+          "description": "1.1 是什么、为什么（提纲 1—3） 知识点 是什么 为什么 怎么做 1 面向对象编程 以“对象”为基本单位组织程序：…",
           "path": "/tutorials/java-se/chapter-2-2/",
-          "wordCount": 140,
+          "wordCount": 901,
           "hasBody": true
         },
         {
           "slug": "chapter-2-3",
-          "title": "JDK 21 安装、环境变量与命令行工具",
-          "description": "本章覆盖：JDK 发行版与 JDK 21 安装包选择；JDK 安装目录与 bin 等关键目录；JAVA_HOME 的作用；Path 环境变量的作用与配置；java、javac 等基础命令行工具；java -version、javac -version 与实际生效 JDK 的检查；多 JDK 并存时的版本冲突与排查思路。",
+          "title": "二、类与对象的核心机制",
+          "description": "2.1 成员变量、局部变量与静态成员（提纲 11—13） 对比 成员变量 局部变量 静态变量 位置 类中、方法外 方法/…",
           "path": "/tutorials/java-se/chapter-2-3/",
-          "wordCount": 145,
+          "wordCount": 1708,
           "hasBody": true
         },
         {
           "slug": "chapter-2-4",
-          "title": "IntelliJ IDEA、工程结构、运行与 Debug",
-          "description": "本章覆盖：IDE 与 IntelliJ IDEA 的定位；Project、Module、Source Root、Package、Class 的基本层级；创建 Java 工程、模块、包与类；IDEA 运行 Java 程序的基本过程；Run Configuration 的基本概念；断点、单步执行、变量查看与调用栈；编译错误、运行错误与 Debug 的基本排查方法。",
+          "title": "三、封装（Encapsulation）",
+          "description": "3.1 封装的概念与意义（提纲 21） 封装 = 把数据和对数据的处理放在同一个类里，并 合理隐藏、合理暴露 。 隐藏：…",
           "path": "/tutorials/java-se/chapter-2-4/",
-          "wordCount": 168,
+          "wordCount": 1385,
           "hasBody": true
         },
         {
           "slug": "chapter-2-5",
-          "title": "Java 程序结构、main 方法、命令行参数与编译运行",
-          "description": "本章覆盖：Java 源文件、类与 public 类的基本关系；类声明与最小 Java 程序结构；main 方法的标准签名与程序入口概念；String[] args 与命令行参数；源代码编译为 Class 文件的过程；类路径与 java 启动类的基本概念；编译期错误与运行期错误的初步区分。",
+          "title": "四、继承（Inheritance）",
+          "description": "4.1 继承是什么、为什么（提纲 27—30） extends 让子类继承父类的 非私有成员 （字段、方法），子类对象由…",
           "path": "/tutorials/java-se/chapter-2-5/",
-          "wordCount": 134,
+          "wordCount": 1995,
           "hasBody": true
         },
         {
           "slug": "chapter-2-6",
-          "title": "注释、Javadoc、关键字、标识符与命名规范",
-          "description": "本章覆盖：单行注释、多行注释、文档注释；注释与程序执行的关系；Javadoc 的用途与文档注释标签基础；Java 关键字、保留字与上下文关键字的基本认识；标识符的合法规则；类、方法、变量、常量、包的常用命名规范；高价值注释与低价值注释的区别。",
+          "title": "五、多态（Polymorphism）",
+          "description": "5.1 多态是什么、条件（提纲 43—45） 多态：同一方法调用，因对象不同而执行不同实现。三个前提： 有继承或实现关系…",
           "path": "/tutorials/java-se/chapter-2-6/",
-          "wordCount": 121,
+          "wordCount": 1161,
           "hasBody": true
         },
         {
           "slug": "chapter-2-7",
-          "title": "字面量、变量与作用域",
-          "description": "本章覆盖：整型、浮点型、字符、字符串、布尔和 null 字面量；字符与字符串字面量的区别；常见转义字符；变量的声明、初始化、赋值与重新赋值；局部变量读取前必须赋值；块作用域与变量可见范围；同名局部变量与作用域重叠规则。",
+          "title": "六、抽象类与接口",
+          "description": "6.1 抽象类（提纲 51—54） abstract 修饰类 → 抽象类；修饰方法 → 抽象方法（只有签名，没有方法体）…",
           "path": "/tutorials/java-se/chapter-2-7/",
-          "wordCount": 109,
+          "wordCount": 1745,
           "hasBody": true
         },
         {
           "slug": "chapter-2-8",
-          "title": "基本数据类型与引用类型初步",
-          "description": "本章覆盖：Java 数据类型的基本分类；byte、short、int、long；float、double；char、boolean；基本类型的取值范围与字面量后缀；引用类型的最初认识：变量保存引用而不是对象本体；基本类型与引用类型在赋值语义上的初步区别。",
+          "title": "七、Java 面向对象进阶特性",
+          "description": "7.1 static（提纲 62） static 成员属于类，不属于对象；类名访问优先； 静态方法不能直接访问实例成员，…",
           "path": "/tutorials/java-se/chapter-2-8/",
-          "wordCount": 128,
+          "wordCount": 2615,
           "hasBody": true
         },
         {
           "slug": "chapter-2-9",
-          "title": "进制、整数表示与整数溢出",
-          "description": "本章覆盖：bit、byte 与二进制表示；二进制、八进制、十进制、十六进制；Java 整数字面量的不同进制写法；有符号整数与二进制补码的基本思想；整数类型的有限范围；整数溢出与回绕现象；进制表示、数值本身与显示形式的区别。",
+          "title": "八、面向对象设计思想与原则",
+          "description": "8.1 高内聚、低耦合（提纲 69—70） 高内聚 ：一个类只做一类事，字段和方法围绕同一职责； 低耦合 ：类之间尽量少…",
           "path": "/tutorials/java-se/chapter-2-9/",
-          "wordCount": 111,
+          "wordCount": 797,
           "hasBody": true
         },
         {
           "slug": "chapter-2-10",
-          "title": "类型转换与表达式类型提升",
-          "description": "本章覆盖：自动类型转换；强制类型转换；窄化转换的数据丢失风险；整数表达式中的数值提升；byte、short、char 参与运算时的提升规则；浮点与整数混合运算的类型结果；复合赋值与普通赋值在隐式转换上的差异。",
+          "title": "九、综合案例",
+          "description": "案例 用到的 OOP 特性 关键点 电影信息展示系统 类/对象、封装、JavaBean、数组、接口回调 Movie 存数…",
           "path": "/tutorials/java-se/chapter-2-10/",
-          "wordCount": 105,
+          "wordCount": 1010,
           "hasBody": true
         },
         {
           "slug": "chapter-2-11",
-          "title": "运算符、短路逻辑与位运算",
-          "description": "本章覆盖：算术运算符与整数除法；赋值与复合赋值运算符；自增、自减运算符；关系运算符；逻辑运算符与短路求值；三元条件运算符；位与、位或、异或、取反与移位运算；运算符优先级、结合性与括号。",
+          "title": "应用场景：面向对象不是背书，是给业务建模",
+          "description": "领域建模 ：订单、用户、商品、支付单，都是「类 + 属性 + 行为」；把业务规则放进对象，而不是散落在 Service …",
           "path": "/tutorials/java-se/chapter-2-11/",
-          "wordCount": 94,
+          "wordCount": 313,
           "hasBody": true
         },
         {
           "slug": "chapter-2-12",
-          "title": "Scanner 与控制台输入输出",
-          "description": "本章覆盖：标准输入、标准输出与标准错误的概念；System.out.print、println、printf；Scanner 的创建与基本读取方法；next、nextLine、nextInt、nextDouble 的差异；Scanner 混合读取时的换行问题；格式化输出的基础；控制台输入的边界与简单校验思路。",
+          "title": "语法解析：OOP 的关键字与规则",
+          "description": "语法 作用 注意 class / interface 类/接口 接口方法默认 public abstract exten…",
           "path": "/tutorials/java-se/chapter-2-12/",
-          "wordCount": 154,
+          "wordCount": 585,
           "hasBody": true
         },
         {
           "slug": "chapter-2-13",
-          "title": "分支结构：if、switch 与 switch 表达式",
-          "description": "本章覆盖：布尔条件与分支控制；if、if-else、else-if 链；嵌套分支与条件组织；传统 switch 语句；case、default 与 fall-through；箭头形式 switch 规则；switch 表达式与 yield；if 与 switch 的选择边界。",
+          "title": "十、本篇验收",
+          "description": "1. 基础建模 [ ] 能说清类与对象、面向对象与面向过程的区别 [ ] 能独立定义类、字段、方法，并用 new 创建对…",
           "path": "/tutorials/java-se/chapter-2-13/",
-          "wordCount": 128,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-2-14",
-          "title": "循环结构、break 与 continue",
-          "description": "本章覆盖：while 循环；do-while 循环；for 循环；循环的初始化、条件、更新与终止；break 与 continue；嵌套循环；无限循环与循环终止条件；常见循环边界错误。",
-          "path": "/tutorials/java-se/chapter-2-14/",
-          "wordCount": 89,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-2-15",
-          "title": "数组、二维数组与不规则数组",
-          "description": "本章覆盖：数组的定义、创建与初始化；数组长度与下标；数组元素访问与修改；数组遍历；数组变量的引用语义；二维数组的结构与访问；不规则二维数组；数组越界与 null 数组引用。",
-          "path": "/tutorials/java-se/chapter-2-15/",
-          "wordCount": 86,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-2-16",
-          "title": "方法、参数、返回值、方法重载与可变参数",
-          "description": "本章覆盖：方法的定义、调用与执行过程；返回值类型、return 与 void；形式参数与实际参数；参数传递的基本语义；方法签名与方法重载；重载解析的基础规则；可变参数的语法与本质；方法拆分与单一职责的基础思想。",
-          "path": "/tutorials/java-se/chapter-2-16/",
-          "wordCount": 105,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-2-17",
-          "title": "数组常见陷阱与基础问题求解",
-          "description": "本章覆盖：数组最大值、最小值、求和与统计；顺序查找；数组反转与元素交换；数组复制与新数组构造；数组去重的基础思路；下标、边界与 off-by-one 错误；原地修改与创建新数组的区别；从需求到循环、条件、变量的基础问题分解。",
-          "path": "/tutorials/java-se/chapter-2-17/",
-          "wordCount": 112,
-          "hasBody": true
-        }
-      ]
-    },
-    {
-      "title": "面向对象与类型系统",
-      "chapters": [
-        {
-          "slug": "chapter-3-1",
-          "title": "面向对象思想、类与对象",
-          "description": "本章覆盖：面向过程与面向对象的基本区别；类作为对象类型的定义；对象、实例与实例化；属性与行为的建模思想；new 创建对象的基本过程；一个类可以创建多个对象；对象之间通过方法协作的基本认识。",
-          "path": "/tutorials/java-se/chapter-3-1/",
-          "wordCount": 95,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-3-2",
-          "title": "成员变量、成员方法与对象引用",
-          "description": "本章覆盖：实例成员变量；实例成员方法；对象引用变量；成员访问运算符 .；一个对象的状态由成员变量描述；多个引用指向同一对象；null 引用与 NullPointerException 初步。",
-          "path": "/tutorials/java-se/chapter-3-2/",
-          "wordCount": 93,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-3-3",
-          "title": "Java 参数传递与引用语义",
-          "description": "本章覆盖：Java 参数传递统一采用值传递；基本类型参数传递的是数值副本；引用类型参数传递的是引用值副本；方法内部修改对象状态与重新给参数赋值的区别；返回对象引用的基本语义；参数传递中的常见误解；引用赋值、引用副本与对象共享状态；浅拷贝、深拷贝与引用拷贝的概念区别（不把 Cloneable/clone 作为主线机制）。",
-          "path": "/tutorials/java-se/chapter-3-3/",
-          "wordCount": 159,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-3-4",
-          "title": "构造器与 this",
-          "description": "本章覆盖：构造器的作用与语法；默认构造器与显式构造器；构造器重载；对象初始化流程的基础认识；this 表示当前对象；this 访问成员变量与成员方法；this(...) 构造器调用基础。",
-          "path": "/tutorials/java-se/chapter-3-4/",
-          "wordCount": 92,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-3-5",
-          "title": "封装、JavaBean 与实体类",
-          "description": "本章覆盖：封装的目标：隐藏内部状态、暴露稳定接口；private 成员变量；getter 与 setter；构造器与属性初始化；JavaBean 的常见约定；实体类 / 数据对象的基础定位；数据校验应该放在哪里的初步思考。",
-          "path": "/tutorials/java-se/chapter-3-5/",
-          "wordCount": 107,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-3-6",
-          "title": "static、类成员与工具类",
-          "description": "本章覆盖：实例成员与静态成员；static 成员变量；static 方法；类名访问静态成员；静态上下文与实例上下文；共享类级状态；工具类的设计方式；static 的适用场景与滥用风险。",
-          "path": "/tutorials/java-se/chapter-3-6/",
-          "wordCount": 91,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-3-7",
-          "title": "package、import 与访问权限修饰符",
-          "description": "本章覆盖：包的作用与包名结构；package 声明；import 与全限定类名；同名类型与导入冲突；public、protected、包访问、private；同类、同包、子类、不同包下的访问范围；包结构与项目代码组织。",
-          "path": "/tutorials/java-se/chapter-3-7/",
-          "wordCount": 109,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-3-8",
-          "title": "继承与 Java 类继承体系",
-          "description": "本章覆盖：继承的语义与 extends；父类、子类、超类；成员继承的基本规则；Java 类的单继承；Object 作为类层次根类型；is-a 关系与继承适用条件；继承与组合的初步边界。",
-          "path": "/tutorials/java-se/chapter-3-8/",
-          "wordCount": 90,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-3-9",
-          "title": "方法重写、@Override 与 super",
-          "description": "本章覆盖：方法重写的定义；重写方法的签名规则；返回类型与协变返回；访问权限与异常约束的基本边界；@Override 的作用；super 访问父类成员；重写与重载的区别。",
-          "path": "/tutorials/java-se/chapter-3-9/",
-          "wordCount": 84,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-3-10",
-          "title": "子类构造器与 this(...) / super(...)",
-          "description": "本章覆盖：子类对象创建时的构造链；super(...) 调用父类构造器；this(...) 调用本类其他构造器；构造器调用必须位于首条语句的规则；父类无参构造器与隐式 super()；构造器不能被继承或重写；初始化顺序的基础认识。",
-          "path": "/tutorials/java-se/chapter-3-10/",
-          "wordCount": 114,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-3-11",
-          "title": "Object：toString、equals 与 hashCode",
-          "description": "本章覆盖：Object 的根类型地位；toString 的默认行为与重写目的；== 与 equals 的区别；equals 的等价关系约定；hashCode 的作用；equals 与 hashCode 的一致性契约；对象相等性在集合中的影响。",
-          "path": "/tutorials/java-se/chapter-3-11/",
-          "wordCount": 113,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-3-12",
-          "title": "多态",
-          "description": "本章覆盖：父类型引用指向子类对象；编译时类型与运行时对象；方法调用的动态绑定；成员变量访问与方法调用的差异；多态的扩展性价值；面向父类型 / 接口编程的基础思想；多态使用中的类型边界。",
-          "path": "/tutorials/java-se/chapter-3-12/",
-          "wordCount": 92,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-3-13",
-          "title": "对象类型转换、instanceof 与模式匹配",
-          "description": "本章覆盖：向上转型；向下转型；ClassCastException；instanceof 类型判断；instanceof 模式匹配；类型转换前的安全检查；避免过度依赖类型判断的设计意识。",
-          "path": "/tutorials/java-se/chapter-3-13/",
-          "wordCount": 93,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-3-14",
-          "title": "final、常量与不可变对象",
-          "description": "本章覆盖：final 变量；final 方法；final 类；static final 常量；基本类型 final 与引用类型 final 的区别；不可变对象的基本条件；不可变性与线程安全、可维护性的关系。",
-          "path": "/tutorials/java-se/chapter-3-14/",
-          "wordCount": 96,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-3-15",
-          "title": "抽象类、抽象方法与模板方法思想",
-          "description": "本章覆盖：abstract 类与抽象方法；抽象类不能直接实例化；抽象方法与子类实现责任；抽象类中的普通成员；抽象类构造器；抽象类作为公共骨架；模板方法思想：固定流程与可变步骤。",
-          "path": "/tutorials/java-se/chapter-3-15/",
-          "wordCount": 89,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-3-16",
-          "title": "接口、接口实现与面向接口编程",
-          "description": "本章覆盖：interface 的定位；接口中的抽象方法；implements 与接口实现；一个类实现多个接口；接口引用与多态；接口用于定义能力和契约；面向接口编程的基本价值；抽象类与接口的选择边界。",
-          "path": "/tutorials/java-se/chapter-3-16/",
-          "wordCount": 99,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-3-17",
-          "title": "接口默认方法、静态方法、私有方法与冲突规则",
-          "description": "本章覆盖：default 方法；接口 static 方法；接口 private 方法；默认方法存在的兼容性目的；类方法优先于接口默认方法；多个接口默认方法冲突；显式指定父接口默认实现。",
-          "path": "/tutorials/java-se/chapter-3-17/",
-          "wordCount": 89,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-3-18",
-          "title": "代码块、成员内部类、静态内部类、局部类与匿名内部类",
-          "description": "本章覆盖：普通代码块与作用域；实例初始化块；静态初始化块；成员内部类；静态嵌套类；局部类；匿名内部类；内部类访问外部类成员的基本规则。",
-          "path": "/tutorials/java-se/chapter-3-18/",
-          "wordCount": 69,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-3-19",
-          "title": "枚举 enum",
-          "description": "本章覆盖：枚举类型与有限固定实例；枚举常量；枚举字段、构造器与方法；values 与 valueOf；枚举与 switch；枚举实现接口；用枚举代替魔法字符串和整数常量。",
-          "path": "/tutorials/java-se/chapter-3-19/",
-          "wordCount": 84,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-3-20",
-          "title": "record 与不可变数据载体",
-          "description": "本章覆盖：record 的定位与声明语法；record component；自动生成的访问器、equals、hashCode、toString；规范构造器与紧凑构造器；record 的不可变数据载体语义；record 与普通类的区别；record 的适用场景与限制。",
-          "path": "/tutorials/java-se/chapter-3-20/",
-          "wordCount": 130,
-          "hasBody": true
-        }
-      ]
-    },
-    {
-      "title": "Java 核心 API",
-      "chapters": [
-        {
-          "slug": "chapter-4-1",
-          "title": "String、字符串常量池与不可变性",
-          "description": "本章覆盖：String 的引用类型本质；字符串字面量与 String 对象；String 不可变性；字符串常量池的基本作用；== 与 equals 比较字符串；字符串拼接的基本行为；不可变字符串带来的安全性与复用价值；字符串字面量、new String(...) 与对象身份的区别；编译期常量拼接与运行期字符串拼接的区别；String.intern() 的作用与使用边界；“创建几个 String 对象”类面试题的版本与上下文边界。",
-          "path": "/tutorials/java-se/chapter-4-1/",
-          "wordCount": 206,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-4-2",
-          "title": "String 常用 API、Text Block 与字符串处理",
-          "description": "本章覆盖：length、charAt、substring；indexOf、lastIndexOf、contains；startsWith、endsWith；equals、equalsIgnoreCase、compareTo；replace、split、trim、strip；大小写转换与空白判断；Text Block 多行字符串；常见文本解析与清洗思路。",
-          "path": "/tutorials/java-se/chapter-4-2/",
-          "wordCount": 177,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-4-3",
-          "title": "StringBuilder、StringBuffer 与 StringJoiner",
-          "description": "本章覆盖：可变字符串的需求；StringBuilder 的核心 API；append、insert、delete、replace、reverse；容量、长度与扩容的基础认识；StringBuilder 与 String 拼接的选择；StringBuffer 的同步特性；StringJoiner 与分隔符拼接。",
-          "path": "/tutorials/java-se/chapter-4-3/",
-          "wordCount": 150,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-4-4",
-          "title": "包装类、自动装箱拆箱、缓存与字符串转换",
-          "description": "本章覆盖：八种包装类型；基本类型与包装类型的关系；自动装箱与自动拆箱；包装类缓存的基本现象；包装对象的 == 与 equals；parseXxx 与 valueOf；数字与字符串之间的转换；null 拆箱风险。",
-          "path": "/tutorials/java-se/chapter-4-4/",
-          "wordCount": 101,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-4-5",
-          "title": "Math、Random 与常用数值工具",
-          "description": "本章覆盖：Math 常量与基础数学方法；abs、max、min、pow、sqrt；ceil、floor、round；随机数与伪随机的基本概念；Random 的创建与常用方法；随机整数范围的设计；随机数 API 使用中的边界与可重复性意识。",
-          "path": "/tutorials/java-se/chapter-4-5/",
-          "wordCount": 117,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-4-6",
-          "title": "Arrays 工具类与数组操作",
-          "description": "本章覆盖：Arrays.toString 与 deepToString；Arrays.sort；Arrays.binarySearch；Arrays.copyOf 与 copyOfRange；Arrays.fill；Arrays.equals 与 deepEquals；数组工具方法与手写循环的选择。",
-          "path": "/tutorials/java-se/chapter-4-6/",
-          "wordCount": 146,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-4-7",
-          "title": "Objects、null 安全与对象工具 API",
-          "description": "本章覆盖：Objects.equals；Objects.deepEquals；Objects.hash 与 hashCode；Objects.requireNonNull；requireNonNullElse / ElseGet 的基本认识；isNull 与 nonNull；null 检查与 API 边界设计。",
-          "path": "/tutorials/java-se/chapter-4-7/",
-          "wordCount": 148,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-4-8",
-          "title": "BigInteger 与 BigDecimal",
-          "description": "本章覆盖：基本整数类型的范围限制；BigInteger 的创建与算术运算；BigDecimal 的精确十进制语义；BigDecimal 的字符串构造与 valueOf；add、subtract、multiply、divide；scale、precision 与舍入模式；compareTo 与 equals 的区别；金额计算的基本原则。",
-          "path": "/tutorials/java-se/chapter-4-8/",
-          "wordCount": 162,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-4-9",
-          "title": "java.time：LocalDate、LocalTime 与 LocalDateTime",
-          "description": "本章覆盖：现代日期时间 API 的设计目标；LocalDate；LocalTime；LocalDateTime；now、of、parse；plus / minus 与 with；日期时间字段读取；不可变性与线程安全。",
-          "path": "/tutorials/java-se/chapter-4-9/",
-          "wordCount": 104,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-4-10",
-          "title": "Instant、ZoneId、ZonedDateTime、Duration、Period 与 DateTimeFormatter",
-          "description": "本章覆盖：Instant 与时间线上的时间点；ZoneId 与时区；ZonedDateTime；本地时间与带时区时间的转换；Duration 表示基于时间的间隔；Period 表示基于日期的间隔；DateTimeFormatter 格式化与解析；时区、格式与业务时间语义的边界。",
-          "path": "/tutorials/java-se/chapter-4-10/",
-          "wordCount": 136,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-4-11",
-          "title": "正则表达式：Pattern、Matcher 与文本匹配",
-          "description": "本章覆盖：正则表达式的用途与匹配模型；普通字符、字符类与量词；边界、分组与转义；String.matches、split、replaceAll；Pattern 的编译；Matcher 的 matches、find、group；捕获组；输入校验与文本提取的适用边界。",
-          "path": "/tutorials/java-se/chapter-4-11/",
-          "wordCount": 131,
+          "wordCount": 666,
           "hasBody": true
         }
       ]
@@ -425,848 +215,948 @@
       "title": "异常与泛型",
       "chapters": [
         {
-          "slug": "chapter-5-1",
-          "title": "Java 异常体系、Checked Exception 与 Runtime Exception",
-          "description": "本章覆盖：Throwable 体系；Error 与 Exception；Checked Exception；RuntimeException 与未检查异常；异常对象携带的信息；编译器对受检异常的要求；异常用于异常情况而非普通流程控制。",
-          "path": "/tutorials/java-se/chapter-5-1/",
-          "wordCount": 114,
+          "slug": "chapter-3-1",
+          "title": "导读：异常管“出错”，泛型管“类型”",
+          "description": "主题 解决什么问题 不学的后果 一句话原则 异常 程序出错时，如何把问题传给上层、如何兜底、如何保留现场 一处出错整条链…",
+          "path": "/tutorials/java-se/chapter-3-1/",
+          "wordCount": 212,
           "hasBody": true
         },
         {
-          "slug": "chapter-5-2",
-          "title": "try-catch-finally 与 multi-catch",
-          "description": "本章覆盖：try-catch 基本结构；多个 catch 的匹配顺序；multi-catch；finally 的执行语义；return 与 finally 的关键边界；异常对象与堆栈信息；局部恢复与无法恢复异常的区别。",
-          "path": "/tutorials/java-se/chapter-5-2/",
-          "wordCount": 104,
+          "slug": "chapter-3-2",
+          "title": "一、异常体系与基本概念",
+          "description": "1.1 异常是什么（提纲 1） 异常（Exception）代表程序运行中出现的不正常情况：数组越界、除零、文件不存在、网…",
+          "path": "/tutorials/java-se/chapter-3-2/",
+          "wordCount": 1206,
           "hasBody": true
         },
         {
-          "slug": "chapter-5-3",
-          "title": "throw、throws 与异常传播",
-          "description": "本章覆盖：throw 主动抛出异常；throws 声明异常；调用栈与异常向上传播；受检异常的声明与处理；运行时异常的传播；方法边界上的异常契约；捕获、转换、继续抛出的选择。",
-          "path": "/tutorials/java-se/chapter-5-3/",
-          "wordCount": 86,
+          "slug": "chapter-3-3",
+          "title": "二、异常处理机制",
+          "description": "2.1 try-catch 基本结构（提纲 1） try { int result = 10 / divisor; Sy…",
+          "path": "/tutorials/java-se/chapter-3-3/",
+          "wordCount": 2248,
           "hasBody": true
         },
         {
-          "slug": "chapter-5-4",
-          "title": "自定义异常与业务异常设计",
-          "description": "本章覆盖：为什么需要自定义异常；继承 Exception 与 RuntimeException 的选择；异常类的构造器；业务规则与异常类型；错误信息设计；异常与返回状态码的边界；异常类型颗粒度。",
-          "path": "/tutorials/java-se/chapter-5-4/",
-          "wordCount": 95,
+          "slug": "chapter-3-4",
+          "title": "三、自定义异常与异常设计",
+          "description": "3.1 自定义异常（提纲 1—3） JDK 的异常覆盖不了业务问题（如“年龄非法”“余额不足”“库存不足”），需要自定义…",
+          "path": "/tutorials/java-se/chapter-3-4/",
+          "wordCount": 1976,
           "hasBody": true
         },
         {
-          "slug": "chapter-5-5",
-          "title": "异常链、根因定位与异常处理策略",
-          "description": "本章覆盖：cause 与异常链；包装异常与保留根因；getCause 与堆栈跟踪；记录异常上下文；空 catch 与吞异常问题；在正确层次处理异常；用户信息、日志信息与技术细节的边界。",
-          "path": "/tutorials/java-se/chapter-5-5/",
-          "wordCount": 90,
+          "slug": "chapter-3-5",
+          "title": "四、泛型基础",
+          "description": "4.1 泛型是什么、为什么（提纲 1—4） 泛型 = 把类型当参数传 。定义类/接口/方法时声明类型变量（ E 、 T …",
+          "path": "/tutorials/java-se/chapter-3-5/",
+          "wordCount": 1270,
           "hasBody": true
         },
         {
-          "slug": "chapter-5-6",
-          "title": "泛型基础与类型安全",
-          "description": "本章覆盖：泛型要解决的问题；参数化类型；编译期类型检查；集合中的泛型使用；泛型与强制类型转换的关系；泛型不支持基本类型；类型推断的基础。",
-          "path": "/tutorials/java-se/chapter-5-6/",
-          "wordCount": 70,
+          "slug": "chapter-3-6",
+          "title": "五、泛型通配符与类型边界",
+          "description": "5.1 三种通配符（提纲 1—4） 写法 含义 能读 能写 ? 任意类型 只能读成 Object 不能写（除 null）…",
+          "path": "/tutorials/java-se/chapter-3-6/",
+          "wordCount": 756,
           "hasBody": true
         },
         {
-          "slug": "chapter-5-7",
-          "title": "泛型类、泛型接口与泛型方法",
-          "description": "本章覆盖：类型参数声明；泛型类；泛型接口；泛型方法；静态方法与类级类型参数的边界；多类型参数；类型参数命名约定；泛型 API 的设计思路。",
-          "path": "/tutorials/java-se/chapter-5-7/",
-          "wordCount": 69,
+          "slug": "chapter-3-7",
+          "title": "六、泛型底层机制与使用限制",
+          "description": "6.1 类型擦除（提纲 1—2） Java 泛型是 编译期特性 ，编译后类型参数被擦除： 无界类型参数擦成 Object…",
+          "path": "/tutorials/java-se/chapter-3-7/",
+          "wordCount": 1264,
           "hasBody": true
         },
         {
-          "slug": "chapter-5-8",
-          "title": "泛型通配符、上下限与 PECS",
-          "description": "本章覆盖：泛型不变性；无界通配符 ?；? extends 上界通配符；? super 下界通配符；读取与写入能力差异；PECS 原则；通配符与类型参数的选择。",
-          "path": "/tutorials/java-se/chapter-5-8/",
-          "wordCount": 75,
+          "slug": "chapter-3-8",
+          "title": "七、综合应用与实践",
+          "description": "7.1 用 try-with-resources 管资源（提纲 1） public static String read…",
+          "path": "/tutorials/java-se/chapter-3-8/",
+          "wordCount": 1273,
           "hasBody": true
         },
         {
-          "slug": "chapter-5-9",
-          "title": "类型擦除、原始类型与泛型限制",
-          "description": "本章覆盖：类型擦除的基本概念；擦除后的运行时类型信息边界；原始类型 raw type；unchecked warning；不能直接 new T() 的原因；不能创建泛型数组的核心原因；static 与类型参数限制；instanceof 与参数化类型的限制。",
-          "path": "/tutorials/java-se/chapter-5-9/",
-          "wordCount": 122,
+          "slug": "chapter-3-9",
+          "title": "应用场景：异常管失败，泛型管类型",
+          "description": "接口错误处理 ：业务异常、参数异常、系统异常分层；全局异常处理器把异常翻译成统一响应。 框架与容器 ： List T 、…",
+          "path": "/tutorials/java-se/chapter-3-9/",
+          "wordCount": 328,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-10",
+          "title": "语法解析：异常与泛型的核心写法",
+          "description": "语法 作用 注意 try-catch-finally 捕获异常、释放资源 finally 总会执行，除非 System.…",
+          "path": "/tutorials/java-se/chapter-3-10/",
+          "wordCount": 511,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-3-11",
+          "title": "八、本篇验收（异常与泛型）",
+          "description": "[ ] 能画出 Throwable 继承体系，区分 Error 、受检异常、运行时异常 [ ] 能根据业务场景选择 tr…",
+          "path": "/tutorials/java-se/chapter-3-11/",
+          "wordCount": 287,
           "hasBody": true
         }
       ]
     },
     {
-      "title": "Java 集合框架",
+      "title": "Java常用API",
+      "chapters": [
+        {
+          "slug": "chapter-4-1",
+          "title": "导读：为什么单独补一篇",
+          "description": "Java 的语法很快能学会，但真正决定代码质量的，是 对常用 API 的熟悉程度 ： API 解决什么问题 典型场景 S…",
+          "path": "/tutorials/java-se/chapter-4-1/",
+          "wordCount": 265,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-4-2",
+          "title": "一、String 字符串",
+          "description": "1.1 是什么：不可变的字符序列 是什么 ： String 是不可变对象，内部用 byte[] （JDK 9+，配合 c…",
+          "path": "/tutorials/java-se/chapter-4-2/",
+          "wordCount": 1777,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-4-3",
+          "title": "二、StringBuilder 与 StringBuffer",
+          "description": "是什么 ：可变的字符序列。 StringBuilder 非线程安全， StringBuffer 方法加了 synchro…",
+          "path": "/tutorials/java-se/chapter-4-3/",
+          "wordCount": 468,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-4-4",
+          "title": "三、包装类与自动装箱",
+          "description": "是什么 ：8 种基本类型对应的包装类： Byte/Short/Integer/Long/Float/Double/Cha…",
+          "path": "/tutorials/java-se/chapter-4-4/",
+          "wordCount": 636,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-4-5",
+          "title": "四、BigDecimal 与 BigInteger",
+          "description": "4.1 为什么需要 BigDecimal System.out.println(0.1 + 0.2); // 0.300…",
+          "path": "/tutorials/java-se/chapter-4-5/",
+          "wordCount": 1194,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-4-6",
+          "title": "五、日期时间 API（java.time）",
+          "description": "5.1 为什么废弃 Date/Calendar 是什么 ： java.util.Date 可变、月份从 0 开始、 Si…",
+          "path": "/tutorials/java-se/chapter-4-6/",
+          "wordCount": 1628,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-4-7",
+          "title": "六、Objects、Arrays、Collections、Math、Random、UUID",
+          "description": "API 常用方法 说明 Objects equals/hash/requireNonNull/isNull/toStri…",
+          "path": "/tutorials/java-se/chapter-4-7/",
+          "wordCount": 1224,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-4-8",
+          "title": "七、正则表达式",
+          "description": "7.1 是什么、为什么 是什么 ：用一套元字符描述字符串模式， Pattern 编译， Matcher 匹配。 为什么 …",
+          "path": "/tutorials/java-se/chapter-4-8/",
+          "wordCount": 833,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-4-9",
+          "title": "八、选型速查",
+          "description": "需求 首选 不要用 少量字符串拼接 + / String.join 循环 += 循环拼接 StringBuilder S…",
+          "path": "/tutorials/java-se/chapter-4-9/",
+          "wordCount": 406,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-4-10",
+          "title": "九、面试高频（答题骨架）",
+          "description": "问题 一句话答案 追问点 String 为什么不可变 线程安全、可缓存 hash、常量池复用 反射改值、 intern(…",
+          "path": "/tutorials/java-se/chapter-4-10/",
+          "wordCount": 324,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-4-11",
+          "title": "应用场景：常用 API 是业务代码的螺丝刀",
+          "description": "字符串处理 ：用户名/手机号校验、日志拼接、模板替换、URL 参数解析。 金额计算 ： BigDecimal 做价格、折…",
+          "path": "/tutorials/java-se/chapter-4-11/",
+          "wordCount": 258,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-4-12",
+          "title": "语法解析：常用 API 速查",
+          "description": "API 关键方法 注意 String substring/indexOf/replace/split/strip 不可变…",
+          "path": "/tutorials/java-se/chapter-4-12/",
+          "wordCount": 729,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-4-13",
+          "title": "十、本篇验收（Java常用API）",
+          "description": "[ ] 能说清 String 不可变、常量池、 == / equals 的区别 [ ] 能在循环拼接场景正确选择 Str…",
+          "path": "/tutorials/java-se/chapter-4-13/",
+          "wordCount": 246,
+          "hasBody": true
+        }
+      ]
+    },
+    {
+      "title": "Java集合框架",
+      "chapters": [
+        {
+          "slug": "chapter-5-1",
+          "title": "导读：集合选型只看三件事",
+          "description": "先问 对应选择 元素要不要 有序 、要不要 索引 、能不能 重复 ？ List / Set / Queue 数据是 单值…",
+          "path": "/tutorials/java-se/chapter-5-1/",
+          "wordCount": 184,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-5-2",
+          "title": "一、集合框架体系总览",
+          "description": "1.1 集合与数组（提纲 1—2） 对比 数组 集合 长度 固定 可变 类型 同类型，可存基本类型 泛型，只能存引用类型…",
+          "path": "/tutorials/java-se/chapter-5-2/",
+          "wordCount": 857,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-5-3",
+          "title": "二、Collection 接口与通用机制",
+          "description": "2.1 核心 API（提纲 1—3） 方法 作用 注意 add(E e) 添加 Set 重复元素返回 false rem…",
+          "path": "/tutorials/java-se/chapter-5-3/",
+          "wordCount": 1569,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-5-4",
+          "title": "三、List 有序集合",
+          "description": "3.1 List 特点与 API（提纲 1—2） 有序、可重复、有索引。特有方法： 方法 作用 add(int inde…",
+          "path": "/tutorials/java-se/chapter-5-4/",
+          "wordCount": 1650,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-5-5",
+          "title": "四、Set 集合与去重机制",
+          "description": "4.1 Set 特点（提纲 1—2） 不重复、无索引。 Set 基本复用 Collection 的方法，没有 get 。…",
+          "path": "/tutorials/java-se/chapter-5-5/",
+          "wordCount": 1539,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-5-6",
+          "title": "五、Queue 与 Deque 队列体系",
+          "description": "5.1 Queue 模型与 API（提纲 1—4） FIFO（先进先出）。两组 API： 操作 抛异常 返回特殊值 入队…",
+          "path": "/tutorials/java-se/chapter-5-6/",
+          "wordCount": 931,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-5-7",
+          "title": "六、Map 键值映射体系",
+          "description": "6.1 Map 模型与 API（提纲 1—3） 键唯一、值可重复；一个键对应一个值。 方法 作用 put(k, v) 添…",
+          "path": "/tutorials/java-se/chapter-5-7/",
+          "wordCount": 2184,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-5-8",
+          "title": "七、集合工具类与不可变集合",
+          "description": "7.1 Collections 工具类（提纲 1—3） 方法 作用 sort(list) 自然排序 sort(list,…",
+          "path": "/tutorials/java-se/chapter-5-8/",
+          "wordCount": 1017,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-5-9",
+          "title": "八、集合性能、选型与常见问题",
+          "description": "8.1 复杂度总表（提纲 1—2） 集合 查 增 删 有序 重复 ArrayList O(1) 索引 尾部均摊 O(1)…",
+          "path": "/tutorials/java-se/chapter-5-9/",
+          "wordCount": 974,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-5-10",
+          "title": "九、综合应用与实践",
+          "description": "练习 用到的集合 关键点 学生信息管理 ArrayList 增删改查、按 id 查找、遍历 数据去重 HashSet /…",
+          "path": "/tutorials/java-se/chapter-5-10/",
+          "wordCount": 1015,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-5-11",
+          "title": "应用场景：集合选型决定代码的复杂度",
+          "description": "列表展示 ： ArrayList 适合查询多、尾部追加； LinkedList 只在频繁头尾插入时考虑。 去重与标签 ：…",
+          "path": "/tutorials/java-se/chapter-5-11/",
+          "wordCount": 362,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-5-12",
+          "title": "语法解析：集合接口与实现",
+          "description": "接口 常用实现 特点 List ArrayList / LinkedList 有序、可重复、索引访问 Set HashS…",
+          "path": "/tutorials/java-se/chapter-5-12/",
+          "wordCount": 691,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-5-13",
+          "title": "十、本篇验收（Java集合框架）",
+          "description": "[ ] 能画出 Collection 与 Map 两大体系的接口及实现类关系图 [ ] 熟练使用 List 、 Set …",
+          "path": "/tutorials/java-se/chapter-5-13/",
+          "wordCount": 345,
+          "hasBody": true
+        }
+      ]
+    },
+    {
+      "title": "Lambda与Stream",
       "chapters": [
         {
           "slug": "chapter-6-1",
-          "title": "Java Collections Framework 体系总览",
-          "description": "本章覆盖：集合框架解决的数据组织问题；Collection 与 Map 两大体系；List、Set、Queue、Deque；Map 的键值模型；接口、抽象实现与具体实现类；元素顺序、重复、排序与 null 的几个核心维度；集合与数组的选择边界。",
+          "title": "导读：函数式编程是把“行为”当参数",
+          "description": "传统写法：写一个循环，告诉程序“怎么一步步做”。 函数式写法：写一个规则，告诉程序“要什么结果”。 // 传统：怎么做 …",
           "path": "/tutorials/java-se/chapter-6-1/",
-          "wordCount": 118,
+          "wordCount": 447,
           "hasBody": true
         },
         {
           "slug": "chapter-6-2",
-          "title": "Collection 接口与通用 API",
-          "description": "本章覆盖：add、addAll；remove、removeAll、retainAll；contains、containsAll；size、isEmpty、clear；toArray；Collection 的批量操作语义；equals 的集合语义基础。",
+          "title": "一、函数式接口与 Lambda",
+          "description": "1.1 函数式编程思想与函数式接口（提纲 1） 函数式接口 ：有且仅有一个抽象方法的接口（可以有 default / s…",
           "path": "/tutorials/java-se/chapter-6-2/",
-          "wordCount": 125,
+          "wordCount": 2231,
           "hasBody": true
         },
         {
           "slug": "chapter-6-3",
-          "title": "Iterator、增强 for、forEach 与遍历安全删除",
-          "description": "本章覆盖：Iterator 的遍历模型；hasNext 与 next；Iterator.remove；增强 for 的本质；Iterable 与 iterator；forEach 与 Consumer；遍历过程中结构修改的风险；ConcurrentModificationException 的基本理解；fail-fast 的 best-effort 语义与 modCount 思想；不要把 ConcurrentModificationException 当作线程安全机制；并发集合迭代器与普通集合迭代器的一致性语义差异；不把“fail-safe”当作 JDK 正式术语。",
+          "title": "二、Stream",
+          "description": "2.1 Stream 思想、惰性求值与创建（提纲 1） Stream 是 支持顺序/并行聚合操作的元素序列 ，不存数据、…",
           "path": "/tutorials/java-se/chapter-6-3/",
-          "wordCount": 269,
+          "wordCount": 3077,
           "hasBody": true
         },
         {
           "slug": "chapter-6-4",
-          "title": "List 接口与有序集合",
-          "description": "本章覆盖：List 的有序与可重复语义；基于索引的访问；get、set、add(index)、remove(index)；indexOf 与 lastIndexOf；subList；ListIterator 基础；List 实现类选择维度。",
+          "title": "三、Optional",
+          "description": "3.1 Optional 与空值处理（提纲 1） Optional T 是一个“可能包含值，也可能为空”的容器，用来 明…",
           "path": "/tutorials/java-se/chapter-6-4/",
-          "wordCount": 117,
+          "wordCount": 1133,
           "hasBody": true
         },
         {
           "slug": "chapter-6-5",
-          "title": "ArrayList 使用、扩容与底层数组",
-          "description": "本章覆盖：ArrayList 的动态数组模型；随机访问特性；尾部添加与中间插入/删除；容量与 size 的区别；扩容的概念与成本；ensureCapacity / trimToSize 的基本认识；时间复杂度的工程级理解；ArrayList 常见适用场景；JDK 21 默认构造的延迟分配与首次扩容行为；JDK 21 中扩容优先增长约 50% 的实现级理解；ArrayList 源码结论属于 JDK 实现细节，不等同于 List 接口契约。",
+          "title": "四、综合练习",
+          "description": "练习 知识点 验收 用 Lambda 重写 Comparator 函数式接口、方法引用 学生按年龄/姓名排序 集合过滤与…",
           "path": "/tutorials/java-se/chapter-6-5/",
-          "wordCount": 204,
+          "wordCount": 184,
           "hasBody": true
         },
         {
           "slug": "chapter-6-6",
-          "title": "LinkedList、双向链表与双端操作",
-          "description": "本章覆盖：双向链表数据结构；LinkedList 作为 List；LinkedList 作为 Deque；头尾插入与删除；按索引访问的成本；节点遍历；LinkedList 与 ArrayList 的选型边界。",
+          "title": "应用场景：把「循环 + 临时变量」换成声明式流水线",
+          "description": "列表转换 ：Entity → DTO/VO， map 一行完成。 过滤与搜索 ：按状态、时间、权限过滤， filter …",
           "path": "/tutorials/java-se/chapter-6-6/",
-          "wordCount": 99,
+          "wordCount": 291,
           "hasBody": true
         },
         {
           "slug": "chapter-6-7",
-          "title": "Set 接口与集合去重模型",
-          "description": "本章覆盖：Set 的不重复语义；Set 与 List 的区别；add 返回值与重复判断；equals 与重复元素判定；HashSet、TreeSet 等实现差异；集合去重场景；可变对象作为 Set 元素的风险。",
+          "title": "语法解析：函数式接口与 Stream 链",
+          "description": "语法 含义 注意 (a, b) - a + b Lambda 只能用于函数式接口 :: 方法引用 静态/实例/构造器引用…",
           "path": "/tutorials/java-se/chapter-6-7/",
-          "wordCount": 98,
+          "wordCount": 416,
           "hasBody": true
         },
         {
           "slug": "chapter-6-8",
-          "title": "HashSet、哈希表与 equals/hashCode",
-          "description": "本章覆盖：哈希表的桶模型；hashCode 到桶位置的基本思想；哈希冲突；HashSet 与 HashMap 的关系；equals/hashCode 对去重的影响；良好哈希函数的基本目标；可变字段参与 hashCode 的风险。",
+          "title": "五、本篇验收",
+          "description": "[ ] 能默写 4 个标准函数式接口的签名与典型用途 [ ] 用 Stream 完成一组订单数据的过滤、分组、聚合、排序…",
           "path": "/tutorials/java-se/chapter-6-8/",
-          "wordCount": 109,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-6-9",
-          "title": "TreeSet、Comparable 与 Comparator",
-          "description": "本章覆盖：TreeSet 的有序集合语义；自然顺序与 Comparable；compareTo 的约定；外部比较器 Comparator；reversed、thenComparing 等比较器组合；比较结果与元素唯一性的关系；compareTo 与 equals 一致性的影响。",
-          "path": "/tutorials/java-se/chapter-6-9/",
-          "wordCount": 133,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-6-10",
-          "title": "Queue、Deque 与队列模型",
-          "description": "本章覆盖：FIFO 队列模型；Queue 的 offer、poll、peek；add/remove/element 与 offer/poll/peek 的差异；Deque 双端队列；栈的 LIFO 模型与 Deque；队列在任务、缓冲、遍历中的典型作用。",
-          "path": "/tutorials/java-se/chapter-6-10/",
-          "wordCount": 119,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-6-11",
-          "title": "ArrayDeque 与 PriorityQueue",
-          "description": "本章覆盖：ArrayDeque 的循环数组思想；作为队列与栈使用；ArrayDeque 的 null 限制；PriorityQueue 的优先级队列模型；堆的基本概念；自然顺序与 Comparator；PriorityQueue 不保证整体遍历有序。",
-          "path": "/tutorials/java-se/chapter-6-11/",
-          "wordCount": 120,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-6-12",
-          "title": "Map 接口与键值模型",
-          "description": "本章覆盖：key-value 数据模型；键唯一与值可重复；put、get、remove；containsKey、containsValue；keySet、values、entrySet；Map.Entry；null 键值与具体实现差异；Map 适合的索引与映射场景。",
-          "path": "/tutorials/java-se/chapter-6-12/",
-          "wordCount": 132,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-6-13",
-          "title": "HashMap、哈希冲突、扩容与树化",
-          "description": "本章覆盖：HashMap 的数组 + 桶结构；hash 与索引定位的基本思想；put / get 的核心查找流程；哈希冲突与链式结构；负载因子与扩容；JDK 8+ 桶树化的概念；equals/hashCode 对 Map 键的要求；HashMap 非线程安全；容量保持 2 的幂、hash 扰动与索引计算的 JDK 21 实现思路；threshold、capacity、loadFactor 的关系；树化阈值、最小树化容量与退化为链表的实现级边界；扩容后元素索引迁移的 JDK 21 实现思路；null key / null value 与 HashMap API 语义；HashMap 源码细节必须明确标注为 JDK 21 实现，而不是 Map 接口规范。",
-          "path": "/tutorials/java-se/chapter-6-13/",
-          "wordCount": 294,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-6-14",
-          "title": "Map 高频 API：getOrDefault、compute、merge 与遍历",
-          "description": "本章覆盖：getOrDefault；putIfAbsent；computeIfAbsent；computeIfPresent；compute；merge；replace 与 replaceAll；Map.forEach 与 entrySet 遍历；计数、分组、缓存初始化等典型使用模式。",
-          "path": "/tutorials/java-se/chapter-6-14/",
-          "wordCount": 140,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-6-15",
-          "title": "LinkedHashMap 与 TreeMap",
-          "description": "本章覆盖：LinkedHashMap 的插入顺序；访问顺序 accessOrder；LRU 思想的基础；TreeMap 的排序映射；自然顺序与 Comparator；范围查询与导航方法基础；HashMap、LinkedHashMap、TreeMap 的选型。",
-          "path": "/tutorials/java-se/chapter-6-15/",
-          "wordCount": 125,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-6-16",
-          "title": "Collections、集合工厂与不可变集合",
-          "description": "本章覆盖：Collections 排序、反转、打乱、查找；Collections.min / max / frequency；不可修改视图与 unmodifiableXxx；List.of、Set.of、Map.of；copyOf 系列；固定内容集合与可变集合的区别；不可变集合中的 null 与重复限制。",
-          "path": "/tutorials/java-se/chapter-6-16/",
-          "wordCount": 146,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-6-17",
-          "title": "集合选型、复杂度与常见陷阱",
-          "description": "本章覆盖：List / Set / Queue / Map 的语义选型；ArrayList 与 LinkedList；HashSet 与 TreeSet；HashMap、LinkedHashMap、TreeMap；常见操作的时间复杂度；null、重复、顺序、排序四个决策维度；可变对象作为哈希键的风险；并发环境下普通集合的边界。",
-          "path": "/tutorials/java-se/chapter-6-17/",
           "wordCount": 155,
           "hasBody": true
         }
       ]
     },
     {
-      "title": "Lambda 与 Stream 函数式编程",
+      "title": "File与IO流",
       "chapters": [
         {
           "slug": "chapter-7-1",
-          "title": "函数式编程思想与函数式接口",
-          "description": "本章覆盖：行为作为参数的思想；函数式接口的定义；@FunctionalInterface；单一抽象方法 SAM；函数式接口中的默认/静态方法；匿名内部类与 Lambda 的关系；函数式接口在 API 设计中的作用。",
+          "title": "导读：IO 先问四个问题",
+          "description": "问题 选择 操作的是文件、内存还是网络？ File / Path 、 InputStream 、 Socket 数据是字…",
           "path": "/tutorials/java-se/chapter-7-1/",
-          "wordCount": 104,
+          "wordCount": 227,
           "hasBody": true
         },
         {
           "slug": "chapter-7-2",
-          "title": "Lambda 表达式基础",
-          "description": "本章覆盖：Lambda 的基本语法；参数列表；箭头 ->；表达式体与代码块体；目标类型 target type；Lambda 与函数式接口匹配；Lambda 对匿名内部类的简化边界。",
+          "title": "一、文件与目录操作",
+          "description": "1.1 File 是什么（提纲 1—2） java.io.File 代表一个 路径 ，可以是文件、文件夹，也可以是不存在…",
           "path": "/tutorials/java-se/chapter-7-2/",
-          "wordCount": 87,
+          "wordCount": 2718,
           "hasBody": true
         },
         {
           "slug": "chapter-7-3",
-          "title": "Lambda 省略规则、变量捕获与 effectively final",
-          "description": "本章覆盖：单参数括号省略；单表达式花括号与 return 省略；参数类型推断；捕获局部变量；effectively final；实例变量与静态变量访问；变量捕获限制的设计意义。",
+          "title": "二、字符集与编码",
+          "description": "2.1 常见字符集（提纲 1—3） 字符集 字节 说明 ASCII 1 英文、数字、符号，共 128 个 GBK 中文 …",
           "path": "/tutorials/java-se/chapter-7-3/",
-          "wordCount": 87,
+          "wordCount": 942,
           "hasBody": true
         },
         {
           "slug": "chapter-7-4",
-          "title": "Predicate、Function、Consumer、Supplier 等标准函数式接口",
-          "description": "本章覆盖：Predicate<T>；Function<T,R>；Consumer<T>；Supplier<T>；UnaryOperator 与 BinaryOperator；BiFunction、BiConsumer、BiPredicate；and、or、negate、compose、andThen；基本类型特化接口的意义。",
+          "title": "三、Java IO 流体系",
+          "description": "3.1 分类与四大家族（提纲 1—5） 按方向：输入流（读） / 输出流（写） 按数据：字节流（一切文件） / 字符流（…",
           "path": "/tutorials/java-se/chapter-7-4/",
-          "wordCount": 163,
+          "wordCount": 2421,
           "hasBody": true
         },
         {
           "slug": "chapter-7-5",
-          "title": "方法引用与构造器引用",
-          "description": "本章覆盖：静态方法引用；特定对象的实例方法引用；某类型任意对象的实例方法引用；构造器引用；数组构造器引用；方法引用与 Lambda 的等价条件；可读性与方法引用的使用边界。",
+          "title": "四、NIO 与 NIO.2（延伸）",
+          "description": "文档未覆盖 NIO，这里只补核心概念；完整 Reactor/Selector 实战见 08-网络编程.md 第五章。 4…",
           "path": "/tutorials/java-se/chapter-7-5/",
-          "wordCount": 86,
+          "wordCount": 1800,
           "hasBody": true
         },
         {
           "slug": "chapter-7-6",
-          "title": "Stream 思想、惰性求值与 Stream 创建",
-          "description": "本章覆盖：Stream 与集合的区别；数据源、管道与终结操作；内部迭代；惰性求值；Stream 不存储数据；Stream 通常不可重复消费；Collection、数组与 Stream.of 创建流；无限流的基础认识。",
+          "title": "五、对象流与序列化（延伸）",
+          "description": "5.1 序列化与反序列化（提纲 5） 序列化：把对象转成字节流，便于存盘/网络传输；反序列化：字节流还原对象。 publ…",
           "path": "/tutorials/java-se/chapter-7-6/",
-          "wordCount": 105,
+          "wordCount": 944,
           "hasBody": true
         },
         {
           "slug": "chapter-7-7",
-          "title": "Stream 中间操作",
-          "description": "本章覆盖：filter；map 与 flatMap；distinct；sorted；limit 与 skip；peek 的定位；中间操作的惰性；无状态与有状态操作的基本区别。",
+          "title": "六、配置文件与文本数据处理",
+          "description": "6.1 Properties（提纲 6 第 1—4） Properties props = new Properties…",
           "path": "/tutorials/java-se/chapter-7-7/",
-          "wordCount": 84,
+          "wordCount": 1095,
           "hasBody": true
         },
         {
           "slug": "chapter-7-8",
-          "title": "Stream 终结操作",
-          "description": "本章覆盖：forEach 与 forEachOrdered；count；min 与 max；findFirst 与 findAny；anyMatch、allMatch、noneMatch；reduce；toArray；短路终结操作。",
+          "title": "七、综合应用与实践（File与IO流）",
+          "description": "工具 核心技术 关键点 本地文件管理 File / Files 列举、创建、删除、重命名 批量复制/移动 字节流 + F…",
           "path": "/tutorials/java-se/chapter-7-8/",
-          "wordCount": 112,
+          "wordCount": 1019,
           "hasBody": true
         },
         {
           "slug": "chapter-7-9",
-          "title": "Collector、Collectors 与结果收集",
-          "description": "本章覆盖：collect 的归约思想；Collectors.toList / toSet；toMap；joining；counting、summing、averaging；groupingBy；partitioningBy；mapping / collectingAndThen 等组合思想。",
+          "title": "应用场景：文件与 IO 是后台系统的常客",
+          "description": "导入导出 ：Excel/CSV 上传下载、批量导入校验、导出报表。 配置与日志 ：读取 application.yml …",
           "path": "/tutorials/java-se/chapter-7-9/",
-          "wordCount": 142,
+          "wordCount": 221,
           "hasBody": true
         },
         {
           "slug": "chapter-7-10",
-          "title": "Optional 与空值处理",
-          "description": "本章覆盖：Optional 的定位；of、ofNullable、empty；isPresent / isEmpty；ifPresent / ifPresentOrElse；orElse、orElseGet、orElseThrow；map、flatMap、filter；Optional 作为返回值的适用边界；Optional 不应被滥用为所有字段类型。",
+          "title": "语法解析：IO 四件套",
+          "description": "类型 代表类 用途 字节流 InputStream/OutputStream 图片、视频、二进制 字符流 Reader/…",
           "path": "/tutorials/java-se/chapter-7-10/",
-          "wordCount": 171,
+          "wordCount": 657,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-7-11",
+          "title": "八、本篇验收（File与IO流）",
+          "description": "[ ] 能区分 File 与 Path ，熟练使用 Files 完成文件操作 [ ] 能用 Files.walk 实现递…",
+          "path": "/tutorials/java-se/chapter-7-11/",
+          "wordCount": 358,
           "hasBody": true
         }
       ]
     },
     {
-      "title": "File、IO、NIO 与 NIO.2",
+      "title": "多线程",
       "chapters": [
         {
           "slug": "chapter-8-1",
-          "title": "File 类与传统文件系统对象",
-          "description": "本章覆盖：File 表示路径而不是文件内容；绝对路径与相对路径；文件与目录存在性判断；创建文件与目录；删除与重命名；目录内容列表；文件属性基础；File API 的局限。",
+          "title": "导读：并发到底在解决什么",
+          "description": "并发编程只有三个目标： 跑得快（吞吐/延迟）、不出错（正确性）、控得住（可停止、可观测） 。 现象 本质 工具 计数少了…",
           "path": "/tutorials/java-se/chapter-8-1/",
-          "wordCount": 84,
+          "wordCount": 281,
           "hasBody": true
         },
         {
           "slug": "chapter-8-2",
-          "title": "Path、Files 与 NIO.2",
-          "description": "本章覆盖：Path 的路径抽象；Path.of / Paths.get；resolve、relativize、normalize；Files.exists / isRegularFile / isDirectory；Files.createFile / createDirectories；Files.copy / move / delete；Path 与 File 的转换；为什么现代文件操作优先使用 Path / Files。",
+          "title": "一、线程基础与并发模型",
+          "description": "知识点 是什么 为什么 怎么做 1–4 进程、线程、协程；并发与并行；同步/异步/阻塞/非阻塞；时间片与上下文切换 进程…",
           "path": "/tutorials/java-se/chapter-8-2/",
-          "wordCount": 198,
+          "wordCount": 1928,
           "hasBody": true
         },
         {
           "slug": "chapter-8-3",
-          "title": "文件属性、目录遍历与 Files.walk",
-          "description": "本章覆盖：BasicFileAttributes；文件大小与时间属性；符号链接基础；Files.list；Files.walk；Files.find；遍历流的关闭；目录遍历中的异常与权限问题。",
+          "title": "二、线程安全与同步机制",
+          "description": "知识点 是什么 为什么 怎么做 1–4 线程安全、竞态条件、临界区、原子性/可见性/有序性 线程安全=多线程下结果始终正…",
           "path": "/tutorials/java-se/chapter-8-3/",
-          "wordCount": 98,
+          "wordCount": 2064,
           "hasBody": true
         },
         {
           "slug": "chapter-8-4",
-          "title": "递归与文件树遍历",
-          "description": "本章覆盖：递归的定义；递归基线条件；递归调用栈；文件夹嵌套与树结构；递归遍历目录；文件搜索与统计；深层递归与 StackOverflowError 风险；递归与 Files.walk 的选择。",
+          "title": "三、Java 内存模型与原子操作",
+          "description": "3.1 Java Memory Model 知识点 是什么 为什么 怎么做 1–3 JMM、主内存/工作内存、三大特性 …",
           "path": "/tutorials/java-se/chapter-8-4/",
-          "wordCount": 94,
+          "wordCount": 1843,
           "hasBody": true
         },
         {
           "slug": "chapter-8-5",
-          "title": "ASCII、Unicode、UTF-8 与 Charset",
-          "description": "本章覆盖：字符、字符集与编码的区别；ASCII；Unicode 码点；UTF-8 的变长编码思想；UTF-16 与 Java char 的关系基础；Charset；默认字符集；字符编码知识与 Java 字符串的边界。",
+          "title": "四、线程局部变量与并发问题",
+          "description": "知识点 是什么 为什么 怎么做 1–5 ThreadLocal、set/get/remove、ThreadLocalMa…",
           "path": "/tutorials/java-se/chapter-8-5/",
-          "wordCount": 102,
+          "wordCount": 910,
           "hasBody": true
         },
         {
           "slug": "chapter-8-6",
-          "title": "编码、解码与乱码问题",
-          "description": "本章覆盖：字符串到字节的编码；字节到字符串的解码；String.getBytes(Charset)；new String(bytes, Charset)；编码与解码字符集不一致导致乱码；文件编码、终端编码与源码编码的区别；不可表示字符与替换策略基础。",
+          "title": "五、AQS 与同步辅助工具",
+          "description": "知识点 是什么 为什么 怎么做 1–4 AQS、同步状态、FIFO 队列、独占/共享、与 ReentrantLock 的…",
           "path": "/tutorials/java-se/chapter-8-6/",
-          "wordCount": 125,
+          "wordCount": 1306,
           "hasBody": true
         },
         {
           "slug": "chapter-8-7",
-          "title": "Java IO 流体系总览",
-          "description": "本章覆盖：流的概念；输入流与输出流；字节流与字符流；节点流与处理流；InputStream / OutputStream；Reader / Writer；装饰器式组合的基本思想；按数据类型选择 IO 流。",
+          "title": "六、线程池与任务执行框架",
+          "description": "知识点 是什么 为什么 怎么做 1–2 线程池概念、作用、与直接创建线程的区别 线程池预先创建并复用一批线程，统一接收任…",
           "path": "/tutorials/java-se/chapter-8-7/",
-          "wordCount": 98,
+          "wordCount": 2330,
           "hasBody": true
         },
         {
           "slug": "chapter-8-8",
-          "title": "字节输入流与字节输出流",
-          "description": "本章覆盖：FileInputStream；FileOutputStream；read、write；单字节与字节数组读写；EOF 返回值；文件复制的基础流程；append 模式；二进制文件处理。",
+          "title": "七、并发容器与线程安全集合",
+          "description": "知识点 是什么 为什么 怎么做 1–5 并发容器、ConcurrentHashMap 使用与原理、CopyOnWrite…",
           "path": "/tutorials/java-se/chapter-8-8/",
-          "wordCount": 96,
+          "wordCount": 1160,
           "hasBody": true
         },
         {
           "slug": "chapter-8-9",
-          "title": "字符输入流与字符输出流",
-          "description": "本章覆盖：FileReader；FileWriter；Reader / Writer 的字符语义；字符数组读写；文本文件读取与写入；字符流与默认编码；何时不应该用字符流处理文件。",
+          "title": "八、异步编程与任务编排",
+          "description": "知识点 是什么 为什么 怎么做 1–3 同步/异步、Future、FutureTask 同步等结果，异步先拿 Futur…",
           "path": "/tutorials/java-se/chapter-8-9/",
-          "wordCount": 88,
+          "wordCount": 1713,
           "hasBody": true
         },
         {
           "slug": "chapter-8-10",
-          "title": "缓冲流与转换流",
-          "description": "本章覆盖：BufferedInputStream / BufferedOutputStream；BufferedReader / BufferedWriter；缓冲的作用；readLine 与 newLine；InputStreamReader；OutputStreamWriter；字节流与字符流之间的桥梁；显式 Charset 的文本 IO。",
+          "title": "九、JDK 21 虚拟线程",
+          "description": "知识点 是什么 为什么 怎么做 1–4 平台线程与虚拟线程、设计目标、与 JVM/OS 关系 平台线程 1:1 映射内核…",
           "path": "/tutorials/java-se/chapter-8-10/",
-          "wordCount": 166,
+          "wordCount": 1052,
           "hasBody": true
         },
         {
           "slug": "chapter-8-11",
-          "title": "打印流与数据流",
-          "description": "本章覆盖：PrintStream；PrintWriter；print、println、printf；DataInputStream；DataOutputStream；基本类型的二进制读写；写入顺序与读取顺序一致性；文本格式与二进制格式的选择。",
+          "title": "十、并发调试、性能分析与综合实践",
+          "description": "10.1 调试与诊断 知识点 是什么 为什么 怎么做 1–3 jstack、jcmd、JFR jstack 打印线程栈；…",
           "path": "/tutorials/java-se/chapter-8-11/",
-          "wordCount": 123,
+          "wordCount": 2604,
           "hasBody": true
         },
         {
           "slug": "chapter-8-12",
-          "title": "资源释放与 try-with-resources",
-          "description": "本章覆盖：Closeable 与 AutoCloseable；为什么 IO 资源必须关闭；传统 try-finally 关闭资源的问题；try-with-resources；多个资源的关闭顺序；抑制异常 suppressed exception；资源所有权与关闭责任。",
+          "title": "应用场景：并发不是炫技，是被吞吐逼出来的",
+          "description": "接口聚合 ：一个页面要查用户、订单、优惠券，串行 3 次 100ms，并发后 100ms 出头。 批量任务 ：导入 10…",
           "path": "/tutorials/java-se/chapter-8-12/",
-          "wordCount": 128,
+          "wordCount": 481,
           "hasBody": true
         },
         {
           "slug": "chapter-8-13",
-          "title": "NIO：Buffer、Channel、Selector 与非阻塞 I/O",
-          "description": "本章覆盖：BIO、NIO、AIO 的概念边界：阻塞/非阻塞与同步/异步不要混为一谈；Buffer 的 capacity、limit、position；flip、clear、compact、rewind 的状态变化；ByteBuffer 的 allocate、wrap 与 direct buffer 基础；Channel 与传统 Stream 的差异；FileChannel 的 read、write、position、transferTo / transferFrom 基础；SocketChannel、ServerSocketChannel 与 DatagramChannel 的定位；SelectableChannel、Selector、SelectionKey；多路复用与单线程管理多个连接的事件循环思想；非阻塞 I/O 中 read / write 可能返回 0 的语义；AsynchronousChannel / AIO 只建立概念，不深入实现；DirectByteBuffer、MappedByteBuffer、零拷贝只作工程认知，不进入底层细节。",
+          "title": "十一、本篇验收",
+          "description": "[ ] 能解释进程、线程、并发、并行、同步、异步、阻塞与非阻塞 [ ] 能使用 Thread、Runnable、Call…",
           "path": "/tutorials/java-se/chapter-8-13/",
-          "wordCount": 451,
+          "wordCount": 523,
           "hasBody": true
         },
         {
           "slug": "chapter-8-14",
-          "title": "对象流、序列化、反序列化与安全边界",
-          "description": "本章覆盖：Serializable；ObjectOutputStream / ObjectInputStream；对象图序列化；serialVersionUID；transient；反序列化兼容性问题；反序列化安全风险；序列化与长期数据格式的边界。",
+          "title": "附录：面试高频（答题骨架）",
+          "description": "问题 一句话答案 追问点 synchronized 与 Lock 区别 JVM 内置 vs AQS 显式锁；Lock 支…",
           "path": "/tutorials/java-se/chapter-8-14/",
-          "wordCount": 124,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-8-15",
-          "title": "Properties、配置文件与文件处理综合实践",
-          "description": "本章覆盖：Properties 的键值模型；load 与 store；.properties 文件；字符串键值限制；配置读取与默认值；文件路径与资源路径的基本区别；配置修改与持久化；将 Path、Charset、IO 与 Properties 组合使用。",
-          "path": "/tutorials/java-se/chapter-8-15/",
-          "wordCount": 121,
+          "wordCount": 525,
           "hasBody": true
         }
       ]
     },
     {
-      "title": "多线程与并发编程",
+      "title": "网络编程",
       "chapters": [
         {
           "slug": "chapter-9-1",
-          "title": "进程、线程、并发、并行、同步与异步",
-          "description": "本章覆盖：进程与线程；线程作为执行单元；并发与并行；同步与异步；阻塞与非阻塞的初步区别；共享资源与并发问题来源；多线程适合解决的问题与成本。",
+          "title": "导读：一张网络地图",
+          "description": "层级 典型协议 Java 对应 API 应用层 HTTP、HTTPS、WebSocket、SSE、DNS、FTP Htt…",
           "path": "/tutorials/java-se/chapter-9-1/",
-          "wordCount": 72,
+          "wordCount": 356,
           "hasBody": true
         },
         {
           "slug": "chapter-9-2",
-          "title": "Thread 与 Runnable",
-          "description": "本章覆盖：Thread 类；Runnable 接口；start 与 run 的区别；线程名称与当前线程；继承 Thread 与实现 Runnable 的差异；任务与线程分离的思想；线程启动与调度的不确定性。",
+          "title": "一、计算机网络基础",
+          "description": "知识点 是什么 为什么 怎么做 1–3 网络编程、OSI 七层与 TCP/IP 四层、协议栈与封装 网络编程=让进程跨机…",
           "path": "/tutorials/java-se/chapter-9-2/",
-          "wordCount": 96,
+          "wordCount": 1187,
           "hasBody": true
         },
         {
           "slug": "chapter-9-3",
-          "title": "Callable、Future 与 FutureTask",
-          "description": "本章覆盖：Runnable 无返回值的限制；Callable<V>；Future<V>；FutureTask；get 的阻塞行为；取消与完成状态；异步任务结果与异常传播。",
+          "title": "二、Java 网络编程基础 API",
+          "description": "知识点 是什么 为什么 怎么做 1 API 体系总览 InetAddress / URI / URL 处理地址； Soc…",
           "path": "/tutorials/java-se/chapter-9-3/",
-          "wordCount": 85,
+          "wordCount": 1326,
           "hasBody": true
         },
         {
           "slug": "chapter-9-4",
-          "title": "线程生命周期、Thread API、中断与守护线程",
-          "description": "本章覆盖：Java 线程状态；NEW、RUNNABLE、BLOCKED、WAITING、TIMED_WAITING、TERMINATED；sleep；join；yield 的语义边界；interrupt 中断机制；isInterrupted / interrupted；daemon 守护线程。",
+          "title": "三、UDP 网络编程",
+          "description": "知识点 是什么 为什么 怎么做 1–2 UDP 特点、无连接通信、数据报模型 UDP 不建立连接，每个 Datagram…",
           "path": "/tutorials/java-se/chapter-9-4/",
-          "wordCount": 143,
+          "wordCount": 1358,
           "hasBody": true
         },
         {
           "slug": "chapter-9-5",
-          "title": "线程安全、竞态条件与共享状态",
-          "description": "本章覆盖：共享可变状态；竞态条件；复合操作与 check-then-act；原子性问题；可见性问题初步；线程安全对象；无状态设计与不可变对象的并发价值；临界区概念。",
+          "title": "四、TCP 网络编程",
+          "description": "知识点 是什么 为什么 怎么做 1–3 TCP 特点、三次握手、四次挥手、连接状态 TCP 面向连接、可靠、字节流、全双…",
           "path": "/tutorials/java-se/chapter-9-5/",
-          "wordCount": 83,
+          "wordCount": 3306,
           "hasBody": true
         },
         {
           "slug": "chapter-9-6",
-          "title": "synchronized 同步代码块与同步方法",
-          "description": "本章覆盖：内置锁 / monitor；synchronized 代码块；synchronized 实例方法；synchronized 静态方法；锁对象选择；互斥与可见性；可重入性；同步范围过大的性能影响；synchronized 代码块与 monitorenter / monitorexit 的字节码关系；synchronized 方法与 ACC_SYNCHRONIZED 的关系；HotSpot 锁实现属于版本敏感实现细节；JDK 21 不把“偏向锁→轻量级锁→重量级锁”作为通用规范链路背诵。",
+          "title": "五、Java 网络 IO 模型",
+          "description": "5.1 BIO 阻塞式 IO 知识点 是什么 为什么 怎么做 1–2 BIO 概念与工作机制、一连接一线程 BIO 中 …",
           "path": "/tutorials/java-se/chapter-9-6/",
-          "wordCount": 235,
+          "wordCount": 2561,
           "hasBody": true
         },
         {
           "slug": "chapter-9-7",
-          "title": "wait、notify、notifyAll 与线程协作",
-          "description": "本章覆盖：对象监视器等待集；wait；notify；notifyAll；必须持有监视器的规则；wait 与 sleep 的区别；条件循环与虚假唤醒；生产者消费者协作思想。",
+          "title": "六、HTTP 协议与 Web 通信",
+          "description": "6.1 HTTP 基础与报文 知识点 是什么 为什么 怎么做 1 HTTP 发展与版本演进 HTTP/0.9 → 1.0…",
           "path": "/tutorials/java-se/chapter-9-7/",
-          "wordCount": 84,
+          "wordCount": 10978,
           "hasBody": true
         },
         {
           "slug": "chapter-9-8",
-          "title": "Lock、ReentrantLock 与 Condition",
-          "description": "本章覆盖：Lock 接口；ReentrantLock；lock / unlock；tryLock；可中断获取锁；公平锁概念；Condition；await / signal / signalAll；ReentrantLock 与 synchronized 的能力差异与选型；ReentrantReadWriteLock 与读写锁模型；读多写少场景与读写锁的适用边界。",
+          "title": "七、Java HttpClient",
+          "description": "知识点 是什么 为什么 怎么做 1–3 HttpClient 概念、设计目标、三个核心对象 JDK 11 提供的现代 H…",
           "path": "/tutorials/java-se/chapter-9-8/",
-          "wordCount": 174,
+          "wordCount": 2606,
           "hasBody": true
         },
         {
           "slug": "chapter-9-9",
-          "title": "Java Memory Model、happens-before、原子性、可见性与有序性",
-          "description": "本章覆盖：Java Memory Model 的定位；线程间共享变量的内存语义；原子性；可见性；有序性；happens-before 关系；synchronized、volatile、线程启动/终止的 happens-before 规则；JMM 与具体 CPU 缓存实现的边界。",
+          "title": "八、网络通信中的数据处理与协议设计",
+          "description": "知识点 是什么 为什么 怎么做 1–3 字节序、字节数组/字符串编码、JSON/XML 大端（网络字节序）vs 小端；U…",
           "path": "/tutorials/java-se/chapter-9-9/",
-          "wordCount": 132,
+          "wordCount": 908,
           "hasBody": true
         },
         {
           "slug": "chapter-9-10",
-          "title": "volatile 与内存可见性",
-          "description": "本章覆盖：volatile 的可见性语义；volatile 的有序性约束；volatile 不保证复合操作原子性；状态标志场景；double-check 思想中的可见性背景；volatile 与 synchronized 的区别；何时不能只用 volatile。",
+          "title": "九、网络安全与通信性能",
+          "description": "知识点 是什么 为什么 怎么做 1–3 身份认证/授权、HTTPS/证书、TLS 认证=你是谁，授权=你能做什么；HTT…",
           "path": "/tutorials/java-se/chapter-9-10/",
-          "wordCount": 125,
+          "wordCount": 613,
           "hasBody": true
         },
         {
           "slug": "chapter-9-11",
-          "title": "Atomic 原子类与 CAS",
-          "description": "本章覆盖：CAS 的基本思想；AtomicInteger 等原子类；get、set、compareAndSet；incrementAndGet 等复合原子操作；无锁原子更新；ABA 问题的基本认识；原子类与锁的选择边界；AtomicReference；AtomicStampedReference 与 ABA 问题的解决思路；LongAdder 的分段累加思想与高竞争计数场景。",
+          "title": "十、综合应用与实践",
+          "description": "练习 关键实现 验收 1 UDP 局域网广播 DatagramSocket + 广播地址/组播 同网段能收到 2 TCP…",
           "path": "/tutorials/java-se/chapter-9-11/",
-          "wordCount": 183,
+          "wordCount": 982,
           "hasBody": true
         },
         {
           "slug": "chapter-9-12",
-          "title": "ThreadLocal 与线程本地变量",
-          "description": "本章覆盖：线程局部变量模型；ThreadLocal.set / get / remove；每个线程独立副本；上下文传递场景；线程池复用与 ThreadLocal 泄漏风险；remove 的重要性；ThreadLocal 与共享变量的区别；ThreadLocalMap 的高层结构；弱引用 key、强引用 value 与 stale entry；线程池复用时 ThreadLocal 数据串用和内存滞留的真实风险。",
+          "title": "应用场景：所有远程调用都落在网络编程",
+          "description": "HTTP 接口 ：Spring MVC 接收请求、HttpClient 调用第三方，底层都是 TCP + HTTP。 R…",
           "path": "/tutorials/java-se/chapter-9-12/",
-          "wordCount": 192,
+          "wordCount": 390,
           "hasBody": true
         },
         {
           "slug": "chapter-9-13",
-          "title": "死锁、活锁、饥饿与并发问题排查",
-          "description": "本章覆盖：死锁的定义；循环等待与锁顺序；死锁预防思路；活锁；饥饿；线程转储 thread dump；jstack / jcmd 的基础使用；并发问题的复现与最小化思路。",
+          "title": "十一、本篇验收（网络编程）",
+          "description": "[ ] 能解释 OSI 七层模型与 TCP/IP 四层模型 [ ] 理解 IP、端口、DNS、Socket 等基本概念 …",
           "path": "/tutorials/java-se/chapter-9-13/",
-          "wordCount": 81,
+          "wordCount": 407,
           "hasBody": true
         },
         {
           "slug": "chapter-9-14",
-          "title": "Executor、ExecutorService 与线程池思想",
-          "description": "本章覆盖：任务提交与线程管理分离；Executor；ExecutorService；execute 与 submit；shutdown 与 shutdownNow；Future 与线程池；线程复用的收益；Executors 工厂方法的使用边界。",
+          "title": "附录：面试高频（答题骨架）（网络编程）",
+          "description": "问题 一句话答案 追问点 TCP 和 UDP 区别 可靠字节流 vs 不可靠数据报 粘包、拥塞控制、适用场景 三次握手/…",
           "path": "/tutorials/java-se/chapter-9-14/",
-          "wordCount": 118,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-9-15",
-          "title": "ThreadPoolExecutor、任务队列与拒绝策略",
-          "description": "本章覆盖：corePoolSize；maximumPoolSize；keepAliveTime；BlockingQueue 任务队列；ThreadFactory；RejectedExecutionHandler；线程池任务提交流程；线程池参数与业务负载的关系；unit 与 allowCoreThreadTimeOut 等参数/行为的边界认识；AbortPolicy、CallerRunsPolicy、DiscardPolicy、DiscardOldestPolicy 四种内置拒绝策略；有界队列、无界队列与 SynchronousQueue 对线程池行为的影响；CPU 密集型与 I/O 密集型任务配置线程池的原则，而不是死背固定公式。",
-          "path": "/tutorials/java-se/chapter-9-15/",
-          "wordCount": 311,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-9-16",
-          "title": "ConcurrentHashMap、BlockingQueue 与并发集合",
-          "description": "本章覆盖：并发集合的设计目的；ConcurrentHashMap；并发 Map 的原子复合 API；BlockingQueue；put / take 与阻塞语义；ArrayBlockingQueue / LinkedBlockingQueue 基础；CopyOnWriteArrayList 的基本认识；普通集合 + 外部锁与并发集合的选择；JDK 7 Segment 分段锁只作历史对比；JDK 8+ / JDK 21 不再使用 Segment 作为主体结构；JDK 21 ConcurrentHashMap：空桶 CAS、桶级 synchronized、volatile/原子访问的高层实现；ConcurrentHashMap 扩容时多线程协助迁移的概念；SynchronousQueue 在线程池中的作用；CopyOnWriteArrayList 的快照迭代、读多写少场景与写放大成本；Collections.synchronizedXxx 与 java.util.concurrent 并发集合的定位差异。",
-          "path": "/tutorials/java-se/chapter-9-16/",
-          "wordCount": 427,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-9-17",
-          "title": "AQS、CountDownLatch、CyclicBarrier 与 Semaphore",
-          "description": "本章覆盖：AQS 作为同步器基础框架的概念定位；state 与等待队列的高层认识；CountDownLatch；CyclicBarrier；Semaphore；一次性门闩、阶段栅栏与许可控制的区别；常见同步器的场景选择。",
-          "path": "/tutorials/java-se/chapter-9-17/",
-          "wordCount": 110,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-9-18",
-          "title": "CompletableFuture 与异步任务编排",
-          "description": "本章覆盖：CompletableFuture 的异步结果模型；completedFuture / supplyAsync / runAsync；thenApply、thenAccept、thenRun；thenCompose 与 thenCombine；allOf 与 anyOf；exceptionally、handle、whenComplete；异步任务链中的线程池选择；阻塞 join/get 与非阻塞编排的区别；默认 ForkJoinPool.commonPool 与显式 Executor 的区别；异步链中的异常传播、超时与阻塞边界。",
-          "path": "/tutorials/java-se/chapter-9-18/",
-          "wordCount": 259,
+          "wordCount": 482,
           "hasBody": true
         }
       ]
     },
     {
-      "title": "Java 网络编程",
+      "title": "反射注解动态代理",
       "chapters": [
         {
           "slug": "chapter-10-1",
-          "title": "网络编程基础：IP、端口、协议与 Socket",
-          "description": "本章覆盖：网络通信中的主机与进程；IP 地址；端口；协议；TCP/IP 分层的最小认知；Socket 作为通信端点；客户端与服务端；本机回环地址与常见网络边界。",
+          "title": "导读：框架的三大底层能力",
+          "description": "技术 一句话 框架里的典型应用 反射 运行时拿到类的构造器、字段、方法并调用 Spring 创建 Bean、MyBati…",
           "path": "/tutorials/java-se/chapter-10-1/",
-          "wordCount": 79,
+          "wordCount": 252,
           "hasBody": true
         },
         {
           "slug": "chapter-10-2",
-          "title": "InetAddress、URI 与 URL",
-          "description": "本章覆盖：InetAddress 与主机地址解析；主机名与 IP 地址；URI 的统一资源标识概念；URL 作为可定位资源标识；scheme、host、port、path、query、fragment；URI 与 URL 的区别；网络地址解析中的异常。",
+          "title": "一、反射",
+          "description": "1.1 反射是什么（提纲 1） 反射 = 程序运行时 加载类、解剖类 ，拿到 Class 对象后，可以创建对象、读写字段…",
           "path": "/tutorials/java-se/chapter-10-2/",
-          "wordCount": 120,
+          "wordCount": 2452,
           "hasBody": true
         },
         {
           "slug": "chapter-10-3",
-          "title": "UDP 与 Datagram API",
-          "description": "本章覆盖：UDP 的无连接数据报模型；DatagramSocket；DatagramPacket；发送与接收数据报；最大报文与数据截断意识；丢包、乱序、重复的可能性；UDP 适用场景与可靠性边界。",
+          "title": "二、注解",
+          "description": "2.1 注解是什么（提纲 1） 注解（Annotation）是代码里的特殊标记，如 @Override 、 @Test …",
           "path": "/tutorials/java-se/chapter-10-3/",
-          "wordCount": 98,
+          "wordCount": 1878,
           "hasBody": true
         },
         {
           "slug": "chapter-10-4",
-          "title": "TCP、Socket 与 ServerSocket",
-          "description": "本章覆盖：TCP 的连接模型；客户端 Socket；服务端 ServerSocket；accept 建立连接；Socket 输入输出流；连接关闭；半关闭基础；TCP 可靠字节流的核心性质。",
+          "title": "三、动态代理",
+          "description": "3.1 为什么需要代理（提纲 1） 代理模式：给目标对象找一个“经纪人”，调用方不直接找目标，而是先经过代理；代理可以在…",
           "path": "/tutorials/java-se/chapter-10-4/",
-          "wordCount": 90,
+          "wordCount": 1694,
           "hasBody": true
         },
         {
           "slug": "chapter-10-5",
-          "title": "TCP 字节流、消息边界与协议设计基础",
-          "description": "本章覆盖：TCP 是字节流而不是消息队列；一次 write 与一次 read 不必对应；粘包/拆包的工程表现；定长协议；分隔符协议；长度字段协议；文本协议与二进制协议；编码与网络字节数据。",
+          "title": "四、SPI",
+          "description": "4.1 ServiceLoader 与 SPI（提纲 1） SPI（Service Provider Interface…",
           "path": "/tutorials/java-se/chapter-10-5/",
-          "wordCount": 91,
+          "wordCount": 760,
           "hasBody": true
         },
         {
           "slug": "chapter-10-6",
-          "title": "多客户端服务端与线程池通信",
-          "description": "本章覆盖：服务端持续 accept；一连接一任务模型；多线程处理客户端连接；线程池管理连接任务；共享状态与线程安全；连接异常与资源释放；并发客户端的容量边界。",
+          "title": "应用场景：框架的三大底层能力",
+          "description": "反射 ：Spring 扫描 Bean、MyBatis 映射结果、Jackson 序列化、JUnit 调测试方法。 注解 …",
           "path": "/tutorials/java-se/chapter-10-6/",
-          "wordCount": 80,
+          "wordCount": 280,
           "hasBody": true
         },
         {
           "slug": "chapter-10-7",
-          "title": "B/S 架构、HTTP 与简单 HTTP Server",
-          "description": "本章覆盖：C/S 与 B/S 的区别；HTTP 请求与响应；请求行、请求头、请求体；状态行、响应头、响应体；常见 HTTP 方法；状态码基础；文本协议与 CRLF；用 JavaSE 理解最小 HTTP 服务端的工作过程。",
+          "title": "语法解析：反射、注解、代理的关键 API",
+          "description": "API 作用 注意 Class.forName / getClass 获取 Class 会触发类加载 getDeclar…",
           "path": "/tutorials/java-se/chapter-10-7/",
-          "wordCount": 101,
+          "wordCount": 718,
           "hasBody": true
         },
         {
           "slug": "chapter-10-8",
-          "title": "Java HttpClient 与现代 HTTP 请求",
-          "description": "本章覆盖：java.net.http.HttpClient；HttpRequest；HttpResponse；GET 请求；POST 请求与 BodyPublisher；请求头与超时；同步 send 与异步 sendAsync；响应状态码与响应体处理。",
+          "title": "五、本篇验收（反射注解动态代理）",
+          "description": "[ ] 能用反射完成“读取注解 → 创建对象 → 调用方法”的完整链路 [ ] 手写一个简易校验框架（自定义注解 + 反…",
           "path": "/tutorials/java-se/chapter-10-8/",
-          "wordCount": 122,
+          "wordCount": 148,
           "hasBody": true
         }
       ]
     },
     {
-      "title": "Java 高级技术",
+      "title": "JUnit5单元测试",
       "chapters": [
         {
           "slug": "chapter-11-1",
-          "title": "JUnit 5 单元测试基础",
-          "description": "本章覆盖：单元测试的目标；测试代码与业务代码分离；@Test；测试方法结构；Arrange-Act-Assert 思想；测试可重复性；正常路径与边界路径；JUnit 5 在 Java 项目中的定位。",
+          "title": "导读：为什么不能再用 main 方法测试",
+          "description": "方式 问题 在 main 里 System.out.println 无法自动化、无法统计通过/失败、测试互相污染 手动写…",
           "path": "/tutorials/java-se/chapter-11-1/",
-          "wordCount": 96,
+          "wordCount": 171,
           "hasBody": true
         },
         {
           "slug": "chapter-11-2",
-          "title": "JUnit 5 断言、生命周期、参数化测试与测试规范",
-          "description": "本章覆盖：assertEquals、assertTrue、assertThrows 等断言；@BeforeEach 与 @AfterEach；@BeforeAll 与 @AfterAll；@DisplayName；@ParameterizedTest；常见参数源；测试命名与单一行为验证；测试独立性与避免共享状态。",
+          "title": "一、JUnit 5 基础",
+          "description": "1.1 JUnit 5 的组成（提纲 1） JUnit 5 = JUnit Platform（运行平台） + JUnit…",
           "path": "/tutorials/java-se/chapter-11-2/",
-          "wordCount": 154,
+          "wordCount": 2140,
           "hasBody": true
         },
         {
           "slug": "chapter-11-3",
-          "title": "反射概述与 Class 对象",
-          "description": "本章覆盖：反射的定义与用途；Class 对象表示运行时类型；获取 Class 的几种方式；类名、包名、修饰符等类型信息；isInterface、isEnum、isRecord 等类型判断；反射与普通静态调用的区别；反射的性能、安全与封装边界。",
+          "title": "二、断言、生命周期与参数化",
+          "description": "2.1 生命周期与测试独立性（提纲 2） JUnit 5 默认每个测试方法创建一个 新的测试类实例 ： @BeforeA…",
           "path": "/tutorials/java-se/chapter-11-3/",
-          "wordCount": 119,
+          "wordCount": 1645,
           "hasBody": true
         },
         {
           "slug": "chapter-11-4",
-          "title": "Constructor、Field 与 Method 反射",
-          "description": "本章覆盖：Constructor 元数据；反射创建对象；Field 元数据与字段读写；Method 元数据与方法调用；getXxx 与 getDeclaredXxx 的区别；访问控制与 setAccessible / trySetAccessible 的边界；反射调用异常；参数、返回值与注解信息读取基础。",
+          "title": "三、JUnit 4 与 JUnit 5 对照",
+          "description": "JUnit 4 JUnit 5 org.junit.Test org.junit.jupiter.api.Test @B…",
           "path": "/tutorials/java-se/chapter-11-4/",
-          "wordCount": 145,
+          "wordCount": 591,
           "hasBody": true
         },
         {
           "slug": "chapter-11-5",
-          "title": "反射综合案例与框架思想",
-          "description": "本章覆盖：基于 Class 动态发现结构；约定驱动的对象创建；按字段名读取或写入对象状态；按方法签名调用行为；配置 + 反射的简单解耦；框架如何把“写死类型”变成“运行时发现”；反射滥用与类型安全损失。",
+          "title": "四、实战：给工具类补测试",
+          "description": "public class StringUtil { public static int getMaxIndex(Stri…",
           "path": "/tutorials/java-se/chapter-11-5/",
-          "wordCount": 99,
+          "wordCount": 688,
           "hasBody": true
         },
         {
           "slug": "chapter-11-6",
-          "title": "注解、自定义注解与元注解",
-          "description": "本章覆盖：注解的定义与用途；内置注解基础；自定义 @interface；注解元素类型与默认值；@Target；@Retention；@Documented；@Inherited 的语义边界。",
+          "title": "应用场景：测试是重构的安全网",
+          "description": "回归测试 ：每次改代码跑一遍，防止修一个 bug 引入两个。 边界验证 ：空值、超长、并发、异常分支，靠测试覆盖。 重构…",
           "path": "/tutorials/java-se/chapter-11-6/",
-          "wordCount": 95,
+          "wordCount": 197,
           "hasBody": true
         },
         {
           "slug": "chapter-11-7",
-          "title": "注解解析与反射协作",
-          "description": "本章覆盖：运行时注解的前提；AnnotatedElement；isAnnotationPresent；getAnnotation / getAnnotations；读取类、字段、方法上的注解；根据注解执行不同逻辑；注解 + 反射的配置化思想；编译期注解与运行时注解的边界。",
+          "title": "语法解析：JUnit 5 常用注解",
+          "description": "注解 作用 @Test 测试方法 @BeforeEach/@AfterEach 每个测试前后 @BeforeAll/@A…",
           "path": "/tutorials/java-se/chapter-11-7/",
-          "wordCount": 134,
+          "wordCount": 411,
           "hasBody": true
         },
         {
           "slug": "chapter-11-8",
-          "title": "代理模式、JDK 动态代理与 InvocationHandler",
-          "description": "本章覆盖：代理模式的目标；静态代理思想；JDK 动态代理的接口前提；Proxy.newProxyInstance；InvocationHandler；方法调用拦截；前置/后置增强；代理对象与目标对象的职责边界。",
+          "title": "五、本篇验收（JUnit5单元测试）",
+          "description": "[ ] 能给工具类/集合类写出一组可重复执行的单元测试 [ ] 用参数化测试覆盖边界值（null、空集合、越界、重复元素…",
           "path": "/tutorials/java-se/chapter-11-8/",
-          "wordCount": 106,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-11-9",
-          "title": "ServiceLoader、SPI 与插件化思想",
-          "description": "本章覆盖：SPI 的服务提供者机制；服务接口与实现分离；META-INF/services 基本约定；ServiceLoader.load；服务发现与遍历；一个接口多个实现；插件化与可扩展架构思想；ServiceLoader 的适用边界。",
-          "path": "/tutorials/java-se/chapter-11-9/",
-          "wordCount": 118,
+          "wordCount": 218,
           "hasBody": true
         }
       ]
     },
     {
-      "title": "JVM 基础与运行机制",
+      "title": "JVM基础",
       "chapters": [
         {
           "slug": "chapter-12-1",
-          "title": "从 .java 到 .class 再到 JVM",
-          "description": "本章覆盖：Java 源代码；javac 编译；Class 文件与字节码；类加载；字节码解释执行与编译执行的高层关系；JVM 与操作系统 / CPU；Java 语言规范与 JVM 规范的边界。",
+          "title": "一、从源码到运行",
+          "description": "Hello.java --javac-- Hello.class（字节码） --类加载-- JVM 内存中的类 --解释…",
           "path": "/tutorials/java-se/chapter-12-1/",
-          "wordCount": 88,
+          "wordCount": 401,
           "hasBody": true
         },
         {
           "slug": "chapter-12-2",
-          "title": "Class 文件、字节码与 javap 入门",
-          "description": "本章覆盖：Class 文件是结构化二进制格式；魔数与版本号；常量池的基本定位；字段表与方法表；Code 属性与字节码指令；操作数栈模型的初步认识；javap -c / -v 的基础使用；源码结构与字节码的对应观察。",
+          "title": "二、运行时数据区",
+          "description": "区域 线程私有 存什么 会不会 OOM 程序计数器 是 当前字节码行号 不会 虚拟机栈 是 栈帧、局部变量、操作数栈 会…",
           "path": "/tutorials/java-se/chapter-12-2/",
-          "wordCount": 103,
+          "wordCount": 224,
           "hasBody": true
         },
         {
           "slug": "chapter-12-3",
-          "title": "JVM 运行时数据区：线程栈、堆与方法区概念",
-          "description": "本章覆盖：程序计数器；Java 虚拟机栈；栈帧；局部变量表与操作数栈的高层概念；堆；方法区概念与 Metaspace 实现区别；运行时常量池；线程私有与线程共享区域；本地方法栈在 JVMS 运行时数据区中的定位；StackOverflowError 与栈深度问题；Java heap、Metaspace 与直接内存问题的边界；OutOfMemoryError 不是只有“Java 堆满了”一种原因。",
+          "title": "三、对象的一生",
+          "description": "User u = new User(\"tom\"); 检查类是否已加载，未加载先走类加载。 在堆上分配内存（指针碰撞或空闲…",
           "path": "/tutorials/java-se/chapter-12-3/",
-          "wordCount": 191,
+          "wordCount": 223,
           "hasBody": true
         },
         {
           "slug": "chapter-12-4",
-          "title": "对象创建、引用与 HotSpot 对象内存基础",
-          "description": "本章覆盖：对象创建的高层步骤；对象内存分配；对象头、实例数据、对齐填充的 HotSpot 基础概念；引用变量与对象本体；对象身份与地址的区别；逃逸、栈上分配等高级实现细节的边界；规范事实与 HotSpot 实现细节的区分；TLAB 与对象分配的高层认识；Mark Word、类型指针等对象头内容只按 HotSpot/JDK 21 实现层理解。",
+          "title": "四、类加载机制",
+          "description": "4.1 生命周期 加载 → 验证 → 准备 → 解析 → 初始化 → 使用 → 卸载 准备阶段给静态变量赋零值，初始化阶…",
           "path": "/tutorials/java-se/chapter-12-4/",
-          "wordCount": 164,
+          "wordCount": 318,
           "hasBody": true
         },
         {
           "slug": "chapter-12-5",
-          "title": "类加载生命周期、ClassLoader 与双亲委派模型",
-          "description": "本章覆盖：加载、验证、准备、解析、初始化；类初始化触发条件的基础；ClassLoader；Bootstrap、Platform、Application ClassLoader；双亲委派的基本过程；类的唯一性与类加载器；自定义类加载器的基础认识；classpath 与类加载查找的关系；Class.forName 与 ClassLoader.loadClass 在类初始化行为上的常见差异；线程上下文类加载器（TCCL）只作 SPI / 框架场景的基础认识。",
+          "title": "五、垃圾回收",
+          "description": "5.1 怎么判断是垃圾 主流用 可达性分析 ：从 GC Roots 出发能走到的对象才存活。GC Roots 包括栈上引…",
           "path": "/tutorials/java-se/chapter-12-5/",
-          "wordCount": 222,
+          "wordCount": 458,
           "hasBody": true
         },
         {
           "slug": "chapter-12-6",
-          "title": "可达性分析、引用类型与垃圾回收判定",
-          "description": "本章覆盖：垃圾对象判定问题；GC Roots；可达性分析；强引用；软引用；弱引用；虚引用；finalization 的历史地位与不推荐边界。",
+          "title": "六、JIT 与诊断工具",
+          "description": "6.1 解释执行与即时编译 热点代码（方法调用计数、循环回边计数）会被 C1/C2 编译成本地代码。所以同一个方法跑够次…",
           "path": "/tutorials/java-se/chapter-12-6/",
-          "wordCount": 70,
+          "wordCount": 318,
           "hasBody": true
         },
         {
           "slug": "chapter-12-7",
-          "title": "垃圾回收算法与常见 GC 概览",
-          "description": "本章覆盖：标记-清除；标记-复制；标记-整理；分代收集思想；Minor / Young GC 与 Old / Full GC 的术语边界；G1 基础定位；ZGC / Shenandoah 等低停顿收集器的高层认识；GC 选择属于 JVM 实现与运行参数层；JDK 21 默认垃圾收集器 G1；G1 Region、Young GC、Mixed GC 与停顿目标的高层模型；CMS 作为历史面试知识，不作为 JDK 21 当前主线垃圾收集器。",
+          "title": "七、参数与调优的基本顺序",
+          "description": "-Xms4g -Xmx4g # 初始=最大，避免动态扩容抖动 -XX:MetaspaceSize=256m -XX:+U…",
           "path": "/tutorials/java-se/chapter-12-7/",
-          "wordCount": 194,
+          "wordCount": 202,
           "hasBody": true
         },
         {
           "slug": "chapter-12-8",
-          "title": "JIT、HotSpot 与 JVM 监控诊断工具入门",
-          "description": "本章覆盖：解释执行与 JIT 编译；热点代码；HotSpot 的定位；分层编译的高层认识；jps；jcmd；jstack；jmap / jstat / JFR 等工具的用途边界；-Xms、-Xmx、-Xss 等常见内存参数的作用边界；-Xlog:gc 等统一日志基础；-XX:+HeapDumpOnOutOfMemoryError 等故障留证思路；OOM、CPU 飙高、死锁、频繁 GC 的基础排查链路。",
+          "title": "八、本篇验收（JVM基础）",
+          "description": "[ ] 用 javap 反编译一个类，读懂方法字节码的主干 [ ] 画一张 JVM 内存结构图，标注哪些区域会 OOM …",
           "path": "/tutorials/java-se/chapter-12-8/",
-          "wordCount": 190,
-          "hasBody": true
-        }
-      ]
-    },
-    {
-      "title": "JavaSE 综合实战实验室",
-      "chapters": [
-        {
-          "slug": "chapter-13-1",
-          "title": "订单状态流转与金额计算控制台系统",
-          "description": "本章覆盖：订单、订单项、金额等核心业务对象；订单状态机与合法状态流转；BigDecimal 金额计算；集合组织订单数据；业务异常与非法状态处理；文件持久化或配置读取；JUnit 验收与边界测试。",
-          "path": "/tutorials/java-se/chapter-13-1/",
-          "wordCount": 97,
+          "wordCount": 154,
           "hasBody": true
         },
         {
-          "slug": "chapter-13-2",
-          "title": "库存预占、释放与过期处理模拟器",
-          "description": "本章覆盖：商品库存与库存记录模型；可用库存、预占库存、已扣减库存；预占与释放业务规则；超时释放；并发修改与线程安全；任务调度的简化实现；异常路径与数据一致性验收。",
-          "path": "/tutorials/java-se/chapter-13-2/",
-          "wordCount": 83,
+          "slug": "chapter-12-9",
+          "title": "九、应用场景：JVM 知识什么时候用得上",
+          "description": "场景 你要回答的问题 用到的知识 线上 CPU 100% 哪个线程在跑？是业务死循环还是 GC 线程？ top -Hp …",
+          "path": "/tutorials/java-se/chapter-12-9/",
+          "wordCount": 315,
           "hasBody": true
         },
         {
-          "slug": "chapter-13-3",
-          "title": "本地日志分析与异常统计工具",
-          "description": "本章覆盖：日志文件读取与目录扫描；Charset 与文本解码；正则表达式提取字段；Map 计数与分组统计；日期时间解析；大文件逐行处理；结果排序、汇总与输出。",
-          "path": "/tutorials/java-se/chapter-13-3/",
-          "wordCount": 79,
+          "slug": "chapter-12-10",
+          "title": "十、语法解析：字节码、参数与诊断命令",
+          "description": "10.1 常用字节码指令 指令 含义 例子 ldc 把常量推入操作数栈 字符串、int 常量 getstatic 读取类…",
+          "path": "/tutorials/java-se/chapter-12-10/",
+          "wordCount": 1421,
           "hasBody": true
         },
         {
-          "slug": "chapter-13-4",
-          "title": "多客户端 TCP 聊天与消息广播服务",
-          "description": "本章覆盖：客户端、服务端与连接会话模型；TCP 消息协议；多客户端连接管理；线程池与并发集合；消息广播；客户端异常断开与资源释放；服务端关闭与测试验收。",
-          "path": "/tutorials/java-se/chapter-13-4/",
-          "wordCount": 77,
+          "slug": "chapter-12-11",
+          "title": "十一、调优案例：从现象到结论",
+          "description": "现象 ：接口每 10 分钟抖动一次，耗时从 50ms 涨到 2s。 排查顺序 ： jstat -gcutil pid 1…",
+          "path": "/tutorials/java-se/chapter-12-11/",
+          "wordCount": 267,
           "hasBody": true
         },
         {
-          "slug": "chapter-13-5",
-          "title": "并发任务调度与执行监控器",
-          "description": "本章覆盖：任务模型与任务状态；ExecutorService / ThreadPoolExecutor；任务队列与拒绝策略；Future / CompletableFuture；并发状态统计；任务失败与超时处理；执行日志与结果汇总。",
-          "path": "/tutorials/java-se/chapter-13-5/",
-          "wordCount": 114,
-          "hasBody": true
-        },
-        {
-          "slug": "chapter-13-6",
-          "title": "HTTP 数据采集、配置与本地缓存工具",
-          "description": "本章覆盖：HttpClient 请求与响应；URI 与请求参数；配置文件与 Properties；JSON 等外部格式只作为原始文本处理或明确限制范围；本地文件缓存；缓存过期策略的简化设计；网络异常、重试边界与测试。",
-          "path": "/tutorials/java-se/chapter-13-6/",
-          "wordCount": 106,
+          "slug": "chapter-12-12",
+          "title": "十二、本篇补充验收",
+          "description": "[ ] 能解释 invokevirtual 与 invokespecial 的区别 [ ] 能写出堆溢出、栈溢出、死锁三…",
+          "path": "/tutorials/java-se/chapter-12-12/",
+          "wordCount": 141,
           "hasBody": true
         }
       ]
     }
   ],
-  "path": "/tutorials/java-se/",
-  "sortOrder": 1
+  "path": "/tutorials/java-se/"
 }

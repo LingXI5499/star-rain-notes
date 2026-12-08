@@ -1,0 +1,180 @@
+<h3>7.1 生命周期</h3>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>钩子</th>
+<th>常见用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>创建前</td>
+<td><code>setup()</code></td>
+<td>初始化数据</td>
+</tr>
+<tr>
+<td>挂载后</td>
+<td><code>onMounted</code></td>
+<td>发请求、拿 DOM</td>
+</tr>
+<tr>
+<td>更新后</td>
+<td><code>onUpdated</code></td>
+<td>依赖 DOM 的副作用</td>
+</tr>
+<tr>
+<td>卸载前</td>
+<td><code>onBeforeUnmount</code></td>
+<td>清理定时器、事件</td>
+</tr>
+<tr>
+<td>卸载后</td>
+<td><code>onUnmounted</code></td>
+<td>释放资源</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-js">import { onMounted, onUnmounted, onUpdated } from 'vue'
+
+onMounted(() =&gt; {
+  window.addEventListener('resize', onResize)
+})
+
+onUnmounted(() =&gt; {
+  window.removeEventListener('resize', onResize)
+})
+</code></pre>
+<h3>7.2 资源清理清单</h3>
+<table>
+<thead>
+<tr>
+<th>资源</th>
+<th>不清理的后果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setInterval</code></td>
+<td>组件销毁后还在跑，内存泄漏</td>
+</tr>
+<tr>
+<td><code>addEventListener</code></td>
+<td>重复绑定，越绑越多</td>
+</tr>
+<tr>
+<td><code>IntersectionObserver</code></td>
+<td>观察已删除的元素</td>
+</tr>
+<tr>
+<td>未完成的请求</td>
+<td>组件销毁后 setState 报错</td>
+</tr>
+<tr>
+<td>WebSocket</td>
+<td>连接泄漏</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-js">let timer = null
+
+onMounted(() =&gt; {
+  timer = setInterval(() =&gt; {
+    count.value++
+  }, 1000)
+})
+
+onUnmounted(() =&gt; {
+  clearInterval(timer)
+})
+</code></pre>
+<h3>7.3 Composable</h3>
+<p>把「带状态的逻辑」抽成函数：</p>
+<pre><code class="language-js">// composables/useCounter.js
+import { ref, onUnmounted } from 'vue'
+
+export function useCounter(initial = 0) {
+  const count = ref(initial)
+  const timer = ref(null)
+
+  function start() {
+    timer.value = setInterval(() =&gt; count.value++, 1000)
+  }
+
+  function stop() {
+    clearInterval(timer.value)
+  }
+
+  onUnmounted(stop)
+
+  return { count, start, stop }
+}
+</code></pre>
+<pre><code class="language-js">// 组件里
+const { count, start, stop } = useCounter(0)
+onMounted(start)
+</code></pre>
+<p><strong>Composable 的命名</strong>：<code>useXxx</code>，返回 ref 和函数。</p>
+<p><strong>经典 composable</strong>：</p>
+<pre><code class="language-js">// useRequest：统一 loading/data/error
+export function useRequest(fn, options = {}) {
+  const data = ref(null)
+  const loading = ref(false)
+  const error = ref(null)
+
+  async function run(...args) {
+    loading.value = true
+    error.value = null
+    try {
+      data.value = await fn(...args)
+      options.onSuccess?.(data.value)
+    } catch (e) {
+      error.value = e
+      options.onError?.(e)
+    } finally {
+      loading.value = false
+    }
+  }
+
+  if (options.immediate) run()
+
+  return { data, loading, error, run }
+}
+</code></pre>
+<h3>7.4 Composable、Utility、Store 的边界</h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>有无状态</th>
+<th>是否共享</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Utility</td>
+<td>无</td>
+<td>不需要</td>
+<td><code>formatPrice</code></td>
+</tr>
+<tr>
+<td>Composable</td>
+<td>有，组件内</td>
+<td>不共享</td>
+<td><code>useCounter</code>、<code>useRequest</code></td>
+</tr>
+<tr>
+<td>Store</td>
+<td>有</td>
+<td><strong>全局共享</strong></td>
+<td>用户信息、购物车</td>
+</tr>
+</tbody>
+</table>
+<p><strong>判断标准</strong>：</p>
+<ul>
+<li>纯计算、无状态 → Utility。</li>
+<li>有状态但只服务一个组件 → Composable。</li>
+<li>多个页面要共享 → Store。</li>
+</ul>

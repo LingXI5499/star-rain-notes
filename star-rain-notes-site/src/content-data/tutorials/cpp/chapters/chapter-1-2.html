@@ -1,0 +1,23 @@
+<pre><code class="language-cpp">class Account {
+public:
+    Account(std::string owner, double balance)
+        : owner_(std::move(owner)), balance_(balance) {}
+
+    void deposit(double amount) {
+        if (amount &lt;= 0) throw std::invalid_argument("amount must be positive");
+        balance_ += amount;
+    }
+
+    double balance() const { return balance_; }
+
+private:
+    std::string owner_;
+    double balance_{0};
+};
+</code></pre>
+<p>三个要点：</p>
+<ul>
+<li>构造函数初始化列表直接构造成员，比赋值少一次构造。</li>
+<li><code>const</code> 成员函数表示不修改对象状态，能被 const 对象调用。</li>
+<li>成员变量加 <code>_</code> 后缀，避免与参数同名。</li>
+</ul>

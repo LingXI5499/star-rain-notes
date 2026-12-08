@@ -1,10 +1,102 @@
-<h2>本章知识点</h2>
+<h3>7.1 Collections 工具类（提纲 1—3）</h3>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sort(list)</code></td>
+<td>自然排序</td>
+</tr>
+<tr>
+<td><code>sort(list, comparator)</code></td>
+<td>自定义排序</td>
+</tr>
+<tr>
+<td><code>reverse(list)</code></td>
+<td>反转</td>
+</tr>
+<tr>
+<td><code>shuffle(list)</code></td>
+<td>随机打乱</td>
+</tr>
+<tr>
+<td><code>max/min</code></td>
+<td>最值</td>
+</tr>
+<tr>
+<td><code>frequency</code></td>
+<td>出现次数</td>
+</tr>
+<tr>
+<td><code>synchronizedList</code></td>
+<td>包装成线程安全视图</td>
+</tr>
+<tr>
+<td><code>unmodifiableList</code></td>
+<td>包装成只读视图</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">Collections.sort(list);
+Collections.reverse(list);
+Collections.shuffle(cards);
+</code></pre>
+<h3>7.2 不可变集合（提纲 4—6）</h3>
+<pre><code class="language-java">List&lt;String&gt; immutable = List.of("a", "b");
+Set&lt;String&gt; set = Set.of("a", "b");
+Map&lt;String, Integer&gt; map = Map.of("a", 1, "b", 2);
+
+List&lt;String&gt; view = Collections.unmodifiableList(list);  // 只读视图，原 list 变它也变
+List&lt;String&gt; copy = List.copyOf(list);                   // 真正不可变副本
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>是否可改</th>
+<th>是否受原集合影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>List.of</code></td>
+<td>否</td>
+<td>独立</td>
+</tr>
+<tr>
+<td><code>Collections.unmodifiableList</code></td>
+<td>否</td>
+<td>是视图，原集合改了它也变</td>
+</tr>
+<tr>
+<td><code>List.copyOf</code></td>
+<td>否</td>
+<td>独立副本</td>
+</tr>
+</tbody>
+</table>
+<p><code>Arrays.asList</code> 的坑：返回<strong>固定长度</strong>列表，底层是原数组，<code>add/remove</code> 抛 <code>UnsupportedOperationException</code>，但 <code>set</code> 可以改。</p>
+<pre><code class="language-java">String[] arr = {"a", "b"};
+List&lt;String&gt; fixed = Arrays.asList(arr);
+fixed.set(0, "A");        // 可以，改的是原数组
+// fixed.add("c");        // 抛异常
+</code></pre>
+<h3>7.3 转换与拷贝（提纲 7—9）</h3>
+<pre><code class="language-java">String[] array = list.toArray(new String[0]);
+List&lt;String&gt; list2 = new ArrayList&lt;&gt;(Arrays.asList(array));
+</code></pre>
 <ul>
-<li>泛型不变性</li>
-<li>无界通配符 ?</li>
-<li>? extends 上界通配符</li>
-<li>? super 下界通配符</li>
-<li>读取与写入能力差异</li>
-<li>PECS 原则</li>
-<li>通配符与类型参数的选择</li>
+<li><code>list.toArray()</code> 返回 <code>Object[]</code>，要具体类型传 <code>new T[0]</code>；</li>
+<li>集合转数组是浅拷贝；</li>
+<li>数组转 <code>List.of</code> 前先包装，避免 <code>Arrays.asList</code> 的固定长度坑。</li>
 </ul>
+<p><strong>自测三问</strong></p>
+<ol>
+<li><code>List.of</code> 和 <code>Collections.unmodifiableList</code> 的区别？</li>
+<li><code>Arrays.asList</code> 为什么不能 <code>add</code>？</li>
+<li>集合转数组怎么做类型安全？</li>
+</ol>

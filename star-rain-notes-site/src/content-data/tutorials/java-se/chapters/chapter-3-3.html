@@ -1,11 +1,160 @@
-<h2>本章知识点</h2>
+<h3>2.1 try-catch 基本结构（提纲 1）</h3>
+<pre><code class="language-java">try {
+    int result = 10 / divisor;
+    System.out.println(result);
+} catch (ArithmeticException e) {
+    System.out.println("除数不能为 0：" + e.getMessage());
+}
+</code></pre>
 <ul>
-<li>Java 参数传递统一采用值传递</li>
-<li>基本类型参数传递的是数值副本</li>
-<li>引用类型参数传递的是引用值副本</li>
-<li>方法内部修改对象状态与重新给参数赋值的区别</li>
-<li>返回对象引用的基本语义</li>
-<li>参数传递中的常见误解</li>
-<li>引用赋值、引用副本与对象共享状态</li>
-<li>浅拷贝、深拷贝与引用拷贝的概念区别（不把 Cloneable/clone 作为主线机制）</li>
+<li><code>try</code> 里放可能出错的代码，越精确越好，不要把整个方法都包进去；</li>
+<li><code>catch</code> 的参数是异常对象，<code>getMessage()</code> 拿消息，<code>printStackTrace()</code> 打印完整栈；</li>
+<li>捕获后要<strong>处理</strong>：记录日志、提示用户、降级、重试，不能空 catch。</li>
 </ul>
+<h3>2.2 多重 catch 与 multi-catch（提纲 2—3）</h3>
+<pre><code class="language-java">try {
+    String s = "-1";
+    int n = Integer.parseInt(s);
+    int[] arr = new int[n];   // 负数长度 → NegativeArraySizeException
+} catch (NumberFormatException | NegativeArraySizeException e) {
+    System.out.println("输入或长度非法：" + e.getMessage());
+} catch (RuntimeException e) {
+    System.out.println("其他运行时异常");
+}
+</code></pre>
+<ul>
+<li>多个 <code>catch</code> 从上到下匹配，<strong>子类异常在前，父类异常在后</strong>；</li>
+<li>同级异常可用 <code>|</code> 合并（multi-catch），但合并的异常不能有继承关系；</li>
+<li>不要把 <code>catch (Exception e)</code> 放最前面，否则后面永远进不去。</li>
+</ul>
+<h3>2.3 finally 的执行机制（提纲 4、11）</h3>
+<p><code>finally</code> 无论 <code>try</code> 正常结束、抛异常、<code>return</code>，都会执行（除非 JVM 退出）。</p>
+<pre><code class="language-java">public static int test() {
+    int x = 1;
+    try {
+        return x;
+    } finally {
+        x = 2;                  // 会执行，但返回值已经压栈，结果仍是 1
+        System.out.println("finally");
+    }
+}
+</code></pre>
+<p>坑点：</p>
+<ul>
+<li><code>finally</code> 里不要写 <code>return</code>，会覆盖 <code>try</code> 的返回值/异常；</li>
+<li><code>finally</code> 里不要抛新异常，会吞掉原异常；</li>
+<li><code>finally</code> 适合释放资源，但更推荐 try-with-resources。</li>
+</ul>
+<h3>2.4 try-with-resources（提纲 5—6）</h3>
+<p>实现 <code>AutoCloseable</code>（或 <code>Closeable</code>）的资源，可以写在 <code>try()</code> 里，自动关闭，关闭顺序与创建相反。</p>
+<pre><code class="language-java">try (InputStream in = new FileInputStream("a.txt");
+     OutputStream out = new FileOutputStream("b.txt")) {
+    byte[] buf = new byte[1024];
+    int len;
+    while ((len = in.read(buf)) != -1) {
+        out.write(buf, 0, len);
+    }
+} catch (IOException e) {
+    e.printStackTrace();
+}
+</code></pre>
+<ul>
+<li>资源变量在 <code>try</code> 结束后自动 <code>close()</code>；</li>
+<li>如果 <code>try</code> 和 <code>close()</code> 都抛异常，原异常保留，<code>close()</code> 异常作为 <strong>suppressed</strong> 附加；</li>
+<li>比 <code>try-catch-finally</code> 更简洁、更安全。</li>
+</ul>
+<h3>2.5 throw 与 throws（提纲 7—10）</h3>
+<table>
+<thead>
+<tr>
+<th>关键字</th>
+<th>位置</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>throw</code></td>
+<td>方法体内</td>
+<td>抛出一个异常对象，立即中断当前方法</td>
+</tr>
+<tr>
+<td><code>throws</code></td>
+<td>方法签名</td>
+<td>声明方法可能抛出的异常，交给调用方处理</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">public static int parseAge(String text) throws IllegalArgumentException {
+    int age = Integer.parseInt(text);
+    if (age &lt; 0 || age &gt; 150) {
+        throw new IllegalArgumentException("年龄非法：" + age);
+    }
+    return age;
+}
+
+public static void read(String path) throws IOException {
+    try (InputStream in = new FileInputStream(path)) {
+        in.readAllBytes();
+    }
+}
+</code></pre>
+<p><strong>异常传播</strong>：方法内抛出的异常，若未捕获，沿调用栈向上传递，直到被某个 <code>catch</code> 捕获；没人捕获，线程终止并打印栈。</p>
+<pre><code class="language-text">main → service() → dao() → 抛异常
+       ↑ 逐层抛出，直到 main 的 try-catch 或 JVM 兜底
+</code></pre>
+<p><strong>受检异常的处理策略</strong>：</p>
+<ul>
+<li>能处理就 <code>try-catch</code>（给默认值、重试、提示）；</li>
+<li>处理不了就 <code>throws</code> 给上层；</li>
+<li>不要为了“编译通过”随便 <code>catch</code> 后空着。</li>
+</ul>
+<p><strong>运行时异常的处理策略</strong>：通常说明代码有 bug，优先修代码；在最外层（如 Web 全局异常处理器）统一兜底，返回友好提示。</p>
+<h3>2.6 常见错误（提纲 12）</h3>
+<table>
+<thead>
+<tr>
+<th>错误</th>
+<th>后果</th>
+<th>正确做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>空 catch</td>
+<td>问题被吞，线上无日志</td>
+<td>至少记录日志/转换抛出</td>
+</tr>
+<tr>
+<td><code>catch (Exception e)</code> 包一切</td>
+<td>分不清类型，掩盖 bug</td>
+<td>按类型捕获，最后兜底</td>
+</tr>
+<tr>
+<td>重复包装</td>
+<td>栈很深，根因丢失</td>
+<td><code>new BizException("...", e)</code> 保留 cause</td>
+</tr>
+<tr>
+<td><code>printStackTrace()</code> 当日志</td>
+<td>生产环境丢日志/性能差</td>
+<td>用 SLF4J 记录</td>
+</tr>
+<tr>
+<td><code>finally</code> 里 return</td>
+<td>覆盖返回值/异常</td>
+<td>不在 finally 返回</td>
+</tr>
+<tr>
+<td>用异常做流程控制</td>
+<td>性能差、可读性差</td>
+<td>正常分支用 if</td>
+</tr>
+</tbody>
+</table>
+<p><strong>自测三问</strong></p>
+<ol>
+<li><code>finally</code> 和 <code>try-with-resources</code> 都能释放资源，为什么更推荐后者？</li>
+<li><code>throw</code> 和 <code>throws</code> 分别解决什么问题？</li>
+<li>为什么 <code>catch (Exception e)</code> 放最前面会导致后面的 catch 失效？</li>
+</ol>

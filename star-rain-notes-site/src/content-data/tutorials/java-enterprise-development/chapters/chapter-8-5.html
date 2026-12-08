@@ -1,0 +1,73 @@
+<h3>4.1 SQL 注入</h3>
+<pre><code class="language-java">// 错误：字符串拼接
+String sql = "select * from user where name = '" + name + "'";
+
+// 正确：预编译
+@Select("select * from user where name = #{name}")
+User findByName(String name);
+</code></pre>
+<p>MyBatis 里 <code>#{}</code> 是预编译，<code>${}</code> 是拼接。<code>${}</code> 只用于动态表名/排序，且必须白名单校验。</p>
+<h3>4.2 XSS</h3>
+<p>攻击者在页面注入脚本，偷 Cookie 或冒充用户操作。</p>
+<table>
+<thead>
+<tr>
+<th>防护</th>
+<th>做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输出转义</td>
+<td>前端渲染用户内容时转义 <code>&lt;</code> <code>&gt;</code></td>
+</tr>
+<tr>
+<td>HttpOnly</td>
+<td>Cookie 加 HttpOnly，JS 读不到</td>
+</tr>
+<tr>
+<td>CSP</td>
+<td>限制可执行脚本来源</td>
+</tr>
+<tr>
+<td>富文本白名单</td>
+<td>只允许安全标签，服务端过滤</td>
+</tr>
+</tbody>
+</table>
+<h3>4.3 CSRF</h3>
+<p>浏览器自动带 Cookie，攻击者诱导用户点击，以用户身份发请求。</p>
+<p>防护：CSRF Token、SameSite Cookie、校验 Referer/Origin。前后端分离用 JWT + 不放 Cookie 可天然规避，但 Refresh Token 放 Cookie 时仍要注意。</p>
+<h3>4.4 越权</h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>例子</th>
+<th>防护</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>水平越权</td>
+<td>用户 A 改 URL 看用户 B 订单</td>
+<td>每次校验资源归属</td>
+</tr>
+<tr>
+<td>垂直越权</td>
+<td>普通用户调管理接口</td>
+<td>后端角色校验，不能只藏按钮</td>
+</tr>
+</tbody>
+</table>
+<h3>4.5 文件上传风险</h3>
+<ul>
+<li>上传可执行脚本 → 传到 Web 目录被访问执行。</li>
+<li>路径穿越 <code>../../etc/passwd</code>。</li>
+<li>文件头伪造。</li>
+</ul>
+<p>防护：白名单扩展名 + 校验文件头 + 重命名存储 + 存储目录不给执行权限 + 大小限制。</p>
+<h3>4.6 SSRF</h3>
+<p>服务端按用户给的 URL 发请求，被诱导访问内网地址（<code>127.0.0.1</code>、<code>169.254.169.254</code>）。</p>
+<p>防护：协议白名单（只允许 http/https）、解析 IP 后校验不在内网段、禁止跟随重定向、设置超时。</p>
+<hr />

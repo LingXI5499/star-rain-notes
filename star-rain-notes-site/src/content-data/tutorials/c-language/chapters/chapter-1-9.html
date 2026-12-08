@@ -1,0 +1,6 @@
+<pre><code class="language-bash">gcc -g -O0 main.c -o main      # 保留调试信息
+gdb ./main                     # run / break / next / print / bt
+gcc -fsanitize=address,undefined main.c -o main   # 运行时检查
+valgrind --leak-check=full ./main
+</code></pre>
+<p><code>gdb</code> 的 <code>bt</code>（调用栈）和 <code>print</code> 是排查段错误的两把刀。</p>

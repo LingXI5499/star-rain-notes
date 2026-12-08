@@ -1,0 +1,191 @@
+<h3>8.1 索引是什么</h3>
+<pre><code class="language-text">没有索引：从第一行扫到最后一行（全表扫描）
+有索引：像书的目录，直接翻到那一页
+</code></pre>
+<p><strong>代价</strong>：占磁盘、写入变慢（每次插入要维护索引）、占内存。</p>
+<h3>8.2 B+ 树</h3>
+<pre><code class="language-text">            [10 | 30 | 50]
+           /     |     \
+      [1-9]  [10-29]  [30-49]  [50+]
+        ↓       ↓        ↓       ↓
+      数据    数据     数据     数据
+</code></pre>
+<p><strong>为什么用 B+ 树</strong>：</p>
+<ol>
+<li>树矮（3—4 层能存千万行），磁盘 IO 少。</li>
+<li>叶子节点有序且相连，范围查询快。</li>
+<li>非叶子只存索引键，一页能放更多，树更矮。</li>
+</ol>
+<h3>8.3 聚簇索引与二级索引</h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>叶子存什么</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>聚簇索引</td>
+<td><strong>整行数据</strong></td>
+<td>主键索引就是聚簇索引</td>
+</tr>
+<tr>
+<td>二级索引</td>
+<td>索引列 + 主键值</td>
+<td>普通索引、唯一索引</td>
+</tr>
+</tbody>
+</table>
+<p><strong>InnoDB 必须有主键</strong>：没有显式主键，会用唯一非空列；都没有就生成隐藏的 6 字节 row_id。</p>
+<p><strong>为什么建议用自增主键</strong>：自增插入永远在末尾，不会页分裂；UUID 随机插入会频繁分裂，性能差。</p>
+<h3>8.4 回表与覆盖索引</h3>
+<pre><code class="language-sql">-- 需要回表：二级索引找到主键，再回聚簇索引取整行
+SELECT name, age FROM student WHERE name = '张三';
+
+-- 覆盖索引：需要的列都在索引里，不用回表
+SELECT name FROM student WHERE name = '张三';
+</code></pre>
+<pre><code class="language-sql">-- 建立联合索引后，这个查询就是覆盖索引
+CREATE INDEX idx_name_age ON student(name, age);
+SELECT name, age FROM student WHERE name = '张三';
+</code></pre>
+<p><strong>覆盖索引是优化利器</strong>：<code>explain</code> 里 <code>Extra: Using index</code> 就表示用上了。</p>
+<h3>8.5 最左前缀</h3>
+<pre><code class="language-sql">CREATE INDEX idx_a_b_c ON t(a, b, c);
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>查询条件</th>
+<th>是否走索引</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a = ?</code></td>
+<td>走</td>
+</tr>
+<tr>
+<td><code>a = ? AND b = ?</code></td>
+<td>走</td>
+</tr>
+<tr>
+<td><code>a = ? AND b = ? AND c = ?</code></td>
+<td>走</td>
+</tr>
+<tr>
+<td><code>b = ?</code></td>
+<td><strong>不走</strong></td>
+</tr>
+<tr>
+<td><code>a = ? AND c = ?</code></td>
+<td>只用到 a</td>
+</tr>
+</tbody>
+</table>
+<p><strong>规则</strong>：从最左列开始，连续匹配。中间断了，后面的列用不上。</p>
+<h3>8.6 索引失效场景</h3>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>例子</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>左模糊</td>
+<td><code>LIKE '%张'</code></td>
+<td>无法确定起点</td>
+</tr>
+<tr>
+<td>列上做运算</td>
+<td><code>WHERE age + 1 &gt; 30</code></td>
+<td>索引存的是原值</td>
+</tr>
+<tr>
+<td>列上用函数</td>
+<td><code>WHERE DATE(created_at) = '2026-12-01'</code></td>
+<td>同上</td>
+</tr>
+<tr>
+<td>隐式类型转换</td>
+<td><code>WHERE id = '1'</code>（id 是 int）</td>
+<td>转成字符串比较</td>
+</tr>
+<tr>
+<td><code>OR</code> 两边不都有索引</td>
+<td><code>WHERE a = 1 OR b = 2</code></td>
+<td>只能全扫</td>
+</tr>
+<tr>
+<td><code>!=</code> / <code>NOT IN</code></td>
+<td>选择性差</td>
+<td>优化器认为全扫更快</td>
+</tr>
+<tr>
+<td>联合索引跳过最左列</td>
+<td>见上</td>
+<td>最左前缀</td>
+</tr>
+</tbody>
+</table>
+<p><strong>改法</strong>：</p>
+<pre><code class="language-sql">-- 差
+WHERE DATE(created_at) = '2026-12-01'
+-- 好
+WHERE created_at &gt;= '2026-12-01' AND created_at &lt; '2026-12-02'
+</code></pre>
+<h3>8.7 索引设计规范</h3>
+<ol>
+<li>主键用自增 <code>BIGINT</code>。</li>
+<li>频繁作为查询条件的列建索引。</li>
+<li>联合索引把<strong>区分度高</strong>的列放前面。</li>
+<li>不要给「低区分度」列单独建索引（如性别）。</li>
+<li>长字符串用前缀索引：<code>INDEX(name(10))</code>。</li>
+<li>一张表索引不超过 5 个（写多读少的表更少）。</li>
+<li>定期用 <code>pt-index-usage</code> 或慢日志检查无用索引。</li>
+</ol>
+<h3>8.8 EXPLAIN</h3>
+<pre><code class="language-sql">EXPLAIN SELECT * FROM student WHERE age &gt; 30;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>列</th>
+<th>看什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td>访问类型，<code>const</code> &gt; <code>ref</code> &gt; <code>range</code> &gt; <code>index</code> &gt; <code>ALL</code></td>
+</tr>
+<tr>
+<td><code>possible_keys</code></td>
+<td>可能用的索引</td>
+</tr>
+<tr>
+<td><code>key</code></td>
+<td>实际用的索引</td>
+</tr>
+<tr>
+<td><code>rows</code></td>
+<td>预估扫描行数</td>
+</tr>
+<tr>
+<td><code>Extra</code></td>
+<td><code>Using index</code>（覆盖）、<code>Using filesort</code>（额外排序）、<code>Using temporary</code>（临时表）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>判读顺序</strong>：</p>
+<ol>
+<li><code>type</code> 是 <code>ALL</code> → 全表扫描，要加索引。</li>
+<li><code>key</code> 是 <code>NULL</code> → 索引没用上，查原因。</li>
+<li><code>rows</code> 特别大 → 数据量大或统计过期，<code>ANALYZE TABLE</code>。</li>
+<li><code>Extra</code> 有 <code>Using filesort</code> / <code>Using temporary</code> → 排序或分组没走索引。</li>
+</ol>

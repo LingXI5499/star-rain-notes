@@ -1,0 +1,78 @@
+<h3>3.1 Jackson 的三个常见配置</h3>
+<pre><code class="language-yaml">spring:
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    default-property-inclusion: non_null
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>解法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>日期返回时间戳</td>
+<td>配 <code>date-format</code>，或在字段上加 <code>@JsonFormat</code></td>
+</tr>
+<tr>
+<td>Long 精度丢失（前端 JS 只有 53 位）</td>
+<td>转字符串：<code>@JsonSerialize(using = ToStringSerializer.class)</code></td>
+</tr>
+<tr>
+<td>金额用 double 出现 0.1+0.2 问题</td>
+<td>用 <code>BigDecimal</code>，序列化为字符串</td>
+</tr>
+<tr>
+<td>枚举返回中文</td>
+<td><code>@JsonValue</code> 标注取值方法</td>
+</tr>
+<tr>
+<td>字段名前后端不一致</td>
+<td><code>@JsonProperty("user_name")</code></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">public class OrderVO {
+    @JsonSerialize(using = ToStringSerializer.class)
+    private Long id;                       // 避免前端精度丢失
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "Asia/Shanghai")
+    private LocalDateTime createdAt;
+
+    private BigDecimal amount;             // 金额永远不要用 double
+}
+</code></pre>
+<h3>3.2 参数校验</h3>
+<pre><code class="language-java">public class OrderDTO {
+    @NotNull(message = "skuId 不能为空")
+    private Long skuId;
+
+    @Min(value = 1, message = "数量至少为 1")
+    private Integer count;
+
+    @NotBlank(message = "收货人不能为空")
+    @Size(max = 20, message = "收货人过长")
+    private String receiver;
+
+    @Pattern(regexp = "^1[3-9]\\d{9}$", message = "手机号格式错误")
+    private String phone;
+}
+</code></pre>
+<pre><code class="language-java">@PostMapping
+public Result&lt;Long&gt; create(@RequestBody @Valid OrderDTO dto) { ... }
+</code></pre>
+<p>校验失败会抛 <code>MethodArgumentNotValidException</code>，交给全局异常处理器统一转成 400 响应。</p>
+<p>分组校验（新增与修改规则不同）：</p>
+<pre><code class="language-java">public interface Create {}
+public interface Update {}
+
+@NotNull(groups = Update.class)
+private Long id;
+
+@PostMapping public void create(@Validated(Create.class) @RequestBody OrderDTO dto) {}
+@PutMapping  public void update(@Validated(Update.class) @RequestBody OrderDTO dto) {}
+</code></pre>
+<hr />

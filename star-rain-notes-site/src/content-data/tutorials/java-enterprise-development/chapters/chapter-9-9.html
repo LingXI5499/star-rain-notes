@@ -1,0 +1,193 @@
+<h3>一、工程结构</h3>
+<pre><code class="language-text">tlias/
+├─ tlias-pojo      实体、DTO、VO
+├─ tlias-utils     通用工具、Result、异常
+├─ tlias-server    启动类 + 配置
+└─ tlias-web       Controller / Service / Mapper
+</code></pre>
+<p>前端独立仓库：</p>
+<pre><code class="language-text">tlias-ui/
+├─ src/api          接口封装
+├─ src/views        页面
+├─ src/router       路由与守卫
+├─ src/stores       Pinia
+└─ vite.config.ts   开发代理
+</code></pre>
+<h3>二、开发期代理，避免跨域</h3>
+<pre><code class="language-ts">// vite.config.ts
+export default defineConfig({
+  server: {
+    proxy: {
+      '/api': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+        rewrite: p =&gt; p.replace(/^\/api/, ''),
+      },
+    },
+  },
+});
+</code></pre>
+<p>前端统一请求 <code>/api/xxx</code>，开发走代理、生产走 Nginx，代码不用改。</p>
+<h3>三、联调检查单</h3>
+<table>
+<thead>
+<tr>
+<th>检查项</th>
+<th>常见问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>请求方法</td>
+<td>GET/POST 写反，405</td>
+</tr>
+<tr>
+<td>参数位置</td>
+<td>该放 body 放到了 query</td>
+</tr>
+<tr>
+<td>字段名</td>
+<td>前端 <code>deptId</code>、后端 <code>dept_id</code></td>
+</tr>
+<tr>
+<td>时间格式</td>
+<td>前端字符串、后端 <code>LocalDate</code> 解析失败</td>
+</tr>
+<tr>
+<td>编码</td>
+<td>中文乱码，需 UTF-8</td>
+</tr>
+<tr>
+<td>令牌</td>
+<td>拦截器未放行登录接口</td>
+</tr>
+</tbody>
+</table>
+<p>字段命名建议：JSON 一律驼峰，数据库下划线靠 MyBatis 映射。</p>
+<h3>四、时间与金额</h3>
+<pre><code class="language-java">@JsonFormat(pattern = "yyyy-MM-dd")
+private LocalDate entryDate;
+</code></pre>
+<pre><code class="language-yaml">spring:
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+</code></pre>
+<p>金额用 <code>BigDecimal</code>，前端传字符串，避免浮点精度丢失。</p>
+<h3>五、Linux 上把服务跑起来</h3>
+<h4>5.1 装环境</h4>
+<pre><code class="language-bash"># JDK
+sudo apt update &amp;&amp; sudo apt install -y openjdk-17-jdk
+java -version
+
+# MySQL
+sudo apt install -y mysql-server
+sudo systemctl enable --now mysql
+
+# Nginx
+sudo apt install -y nginx
+</code></pre>
+<h4>5.2 部署后端</h4>
+<pre><code class="language-bash">mkdir -p /opt/tlias &amp;&amp; cd /opt/tlias
+# 上传 jar 后
+nohup java -jar tlias-server.jar \
+  --spring.profiles.active=prod \
+  &gt; app.log 2&gt;&amp;1 &amp;
+</code></pre>
+<p>更稳的做法交给 systemd：</p>
+<pre><code class="language-ini">[Unit]
+Description=Tlias API
+After=network.target
+
+[Service]
+User=www
+WorkingDirectory=/opt/tlias
+ExecStart=/usr/bin/java -jar /opt/tlias/tlias-server.jar --spring.profiles.active=prod
+Restart=always
+Environment=DB_PASSWORD=***
+
+[Install]
+WantedBy=multi-user.target
+</code></pre>
+<pre><code class="language-bash">sudo systemctl daemon-reload
+sudo systemctl enable --now tlias
+sudo systemctl status tlias
+</code></pre>
+<p><code>Restart=always</code> 是生产底线，进程崩了要能自动起来。</p>
+<h4>5.3 Nginx 托管前端并反代</h4>
+<pre><code class="language-nginx">server {
+    listen 80;
+    server_name example.com;
+
+    root /var/www/tlias-ui;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    location /api/ {
+        proxy_pass http://127.0.0.1:8080/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}
+</code></pre>
+<p><code>try_files ... /index.html</code> 是单页应用刷新 404 的解药。</p>
+<h3>六、Docker 化</h3>
+<h4>6.1 后端镜像</h4>
+<pre><code class="language-dockerfile">FROM eclipse-temurin:17-jre
+WORKDIR /app
+COPY tlias-server.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "/app/app.jar", "--spring.profiles.active=prod"]
+</code></pre>
+<pre><code class="language-bash">docker build -t tlias-api:1.0 .
+docker run -d --name tlias-api -p 8080:8080 \
+  -e DB_PASSWORD=*** --restart=always tlias-api:1.0
+</code></pre>
+<h4>6.2 一条 compose 起全套</h4>
+<pre><code class="language-yaml">services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: tlias
+    volumes:
+      - db:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+  api:
+    build: .
+    depends_on: [db]
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD}
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/tlias?serverTimezone=Asia/Shanghai
+    ports: ["8080:8080"]
+  web:
+    image: nginx:alpine
+    volumes:
+      - ./dist:/usr/share/nginx/html
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+    ports: ["80:80"]
+volumes:
+  db:
+</code></pre>
+<h3>七、上线检查单</h3>
+<ul>
+<li>[ ] 数据库已备份，变更脚本可回滚</li>
+<li>[ ] 密码、密钥走环境变量</li>
+<li>[ ] 日志有轮转，不会把磁盘写满</li>
+<li>[ ] 健康检查可用（<code>/actuator/health</code>）</li>
+<li>[ ] 上传目录有持久化卷</li>
+<li>[ ] 防火墙只开 80/443/22</li>
+<li>[ ] 有回滚方案：旧镜像与旧 jar 都保留</li>
+</ul>
+<h3>八、验收标准</h3>
+<ul>
+<li>[ ] 前端通过 Vite 代理调通后端接口</li>
+<li>[ ] 列出一份联调检查单并实际走一遍</li>
+<li>[ ] 在 Linux 上用 systemd 托管服务，能自动重启</li>
+<li>[ ] Nginx 同时托管前端与反代接口，刷新不 404</li>
+<li>[ ] 用 Docker 起一套包含数据库、后端、前端的服务</li>
+<li>[ ] 说清生产环境为什么不能写 <code>Access-Control-Allow-Origin: *</code></li>
+</ul>

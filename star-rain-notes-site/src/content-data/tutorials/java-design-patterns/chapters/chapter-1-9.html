@@ -1,0 +1,173 @@
+<h3>9.1 策略 + 工厂：消灭 if-else</h3>
+<pre><code class="language-java">public interface DiscountStrategy {
+    BigDecimal apply(BigDecimal price);
+    String type();
+}
+
+@Component
+public class VipDiscount implements DiscountStrategy {
+    public BigDecimal apply(BigDecimal price) {
+        return price.multiply(new BigDecimal("0.90"));
+    }
+    public String type() { return "VIP"; }
+}
+
+@Component
+public class NewUserDiscount implements DiscountStrategy {
+    public BigDecimal apply(BigDecimal price) {
+        return price.subtract(new BigDecimal("10")).max(BigDecimal.ZERO);
+    }
+    public String type() { return "NEW"; }
+}
+
+@Component
+public class DiscountFactory {
+    private final Map&lt;String, DiscountStrategy&gt; map;
+
+    public DiscountFactory(List&lt;DiscountStrategy&gt; strategies) {
+        this.map = strategies.stream()
+            .collect(Collectors.toMap(DiscountStrategy::type, s -&gt; s));
+    }
+
+    public DiscountStrategy get(String type) {
+        return Optional.ofNullable(map.get(type))
+            .orElseThrow(() -&gt; new BusinessException("未知折扣类型"));
+    }
+}
+</code></pre>
+<p><strong>语法解析</strong>：Spring 会把所有 <code>DiscountStrategy</code> 实现注入 <code>List</code>，工厂在构造时建 Map；新增折扣只加一个 <code>@Component</code>，不修改工厂。这是开闭原则的落地。</p>
+<h3>9.2 Builder：复杂对象分步构建</h3>
+<pre><code class="language-java">public final class Order {
+
+    private final String orderNo;
+    private final Long userId;
+    private final List&lt;OrderItem&gt; items;
+    private final BigDecimal amount;
+
+    private Order(Builder b) {
+        this.orderNo = b.orderNo;
+        this.userId = b.userId;
+        this.items = List.copyOf(b.items);
+        this.amount = b.amount;
+    }
+
+    public static Builder builder() { return new Builder(); }
+
+    public static final class Builder {
+        private String orderNo;
+        private Long userId;
+        private List&lt;OrderItem&gt; items = new ArrayList&lt;&gt;();
+        private BigDecimal amount = BigDecimal.ZERO;
+
+        public Builder orderNo(String v) { this.orderNo = v; return this; }
+        public Builder userId(Long v) { this.userId = v; return this; }
+        public Builder addItem(OrderItem v) {
+            this.items.add(v);
+            this.amount = this.amount.add(v.getPrice());
+            return this;
+        }
+        public Order build() {
+            Objects.requireNonNull(orderNo, "orderNo");
+            Objects.requireNonNull(userId, "userId");
+            if (items.isEmpty()) throw new IllegalStateException("订单不能为空");
+            return new Order(this);
+        }
+    }
+}
+</code></pre>
+<p><strong>应用场景</strong>：订单、配置、请求参数对象。Builder 把「校验」放到 <code>build()</code>，避免创建出半成品对象。</p>
+<h3>9.3 责任链：审批与过滤器</h3>
+<pre><code class="language-java">public abstract class Approver {
+
+    protected Approver next;
+
+    public Approver next(Approver next) {
+        this.next = next;
+        return next;
+    }
+
+    public final void approve(LeaveRequest req) {
+        if (canApprove(req)) {
+            doApprove(req);
+        } else if (next != null) {
+            next.approve(req);
+        } else {
+            throw new BusinessException("没有可处理的审批人");
+        }
+    }
+
+    protected abstract boolean canApprove(LeaveRequest req);
+    protected abstract void doApprove(LeaveRequest req);
+}
+</code></pre>
+<pre><code class="language-java">Approver leader = new LeaderApprover();
+leader.next(new ManagerApprover()).next(new HrApprover());
+leader.approve(request);
+</code></pre>
+<p><strong>注意</strong>：链尾一定要有兜底，否则请求静默丢失；每个节点只做自己的判断，不要越权处理。</p>
+<h3>9.4 观察者：Spring 事件</h3>
+<pre><code class="language-java">public record OrderPaidEvent(Long orderId, Long userId) {}
+
+@Service
+@RequiredArgsConstructor
+public class OrderService {
+    private final ApplicationEventPublisher publisher;
+
+    @Transactional
+    public void pay(Long orderId) {
+        orderMapper.markPaid(orderId);
+        publisher.publishEvent(new OrderPaidEvent(orderId, 1L));
+    }
+}
+
+@Component
+@Slf4j
+public class SmsListener {
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void onPaid(OrderPaidEvent event) {
+        log.info("send sms for {}", event.orderId());
+    }
+}
+</code></pre>
+<p><strong>语法解析</strong>：<code>@EventListener</code> 默认同步执行，事务提交前就会触发；<code>@TransactionalEventListener(AFTER_COMMIT)</code> 等事务提交后再执行，避免事务回滚了短信却发了。异步加 <code>@Async</code> 要配线程池。</p>
+<h3>9.5 状态机：订单状态</h3>
+<pre><code class="language-java">public enum OrderState {
+    PENDING {
+        public OrderState pay() { return PAID; }
+        public OrderState cancel() { return CANCELLED; }
+    },
+    PAID {
+        public OrderState ship() { return SHIPPED; }
+        public OrderState refund() { return REFUNDED; }
+    },
+    SHIPPED {
+        public OrderState confirm() { return COMPLETED; }
+    },
+    COMPLETED, CANCELLED, REFUNDED;
+
+    public OrderState pay() { throw new IllegalStateException("当前状态不能支付"); }
+    public OrderState cancel() { throw new IllegalStateException("当前状态不能取消"); }
+    public OrderState ship() { throw new IllegalStateException("当前状态不能发货"); }
+    public OrderState refund() { throw new IllegalStateException("当前状态不能退款"); }
+    public OrderState confirm() { throw new IllegalStateException("当前状态不能确认收货"); }
+}
+</code></pre>
+<p><strong>应用场景</strong>：订单、工单、审核流。非法迁移直接抛异常，比散落在 Service 里的 <code>if</code> 更安全。</p>
+<h3>9.6 装饰器与代理：增强而不侵入</h3>
+<pre><code class="language-java">public interface PriceService {
+    BigDecimal price(Long productId);
+}
+
+public class BasePriceService implements PriceService {
+    public BigDecimal price(Long productId) { return BigDecimal.valueOf(100); }
+}
+
+public class CouponDecorator implements PriceService {
+    private final PriceService delegate;
+    public CouponDecorator(PriceService delegate) { this.delegate = delegate; }
+    public BigDecimal price(Long productId) {
+        return delegate.price(productId).subtract(BigDecimal.TEN);
+    }
+}
+</code></pre>
+<p><strong>区别</strong>：装饰器由调用方显式包裹，可以层层叠加；代理由框架生成，调用方以为在调原对象。Spring AOP 是代理，Java IO 的 <code>BufferedReader</code> 是装饰器。</p>

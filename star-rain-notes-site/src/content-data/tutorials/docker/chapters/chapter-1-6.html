@@ -1,0 +1,59 @@
+<h3>5.1 日志</h3>
+<pre><code class="language-bash">docker logs web                     # 全部
+docker logs -f --tail 50 web        # 跟随最后 50 行
+docker logs --since 10m web         # 最近 10 分钟
+docker logs -t web 2&gt;&amp;1 | grep ERROR
+</code></pre>
+<p>日志驱动默认 <code>json-file</code>，文件在 <code>/var/lib/docker/containers/&lt;id&gt;/&lt;id&gt;-json.log</code>。务必配 <code>max-size</code>，否则单容器日志可涨到几十 GB。</p>
+<h3>5.2 容器起不来看什么</h3>
+<p>按这个顺序查，90% 的问题能定位：</p>
+<ol>
+<li><code>docker ps -a</code> 看状态是 <code>Exited (0)</code> 还是 <code>Exited (137)</code>。137 = 被 SIGKILL，多半是 OOM。</li>
+<li><code>docker logs &lt;name&gt;</code> 看启动报错。</li>
+<li><code>docker inspect &lt;name&gt; --format '{{.State.OOMKilled}} {{.State.ExitCode}} {{.State.Error}}'</code>。</li>
+<li><code>docker exec</code> 进不去时用 <code>docker run --rm -it --entrypoint sh &lt;image&gt;</code> 用同镜像起个临时容器看文件。</li>
+<li>端口不通：<code>docker port web</code> 看映射，宿主机 <code>ss -lntp | grep 8080</code> 看监听，<code>curl 127.0.0.1:8080</code> 本地验证。</li>
+</ol>
+<h3>5.3 常见故障对照</h3>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Exited (137)</code> 反复重启</td>
+<td>内存超限被 OOM Kill</td>
+<td>调 <code>-m</code> 上限或查内存泄漏</td>
+</tr>
+<tr>
+<td><code>Exited (1)</code></td>
+<td>启动脚本报错</td>
+<td>看 logs，多半是配置/依赖</td>
+</tr>
+<tr>
+<td>容器内 ping 不通外网</td>
+<td>DNS 或 iptables 问题</td>
+<td><code>docker run --dns 8.8.8.8</code> 试；查 <code>sysctl net.ipv4.ip_forward</code></td>
+</tr>
+<tr>
+<td>挂载目录后权限拒绝</td>
+<td>容器内 UID 与宿主机文件所有者不一致</td>
+<td><code>-u $(id -u)</code> 或改目录权限</td>
+</tr>
+<tr>
+<td>时区差 8 小时</td>
+<td>镜像默认 UTC</td>
+<td>挂 <code>/etc/localtime:ro</code> 或 <code>-e TZ=Asia/Shanghai</code></td>
+</tr>
+<tr>
+<td>磁盘满</td>
+<td>镜像/日志/悬空卷堆积</td>
+<td><code>docker system prune -a --volumes</code>（慎用，会删卷）</td>
+</tr>
+</tbody>
+</table>
+<hr />

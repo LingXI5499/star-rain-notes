@@ -1,0 +1,9 @@
+<p>C 没有字符串类型，只有「以 <code>\0</code> 结尾的字符数组」。</p>
+<pre><code class="language-c">char s1[] = "hello";        // 可修改，长度 6（含 '\0'）
+char *s2 = "hello";         // 指向常量区，不可修改
+strlen(s1);                 // 5，不含 '\0'
+strcpy(dst, src);           // 不安全，可能越界
+strncpy(dst, src, n);       // 更安全，但不保证结尾有 '\0'
+snprintf(dst, sizeof(dst), "%s", src);   // 推荐
+</code></pre>
+<p><strong>永远用 <code>snprintf</code> 代替 <code>sprintf</code></strong>：前者限制长度，后者直接写爆缓冲区。</p>

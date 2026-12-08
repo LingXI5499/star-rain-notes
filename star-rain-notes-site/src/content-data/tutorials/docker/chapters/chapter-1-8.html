@@ -1,0 +1,93 @@
+<h3>7.1 分层机制</h3>
+<p>Dockerfile 每条 <code>RUN</code>/<code>COPY</code>/<code>ADD</code> 生成一层，层是只读的，多层叠加成最终文件系统。容器运行时在最上面加一个可写层。</p>
+<p>缓存规则：某条指令的「指令文本 + 涉及的文件内容」与上次相同，就复用缓存；一旦某层失效，<strong>它后面的所有层全部重建</strong>。</p>
+<p>所以顺序很重要：</p>
+<pre><code class="language-dockerfile"># 反例：改一行代码，依赖全部重下
+COPY . .
+RUN mvn package
+
+# 正例：先只拷 pom 下依赖，再拷源码
+COPY pom.xml .
+RUN mvn dependency:go-offline -B
+COPY src ./src
+RUN mvn package -DskipTests
+</code></pre>
+<h3>7.2 多阶段构建</h3>
+<p>编译需要 JDK + Maven（几百 MB），运行只需要 JRE。多阶段把构建产物复制到干净的基础镜像：</p>
+<pre><code class="language-dockerfile"># 阶段一：构建
+FROM maven:3.9-eclipse-temurin-17 AS build
+WORKDIR /build
+COPY pom.xml .
+RUN mvn dependency:go-offline -B
+COPY src ./src
+RUN mvn clean package -DskipTests
+
+# 阶段二：运行
+FROM eclipse-temurin:17-jre
+WORKDIR /app
+COPY --from=build /build/target/*.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+</code></pre>
+<p>最终镜像从 800MB 降到 200MB 左右。</p>
+<h3>7.3 瘦身清单</h3>
+<table>
+<thead>
+<tr>
+<th>手段</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>换精简基础镜像（<code>-alpine</code>、<code>-jre</code>、<code>distroless</code>）</td>
+<td>最大头，几百 MB</td>
+</tr>
+<tr>
+<td>多阶段构建，构建工具不进运行镜像</td>
+<td>300—500MB</td>
+</tr>
+<tr>
+<td><code>RUN</code> 合并 + 清缓存（<code>&amp;&amp; rm -rf /var/lib/apt/lists/*</code>）</td>
+<td>几十 MB</td>
+</tr>
+<tr>
+<td><code>.dockerignore</code> 排除 <code>.git</code>、<code>target</code>、<code>node_modules</code></td>
+<td>避免垃圾进上下文</td>
+</tr>
+<tr>
+<td><code>--no-install-recommends</code>（apt）</td>
+<td>几十 MB</td>
+</tr>
+<tr>
+<td>分层 jar（Spring Boot <code>layers.idx</code>）</td>
+<td>加速拉取，不算瘦身</td>
+</tr>
+</tbody>
+</table>
+<p><code>.dockerignore</code> 示例：</p>
+<pre><code>.git
+.idea
+target
+node_modules
+*.log
+.env
+</code></pre>
+<p>没有它时，<code>COPY . .</code> 会把 <code>.git</code>（可能几百 MB）和本地编译产物全塞进镜像，还让缓存频繁失效。</p>
+<h3>7.4 Spring Boot 分层 jar</h3>
+<p>Spring Boot 2.3+ 支持把 jar 拆成 <code>dependencies</code>、<code>spring-boot-loader</code>、<code>snapshot-dependencies</code>、<code>application</code> 四层，依赖层几乎不变，改代码只重建最后一层：</p>
+<pre><code class="language-dockerfile">FROM eclipse-temurin:17-jre AS builder
+WORKDIR /app
+COPY target/app.jar app.jar
+RUN java -Djarmode=layertools -jar app.jar extract
+
+FROM eclipse-temurin:17-jre
+WORKDIR /app
+COPY --from=builder /app/dependencies/ ./
+COPY --from=builder /app/spring-boot-loader/ ./
+COPY --from=builder /app/snapshot-dependencies/ ./
+COPY --from=builder /app/application/ ./
+ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]
+</code></pre>
+<p>配合镜像仓库，每次发布只推变化的那一层，拉取速度快很多。</p>
+<hr />

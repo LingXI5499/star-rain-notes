@@ -1,0 +1,39 @@
+<h3>10.1 四步法</h3>
+<pre><code class="language-text">1. 需求澄清：用户是谁、核心功能、QPS/数据量、一致性要求
+2. 规模估算：QPS、存储、带宽、缓存命中率
+3. 高层设计：客户端 → 网关 → 服务 → 存储 → 中间件
+4. 深入与取舍：瓶颈、故障、扩展、一致性、监控
+</code></pre>
+<h3>10.2 短链接完整设计</h3>
+<pre><code class="language-text">写：长链接 → 查重 → 发号器取 ID → Base62 → 存 MySQL → 写 Redis → 返回
+读：短码 → Redis 查 → 命中 302；未命中查 MySQL → 回填 Redis → 302
+</code></pre>
+<pre><code class="language-java">public String shorten(String longUrl) {
+    String exists = redis.opsForValue().get("short:map:" + longUrl);
+    if (exists != null) return exists;
+
+    long id = idGenerator.nextId();
+    String code = Base62.encode(id);
+    shortLinkMapper.insert(new ShortLink(code, longUrl));
+    redis.opsForValue().set("short:code:" + code, longUrl, Duration.ofDays(7));
+    redis.opsForValue().set("short:map:" + longUrl, code, Duration.ofDays(7));
+    return code;
+}
+</code></pre>
+<p><strong>关键点</strong>：发号器全局唯一；Base62 短；缓存热点；恶意链接要黑名单；过期与统计异步化。</p>
+<h3>10.3 秒杀完整设计</h3>
+<pre><code class="language-text">1. 前端：按钮置灰、验证码、限流
+2. 网关：用户/IP 限流
+3. Redis Lua：校验库存 + 扣减 + 记录用户（原子）
+4. MQ：异步创建订单，削峰
+5. DB：唯一索引防重复下单，库存扣减兜底
+6. 结果：轮询/推送查询订单状态
+</code></pre>
+<pre><code class="language-lua">local stock = tonumber(redis.call('get', KEYS[1]))
+if stock &lt;= 0 then return -1 end
+if redis.call('sismember', KEYS[2], ARGV[1]) == 1 then return -2 end
+redis.call('decr', KEYS[1])
+redis.call('sadd', KEYS[2], ARGV[1])
+return stock - 1
+</code></pre>
+<p><strong>回答重点</strong>：不超卖靠 Redis 原子扣减 + 数据库唯一索引兜底；不击穿靠缓存预热 + 限流；不雪崩靠降级 + 隔离。</p>

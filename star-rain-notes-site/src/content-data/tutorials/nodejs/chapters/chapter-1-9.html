@@ -1,0 +1,87 @@
+<h3>8.1 测试</h3>
+<pre><code class="language-bash">npm i -D vitest supertest
+</code></pre>
+<pre><code class="language-js">import { describe, it, expect } from 'vitest'
+import request from 'supertest'
+import app from '../app'
+
+describe('GET /api/user', () =&gt; {
+  it('返回列表', async () =&gt; {
+    const res = await request(app).get('/api/user')
+    expect(res.status).toBe(200)
+    expect(res.body.code).toBe(200)
+  })
+})
+</code></pre>
+<h3>8.2 Linux 部署</h3>
+<pre><code class="language-bash"># 服务器上
+git pull
+npm ci --production
+pm2 restart app
+</code></pre>
+<p><strong><code>npm ci</code> 比 <code>npm install</code> 快且严格</strong>，按 lock 文件装，适合 CI/CD。</p>
+<h3>8.3 Docker</h3>
+<pre><code class="language-dockerfile">FROM node:20-alpine
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm ci --production
+
+COPY . .
+
+EXPOSE 3000
+CMD ["node", "app.js"]
+</code></pre>
+<pre><code class="language-bash">docker build -t my-app .
+docker run -p 3000:3000 -e NODE_ENV=production my-app
+</code></pre>
+<p><strong>多阶段构建</strong>（TypeScript 项目）：</p>
+<pre><code class="language-dockerfile">FROM node:20-alpine AS build
+WORKDIR /app
+COPY . .
+RUN npm ci &amp;&amp; npm run build
+
+FROM node:20-alpine
+WORKDIR /app
+COPY --from=build /app/dist ./dist
+COPY --from=build /app/package*.json ./
+RUN npm ci --production
+CMD ["node", "dist/main.js"]
+</code></pre>
+<h3>8.4 日志与监控</h3>
+<pre><code class="language-js">import pino from 'pino'
+const logger = pino({ level: 'info' })
+
+logger.info({ userId: 1 }, '用户登录')
+logger.error({ err }, '请求失败')
+</code></pre>
+<p><strong>日志三要素</strong>：时间、级别、上下文。<strong>不要 <code>console.log</code> 上线</strong>。</p>
+<h3>8.5 本篇自测</h3>
+<ol>
+<li>Node 和浏览器 JS 的区别？</li>
+<li>CommonJS 和 ESM 的区别？</li>
+<li><code>path.join</code> 和字符串拼接的区别？</li>
+<li>事件循环的几个阶段？</li>
+<li>串行和并行 <code>await</code> 的差别？</li>
+<li>Express 中间件怎么工作？</li>
+<li>连接池解决什么问题？</li>
+<li>事务为什么必须？</li>
+<li>NestJS 和 Spring 的概念对照？</li>
+<li>密码为什么要哈希？为什么不用 MD5？</li>
+<li>PM2 多进程为什么能提升性能？</li>
+<li>Node 适合什么类型的服务？</li>
+</ol>
+<h3>8.6 本篇验收</h3>
+<p><strong>写一个带鉴权的 REST API</strong>：</p>
+<ol>
+<li>Express 或 NestJS。</li>
+<li>用户注册/登录（bcrypt + JWT）。</li>
+<li>一个业务模块的完整 CRUD，接 MySQL。</li>
+<li>统一响应、统一错误处理。</li>
+<li>参数校验（zod 或 class-validator）。</li>
+<li>上传文件接口。</li>
+<li>用 supertest 写 3 个接口测试。</li>
+<li>Dockerfile 能构建运行。</li>
+</ol>
+<p>能做到「接口能跑、错误统一、密码安全、能部署」，Node 这关就过了。下一篇 <a href="/tutorials/cross-platform/">跨端与桌面开发</a> 是前端篇的收尾。</p>

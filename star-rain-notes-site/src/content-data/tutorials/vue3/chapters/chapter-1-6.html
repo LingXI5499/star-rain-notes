@@ -1,0 +1,64 @@
+<h3>5.1 Props</h3>
+<pre><code class="language-vue">&lt;!-- 子组件 --&gt;
+&lt;script setup&gt;
+const props = defineProps({
+  title: String,
+  list: { type: Array, default: () =&gt; [] },
+  count: { type: Number, default: 0 }
+})
+&lt;/script&gt;
+</code></pre>
+<pre><code class="language-vue">&lt;!-- TypeScript 写法 --&gt;
+&lt;script setup lang="ts"&gt;
+interface Props {
+  title: string
+  list?: User[]
+}
+const props = withDefaults(defineProps&lt;Props&gt;(), { list: () =&gt; [] })
+&lt;/script&gt;
+</code></pre>
+<p><strong>Props 是单向的</strong>：子组件不能改 props。要改就 emit 事件让父组件改。</p>
+<pre><code class="language-js">// 错
+props.title = 'new'
+
+// 对
+const emit = defineEmits(['update:title'])
+emit('update:title', 'new')
+</code></pre>
+<p><strong>对象/数组默认值必须用函数</strong>：<code>default: () =&gt; []</code>。写成 <code>default: []</code> 会让所有实例共享同一个数组。</p>
+<h3>5.2 Emits</h3>
+<pre><code class="language-ts">const emit = defineEmits&lt;{
+  (e: 'change', value: string): void
+  (e: 'delete', id: number): void
+}&gt;()
+</code></pre>
+<h3>5.3 Template Ref 与 defineExpose</h3>
+<pre><code class="language-vue">&lt;!-- 子组件 --&gt;
+&lt;script setup&gt;
+import { ref } from 'vue'
+
+const inputRef = ref(null)
+function focus() { inputRef.value.focus() }
+
+defineExpose({ focus })
+&lt;/script&gt;
+</code></pre>
+<pre><code class="language-vue">&lt;!-- 父组件 --&gt;
+&lt;MyInput ref="myInput" /&gt;
+&lt;script setup&gt;
+const myInput = ref(null)
+onMounted(() =&gt; myInput.value.focus())
+&lt;/script&gt;
+</code></pre>
+<p><strong><code>&lt;script setup&gt;</code> 默认封闭</strong>：不 <code>defineExpose</code>，父组件拿不到任何方法。</p>
+<h3>5.4 Provide / Inject</h3>
+<pre><code class="language-js">// 祖先
+import { provide } from 'vue'
+provide('theme', 'dark')
+
+// 后代（任意层级）
+import { inject } from 'vue'
+const theme = inject('theme', 'light')   // 第二个参数是默认值
+</code></pre>
+<p><strong>用途</strong>：跨多层传「全局但不需要全局状态管理」的东西，如表单上下文、主题、当前用户。</p>
+<p><strong>不要滥用</strong>：层级一多，数据从哪来就说不清了。优先 props/emit，其次 Pinia。</p>

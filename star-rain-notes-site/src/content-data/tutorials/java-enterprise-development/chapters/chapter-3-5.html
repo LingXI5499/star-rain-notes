@@ -1,0 +1,14 @@
+<h3>5.1 慢 SQL 的排查顺序</h3>
+<pre><code class="language-text">1. 开慢查询日志，找到具体语句
+2. EXPLAIN 看 type / key / rows
+3. 补索引或改写 SQL
+4. 仍慢则考虑分页方式、表结构、归档
+</code></pre>
+<h3>5.2 批量操作</h3>
+<pre><code class="language-sql">INSERT INTO t (a, b) VALUES (1,2),(3,4),(5,6);   -- 一次插入多行
+</code></pre>
+<p>循环单条 insert 是常见性能杀手；批量大小控制在 500~1000 行一批。</p>
+<h3>5.3 备份与变更</h3>
+<pre><code class="language-bash">mysqldump -u root -p --single-transaction db &gt; db.sql
+</code></pre>
+<p>DDL 变更是高风险操作：大表加索引会锁表，生产上要用在线 DDL 工具或低峰执行，并且先备份。</p>

@@ -1,0 +1,650 @@
+<h3>A.1 平面转换 transform</h3>
+<p><strong>平移</strong>：</p>
+<pre><code class="language-css">transform: translate(100px, 50px);
+transform: translateX(100px);
+transform: translateY(50px);
+transform: translate(50%, 50%);   /* 百分比参照盒子自身尺寸 */
+</code></pre>
+<p>只用 <code>translate</code> 做位移动画，性能比改 <code>left/top</code> 好，因为它不触发布局重排。</p>
+<p><strong>定位居中</strong>的最佳写法：</p>
+<pre><code class="language-css">.box {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+</code></pre>
+<p><strong>双开门案例</strong>：</p>
+<pre><code class="language-css">.father {
+  display: flex;
+  width: 1366px;
+  height: 600px;
+  background-image: url(./images/bg.jpg);
+  overflow: hidden;
+}
+
+.father .left,
+.father .right {
+  width: 50%;
+  height: 600px;
+  background-image: url(./images/fm.jpg);
+  transition: all .5s;
+}
+
+.father .right {
+  background-position: right 0;
+}
+
+.father:hover .left {
+  transform: translate(-100%);
+}
+
+.father:hover .right {
+  transform: translateX(100%);
+}
+</code></pre>
+<p><strong>旋转</strong>：</p>
+<pre><code class="language-css">transform: rotate(45deg);    /* 正值顺时针 */
+transform: rotate(-90deg);
+</code></pre>
+<p><strong>转换原点</strong>（默认是盒子中心）：</p>
+<pre><code class="language-css">transform-origin: center bottom;
+transform-origin: left top;
+transform-origin: 50% 50%;
+</code></pre>
+<p>时钟案例的关键就是把原点设在指针底部：</p>
+<pre><code class="language-css">.hour {
+  width: 6px;
+  height: 50px;
+  transform: rotate(15deg);
+  transform-origin: center bottom;
+}
+</code></pre>
+<p><strong>缩放</strong>：</p>
+<pre><code class="language-css">transform: scale(1.2);        /* 放大 1.2 倍 */
+transform: scale(0.8);        /* 缩小 */
+transform: scale(1, 2);       /* X 不变，Y 拉高 */
+</code></pre>
+<p><code>scale</code> 不会影响周围布局，适合做悬停放大、播放按钮特效。</p>
+<p><strong>倾斜</strong>：</p>
+<pre><code class="language-css">transform: skew(10deg);
+</code></pre>
+<p><strong>多重转换</strong>：</p>
+<pre><code class="language-css">transform: translate(-50%, -50%) scale(1.1) rotate(5deg);
+</code></pre>
+<p>顺序有影响：旋转会改变后续转换的坐标轴，所以一般「先平移，后旋转」。</p>
+<p><strong>播放按钮特效</strong>：</p>
+<pre><code class="language-css">.pic::after {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  content: '';
+  width: 58px;
+  height: 58px;
+  background-image: url(./images/play.png);
+  transform: translate(-50%, -50%) scale(5);
+  opacity: 0;
+  transition: all .5s;
+}
+
+.box li:hover .pic::after {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+}
+</code></pre>
+<h3>A.2 空间转换：3D</h3>
+<pre><code class="language-css">transform: translate3d(x, y, z);
+transform: rotateX(45deg);
+transform: rotateY(45deg);
+transform: rotateZ(45deg);
+transform: scale3d(x, y, z);
+</code></pre>
+<p><strong>Z 轴平移默认看不出效果</strong>，因为屏幕是平面。要看到透视，必须给父级加视距：</p>
+<pre><code class="language-css">.father {
+  perspective: 1000px;    /* 800—1200 比较自然 */
+}
+</code></pre>
+<p><strong>立体呈现</strong>：</p>
+<pre><code class="language-css">.father {
+  transform-style: preserve-3d;   /* 子元素保留在 3D 空间 */
+}
+</code></pre>
+<p>不加这一句，子元素的 3D 变换会被压平。</p>
+<p><strong>3D 导航立方体</strong>：</p>
+<pre><code class="language-css">.nav li {
+  position: relative;
+  width: 100px;
+  height: 40px;
+  transition: all 0.5s;
+  transform-style: preserve-3d;
+}
+
+.nav li a {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  color: #fff;
+}
+
+/* 前面 */
+.nav li a:first-child {
+  background-color: green;
+  transform: translateZ(20px);
+}
+
+/* 上面：先立起来，再往前推 */
+.nav li a:last-child {
+  background-color: orange;
+  transform: rotateX(90deg) translateZ(20px);
+}
+
+.nav li:hover {
+  transform: rotateX(-90deg);
+}
+</code></pre>
+<p><strong>左手法则</strong>判断旋转正负：左手握住旋转轴，拇指指向正方向，四指弯曲方向就是正角度方向。</p>
+<h3>A.3 关键帧动画 animation</h3>
+<p><strong>两步</strong>：</p>
+<pre><code class="language-css">/* 1. 定义 */
+@keyframes move {
+  from { transform: translate(0); }
+  to { transform: translate(-1400px); }
+}
+
+/* 2. 使用 */
+.box ul {
+  animation: move 6s infinite linear;
+}
+</code></pre>
+<p><strong>多阶段</strong>：</p>
+<pre><code class="language-css">@keyframes text {
+  0%   { transform: translate(-50%, -50%) scale(1); }
+  20%  { transform: translate(-50%, -50%) scale(0.1); }
+  40%  { transform: translate(-50%, -50%) scale(1.4); }
+  70%  { transform: translate(-50%, -50%) scale(0.8); }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
+</code></pre>
+<p><strong>属性表</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>含义</th>
+<th>常用值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>animation-name</code></td>
+<td>动画名</td>
+<td><code>move</code></td>
+</tr>
+<tr>
+<td><code>animation-duration</code></td>
+<td>时长</td>
+<td><code>6s</code></td>
+</tr>
+<tr>
+<td><code>animation-timing-function</code></td>
+<td>缓动</td>
+<td><code>linear</code>、<code>ease</code>、<code>steps(12)</code></td>
+</tr>
+<tr>
+<td><code>animation-delay</code></td>
+<td>延迟</td>
+<td><code>0.4s</code></td>
+</tr>
+<tr>
+<td><code>animation-iteration-count</code></td>
+<td>次数</td>
+<td><code>infinite</code></td>
+</tr>
+<tr>
+<td><code>animation-direction</code></td>
+<td>方向</td>
+<td><code>alternate</code> 往返</td>
+</tr>
+<tr>
+<td><code>animation-fill-mode</code></td>
+<td>结束状态</td>
+<td><code>forwards</code> 保持最后</td>
+</tr>
+<tr>
+<td><code>animation-play-state</code></td>
+<td>播放状态</td>
+<td><code>paused</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>走马灯（无缝滚动）</strong>：</p>
+<pre><code class="language-css">.box {
+  width: 600px;
+  height: 112px;
+  overflow: hidden;
+}
+
+.box ul {
+  display: flex;
+  animation: move 6s infinite linear;
+}
+
+@keyframes move {
+  0%   { transform: translate(0); }
+  100% { transform: translate(-1400px); }
+}
+
+.box:hover ul {
+  animation-play-state: paused;   /* 悬停暂停 */
+}
+</code></pre>
+<p>无缝原理：把开头几张图复制一份接在末尾，位移距离等于「原图总宽度」，滚到头时视觉上正好接上。</p>
+<p><strong>精灵动画</strong>：</p>
+<pre><code class="language-css">div {
+  width: 140px;
+  height: 140px;
+  background-image: url(./images/bg.png);
+  animation: run 1s steps(12) infinite;
+}
+
+@keyframes run {
+  from { background-position: 0 0; }
+  to   { background-position: -1680px 0; }
+}
+</code></pre>
+<p><code>steps(12)</code> 表示分 12 帧跳，不是平滑移动。帧数 = 精灵图里小图个数。</p>
+<p><strong>多组动画</strong>：</p>
+<pre><code class="language-css">animation: move 6s linear infinite, fade 2s ease-in-out infinite;
+</code></pre>
+<p>逗号分隔，每组独立配置。</p>
+<h3>A.4 移动 Web 基础</h3>
+<p><strong>谷歌模拟器</strong>：F12 → 点击设备图标 → 选 iPhone，页面按移动端视口渲染。</p>
+<p><strong>两种分辨率</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>物理分辨率</td>
+<td>硬件真实像素，如 1170×2532</td>
+</tr>
+<tr>
+<td>逻辑分辨率</td>
+<td>系统/驱动设置的 CSS 像素，如 390×844</td>
+</tr>
+</tbody>
+</table>
+<p><strong>做网页参考逻辑分辨率</strong>，设计稿一般按 375 或 390 宽。</p>
+<p><strong>视口 meta</strong>：</p>
+<pre><code class="language-html">&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+</code></pre>
+<ul>
+<li><code>width=device-width</code>：视口宽度等于设备宽度。</li>
+<li><code>initial-scale=1.0</code>：不缩放。</li>
+</ul>
+<p>不写这一行，手机会按 980px 虚拟宽度渲染，页面整体缩小，字小得看不清。</p>
+<p><strong>二倍图</strong>：设计稿按 375 宽做，但切图导出 750px，在高分辨率屏上才清晰。</p>
+<pre><code class="language-css">/* 设计稿 750，页面按 375 显示，尺寸减半 */
+.logo {
+  width: 187.5px;
+  height: 40px;
+  background-image: url(./images/logo@2x.png);
+  background-size: 187.5px 40px;
+}
+</code></pre>
+<p><strong>两种适配思路</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>做法</th>
+<th>适合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>宽度适配</td>
+<td>百分比、Flex，宽度自适应</td>
+<td>内容流式布局</td>
+</tr>
+<tr>
+<td>等比适配</td>
+<td>rem、vw，整体缩放</td>
+<td>设计稿还原</td>
+</tr>
+</tbody>
+</table>
+<h3>A.5 rem + flexible.js</h3>
+<p><code>rem</code> 相对 <strong>html 根字号</strong>：</p>
+<pre><code class="language-css">html { font-size: 37.5px; }   /* 375 宽设计稿，1/10 */
+
+.box { width: 2rem; }         /* 75px */
+</code></pre>
+<p><strong>核心公式</strong>：</p>
+<pre><code class="language-text">rem 值 = 设计稿 px 值 / 基准根字号
+基准根字号 = 视口宽度 / 10
+</code></pre>
+<p><strong>flexible.js</strong> 是手淘的方案：根据视口宽度动态设置 <code>html</code> 的 <code>font-size</code>。</p>
+<pre><code class="language-html">&lt;script src="./js/flexible.js"&gt;&lt;/script&gt;
+</code></pre>
+<p>原理（简化版）：</p>
+<pre><code class="language-js">(function () {
+  function setRem() {
+    const width = document.documentElement.clientWidth
+    document.documentElement.style.fontSize = width / 10 + 'px'
+  }
+  setRem()
+  window.addEventListener('resize', setRem)
+})()
+</code></pre>
+<p><strong>换算示例</strong>（设计稿 375，基准 37.5）：</p>
+<table>
+<thead>
+<tr>
+<th>设计稿</th>
+<th>rem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>15px</td>
+<td>0.4rem</td>
+</tr>
+<tr>
+<td>44px</td>
+<td>1.173rem</td>
+</tr>
+<tr>
+<td>345px</td>
+<td>9.2rem</td>
+</tr>
+</tbody>
+</table>
+<p>手算太麻烦，所以配合 Less 自动计算。</p>
+<h3>A.6 vw 适配</h3>
+<pre><code class="language-css">/* 1vw = 视口宽度的 1% */
+.box {
+  width: 92vw;      /* 345px（375 设计稿） */
+  font-size: 3.73vw; /* 14px */
+}
+</code></pre>
+<p><strong>公式</strong>：</p>
+<pre><code class="language-text">vw 值 = 设计稿 px / (视口宽度 / 100)
+</code></pre>
+<p>375 设计稿下，<code>1px = 0.26667vw</code>。</p>
+<p><strong>vh 的坑</strong>：全面屏手机视口高度变化大（地址栏收起/展开），宽高混用 vw + vh 会让盒子变形。<strong>移动端布局优先只用 vw，不混 vh</strong>。</p>
+<h3>A.7 Less：让 CSS 会算数</h3>
+<p>浏览器不识别 Less，必须编译成 CSS。VS Code 装 <strong>Easy LESS</strong> 插件，保存 <code>.less</code> 自动生成 <code>.css</code>。</p>
+<p><strong>注释</strong>：</p>
+<pre><code class="language-less">// 单行注释，不会被编译进 CSS
+/* 块注释，会保留 */
+</code></pre>
+<p><strong>运算</strong>：</p>
+<pre><code class="language-less">@rootSize: 37.5px;
+
+.box {
+  width: (100 / @rootSize);      // 除法加括号
+  height: 100px + 20px;
+}
+</code></pre>
+<p><strong>嵌套</strong>：</p>
+<pre><code class="language-less">.nav {
+  height: 60px;
+
+  a {
+    color: #333;
+
+    &amp;:hover {
+      color: #f60;
+    }
+  }
+}
+</code></pre>
+<p><code>&amp;</code> 表示当前选择器，用来拼伪类，不会生成后代选择器。</p>
+<p><strong>变量</strong>：</p>
+<pre><code class="language-less">@myColor: pink;
+
+.box { color: @myColor; }
+a { color: @myColor; }
+</code></pre>
+<p><strong>导入</strong>：</p>
+<pre><code class="language-less">@import './base.less';
+@import './common';       // 可省略后缀
+</code></pre>
+<p><strong>导出控制</strong>：</p>
+<pre><code class="language-less">// out: ../css/         导出到目录
+// out: ./index.css     导出到指定文件
+// out: false           不导出
+</code></pre>
+<p><strong>移动端换算实战</strong>：</p>
+<pre><code class="language-less">@rootSize: 37.5px;
+
+header {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 (15 / @rootSize);
+  height: (44 / @rootSize);
+  line-height: (44 / @rootSize);
+}
+</code></pre>
+<p>写完保存，自动生成对应的 px 值 CSS。</p>
+<h3>A.8 媒体查询与 Bootstrap</h3>
+<p><strong>媒体查询完整写法</strong>：</p>
+<pre><code class="language-css">@media screen and (min-width: 768px) and (max-width: 992px) {
+  /* 平板 */
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>关键词</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>and</code></td>
+<td>同时满足</td>
+</tr>
+<tr>
+<td><code>only</code></td>
+<td>仅某种媒体类型</td>
+</tr>
+<tr>
+<td><code>not</code></td>
+<td>排除</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>媒体特性</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>width</code> / <code>height</code></td>
+<td>视口宽高</td>
+</tr>
+<tr>
+<td><code>min-width</code> / <code>max-width</code></td>
+<td>最小/最大宽度</td>
+</tr>
+<tr>
+<td><code>orientation: portrait</code></td>
+<td>竖屏</td>
+</tr>
+<tr>
+<td><code>orientation: landscape</code></td>
+<td>横屏</td>
+</tr>
+</tbody>
+</table>
+<p><strong>书写顺序</strong>：</p>
+<ul>
+<li>用 <code>min-width</code>：从小到大写。</li>
+<li>用 <code>max-width</code>：从大到小写。</li>
+</ul>
+<p>顺序错了，后面的规则会覆盖前面的，导致断点失效。</p>
+<p><strong>外部 CSS 按条件加载</strong>：</p>
+<pre><code class="language-html">&lt;link rel="stylesheet" href="tablet.css" media="(min-width: 768px)"&gt;
+</code></pre>
+<p><strong>Bootstrap 5 快速上手</strong>：</p>
+<pre><code class="language-html">&lt;link rel="stylesheet" href="./Bootstrap/css/bootstrap.min.css"&gt;
+&lt;script src="./Bootstrap/js/bootstrap.min.js"&gt;&lt;/script&gt;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>类名</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.container</code></td>
+<td>响应式版心</td>
+</tr>
+<tr>
+<td><code>.row</code></td>
+<td>一行，内部自动 Flex</td>
+</tr>
+<tr>
+<td><code>.col-lg-3</code></td>
+<td>大屏占 3/12</td>
+</tr>
+<tr>
+<td><code>.col-md-6</code></td>
+<td>中屏占 6/12</td>
+</tr>
+<tr>
+<td><code>.btn .btn-success</code></td>
+<td>按钮</td>
+</tr>
+<tr>
+<td><code>.table .table-striped</code></td>
+<td>表格隔行变色</td>
+</tr>
+<tr>
+<td><code>.navbar</code></td>
+<td>导航组件</td>
+</tr>
+<tr>
+<td><code>.carousel</code></td>
+<td>轮播组件</td>
+</tr>
+</tbody>
+</table>
+<p><strong>栅格系统</strong>：一行 12 份，4 个盒子每个占 3 份。</p>
+<pre><code class="language-html">&lt;div class="row"&gt;
+  &lt;div class="col-lg-3 col-md-6"&gt;1&lt;/div&gt;
+  &lt;div class="col-lg-3 col-md-6"&gt;2&lt;/div&gt;
+  &lt;div class="col-lg-3 col-md-6"&gt;3&lt;/div&gt;
+  &lt;div class="col-lg-3 col-md-6"&gt;4&lt;/div&gt;
+&lt;/div&gt;
+</code></pre>
+<p>大屏一行 4 个，中屏一行 2 个，小屏自动堆叠。</p>
+<p><strong>响应式轮播高度</strong>：</p>
+<pre><code class="language-less">.carousel {
+  @media (max-width: 768px) {
+    .carousel-item { height: 250px; }
+  }
+  @media (min-width: 768px) {
+    .carousel-item { height: 400px; }
+  }
+  @media (min-width: 992px) {
+    .carousel-item { height: 500px; }
+  }
+}
+</code></pre>
+<h3>A.9 移动端项目要点</h3>
+<p><strong>极速问诊（rem 方案）</strong>：</p>
+<pre><code class="language-less">// out: ../css/
+@import "./base";
+
+header {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 (15 / @rootSize);
+  height: (44 / @rootSize);
+  line-height: (44 / @rootSize);
+}
+
+.banner {
+  margin-top: (30 / @rootSize);
+  text-align: center;
+  img {
+    width: (240 / @rootSize);
+    height: (206 / @rootSize);
+  }
+}
+</code></pre>
+<p><strong>酷我音乐（vw 方案）</strong>：</p>
+<pre><code class="language-less">@vw: 3.75vw;
+
+header {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;               // 固定定位宽度靠内容撑开，必须显式 100%
+  height: (50 / @vw);
+  background-color: #fff;
+}
+
+.search {
+  margin-top: (50 / @vw);    // header 脱标，用 margin 把内容挤下来
+}
+</code></pre>
+<p><strong>三个通用坑</strong>：</p>
+<ol>
+<li>固定定位后宽度不再自动 100%，必须写 <code>width: 100%</code>。</li>
+<li>固定头部脱标不占位，下面内容要加 <code>margin-top</code> 等于头部高度。</li>
+<li>图片用 <code>object-fit: cover</code> 避免比例不符时被拉伸。</li>
+</ol>
+<pre><code class="language-css">img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+}
+</code></pre>
+<p><strong>alloyTeam（Bootstrap + 媒体查询）</strong>：</p>
+<pre><code class="language-less">.bg-body-tertiary {
+  background-color: transparent !important;
+  .navbar-collapse {
+    flex-grow: 0;
+  }
+}
+</code></pre>
+<p>Bootstrap 组件用法固定三步：引 CSS → 引 JS → 复制结构改内容。定制样式放在自己的 CSS 后面，用层叠覆盖。</p>
+<h3>A.10 动效与适配自测</h3>
+<ol>
+<li><code>translate</code> 的百分比参照谁？和 <code>margin</code> 百分比有什么区别？</li>
+<li>为什么 <code>translate</code> 做动画比 <code>left</code> 性能好？</li>
+<li><code>transform-origin</code> 默认在哪？时钟指针要设在哪？</li>
+<li><code>scale</code> 会影响周围元素布局吗？为什么？</li>
+<li>3D 透视必须给谁加 <code>perspective</code>？取值范围大概多少？</li>
+<li><code>transform-style: preserve-3d</code> 不加会怎样？</li>
+<li><code>animation</code> 的 <code>steps(12)</code> 是什么意思？精灵图为什么要用它？</li>
+<li>走马灯无缝滚动的原理是什么？</li>
+<li>物理分辨率和逻辑分辨率有什么区别？设计稿参考哪个？</li>
+<li>不写 viewport meta 会怎样？</li>
+<li>二倍图的尺寸怎么在 CSS 里写？</li>
+<li>rem 的基准根字号怎么定？换算公式是什么？</li>
+<li>flexible.js 干了什么？</li>
+<li>vw 和 vh 为什么不要混用？</li>
+<li>Less 的 <code>&amp;</code> 有什么用？除法为什么要加括号？</li>
+<li>媒体查询 <code>min-width</code> 和 <code>max-width</code> 的书写顺序分别是什么？</li>
+<li>Bootstrap 的 <code>.col-lg-3</code> 和 <code>.col-md-6</code> 分别表示什么？</li>
+<li>固定定位的头部为什么要写 <code>width: 100%</code>？下面的内容为什么要 <code>margin-top</code>？</li>
+</ol>

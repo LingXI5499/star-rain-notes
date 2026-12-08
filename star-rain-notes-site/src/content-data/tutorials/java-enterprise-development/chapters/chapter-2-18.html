@@ -1,0 +1,61 @@
+<table>
+<thead>
+<tr>
+<th>需求</th>
+<th>用什么</th>
+<th>关键点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>对外提供 JSON 接口</td>
+<td>Spring MVC + <code>@RestController</code></td>
+<td>REST 路径、状态码、统一响应</td>
+</tr>
+<tr>
+<td>表单/JSON 参数校验</td>
+<td>Bean Validation</td>
+<td><code>@Valid</code> + 全局异常</td>
+</tr>
+<tr>
+<td>单表 CRUD</td>
+<td>MyBatis-Plus <code>BaseMapper</code></td>
+<td>不要手写重复 SQL</td>
+</tr>
+<tr>
+<td>多表/复杂查询</td>
+<td>MyBatis XML</td>
+<td><code>resultMap</code>、动态 SQL、分页</td>
+</tr>
+<tr>
+<td>事务</td>
+<td><code>@Transactional</code></td>
+<td>边界放在 Service，注意代理失效</td>
+</tr>
+<tr>
+<td>登录态</td>
+<td>JWT 或 Session</td>
+<td>多实例优先 JWT</td>
+</tr>
+<tr>
+<td>权限</td>
+<td>RBAC + 拦截器/注解</td>
+<td>认证与授权分开</td>
+</tr>
+<tr>
+<td>操作日志/耗时</td>
+<td>AOP</td>
+<td>只做横切，不写业务主线</td>
+</tr>
+<tr>
+<td>跨域</td>
+<td>Vite 代理 / Nginx / CORS</td>
+<td>生产不要用 <code>*</code> 放开通配</td>
+</tr>
+<tr>
+<td>部署</td>
+<td>Docker Compose + Nginx</td>
+<td>数据卷、健康检查、日志</td>
+</tr>
+</tbody>
+</table>

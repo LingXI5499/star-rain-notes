@@ -1,0 +1,161 @@
+<h3>8.1 完整链路</h3>
+<pre><code class="language-text">Vue: request.post('/api/user', data)
+  → Vite proxy / Nginx
+  → Spring Boot DispatcherServlet
+  → UserController.create(@RequestBody UserDTO dto)
+  → UserService.create(dto)
+  → UserMapper.insert(entity)
+  → MySQL
+</code></pre>
+<h3>8.2 三个接收注解</h3>
+<pre><code class="language-java">@PostMapping("/user")
+public Result&lt;User&gt; create(@RequestBody UserDTO dto) {}      // JSON body
+
+@GetMapping("/user")
+public Result&lt;PageResult&lt;User&gt;&gt; list(@RequestParam int page,
+                                     @RequestParam int size) {} // query
+
+@GetMapping("/user/{id}")
+public Result&lt;User&gt; detail(@PathVariable Long id) {}          // path
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>注解</th>
+<th>对应位置</th>
+<th>前端怎么写</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@RequestBody</code></td>
+<td>body</td>
+<td><code>request.post(url, data)</code></td>
+</tr>
+<tr>
+<td><code>@RequestParam</code></td>
+<td>query / form</td>
+<td><code>request.get(url, { params })</code></td>
+</tr>
+<tr>
+<td><code>@PathVariable</code></td>
+<td>path</td>
+<td>拼在 URL 里</td>
+</tr>
+</tbody>
+</table>
+<p><strong>400 的最常见原因</strong>：注解和前端传参位置不匹配。</p>
+<h3>8.3 Jackson 与校验</h3>
+<pre><code class="language-java">public class UserDTO {
+    @NotBlank(message = "用户名不能为空")
+    private String name;
+
+    @Min(value = 1, message = "年龄必须大于 0")
+    private Integer age;
+}
+</code></pre>
+<pre><code class="language-java">@PostMapping("/user")
+public Result&lt;User&gt; create(@Valid @RequestBody UserDTO dto) {}
+</code></pre>
+<p><strong>校验失败</strong>返回 400，全局异常处理器转成统一的 <code>Result</code>。</p>
+<h3>8.4 全局异常</h3>
+<pre><code class="language-java">@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public Result&lt;Void&gt; handleValid(MethodArgumentNotValidException e) {
+        String msg = e.getBindingResult().getFieldError().getDefaultMessage();
+        return Result.fail(400, msg);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public Result&lt;Void&gt; handle(Exception e) {
+        log.error("系统异常", e);
+        return Result.fail(500, "服务器繁忙");
+    }
+}
+</code></pre>
+<p><strong>目的</strong>：前端永远拿到同一种结构，不会一会儿 JSON、一会儿 HTML 错误页。</p>
+<h3>8.5 Swagger / OpenAPI</h3>
+<pre><code class="language-xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springdoc&lt;/groupId&gt;
+    &lt;artifactId&gt;springdoc-openapi-starter-webmvc-ui&lt;/artifactId&gt;
+    &lt;version&gt;2.6.0&lt;/version&gt;
+&lt;/dependency&gt;
+</code></pre>
+<p>访问 <code>http://localhost:8080/swagger-ui.html</code>，能看到所有接口和参数。</p>
+<p><strong>前后端协作</strong>：后端先出 Swagger，前端按文档写 api 层，减少口头沟通。</p>
+<h3>8.6 404 / 400 / 401 / 403 / 500 排查表</h3>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>大概率原因</th>
+<th>排查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>404</td>
+<td>路径错、没配 context-path、代理 rewrite 错</td>
+<td>看 Network 里的完整 URL</td>
+</tr>
+<tr>
+<td>400</td>
+<td>参数位置/名字不对、JSON 格式错、校验失败</td>
+<td>看请求体、后端日志</td>
+</tr>
+<tr>
+<td>401</td>
+<td>没带 token、token 过期</td>
+<td>看请求头</td>
+</tr>
+<tr>
+<td>403</td>
+<td>有 token 但无权限、CORS 预检被拒</td>
+<td>看后端权限、CORS 配置</td>
+</tr>
+<tr>
+<td>415</td>
+<td>Content-Type 不对</td>
+<td>看请求头</td>
+</tr>
+<tr>
+<td>500</td>
+<td>后端异常</td>
+<td>看后端堆栈</td>
+</tr>
+<tr>
+<td>CORS 报错</td>
+<td>没配跨域</td>
+<td>看响应头有没有 <code>Access-Control-Allow-Origin</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>排查顺序</strong>：Network 看请求 → Console 看报错 → 后端日志 → SQL。</p>
+<h3>8.7 本篇自测</h3>
+<ol>
+<li>GET/POST/PUT/DELETE 的语义和幂等性？</li>
+<li><code>@RequestBody</code>、<code>@RequestParam</code>、<code>@PathVariable</code> 分别对应前端什么写法？</li>
+<li>为什么 FormData 不能手动设 Content-Type？</li>
+<li><code>responseType: 'blob'</code> 不设会怎样？</li>
+<li>Java Long 传前端为什么会精度丢失？怎么解决？</li>
+<li>Session 和 JWT 的区别？JWT 怎么主动失效？</li>
+<li>401 和 403 的区别？</li>
+<li>CORS 预检什么时候触发？<code>withCredentials</code> 有什么限制？</li>
+<li>网络层、HTTP 层、业务层错误怎么区分？</li>
+<li>SSE 和 WebSocket 怎么选？</li>
+<li>数组参数 <code>ids=1&amp;ids=2</code> 和 <code>ids[]=1</code> 后端接法有什么不同？</li>
+<li>联调 404 怎么一步步排查？</li>
+</ol>
+<h3>8.8 本篇验收</h3>
+<p><strong>完成一次真实联调</strong>：</p>
+<ol>
+<li>后端提供 4 个接口：列表（分页+搜索）、详情、新增、删除。</li>
+<li>前端封装 axios 实例 + 请求/响应拦截器。</li>
+<li>api 层按模块拆分，带 TypeScript 类型。</li>
+<li>上传一个文件，后端存到本地并返回可访问 URL。</li>
+<li>导出一个 Excel，前端能正常下载打开。</li>
+<li>故意制造 401、400、500，确认前端提示正确。</li>
+</ol>
+<p>能做到「给一份 Swagger，半天内接完一个模块，出错能自己定位」，联调这关就过了。下一篇 <a href="/tutorials/element-plus-echarts/">Element Plus 与 ECharts</a> 讲怎么把数据和界面做得像样。</p>

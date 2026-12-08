@@ -1,0 +1,55 @@
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+
+std::sort(v.begin(), v.end());
+std::sort(v.begin(), v.end(), [](int a, int b) { return a &gt; b; });
+
+auto it = std::find(v.begin(), v.end(), 42);
+bool has = std::any_of(v.begin(), v.end(), [](int x) { return x &gt; 100; });
+
+int cnt = std::count_if(v.begin(), v.end(), [](int x) { return x % 2 == 0; });
+
+std::vector&lt;int&gt; out;
+std::transform(v.begin(), v.end(), std::back_inserter(out),
+               [](int x) { return x * 2; });
+
+auto [mn, mx] = std::minmax_element(v.begin(), v.end());
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>算法</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>find</code> / <code>find_if</code></td>
+<td>查找</td>
+</tr>
+<tr>
+<td><code>binary_search</code> / <code>lower_bound</code></td>
+<td>有序查找</td>
+</tr>
+<tr>
+<td><code>sort</code> / <code>stable_sort</code> / <code>partial_sort</code></td>
+<td>排序</td>
+</tr>
+<tr>
+<td><code>unique</code></td>
+<td>相邻去重</td>
+</tr>
+<tr>
+<td><code>accumulate</code></td>
+<td>求和</td>
+</tr>
+<tr>
+<td><code>remove_if</code> + <code>erase</code></td>
+<td>条件删除（erase-remove 惯用法）</td>
+</tr>
+<tr>
+<td><code>next_permutation</code></td>
+<td>下一个排列</td>
+</tr>
+</tbody>
+</table>
+<p><code>lower_bound</code> 要求区间已排序，否则结果未定义——这是最常见的误用。</p>

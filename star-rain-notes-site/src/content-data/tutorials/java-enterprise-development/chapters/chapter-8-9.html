@@ -1,0 +1,9 @@
+<ul>
+<li><strong>后台登录</strong>：账号密码 + JWT/Session，拦截器校验 token。</li>
+<li><strong>RBAC</strong>：用户-角色-权限-菜单，功能权限与数据权限分开。</li>
+<li><strong>接口安全</strong>：防越权、防重放、防爆破、防 SQL 注入/XSS/CSRF。</li>
+<li><strong>第三方登录</strong>：OAuth 2.0 / 单点登录，拿 openid 换本地账号。</li>
+<li><strong>密钥与日志</strong>：密码 BCrypt、密钥不进 Git、日志脱敏。</li>
+<li><strong>上线检查</strong>：默认密码、Swagger/Druid/Actuator 暴露、HTTPS、依赖漏洞。</li>
+</ul>
+<p><strong>学习建议</strong>：先跑通「登录 → 发 token → 拦截器校验 → 权限注解」一条链，再补攻击防护；安全不是背清单，是每条链路都问「谁能访问、凭什么」。</p>

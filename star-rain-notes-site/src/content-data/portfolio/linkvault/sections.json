@@ -1,0 +1,80 @@
+[
+  {
+    "id": "1200",
+    "title": "核心功能",
+    "type": "FEATURE_LIST",
+    "html": "",
+    "data": {
+      "items": [
+        {
+          "title": "业务链模板",
+          "description": "每条业务按 11 个固定模块组织，含状态机、接口契约与失败路径。"
+        },
+        {
+          "title": "故障实验室",
+          "description": "注入超时、重复提交、部分成功与消息丢失，验证幂等与补偿。"
+        },
+        {
+          "title": "能力矩阵",
+          "description": "按业务域对照能力项，查看哪些链路已覆盖、哪些还是空白。"
+        },
+        {
+          "title": "评审与发布",
+          "description": "管理员、评审员、分析员、访客四级角色，支持提交、评审、发布与审计。"
+        },
+        {
+          "title": "规范对齐",
+          "description": "按软件工程统一开发规范的阶段、门控、编号与证据分级组织内容。"
+        }
+      ]
+    },
+    "media": []
+  },
+  {
+    "id": "1201",
+    "title": "技术要点",
+    "type": "MARKDOWN",
+    "html": "<p>单页应用用经典 script 标签分文件加载：store 管理 localStorage 与实体，chain 渲染业务链，lab 注入故障，matrix 汇总能力矩阵，auth 控制角色与注册登录。没有构建步骤，也没有框架依赖。</p>",
+    "data": {},
+    "media": []
+  },
+  {
+    "id": "1202",
+    "title": "技术栈",
+    "type": "TECH_STACK",
+    "html": "",
+    "data": {
+      "items": [
+        {
+          "name": "原生 HTML",
+          "group": ""
+        },
+        {
+          "name": "CSS",
+          "group": ""
+        },
+        {
+          "name": "JavaScript",
+          "group": ""
+        },
+        {
+          "name": "localStorage",
+          "group": ""
+        },
+        {
+          "name": "无构建",
+          "group": ""
+        }
+      ]
+    },
+    "media": []
+  },
+  {
+    "id": "1203",
+    "title": "使用方式",
+    "type": "MARKDOWN",
+    "html": "<p>双击 index.html 直接进入，或用 python -m http.server 起静态服务（localStorage 更稳定）。演示账号 admin / reviewer / analyst / guest，密码统一 demo1234。</p>",
+    "data": {},
+    "media": []
+  }
+]

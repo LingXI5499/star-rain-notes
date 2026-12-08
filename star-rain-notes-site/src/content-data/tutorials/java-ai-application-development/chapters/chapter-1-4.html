@@ -1,0 +1,6 @@
+<pre><code class="language-java">@GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+public Flux&lt;String&gt; stream(@RequestParam String q) {
+    return chatClient.prompt().user(q).stream().content();
+}
+</code></pre>
+<p>Spring WebFlux 的 <code>Flux</code> 天然对应 SSE。两个坑：Nginx 要关 <code>proxy_buffering</code>；不要用阻塞式 Servlet 栈做长连接。</p>

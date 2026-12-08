@@ -1,0 +1,60 @@
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>作用</th>
+<th>代表</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DDL</td>
+<td>定义结构</td>
+<td>CREATE、ALTER、DROP</td>
+</tr>
+<tr>
+<td>DML</td>
+<td>改数据</td>
+<td>INSERT、UPDATE、DELETE</td>
+</tr>
+<tr>
+<td>DQL</td>
+<td>查数据</td>
+<td>SELECT</td>
+</tr>
+<tr>
+<td>DCL</td>
+<td>权限</td>
+<td>GRANT、REVOKE</td>
+</tr>
+</tbody>
+</table>
+<h3>2.1 查询的执行顺序</h3>
+<pre><code class="language-text">FROM → ON → JOIN → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT
+</code></pre>
+<p>这解释了两件事：<code>WHERE</code> 里不能用 <code>SELECT</code> 起的别名；<code>HAVING</code> 才能过滤聚合结果。</p>
+<h3>2.2 聚合与分组</h3>
+<pre><code class="language-sql">SELECT user_id, COUNT(*) AS cnt, SUM(amount) AS total
+FROM orders
+WHERE created_at &gt;= '2026-01-01'
+GROUP BY user_id
+HAVING SUM(amount) &gt; 1000
+ORDER BY total DESC
+LIMIT 20;
+</code></pre>
+<h3>2.3 连接</h3>
+<pre><code class="language-sql">-- 内连接：只保留两边都匹配的
+SELECT o.id, u.name FROM orders o JOIN users u ON u.id = o.user_id;
+
+-- 左连接：左表全保留，右表没有则为 NULL
+SELECT u.id, u.name, COUNT(o.id) AS cnt
+FROM users u LEFT JOIN orders o ON o.user_id = u.id
+GROUP BY u.id, u.name;
+</code></pre>
+<p><code>LEFT JOIN</code> 后用右表字段做 <code>WHERE</code> 过滤，会把左连接退化成内连接，条件要写在 <code>ON</code> 里。</p>
+<h3>2.4 分页</h3>
+<pre><code class="language-sql">SELECT * FROM orders ORDER BY id DESC LIMIT 20 OFFSET 40;
+</code></pre>
+<p>深分页 <code>LIMIT 100000, 20</code> 会扫描并丢弃十万行，改用游标：</p>
+<pre><code class="language-sql">SELECT * FROM orders WHERE id &lt; 100000 ORDER BY id DESC LIMIT 20;
+</code></pre>

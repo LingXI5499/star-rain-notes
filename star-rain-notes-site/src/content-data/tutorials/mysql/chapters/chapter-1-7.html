@@ -1,0 +1,145 @@
+<h3>6.1 聚合函数</h3>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>COUNT(*)</code></td>
+<td>行数</td>
+</tr>
+<tr>
+<td><code>COUNT(列)</code></td>
+<td>该列非空的行数</td>
+</tr>
+<tr>
+<td><code>SUM(列)</code></td>
+<td>求和</td>
+</tr>
+<tr>
+<td><code>AVG(列)</code></td>
+<td>平均</td>
+</tr>
+<tr>
+<td><code>MAX/MIN</code></td>
+<td>最大/最小</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql">SELECT COUNT(*) FROM student;
+SELECT AVG(age) FROM student;
+SELECT MAX(age), MIN(age) FROM student;
+</code></pre>
+<p><strong><code>COUNT(*)</code> 和 <code>COUNT(1)</code> 差不多</strong>，<code>COUNT(列)</code> 会跳过 NULL。</p>
+<h3>6.2 GROUP BY</h3>
+<pre><code class="language-sql">SELECT gender, COUNT(*) FROM student GROUP BY gender;
+
+SELECT gender, AVG(age), MAX(age), MIN(age)
+FROM student
+GROUP BY gender;
+</code></pre>
+<p><strong>铁律</strong>：<code>SELECT</code> 里出现的非聚合列，必须是 <code>GROUP BY</code> 里有的列。</p>
+<pre><code class="language-sql">-- 错：name 不在 group by 里
+SELECT gender, name, COUNT(*) FROM student GROUP BY gender;
+</code></pre>
+<p>MySQL 8 默认 <code>ONLY_FULL_GROUP_BY</code> 会直接报错。这是好事，防止拿到「随机的一行」。</p>
+<h3>6.3 HAVING</h3>
+<pre><code class="language-sql">SELECT gender, COUNT(*) AS cnt
+FROM student
+GROUP BY gender
+HAVING cnt &gt; 2;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>WHERE</th>
+<th>HAVING</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>时机</td>
+<td>分组前</td>
+<td>分组后</td>
+</tr>
+<tr>
+<td>能否用聚合</td>
+<td>不能</td>
+<td>能</td>
+</tr>
+<tr>
+<td>作用对象</td>
+<td>行</td>
+<td>组</td>
+</tr>
+</tbody>
+</table>
+<h3>6.4 多表连接</h3>
+<pre><code class="language-sql">-- 内连接：两边都有的才留
+SELECT s.name, c.name AS class_name
+FROM student s
+INNER JOIN class c ON s.class_id = c.id;
+
+-- 左连接：左表全留，右表没有则 NULL
+SELECT s.name, c.name AS class_name
+FROM student s
+LEFT JOIN class c ON s.class_id = c.id;
+
+-- 右连接
+SELECT s.name, c.name
+FROM student s
+RIGHT JOIN class c ON s.class_id = c.id;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>INNER JOIN</code></td>
+<td>交集</td>
+</tr>
+<tr>
+<td><code>LEFT JOIN</code></td>
+<td>左表全量 + 右表匹配</td>
+</tr>
+<tr>
+<td><code>RIGHT JOIN</code></td>
+<td>右表全量 + 左表匹配</td>
+</tr>
+<tr>
+<td><code>FULL JOIN</code></td>
+<td>MySQL 不支持，用 UNION 模拟</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>LEFT JOIN</code> 是最常用的</strong>：查「所有学生及其班级」，没分班的学生也要显示。</p>
+<h3>6.5 子查询</h3>
+<pre><code class="language-sql">-- 标量子查询
+SELECT name, (SELECT COUNT(*) FROM orders o WHERE o.user_id = u.id) AS order_count
+FROM user u;
+
+-- IN 子查询
+SELECT * FROM student
+WHERE class_id IN (SELECT id FROM class WHERE grade = '2026');
+
+-- EXISTS
+SELECT * FROM class c
+WHERE EXISTS (SELECT 1 FROM student s WHERE s.class_id = c.id);
+</code></pre>
+<p><strong>子查询能用 JOIN 替代时优先 JOIN</strong>，通常更快、更好优化。</p>
+<h3>6.6 NULL 的坑</h3>
+<pre><code class="language-sql">SELECT * FROM student WHERE age = NULL;      -- 永远查不到
+SELECT * FROM student WHERE age IS NULL;     -- 正确
+</code></pre>
+<p><code>NULL</code> 表示「未知」，任何和它比较的结果都是 <code>NULL</code>（不是 true）。</p>
+<pre><code class="language-sql">SELECT IFNULL(age, 0) FROM student;
+SELECT COALESCE(age, 0) FROM student;
+</code></pre>

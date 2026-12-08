@@ -1,0 +1,202 @@
+<h3>3.1 是什么</h3>
+<pre><code class="language-text">MySQL：WHERE content LIKE '%关键词%'  → 全表扫，几秒
+ES：倒排索引 → 毫秒级
+</code></pre>
+<p><strong>倒排索引</strong>：词 → 文档列表。查「Redis」直接拿到包含它的文档 id。</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>对应 MySQL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>index（索引）</td>
+<td>库/表</td>
+</tr>
+<tr>
+<td>document（文档）</td>
+<td>行</td>
+</tr>
+<tr>
+<td>field（字段）</td>
+<td>列</td>
+</tr>
+<tr>
+<td>mapping</td>
+<td>表结构</td>
+</tr>
+<tr>
+<td>shard</td>
+<td>分片</td>
+</tr>
+<tr>
+<td>replica</td>
+<td>副本</td>
+</tr>
+</tbody>
+</table>
+<h3>3.2 安装</h3>
+<pre><code class="language-bash">docker run -d --name es \
+  -p 9200:9200 -p 9300:9300 \
+  -e discovery.type=single-node \
+  -e ES_JAVA_OPTS="-Xms512m -Xmx512m" \
+  docker.elastic.co/elasticsearch/elasticsearch:8.13.0
+</code></pre>
+<pre><code class="language-bash">curl http://localhost:9200
+</code></pre>
+<h3>3.3 索引与映射</h3>
+<pre><code class="language-json">PUT /products
+{
+  "mappings": {
+    "properties": {
+      "name":    { "type": "text", "analyzer": "ik_max_word" },
+      "brand":   { "type": "keyword" },
+      "price":   { "type": "double" },
+      "created": { "type": "date" },
+      "tags":    { "type": "keyword" }
+    }
+  }
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>text</code></td>
+<td>分词全文搜索</td>
+</tr>
+<tr>
+<td><code>keyword</code></td>
+<td>精确匹配、聚合、排序</td>
+</tr>
+<tr>
+<td><code>double/integer</code></td>
+<td>数值</td>
+</tr>
+<tr>
+<td><code>date</code></td>
+<td>时间</td>
+</tr>
+<tr>
+<td><code>nested</code></td>
+<td>嵌套对象（保持关系）</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>text</code> 和 <code>keyword</code> 是最容易混的</strong>：要分词搜索用 <code>text</code>，要精确过滤/聚合用 <code>keyword</code>。</p>
+<h3>3.4 查询 DSL</h3>
+<pre><code class="language-json">GET /products/_search
+{
+  "query": {
+    "bool": {
+      "must":     [ { "match": { "name": "手机" } } ],
+      "filter":   [ { "range": { "price": { "gte": 100, "lte": 5000 } } } ],
+      "should":   [ { "term": { "brand": "小米" } } ],
+      "must_not": [ { "term": { "status": "deleted" } } ]
+    }
+  },
+  "sort": [ { "price": "asc" } ],
+  "from": 0,
+  "size": 10
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>子句</th>
+<th>作用</th>
+<th>算分</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>must</code></td>
+<td>必须匹配</td>
+<td>是</td>
+</tr>
+<tr>
+<td><code>filter</code></td>
+<td>必须匹配</td>
+<td>否（更快，可缓存）</td>
+</tr>
+<tr>
+<td><code>should</code></td>
+<td>应该匹配</td>
+<td>是</td>
+</tr>
+<tr>
+<td><code>must_not</code></td>
+<td>必须不匹配</td>
+<td>否</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>filter</code> 比 <code>must</code> 快</strong>：不算相关性分数，还能缓存。过滤条件优先用 <code>filter</code>。</p>
+<h3>3.5 聚合</h3>
+<pre><code class="language-json">GET /products/_search
+{
+  "size": 0,
+  "aggs": {
+    "by_brand": {
+      "terms": { "field": "brand", "size": 10 }
+    },
+    "price_stats": {
+      "stats": { "field": "price" }
+    }
+  }
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>聚合</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>terms</code></td>
+<td>按字段分组计数</td>
+</tr>
+<tr>
+<td><code>stats</code></td>
+<td>最小/最大/平均/求和</td>
+</tr>
+<tr>
+<td><code>date_histogram</code></td>
+<td>按时间分桶</td>
+</tr>
+<tr>
+<td><code>nested</code></td>
+<td>嵌套聚合</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>size: 0</code></strong> 表示不返回文档，只要聚合结果。</p>
+<h3>3.6 集群与分片</h3>
+<pre><code class="language-text">一个 index 分成 N 个 shard
+每个 shard 有 M 个 replica
+写入 → 主分片 → 副本
+查询 → 所有分片 → 汇总
+</code></pre>
+<p><strong>分片数建索引时定死</strong>，后续改要 reindex。<strong>经验</strong>：单分片 10—30GB。</p>
+<h3>3.7 与业务集成</h3>
+<pre><code class="language-java">// Spring Data Elasticsearch
+@Document(indexName = "products")
+public class Product {
+    @Id private Long id;
+    @Field(type = FieldType.Text, analyzer = "ik_max_word")
+    private String name;
+    @Field(type = FieldType.Keyword)
+    private String brand;
+}
+</code></pre>
+<p><strong>典型用法</strong>：MySQL 存全量数据，ES 存搜索字段，用 canal/binlog 同步。</p>
+<p><strong>不要拿 ES 当数据库</strong>：它不保证事务，更新是「删了重建」，不适合主存储。</p>

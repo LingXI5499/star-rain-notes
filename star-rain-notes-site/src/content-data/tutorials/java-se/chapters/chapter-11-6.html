@@ -1,11 +1,8 @@
-<h2>本章知识点</h2>
 <ul>
-<li>注解的定义与用途</li>
-<li>内置注解基础</li>
-<li>自定义 @interface</li>
-<li>注解元素类型与默认值</li>
-<li>@Target</li>
-<li>@Retention</li>
-<li>@Documented</li>
-<li>@Inherited 的语义边界</li>
+<li><strong>回归测试</strong>：每次改代码跑一遍，防止修一个 bug 引入两个。</li>
+<li><strong>边界验证</strong>：空值、超长、并发、异常分支，靠测试覆盖。</li>
+<li><strong>重构</strong>：没有测试不敢重构；有测试才能大胆抽方法、换实现。</li>
+<li><strong>CI 门禁</strong>：测试不通过就不构建镜像、不部署。</li>
+<li><strong>文档作用</strong>：一个好的测试就是「可执行的规格说明」。</li>
 </ul>
+<p><strong>学习建议</strong>：先给工具类、金额计算、状态机补测试；Controller 用 <code>MockMvc</code>，Service 用 Mockito，不要一上来追求 100% 覆盖率。</p>

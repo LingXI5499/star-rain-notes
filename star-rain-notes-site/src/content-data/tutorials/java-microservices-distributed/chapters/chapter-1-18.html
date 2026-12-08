@@ -1,0 +1,46 @@
+<pre><code class="language-java">@SentinelResource(
+    value = "createOrder",
+    blockHandler = "onBlocked",
+    fallback = "onFallback",
+    exceptionsToIgnore = BizException.class
+)
+public Result&lt;Void&gt; createOrder(OrderForm form) {
+    return orderService.create(form);
+}
+
+public Result&lt;Void&gt; onBlocked(OrderForm form, BlockException e) {
+    return Result.fail("当前排队人数过多，请稍后再试");
+}
+
+public Result&lt;Void&gt; onFallback(OrderForm form, Throwable e) {
+    return Result.fail("下单服务暂时不可用");
+}
+</code></pre>
+<p><strong>三种规则</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>规则</th>
+<th>作用</th>
+<th>典型配置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>流控</td>
+<td>限制 QPS/线程数</td>
+<td>QPS 阈值、直接/关联/链路</td>
+</tr>
+<tr>
+<td>熔断</td>
+<td>下游连续失败时短路</td>
+<td>慢调用比例、异常比例、异常数</td>
+</tr>
+<tr>
+<td>热点</td>
+<td>参数级限流</td>
+<td>热点参数索引、阈值</td>
+</tr>
+</tbody>
+</table>
+<p><strong>注意</strong>：<code>blockHandler</code> 处理限流/熔断，<code>fallback</code> 处理业务异常；两者签名要与原方法一致（参数列表可多一个异常参数）。规则放 Nacos 持久化，不要写死在代码里。</p>

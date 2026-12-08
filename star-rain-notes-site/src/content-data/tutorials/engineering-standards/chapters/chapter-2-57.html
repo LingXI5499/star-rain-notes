@@ -1,0 +1,17 @@
+<p><strong>实现内容</strong></p>
+<ul>
+<li>站内信。</li>
+<li>邮件通知。</li>
+<li>订单事件。</li>
+<li>RabbitMQ 生产与消费。</li>
+<li>消费者幂等。</li>
+<li>重试与死信处理。</li>
+</ul>
+<p><strong>技术</strong>：RabbitMQ、Spring AMQP、Outbox、异步处理。</p>
+<p><strong>验收</strong></p>
+<ul>
+<li>业务接口不需要同步等待所有通知。</li>
+<li>消费失败有记录。</li>
+<li>重复消息不产生重复业务效果。</li>
+<li>生产端和消费端都有可观察的处理结果。</li>
+</ul>

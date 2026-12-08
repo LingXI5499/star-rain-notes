@@ -1,0 +1,72 @@
+<h3>1.1 前端控制器模式</h3>
+<p>Spring MVC 用一个 Servlet 接管所有请求，再分发给不同的 Controller 方法。这个 Servlet 就是 <code>DispatcherServlet</code>。</p>
+<p>好处：共用一套流程（参数解析、拦截器、异常处理、视图解析），不用每个接口写一个 Servlet。</p>
+<h3>1.2 九个组件各管什么</h3>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>职责</th>
+<th>出问题时的表现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DispatcherServlet</code></td>
+<td>总调度</td>
+<td>全局 404、启动失败</td>
+</tr>
+<tr>
+<td><code>HandlerMapping</code></td>
+<td>URL → 方法</td>
+<td>404、映射冲突</td>
+</tr>
+<tr>
+<td><code>HandlerAdapter</code></td>
+<td>调用方法、适配参数</td>
+<td>参数绑定失败 400</td>
+</tr>
+<tr>
+<td><code>HandlerInterceptor</code></td>
+<td>前置/后置拦截</td>
+<td>登录校验失效</td>
+</tr>
+<tr>
+<td><code>HttpMessageConverter</code></td>
+<td>JSON ↔ 对象</td>
+<td>415、日期格式错误</td>
+</tr>
+<tr>
+<td><code>ArgumentResolver</code></td>
+<td>解析 <code>@RequestParam</code> 等</td>
+<td>参数 null</td>
+</tr>
+<tr>
+<td><code>ViewResolver</code></td>
+<td>视图名 → 页面</td>
+<td>模板找不到</td>
+</tr>
+<tr>
+<td><code>HandlerExceptionResolver</code></td>
+<td>异常 → 响应</td>
+<td>500 白页</td>
+</tr>
+<tr>
+<td><code>MultipartResolver</code></td>
+<td>文件上传解析</td>
+<td>上传失败</td>
+</tr>
+</tbody>
+</table>
+<h3>1.3 一次请求的完整顺序</h3>
+<ol>
+<li>请求进入 <code>DispatcherServlet</code>。</li>
+<li><code>HandlerMapping</code> 根据路径找到 <code>HandlerMethod</code>（哪个类的哪个方法）。</li>
+<li>组装 <code>HandlerExecutionChain</code>：Handler + 拦截器链。</li>
+<li>依次执行 <code>preHandle</code>；任一返回 false 就中断。</li>
+<li><code>HandlerAdapter</code> 调用方法，期间由参数解析器绑定参数。</li>
+<li>返回值经 <code>HttpMessageConverter</code> 写成 JSON 或解析为视图。</li>
+<li>执行 <code>postHandle</code>、<code>afterCompletion</code>。</li>
+<li>有异常则交给 <code>HandlerExceptionResolver</code>。</li>
+</ol>
+<hr />

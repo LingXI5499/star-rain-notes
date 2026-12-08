@@ -7,7 +7,7 @@ export function englishPageMeta(kind:string,slug?:string){
   if(!module)return {title,description,noindex,crumbs};
   const moduleName=module==='vocabulary'?'词汇':module==='world'?'世界':'Essays';
   if(module==='essays')crumbs[0]={title:'English',path:'/english/'};
-  title=module==='essays'?'Essays · English':`${moduleName} · 英语`;description=module==='vocabulary'?`${vocabularyTaxonomy.categories.length} 个一级主题、${vocabularyTaxonomy.categories.flatMap(c=>c.topics).length} 个已识别二级主题，浏览已映射词汇和完整保留的旧词汇资料。`:module==='world'?`以 ${worldTaxonomy.categories.length} 个一级主题和 ${worldTaxonomy.categories.flatMap(c=>c.topics).length} 个二级主题探索世界，按知识领域浏览英语阅读文章。`:'Personal essays on life, learning, and growing, with the latest stories first.';
+  title=module==='essays'?'Essays · English':`${moduleName} · 英语`;description=module==='vocabulary'?`${vocabularyTaxonomy.categories.length} 个一级分类、${vocabularyTaxonomy.categories.flatMap(c=>c.topics).length} 个二级主题，按分类浏览单词、音标与中文释义。`:module==='world'?`以 ${worldTaxonomy.categories.length} 个一级主题和 ${worldTaxonomy.categories.flatMap(c=>c.topics).length} 个二级主题探索世界，按知识领域浏览英语阅读文章。`:'Personal essays on life, learning, and growing, with the latest stories first.';
   crumbs.push({title:moduleName,path:`/english/${module}/`});
   const taxonomy=module==='vocabulary'?vocabularyTaxonomy:worldTaxonomy;
   const found=findTopic(taxonomy,slug),category=findCategory(taxonomy,slug)||found?.category;
@@ -16,7 +16,7 @@ export function englishPageMeta(kind:string,slug?:string){
     if(found)crumbs.push({title:found.topic.title,path:taxonomyPath(module==='vocabulary'?'vocabulary':'world',category.code,found.topic.code)});
     title=`${found?.topic.title||category.title} · 英语${moduleName}`;
     const count=module==='vocabulary'?(found?entriesForTopic(vocabularyEntries,found.topic.code):entriesForCategory(vocabularyEntries,category)).length:(found?articlesForTopic(worldArticles,found.topic.code):articlesForCategory(worldArticles,category)).length;
-    description=module==='vocabulary'?`${category.title}：${found?.topic.title||category.titleEn}，${count} 条已确认来源词汇记录，包含词性、音标、中文释义与主题语境。`:`${category.title}：${found?.topic.title||category.titleEn}，${count} 篇已发布英语阅读文章。`;
+    description=module==='vocabulary'?`${category.title}：${found?.topic.title||category.titleEn}，${count} 个词，包含词性、音标、中文释义与例句。`:`${category.title}：${found?.topic.title||category.titleEn}，${count} 篇已发布英语阅读文章。`;
     noindex=count===0;
   }
   const article=kind.endsWith('-article')?publishedArticles(module==='world'?worldArticles:essays).find(a=>a.slug===slug):undefined;

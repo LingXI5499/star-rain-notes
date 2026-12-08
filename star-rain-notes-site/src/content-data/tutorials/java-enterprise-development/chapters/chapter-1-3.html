@@ -1,0 +1,19 @@
+<pre><code class="language-text">parent (pom)
+├─ common   工具、统一返回、异常
+├─ service  业务逻辑、Mapper
+└─ web      控制器、启动类
+</code></pre>
+<p>父 POM 用 <code>packaging=pom</code> 管版本，子模块用 <code>&lt;parent&gt;</code> 继承：</p>
+<pre><code class="language-xml">&lt;dependencyManagement&gt;
+  &lt;dependencies&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+      &lt;artifactId&gt;spring-boot-dependencies&lt;/artifactId&gt;
+      &lt;version&gt;3.5.0&lt;/version&gt;
+      &lt;type&gt;pom&lt;/type&gt;
+      &lt;scope&gt;import&lt;/scope&gt;
+    &lt;/dependency&gt;
+  &lt;/dependencies&gt;
+&lt;/dependencyManagement&gt;
+</code></pre>
+<p><code>dependencyManagement</code> 只声明版本不引入依赖，子模块写依赖时省略 <code>&lt;version&gt;</code>，这是版本统一的正确做法。<code>import</code> + <code>pom</code> 就是引入 BOM。</p>

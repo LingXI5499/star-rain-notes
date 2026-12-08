@@ -1,0 +1,27 @@
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RISC</td>
+<td>指令少而简单，定长，流水线友好（ARM、RISC-V）</td>
+</tr>
+<tr>
+<td>CISC</td>
+<td>指令多而复杂，变长（x86）</td>
+</tr>
+<tr>
+<td>寻址方式</td>
+<td>立即、直接、间接、寄存器、变址</td>
+</tr>
+<tr>
+<td>大端/小端</td>
+<td>高位字节在前 / 在后</td>
+</tr>
+</tbody>
+</table>
+<p>网络传输用大端（网络字节序），x86 用小端，所以跨平台序列化必须显式指定字节序。</p>

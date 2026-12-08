@@ -1,0 +1,37 @@
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>含义</th>
+<th>实践影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>上下文窗口</td>
+<td>一次能看多少 token</td>
+<td>决定能否放整篇文档</td>
+</tr>
+<tr>
+<td>Token</td>
+<td>子词单位，中文约 1 字≈1~2 token</td>
+<td>直接决定成本</td>
+</tr>
+<tr>
+<td>Temperature</td>
+<td>采样随机性</td>
+<td>0 更稳定，&gt;1 更发散</td>
+</tr>
+<tr>
+<td>Top-p</td>
+<td>累积概率截断</td>
+<td>与 temperature 二选一调</td>
+</tr>
+<tr>
+<td>幻觉</td>
+<td>生成看似合理但错误的内容</td>
+<td>靠检索与校验抑制</td>
+</tr>
+</tbody>
+</table>
+<p><strong>温度不是「聪明度」旋钮</strong>。事实类任务用低温（0~0.3），创意类再调高。</p>

@@ -7,6 +7,7 @@
 .tutorial-detail__summary:not(.__static_scope){font-size:17px;line-height:1.8;color:var(--text-secondary);margin:20px 0 10px}
 .tutorial-detail__meta:not(.__static_scope){color:var(--text-muted);margin-bottom:30px}
 .tutorial-detail__start:not(.__static_scope),.tutorial-detail__aside>a:not(.__static_scope){display:inline-block;padding:13px 20px;border-radius:999px;background:var(--primary);color:var(--on-primary);font-weight:700;margin-bottom:36px}
+.tutorial-detail__start:not(.__static_scope):hover,.tutorial-detail__aside>a:not(.__static_scope):hover{background:var(--primary-hover);color:var(--on-primary)}
 .tutorial-detail__main h2:not(.__static_scope){font-size:24px;margin-bottom:16px}
 .tutorial-detail__group:not(.__static_scope){border:1px solid var(--border);border-radius:16px;background:var(--bg-surface);overflow:hidden;margin-bottom:18px}
 .tutorial-detail__group h3:not(.__static_scope){padding:16px 20px;background:var(--bg-subtle);font-size:17px}

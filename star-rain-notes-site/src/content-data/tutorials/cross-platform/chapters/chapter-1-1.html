@@ -1,0 +1,46 @@
+<pre><code class="language-text">路线一：WebView 套壳
+  H5 页面放进原生容器 → 改得快，性能一般
+
+路线二：桥接原生组件
+  JS 调用原生控件 → RN 走这条，性能接近原生
+
+路线三：自绘引擎
+  自己画所有像素 → Flutter 走这条，性能最好，包也大
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>路线</th>
+<th>适合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>React Native</td>
+<td>桥接原生</td>
+<td>已有 React 团队，要原生体验</td>
+</tr>
+<tr>
+<td>Flutter</td>
+<td>自绘</td>
+<td>追求一致性、动画复杂</td>
+</tr>
+<tr>
+<td>Electron</td>
+<td>WebView + Node</td>
+<td>桌面工具，生态成熟</td>
+</tr>
+<tr>
+<td>Tauri</td>
+<td>WebView + Rust</td>
+<td>桌面工具，包小、更安全</td>
+</tr>
+<tr>
+<td>uni-app / Taro</td>
+<td>编译到多端</td>
+<td>一套代码跑小程序 + H5 + App</td>
+</tr>
+</tbody>
+</table>
+<p><strong>选型的核心</strong>：不是「哪个最强」，是「团队会什么、要上哪些端、能接受多少包体积」。</p>

@@ -1,0 +1,137 @@
+<h3>15.1 装 JDK</h3>
+<pre><code class="language-bash">mkdir -p /usr/local/java
+tar -zxvf jdk-17_linux-x64_bin.tar.gz -C /usr/local/java
+</code></pre>
+<pre><code class="language-bash">vi /etc/profile.d/java.sh
+</code></pre>
+<pre><code class="language-bash">export JAVA_HOME=/usr/local/java/jdk-17
+export PATH=$JAVA_HOME/bin:$PATH
+</code></pre>
+<pre><code class="language-bash">source /etc/profile.d/java.sh
+java -version
+</code></pre>
+<p><strong>用 <code>/etc/profile.d/</code> 而不是直接改 <code>/etc/profile</code></strong>：好维护、好删除。</p>
+<h3>15.2 目录规范</h3>
+<pre><code class="language-text">/opt/app/
+├── app.jar
+├── config/
+│   └── application-prod.yml
+├── backup/
+└── logs/
+
+/var/log/app/
+/etc/app/
+</code></pre>
+<pre><code class="language-bash">groupadd app
+useradd -r -g app -s /sbin/nologin app
+chown -R app:app /opt/app /var/log/app
+</code></pre>
+<p><strong>用专用用户跑服务</strong>，不要用 root。被攻击时损失小。</p>
+<h3>15.3 启动参数</h3>
+<pre><code class="language-bash">java -Xms512m -Xmx1024m \
+     -XX:+UseG1GC \
+     -XX:MaxGCPauseMillis=200 \
+     -Dspring.profiles.active=prod \
+     -jar /opt/app/app.jar
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-Xms/-Xmx</code></td>
+<td>堆初始/最大，建议设成一样</td>
+</tr>
+<tr>
+<td><code>-XX:+UseG1GC</code></td>
+<td>G1 垃圾回收器</td>
+</tr>
+<tr>
+<td><code>-Dspring.profiles.active</code></td>
+<td>指定配置文件</td>
+</tr>
+<tr>
+<td><code>-XX:+HeapDumpOnOutOfMemoryError</code></td>
+<td>OOM 时导出堆</td>
+</tr>
+</tbody>
+</table>
+<h3>15.4 systemd 托管</h3>
+<p>见第九章的 <code>app.service</code>。要点：</p>
+<ul>
+<li><code>User=app</code>，不用 root。</li>
+<li><code>Restart=on-failure</code>，挂了自动起。</li>
+<li><code>StandardOutput</code> 重定向到日志文件。</li>
+</ul>
+<pre><code class="language-bash">systemctl daemon-reload
+systemctl enable --now app
+systemctl status app
+journalctl -u app -f
+</code></pre>
+<h3>15.5 Nginx 反向代理</h3>
+<pre><code class="language-nginx">server {
+    listen 80;
+    server_name example.com;
+
+    location / {
+        root /var/www/dist;
+        try_files $uri $uri/ /index.html;
+    }
+
+    location /api/ {
+        proxy_pass http://127.0.0.1:8080/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}
+</code></pre>
+<pre><code class="language-bash">nginx -t
+systemctl reload nginx
+</code></pre>
+<p><strong><code>proxy_pass</code> 结尾有没有 <code>/</code> 不一样</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>请求 <code>/api/user</code> 转发到</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>http://127.0.0.1:8080/</code></td>
+<td><code>/user</code></td>
+</tr>
+<tr>
+<td><code>http://127.0.0.1:8080</code></td>
+<td><code>/api/user</code></td>
+</tr>
+</tbody>
+</table>
+<p>这是 Nginx 最常见的 404 原因。</p>
+<h3>15.6 发布与回滚</h3>
+<pre><code class="language-text">1. 本地打包：mvn clean package
+2. 传 jar：scp target/app.jar root@server:/opt/app/app.jar.new
+3. 备份旧 jar
+4. 替换：mv app.jar.new app.jar
+5. 重启：systemctl restart app
+6. 验证：curl localhost:8080/actuator/health
+7. 失败：回滚旧 jar + 重启
+</code></pre>
+<p><strong>零停机思路</strong>：双实例 + Nginx upstream 切换，或蓝绿部署。</p>
+<h3>15.7 生产检查清单</h3>
+<ul>
+<li>[ ] 服务用非 root 用户跑</li>
+<li>[ ] JVM 堆大小合理（不超过物理内存 70%）</li>
+<li>[ ] 日志有轮转</li>
+<li>[ ] 开机自启</li>
+<li>[ ] 挂了自动重启</li>
+<li>[ ] 健康检查接口</li>
+<li>[ ] 防火墙只开必要端口</li>
+<li>[ ] SSH 禁密码登录</li>
+<li>[ ] 有备份和回滚方案</li>
+</ul>

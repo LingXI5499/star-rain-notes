@@ -1,0 +1,28 @@
+<pre><code class="language-cpp">int threshold = 10;
+auto pred = [threshold](int x) { return x &gt; threshold; };   // 按值捕获
+
+std::sort(v.begin(), v.end(), [](const auto&amp; a, const auto&amp; b) { return a.id &lt; b.id; });
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>捕获</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[x]</code></td>
+<td>按值</td>
+</tr>
+<tr>
+<td><code>[&amp;x]</code></td>
+<td>按引用（注意生命周期）</td>
+</tr>
+<tr>
+<td><code>[=]</code> / <code>[&amp;]</code></td>
+<td>全部按值 / 引用（慎用）</td>
+</tr>
+</tbody>
+</table>
+<p>按引用捕获局部变量后，如果 lambda 活得比变量久，就是悬空引用。</p>

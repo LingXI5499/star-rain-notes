@@ -1,10 +1,91 @@
-<h2>本章知识点</h2>
+<h3>4.1 泛型是什么、为什么（提纲 1—4）</h3>
+<p>泛型 = <strong>把类型当参数传</strong>。定义类/接口/方法时声明类型变量（<code>&lt;E&gt;</code>、<code>&lt;T&gt;</code>），使用时再指定具体类型。</p>
+<pre><code class="language-java">List&lt;String&gt; names = new ArrayList&lt;&gt;();
+names.add("Java");
+// names.add(123);   // 编译期就报错，类型安全
+String first = names.get(0);   // 不需要强转
+</code></pre>
+<p>没有泛型时：</p>
+<pre><code class="language-java">List list = new ArrayList();
+list.add("Java");
+list.add(123);
+String s = (String) list.get(1);   // 运行时 ClassCastException
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>好处</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>编译期类型检查</td>
+<td>错误提前暴露，不用等运行</td>
+</tr>
+<tr>
+<td>免强制转换</td>
+<td><code>get()</code> 直接拿到目标类型</td>
+</tr>
+<tr>
+<td>API 更清晰</td>
+<td>调用方知道能放什么、取出什么</td>
+</tr>
+</tbody>
+</table>
+<p><strong>命名规范</strong>：<code>T</code>（Type）、<code>E</code>（Element）、<code>K</code>（Key）、<code>V</code>（Value）、<code>N</code>（Number）、<code>?</code>（通配符）。</p>
+<h3>4.2 泛型类、接口、方法（提纲 5—9）</h3>
+<p><strong>泛型类</strong>：</p>
+<pre><code class="language-java">public class Box&lt;T&gt; {
+    private T value;
+
+    public void set(T value) { this.value = value; }
+    public T get() { return value; }
+}
+
+Box&lt;String&gt; box = new Box&lt;&gt;();
+box.set("hello");
+String s = box.get();
+</code></pre>
+<p><strong>泛型接口</strong>：</p>
+<pre><code class="language-java">public interface Converter&lt;S, T&gt; {
+    T convert(S source);
+}
+
+class StringToInt implements Converter&lt;String, Integer&gt; {
+    @Override
+    public Integer convert(String source) {
+        return Integer.valueOf(source);
+    }
+}
+</code></pre>
+<p><strong>泛型方法</strong>：</p>
+<pre><code class="language-java">public static &lt;T&gt; T first(List&lt;T&gt; list) {
+    return list.isEmpty() ? null : list.get(0);
+}
+
+public static &lt;T extends Comparable&lt;T&gt;&gt; T max(T a, T b) {
+    return a.compareTo(b) &gt;= 0 ? a : b;
+}
+</code></pre>
 <ul>
-<li>封装的目标：隐藏内部状态、暴露稳定接口</li>
-<li>private 成员变量</li>
-<li>getter 与 setter</li>
-<li>构造器与属性初始化</li>
-<li>JavaBean 的常见约定</li>
-<li>实体类 / 数据对象的基础定位</li>
-<li>数据校验应该放在哪里的初步思考</li>
+<li>泛型方法在<strong>返回值前</strong>声明 <code>&lt;T&gt;</code>；</li>
+<li>类型推断：调用时通常不用写 <code>&lt;String&gt;</code>，编译器根据实参推断；</li>
+<li>泛型类上的 <code>&lt;T&gt;</code> 和泛型方法上的 <code>&lt;T&gt;</code> 是两套独立类型参数。</li>
 </ul>
+<h3>4.3 泛型与继承（提纲 10）</h3>
+<ul>
+<li><code>List&lt;String&gt;</code> 不是 <code>List&lt;Object&gt;</code> 的子类（不变性）；</li>
+<li><code>List&lt;String&gt;</code> 是 <code>Collection&lt;String&gt;</code> 的子类型（同一类型参数）；</li>
+<li>泛型类型之间的继承关系，取决于<strong>类型参数是否相同</strong>。</li>
+</ul>
+<pre><code class="language-java">List&lt;String&gt; list = new ArrayList&lt;&gt;();   // OK：ArrayList&lt;String&gt; 是 List&lt;String&gt; 子类
+Collection&lt;String&gt; c = list;             // OK
+// List&lt;Object&gt; o = list;                // 编译报错：泛型不变
+</code></pre>
+<p><strong>自测三问</strong></p>
+<ol>
+<li>泛型解决了什么问题？没有泛型会怎样？</li>
+<li>泛型类和泛型方法的类型参数有什么区别？</li>
+<li>为什么 <code>List&lt;String&gt;</code> 不能赋给 <code>List&lt;Object&gt;</code>？</li>
+</ol>

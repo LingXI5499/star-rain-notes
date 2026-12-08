@@ -1,0 +1,77 @@
+<h3>15.1 离线：读取、切块、向量化</h3>
+<pre><code class="language-java">@Bean
+VectorStore vectorStore(EmbeddingModel embeddingModel) {
+    SimpleVectorStore store = new SimpleVectorStore(embeddingModel);
+    List&lt;Document&gt; docs = new TokenTextSplitter(500, 100, 5, 1000, true)
+        .apply(List.of(new Document(Files.readString(Path.of("manual.md")))));
+    store.add(docs);
+    return store;
+}
+</code></pre>
+<p><strong>切块参数</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>建议</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>chunk size</td>
+<td>300–800 字</td>
+<td>太小语义不完整，太大检索不精准</td>
+</tr>
+<tr>
+<td>overlap</td>
+<td>10%–15%</td>
+<td>防止句子被切断</td>
+</tr>
+<tr>
+<td>分隔符</td>
+<td>段落/标题优先</td>
+<td>不要按固定字符硬切</td>
+</tr>
+</tbody>
+</table>
+<h3>15.2 在线：检索 + 拼上下文</h3>
+<pre><code class="language-java">String answer = chatClient.prompt()
+    .advisors(new QuestionAnswerAdvisor(vectorStore,
+        SearchRequest.builder().topK(5).similarityThreshold(0.7).build()))
+    .user(question)
+    .call()
+    .content();
+</code></pre>
+<p><strong>生产四件事</strong>：</p>
+<ol>
+<li><strong>混合检索</strong>：向量召回 + 关键词 BM25，避免专有名词漏召回。</li>
+<li><strong>重排</strong>：用 cross-encoder 或规则把最相关的放前面。</li>
+<li><strong>引用</strong>：返回答案时带文档标题/链接，方便核对。</li>
+<li><strong>权限</strong>：检索前按用户/租户过滤，不能检索后再删。</li>
+</ol>
+<h3>15.3 一个可评测的 RAG 服务</h3>
+<pre><code class="language-java">public record RagAnswer(String answer, List&lt;String&gt; sources) {}
+
+public RagAnswer ask(String question, Long userId) {
+    List&lt;Document&gt; docs = vectorStore.similaritySearch(
+        SearchRequest.builder()
+            .query(question)
+            .topK(5)
+            .filterExpression("userId == " + userId)
+            .build());
+
+    String context = docs.stream()
+        .map(Document::getText)
+        .collect(Collectors.joining("\n\n---\n\n"));
+
+    String answer = chatClient.prompt()
+        .system("只根据给定资料回答；资料没有就说不知道，不要编造。")
+        .user("资料：\n" + context + "\n\n问题：" + question)
+        .call()
+        .content();
+
+    return new RagAnswer(answer, docs.stream().map(d -&gt; d.getMetadata().get("source").toString()).toList());
+}
+</code></pre>
+<p><strong>评测</strong>：准备 50~100 条问题，人工标注答案与来源；每次改切块/模型/提示词，跑一遍「召回率、答案正确率、引用命中率、平均耗时、token 成本」。</p>

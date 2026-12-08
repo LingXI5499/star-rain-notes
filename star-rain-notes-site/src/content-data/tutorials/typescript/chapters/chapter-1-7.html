@@ -1,0 +1,68 @@
+<h3>6.1 模块</h3>
+<pre><code class="language-ts">// types.ts
+export interface User { name: string }
+export type ID = string | number
+
+// main.ts
+import type { User, ID } from './types'
+import { createUser } from './api'
+</code></pre>
+<p><code>import type</code> 只导入类型，编译后完全删除，避免循环依赖和多余代码。</p>
+<h3>6.2 .d.ts 声明文件</h3>
+<p>给没有类型的 JS 库补类型：</p>
+<pre><code class="language-ts">// global.d.ts
+declare module 'my-lib' {
+  export function hello(name: string): string
+}
+
+declare const VERSION: string
+
+declare interface Window {
+  myGlobal: string
+}
+</code></pre>
+<h3>6.3 @types 与 DefinitelyTyped</h3>
+<pre><code class="language-bash">npm i -D @types/lodash
+</code></pre>
+<p>很多库自带类型（<code>axios</code>、<code>vue</code>），没有的装 <code>@types/xxx</code>。</p>
+<h3>6.4 模块扩充</h3>
+<p>给已有类型加字段：</p>
+<pre><code class="language-ts">// shims-vue.d.ts
+declare module '*.vue' {
+  import type { DefineComponent } from 'vue'
+  const component: DefineComponent&lt;{}, {}, any&gt;
+  export default component
+}
+</code></pre>
+<h3>6.5 常见类型冲突</h3>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>找不到模块声明</td>
+<td>没装 @types 或没配 paths</td>
+<td>装包/配 tsconfig</td>
+</tr>
+<tr>
+<td>类型不匹配</td>
+<td>两套库定义冲突</td>
+<td>统一版本、<code>skipLibCheck</code></td>
+</tr>
+<tr>
+<td>类型是 any</td>
+<td>缺声明</td>
+<td>自己写 .d.ts</td>
+</tr>
+<tr>
+<td>Vue 文件报错</td>
+<td>缺 shim</td>
+<td>加 <code>*.vue</code> 声明</td>
+</tr>
+</tbody>
+</table>

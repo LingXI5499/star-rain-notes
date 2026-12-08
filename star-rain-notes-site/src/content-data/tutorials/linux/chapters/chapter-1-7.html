@@ -1,0 +1,106 @@
+<h3>6.1 三个标准流</h3>
+<table>
+<thead>
+<tr>
+<th>流</th>
+<th>编号</th>
+<th>默认去向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stdin</td>
+<td>0</td>
+<td>键盘</td>
+</tr>
+<tr>
+<td>stdout</td>
+<td>1</td>
+<td>终端</td>
+</tr>
+<tr>
+<td>stderr</td>
+<td>2</td>
+<td>终端</td>
+</tr>
+</tbody>
+</table>
+<h3>6.2 重定向</h3>
+<pre><code class="language-bash">ls &gt; out.txt             # 覆盖
+ls &gt;&gt; out.txt            # 追加
+ls 2&gt; err.txt            # 只重定向错误
+ls &gt; all.txt 2&gt;&amp;1        # 正确 + 错误都进文件
+ls &amp;&gt; all.txt            # 同上（bash 简写）
+command &lt; input.txt      # 从文件读输入
+</code></pre>
+<p><strong>部署最常用</strong>：</p>
+<pre><code class="language-bash">nohup java -jar app.jar &gt; app.log 2&gt;&amp;1 &amp;
+</code></pre>
+<p>含义：后台运行、输出和错误都进 <code>app.log</code>。</p>
+<h3>6.3 管道</h3>
+<pre><code class="language-bash">ps -ef | grep java
+cat app.log | grep ERROR | wc -l
+</code></pre>
+<p><strong>管道把上一条命令的输出，变成下一条的输入</strong>。可以无限嵌套。</p>
+<h3>6.4 通配符与引号</h3>
+<table>
+<thead>
+<tr>
+<th>符号</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>*</code></td>
+<td>任意多个字符</td>
+</tr>
+<tr>
+<td><code>?</code></td>
+<td>一个字符</td>
+</tr>
+<tr>
+<td><code>[abc]</code></td>
+<td>其中一个</td>
+</tr>
+<tr>
+<td><code>{a,b}</code></td>
+<td>展开成多个</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-bash">ls *.log
+rm app-{1,2,3}.log      # 展开成三个文件
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>引号</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>'...'</code></td>
+<td>完全原样，不解析变量</td>
+</tr>
+<tr>
+<td><code>"..."</code></td>
+<td>解析变量，保留空格</td>
+</tr>
+<tr>
+<td><code>`...`</code></td>
+<td>执行命令并替换结果</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-bash">echo '$HOME'      # $HOME
+echo "$HOME"      # /root
+echo `date`       # 当前时间
+</code></pre>
+<p><strong>路径有空格必须加引号</strong>，否则会被拆成两个参数。</p>
+<h3>6.5 命令替换</h3>
+<pre><code class="language-bash">TODAY=$(date +%F)
+echo "备份到 /backup/$TODAY"
+</code></pre>
+<p><code>$()</code> 比反引号更好，能嵌套。</p>

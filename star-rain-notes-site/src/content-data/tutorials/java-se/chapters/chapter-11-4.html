@@ -1,11 +1,58 @@
-<h2>本章知识点</h2>
-<ul>
-<li>Constructor 元数据</li>
-<li>反射创建对象</li>
-<li>Field 元数据与字段读写</li>
-<li>Method 元数据与方法调用</li>
-<li>getXxx 与 getDeclaredXxx 的区别</li>
-<li>访问控制与 setAccessible / trySetAccessible 的边界</li>
-<li>反射调用异常</li>
-<li>参数、返回值与注解信息读取基础</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>JUnit 4</th>
+<th>JUnit 5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>org.junit.Test</code></td>
+<td><code>org.junit.jupiter.api.Test</code></td>
+</tr>
+<tr>
+<td><code>@Before</code> / <code>@After</code></td>
+<td><code>@BeforeEach</code> / <code>@AfterEach</code></td>
+</tr>
+<tr>
+<td><code>@BeforeClass</code> / <code>@AfterClass</code></td>
+<td><code>@BeforeAll</code> / <code>@AfterAll</code></td>
+</tr>
+<tr>
+<td><code>@Ignore</code></td>
+<td><code>@Disabled</code></td>
+</tr>
+<tr>
+<td><code>Assert.assertEquals</code></td>
+<td><code>Assertions.assertEquals</code></td>
+</tr>
+<tr>
+<td><code>@RunWith</code></td>
+<td><code>@ExtendWith</code></td>
+</tr>
+<tr>
+<td><code>@Rule</code> / <code>@ClassRule</code></td>
+<td><code>@ExtendWith</code> + 扩展模型</td>
+</tr>
+<tr>
+<td>测试类/方法必须 <code>public</code></td>
+<td>可以是包级</td>
+</tr>
+</tbody>
+</table>
+<p>原文档的示例：</p>
+<pre><code class="language-java">@Test
+public void testGetMaxIndex() {
+    int index = StringUtil.getMaxIndex("abcdefg");
+    Assert.assertEquals("本轮测试失败", 6, index);
+}
+</code></pre>
+<p>JUnit 5 写法：</p>
+<pre><code class="language-java">@Test
+void getMaxIndex_should_return_last_index() {
+    assertEquals(6, StringUtil.getMaxIndex("abcdefg"), "本轮测试失败");
+}
+</code></pre>
+<blockquote>
+<p>注意 JUnit 5 的 <code>assertEquals</code> 参数顺序是 <code>expected, actual, message</code>，与 JUnit 4 的 <code>message, expected, actual</code> 不同，迁移时容易踩坑。</p>
+</blockquote>

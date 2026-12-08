@@ -1,0 +1,106 @@
+<h3>9.1 DDL：把表建对</h3>
+<pre><code class="language-sql">CREATE TABLE dept (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(32) NOT NULL,
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_dept_name (name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE emp (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(32) NOT NULL,
+  gender TINYINT NOT NULL DEFAULT 0 COMMENT '0 女 1 男',
+  salary DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  dept_id BIGINT UNSIGNED,
+  entry_date DATE,
+  PRIMARY KEY (id),
+  KEY idx_emp_dept (dept_id),
+  KEY idx_emp_name (name),
+  CONSTRAINT fk_emp_dept FOREIGN KEY (dept_id) REFERENCES dept(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+</code></pre>
+<p><strong>语法要点</strong>：</p>
+<ul>
+<li>金额用 <code>DECIMAL</code>，不要用 <code>FLOAT/DOUBLE</code>，二进制浮点会有精度误差。</li>
+<li>字符集统一 <code>utf8mb4</code>，否则 emoji 存不进去。</li>
+<li><code>ON UPDATE CURRENT_TIMESTAMP</code> 让更新时间自动维护。</li>
+<li>外键在互联网高并发项目里常被禁用，改由应用层保证；学习阶段可以保留，理解约束。</li>
+</ul>
+<h3>9.2 DML：增删改</h3>
+<pre><code class="language-sql">INSERT INTO dept(name) VALUES ('教研部'), ('学工部');
+
+UPDATE emp
+SET salary = salary + 500, dept_id = 2
+WHERE id = 10;
+
+DELETE FROM emp WHERE id = 10;
+</code></pre>
+<p><strong>注意</strong>：<code>UPDATE/DELETE</code> 一定先写 <code>WHERE</code>，再补 <code>SELECT</code> 验证条件；执行前用 <code>SELECT COUNT(*)</code> 看影响行数。</p>
+<h3>9.3 DQL：查询骨架</h3>
+<pre><code class="language-sql">SELECT d.name AS dept_name,
+       COUNT(e.id) AS emp_count,
+       AVG(e.salary) AS avg_salary
+FROM dept d
+LEFT JOIN emp e ON e.dept_id = d.id
+WHERE d.name LIKE '教研%'
+GROUP BY d.id, d.name
+HAVING COUNT(e.id) &gt;= 1
+ORDER BY emp_count DESC
+LIMIT 0, 10;
+</code></pre>
+<p><strong>执行顺序</strong>（面试高频）：</p>
+<pre><code class="language-text">FROM → JOIN → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT
+</code></pre>
+<p>所以 <code>WHERE</code> 里不能用 <code>SELECT</code> 的别名，<code>ORDER BY</code> 可以；<code>HAVING</code> 过滤分组后的结果，<code>WHERE</code> 过滤分组前的行。</p>
+<h3>9.4 连接查询</h3>
+<pre><code class="language-sql">-- 内连接：只保留两表都匹配的行
+SELECT e.name, d.name
+FROM emp e
+INNER JOIN dept d ON e.dept_id = d.id;
+
+-- 左连接：保留左表全部，右表没有则 NULL
+SELECT d.name, e.name
+FROM dept d
+LEFT JOIN emp e ON e.dept_id = d.id;
+
+-- 子查询：查工资高于部门平均值的员工
+SELECT name, salary
+FROM emp e
+WHERE salary &gt; (
+  SELECT AVG(salary) FROM emp WHERE dept_id = e.dept_id
+);
+</code></pre>
+<p><strong>应用场景</strong>：列表页常需要「主表 + 关联表名称」，用 <code>LEFT JOIN</code> 避免主表有数据但关联表为空时整行消失。</p>
+<h3>9.5 事务与锁</h3>
+<pre><code class="language-sql">START TRANSACTION;
+
+UPDATE account SET balance = balance - 100 WHERE id = 1 AND balance &gt;= 100;
+-- 检查影响行数，0 表示余额不足，回滚
+UPDATE account SET balance = balance + 100 WHERE id = 2;
+
+COMMIT;
+</code></pre>
+<p><strong>语法解析</strong>：</p>
+<ul>
+<li><code>START TRANSACTION</code> 开启事务，<code>COMMIT</code> 提交，<code>ROLLBACK</code> 回滚。</li>
+<li><code>SELECT ... FOR UPDATE</code> 是当前读，会加行锁；普通 <code>SELECT</code> 是快照读，不加锁。</li>
+<li>扣减库存/余额要用 <code>WHERE balance &gt;= ?</code>，靠影响行数判断是否成功，避免先查后改的并发问题。</li>
+</ul>
+<h3>9.6 索引与 EXPLAIN</h3>
+<pre><code class="language-sql">ALTER TABLE emp ADD INDEX idx_dept_entry (dept_id, entry_date);
+
+EXPLAIN ANALYZE
+SELECT id, name FROM emp
+WHERE dept_id = 2 AND entry_date &gt;= '2024-01-01'
+ORDER BY entry_date DESC
+LIMIT 20;
+</code></pre>
+<p><strong>看什么</strong>：</p>
+<ul>
+<li><code>type=ref/range</code> 通常可接受，<code>ALL</code> 是全表扫。</li>
+<li><code>key</code> 为 <code>NULL</code> 说明没走索引。</li>
+<li><code>rows</code> 是预估扫描行数，越小越好。</li>
+<li><code>Extra</code> 出现 <code>Using filesort</code> 说明排序没吃到索引；<code>Using temporary</code> 常见于 <code>GROUP BY</code> 无合适索引。</li>
+</ul>

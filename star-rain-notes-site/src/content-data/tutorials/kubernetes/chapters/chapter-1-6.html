@@ -1,0 +1,74 @@
+<h3>5.1 Service 四种类型</h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>作用</th>
+<th>场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ClusterIP（默认）</td>
+<td>集群内虚拟 IP，DNS 可解析</td>
+<td>服务间调用</td>
+</tr>
+<tr>
+<td>NodePort</td>
+<td>每个节点开一个 30000—32767 的端口</td>
+<td>测试环境外部访问</td>
+</tr>
+<tr>
+<td>LoadBalancer</td>
+<td>云厂商分配外部 LB 与公网 IP</td>
+<td>生产公网入口（要花钱）</td>
+</tr>
+<tr>
+<td>ExternalName</td>
+<td>映射到外部 DNS 名</td>
+<td>接外部服务</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-yaml">apiVersion: v1
+kind: Service
+metadata:
+  name: blog-app
+spec:
+  selector:
+    app: blog-app        # 选中上面 Deployment 的 Pod
+  ports:
+    - port: 80           # Service 自己的端口
+      targetPort: 8080   # 容器端口
+  type: ClusterIP
+</code></pre>
+<p>集群内其他 Pod 访问：<code>http://blog-app:80</code>（Service 名就是 DNS 名，命名空间不同则 <code>blog-app.dev.svc.cluster.local</code>）。</p>
+<h3>5.2 Ingress</h3>
+<p>Service 只能做四层转发，Ingress 提供七层路由（按域名、路径分流），底层靠 Ingress Controller（常用 NGINX Ingress）实现。</p>
+<pre><code class="language-yaml">apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: blog
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "20m"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: blog.example.com
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: blog-app
+                port: { number: 80 }
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: blog-web
+                port: { number: 80 }
+</code></pre>
+<p>一个 Ingress 就替代了「在每台服务器上装 Nginx 改配置」的活。</p>
+<hr />

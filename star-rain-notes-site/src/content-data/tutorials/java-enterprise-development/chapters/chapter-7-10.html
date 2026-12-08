@@ -1,0 +1,58 @@
+<table>
+<thead>
+<tr>
+<th>注解/文件</th>
+<th>作用</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@SpringBootApplication</code></td>
+<td>启动类</td>
+<td>组合注解</td>
+</tr>
+<tr>
+<td><code>@EnableAutoConfiguration</code></td>
+<td>开启自动配置</td>
+<td>通过 imports 文件加载</td>
+</tr>
+<tr>
+<td><code>@ConfigurationProperties</code></td>
+<td>配置绑定</td>
+<td>需 <code>@EnableConfigurationProperties</code> 或扫描</td>
+</tr>
+<tr>
+<td><code>@ConditionalOnClass</code></td>
+<td>类存在才装配</td>
+<td>自动配置核心</td>
+</tr>
+<tr>
+<td><code>@ConditionalOnMissingBean</code></td>
+<td>缺失才装配</td>
+<td>允许用户覆盖</td>
+</tr>
+<tr>
+<td><code>application.yml</code></td>
+<td>配置文件</td>
+<td>profile 分离</td>
+</tr>
+<tr>
+<td><code>spring.factories</code> / <code>AutoConfiguration.imports</code></td>
+<td>自动配置注册</td>
+<td>Boot 3 用 imports</td>
+</tr>
+</tbody>
+</table>
+<p><strong>代码示例</strong>：</p>
+<pre><code class="language-java">@ConfigurationProperties(prefix = "app")
+public record AppProperties(String name, int timeout) { }
+
+@SpringBootApplication
+@EnableConfigurationProperties(AppProperties.class)
+public class App {
+    public static void main(String[] args) {
+        SpringApplication.run(App.class, args);
+    }
+}
+</code></pre>

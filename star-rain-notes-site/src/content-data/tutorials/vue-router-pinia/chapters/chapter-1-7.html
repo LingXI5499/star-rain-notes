@@ -1,0 +1,106 @@
+<h3>6.1 完整登录链路</h3>
+<pre><code class="language-text">1. 用户访问 /order
+2. 守卫发现无 token → 跳 /login?redirect=/order
+3. 登录页提交 → 调登录接口 → 存 token 到 store + localStorage
+4. 拉取用户信息和权限
+5. 跳回 /order
+6. 刷新页面 → 从 localStorage 恢复 token → 重新拉用户信息
+</code></pre>
+<p><strong>刷新恢复是关键</strong>：内存里的 store 一刷新就没了，token 必须持久化。</p>
+<pre><code class="language-js">// 守卫里补一步
+router.beforeEach(async (to) =&gt; {
+  const userStore = useUserStore()
+
+  if (userStore.token &amp;&amp; !userStore.userInfo) {
+    await userStore.getUserInfo()      // 刷新后恢复
+  }
+})
+</code></pre>
+<h3>6.2 侧边栏与面包屑</h3>
+<pre><code class="language-js">// 从路由表生成菜单
+const menuRoutes = computed(() =&gt; {
+  return router.getRoutes()
+    .filter(r =&gt; r.meta?.title &amp;&amp; !r.meta?.hidden)
+    .map(r =&gt; ({
+      path: r.path,
+      title: r.meta.title,
+      icon: r.meta.icon
+    }))
+})
+</code></pre>
+<pre><code class="language-js">// 面包屑
+const breadcrumbs = computed(() =&gt; {
+  return route.matched
+    .filter(r =&gt; r.meta?.title)
+    .map(r =&gt; ({ title: r.meta.title, path: r.path }))
+})
+</code></pre>
+<p><strong><code>route.matched</code></strong> 包含从父到子的整条路由链，天生适合做面包屑。</p>
+<h3>6.3 动态菜单与动态路由</h3>
+<pre><code class="language-js">// 后端返回
+{
+  "menus": [
+    { "path": "/dashboard", "title": "首页", "component": "Dashboard" },
+    { "path": "/user", "title": "用户管理", "component": "User" }
+  ]
+}
+</code></pre>
+<pre><code class="language-js">// 前端映射组件
+const modules = import.meta.glob('../views/**/*.vue')
+
+function toRoute(menu) {
+  const key = `../views/${menu.component}.vue`
+  return {
+    path: menu.path,
+    name: menu.path.slice(1),
+    component: modules[key],
+    meta: { title: menu.title }
+  }
+}
+
+menus.forEach(m =&gt; router.addRoute(toRoute(m)))
+</code></pre>
+<p><strong><code>import.meta.glob</code></strong> 是 Vite 的批量导入，构建时静态分析，能拿到所有页面组件。</p>
+<p><strong>退出登录时必须重置路由</strong>：</p>
+<pre><code class="language-js">function resetRouter() {
+  const names = router.getRoutes()
+    .filter(r =&gt; r.name &amp;&amp; !constantRouteNames.includes(r.name))
+    .map(r =&gt; r.name)
+  names.forEach(n =&gt; router.removeRoute(n))
+}
+</code></pre>
+<h3>6.4 多标签页状态</h3>
+<p><code>localStorage</code> 在一个标签页修改，其他标签页不会自动同步。用 <code>storage</code> 事件：</p>
+<pre><code class="language-js">window.addEventListener('storage', (e) =&gt; {
+  if (e.key === 'token') {
+    // 另一个标签页登录/退出了
+    location.reload()
+  }
+})
+</code></pre>
+<h3>6.5 高频面试题</h3>
+<ol>
+<li>前端路由和后端路由的区别？</li>
+<li><code>history</code> 模式和 <code>hash</code> 模式的区别？各自部署要注意什么？</li>
+<li><code>params</code> 和 <code>query</code> 的区别？</li>
+<li>导航守卫有哪些？执行顺序？</li>
+<li>怎么实现登录拦截？刷新后怎么恢复登录态？</li>
+<li>怎么实现动态路由和菜单权限？</li>
+<li>前端权限和后端权限的边界？</li>
+<li>Pinia 和 Vuex 的区别？</li>
+<li><code>storeToRefs</code> 解决什么问题？</li>
+<li>为什么解构 store 会丢响应式？</li>
+<li>Pinia 怎么做持久化？</li>
+<li>多个 store 循环依赖怎么解决？</li>
+</ol>
+<h3>6.6 本篇验收</h3>
+<p><strong>做一个带权限的后台骨架</strong>：</p>
+<ol>
+<li>登录页：表单校验、登录、跳回 <code>redirect</code>。</li>
+<li>守卫：未登录拦截、已登录不进登录页、刷新恢复用户信息。</li>
+<li>布局：侧边栏菜单（从路由生成）、面包屑、退出登录。</li>
+<li>权限：至少两个角色，普通用户看不到「用户管理」菜单，直接访问 URL 也被拦。</li>
+<li>Store：<code>user</code> 存 token/信息/角色，<code>app</code> 存侧边栏折叠。</li>
+<li>404 页面。</li>
+</ol>
+<p>能做到「登录 → 进首页 → 刷新不掉登录 → 无权限访问被拦 → 退出清干净」，这一篇就过了。下一篇 <a href="/tutorials/frontend-api-integration/">前后端通信与接口联调</a> 讲前端和后端怎么真正接上。</p>

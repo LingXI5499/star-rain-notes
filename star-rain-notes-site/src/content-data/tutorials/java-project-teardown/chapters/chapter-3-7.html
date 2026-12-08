@@ -1,0 +1,31 @@
+<h3>6.1 本地存储的问题</h3>
+<p><strong>是什么</strong>：文件存服务器磁盘，通过服务访问。</p>
+<p><strong>为什么不行</strong>：单机容量、备份、单点故障、带宽都受限；多节点部署时文件不共享。</p>
+<p><strong>怎么做</strong>：小项目可本地；生产优先对象存储（OSS/MinIO/S3）。</p>
+<h3>6.2 阿里云 OSS</h3>
+<p><strong>是什么</strong>：对象存储服务，文件按 bucket/object 管理，通过 URL 访问。</p>
+<p><strong>为什么</strong>：海量、低成本、可扩展，应用服务器不再存文件。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li>开通 OSS，建 bucket。</li>
+<li>配 endpoint、bucket、AK/SK。</li>
+<li>用 SDK <code>putObject</code> 上传，返回 URL。</li>
+<li>生产用 RAM 子账号/STS，最小权限。</li>
+</ul>
+<p><strong>边界</strong>：AK/SK 不能进代码库；bucket 权限、防盗链、跨域要配。</p>
+<h3>6.3 x-file-storage 统一抽象</h3>
+<p><strong>是什么</strong>：一行代码把文件存到本地、OSS、MinIO、S3、FTP 等。</p>
+<p><strong>为什么</strong>：业务代码不绑死某一家云；换存储只改配置。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li>加 <code>x-file-storage-spring</code> 和对应平台 SDK。</li>
+<li>启动类加 <code>@EnableFileStorage</code>。</li>
+<li>配 <code>dromara.x-file-storage</code> 的 platform、AK/SK、bucket、domain、base-path。</li>
+<li>注入 <code>FileStorageService</code>，<code>of(file).setPath("yyyy/MM/dd/").upload()</code>。</li>
+</ul>
+<p><strong>边界</strong>：</p>
+<ul>
+<li>上传前校验类型、大小、文件名；防路径穿越。</li>
+<li>删除/替换要清理旧文件，避免孤儿文件。</li>
+<li>私有文件用签名 URL，不要直接公开 bucket。</li>
+</ul>

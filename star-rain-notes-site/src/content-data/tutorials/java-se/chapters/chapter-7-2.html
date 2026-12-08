@@ -1,10 +1,187 @@
-<h2>本章知识点</h2>
+<h3>1.1 File 是什么（提纲 1—2）</h3>
+<p><code>java.io.File</code> 代表一个<strong>路径</strong>，可以是文件、文件夹，也可以是不存在的路径。</p>
+<pre><code class="language-java">File f1 = new File("E:/resource/a.txt");          // 绝对路径
+File f2 = new File("resource/a.txt");             // 相对路径（相对当前工作目录）
+File f3 = new File("E:/resource", "a.txt");       // 父路径 + 子路径
+File f4 = new File(new File("E:/resource"), "a.txt");
+</code></pre>
 <ul>
-<li>Lambda 的基本语法</li>
-<li>参数列表</li>
-<li>箭头 -&gt;</li>
-<li>表达式体与代码块体</li>
-<li>目标类型 target type</li>
-<li>Lambda 与函数式接口匹配</li>
-<li>Lambda 对匿名内部类的简化边界</li>
+<li>绝对路径：从盘符/根目录开始；</li>
+<li>相对路径：不带盘符，默认相对 IDEA 工程的当前目录；</li>
+<li><code>File</code> 对象只是路径封装，<strong>不代表文件一定存在</strong>。</li>
 </ul>
+<h3>1.2 判断、获取、创建、删除（提纲 3—4）</h3>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>exists()</code></td>
+<td>路径是否存在</td>
+<td>文件/文件夹都算</td>
+</tr>
+<tr>
+<td><code>isFile()</code> / <code>isDirectory()</code></td>
+<td>是文件/文件夹</td>
+<td>不存在都返回 false</td>
+</tr>
+<tr>
+<td><code>getName()</code></td>
+<td>文件名（含后缀）</td>
+<td>只取最后一段</td>
+</tr>
+<tr>
+<td><code>length()</code></td>
+<td>文件大小（字节）</td>
+<td>文件夹返回值无意义</td>
+</tr>
+<tr>
+<td><code>lastModified()</code></td>
+<td>最后修改时间毫秒</td>
+<td>可转 <code>Instant</code></td>
+</tr>
+<tr>
+<td><code>getPath()</code> / <code>getAbsolutePath()</code></td>
+<td>创建路径/绝对路径</td>
+<td>不解析符号链接</td>
+</tr>
+<tr>
+<td><code>createNewFile()</code></td>
+<td>创建空文件</td>
+<td>已存在返回 false</td>
+</tr>
+<tr>
+<td><code>mkdir()</code> / <code>mkdirs()</code></td>
+<td>创建一级/多级目录</td>
+<td><code>mkdirs</code> 更常用</td>
+</tr>
+<tr>
+<td><code>delete()</code></td>
+<td>删除文件/空目录</td>
+<td>非空目录删不掉</td>
+</tr>
+<tr>
+<td><code>list()</code> / <code>listFiles()</code></td>
+<td>一级文件名/文件对象</td>
+<td>目录不存在/无权限返回 null</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">File dir = new File("E:/resource");
+File[] files = dir.listFiles();
+if (files != null) {
+    for (File file : files) {
+        System.out.println(file.getAbsolutePath());
+    }
+}
+</code></pre>
+<blockquote>
+<p><code>listFiles()</code> 在路径不存在、不是目录、无权限时可能返回 <code>null</code>；空目录返回长度为 0 的数组。调用前必须判空。</p>
+</blockquote>
+<h3>1.3 Path、Paths 与 Files（提纲 5—10）</h3>
+<p>NIO.2 用 <code>Path</code> 替代 <code>File</code>，<code>Files</code> 提供静态工具方法：</p>
+<pre><code class="language-java">Path path = Paths.get("E:/resource/a.txt");
+Path path2 = Path.of("E:/resource", "a.txt");   // JDK 11+
+
+Files.exists(path);
+Files.isDirectory(path);
+Files.size(path);
+Files.createFile(path);
+Files.createDirectories(Paths.get("E:/resource/a/b/c"));
+Files.copy(src, dest, StandardCopyOption.REPLACE_EXISTING);
+Files.move(src, dest, StandardCopyOption.REPLACE_EXISTING);
+Files.delete(path);
+Files.deleteIfExists(path);
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>File</th>
+<th>Files</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>创建文件</td>
+<td><code>createNewFile()</code></td>
+<td><code>Files.createFile()</code></td>
+</tr>
+<tr>
+<td>创建目录</td>
+<td><code>mkdirs()</code></td>
+<td><code>Files.createDirectories()</code></td>
+</tr>
+<tr>
+<td>复制</td>
+<td>需手写流</td>
+<td><code>Files.copy()</code></td>
+</tr>
+<tr>
+<td>读文本</td>
+<td>需手写流</td>
+<td><code>Files.readString()</code></td>
+</tr>
+<tr>
+<td>写文本</td>
+<td>需手写流</td>
+<td><code>Files.writeString()</code></td>
+</tr>
+<tr>
+<td>异常</td>
+<td>返回 boolean</td>
+<td>抛 <code>IOException</code>，更明确</td>
+</tr>
+</tbody>
+</table>
+<h3>1.4 文件属性与遍历（提纲 9—13）</h3>
+<pre><code class="language-java">BasicFileAttributes attrs = Files.readAttributes(path, BasicFileAttributes.class);
+System.out.println(attrs.size());
+System.out.println(attrs.creationTime());
+System.out.println(attrs.lastModifiedTime());
+System.out.println(attrs.isDirectory());
+</code></pre>
+<p>遍历：</p>
+<pre><code class="language-java">try (Stream&lt;Path&gt; stream = Files.list(Paths.get("E:/resource"))) {  // 一级
+    stream.forEach(System.out::println);
+}
+
+try (Stream&lt;Path&gt; stream = Files.walk(Paths.get("E:/resource"))) {  // 递归
+    stream.filter(Files::isRegularFile)
+          .filter(p -&gt; p.toString().endsWith(".java"))
+          .forEach(System.out::println);
+}
+
+try (Stream&lt;Path&gt; stream = Files.find(Paths.get("E:/resource"), 3,
+        (p, attr) -&gt; attr.isRegularFile() &amp;&amp; p.toString().endsWith(".txt"))) {
+    stream.forEach(System.out::println);
+}
+</code></pre>
+<blockquote>
+<p><code>Files.list/walk/find</code> 返回的流持有目录句柄，<strong>必须用 try-with-resources 关闭</strong>，否则可能句柄泄漏。</p>
+</blockquote>
+<h3>1.5 跨平台路径与异常（提纲 14）</h3>
+<ul>
+<li>拼接路径用 <code>Paths.get</code> 或 <code>path.resolve("child")</code>，不要手拼 <code>"/"</code>；</li>
+<li>Windows 分隔符 <code>\</code>，Linux <code>/</code>；<code>File.separator</code> 可拿当前系统分隔符；</li>
+<li>常见异常：<code>NoSuchFileException</code>、<code>AccessDeniedException</code>、<code>FileAlreadyExistsException</code>、<code>DirectoryNotEmptyException</code>；</li>
+<li>删除非空目录要递归先删子项（<code>Files.walk</code> 逆序删）。</li>
+</ul>
+<pre><code class="language-java">try (Stream&lt;Path&gt; stream = Files.walk(root)) {
+    stream.sorted(Comparator.reverseOrder())
+          .forEach(p -&gt; {
+              try { Files.delete(p); } catch (IOException e) { throw new UncheckedIOException(e); }
+          });
+}
+</code></pre>
+<p><strong>自测三问</strong></p>
+<ol>
+<li><code>File</code> 对象创建后文件一定存在吗？<code>exists()</code> 和 <code>isFile()</code> 的区别？</li>
+<li><code>listFiles()</code> 什么时候返回 <code>null</code>？怎么安全遍历？</li>
+<li><code>File</code> 和 <code>Path/Files</code> 各适合什么场景？</li>
+</ol>

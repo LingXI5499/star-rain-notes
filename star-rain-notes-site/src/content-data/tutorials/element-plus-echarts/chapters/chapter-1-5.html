@@ -1,24 +1,162 @@
-<h2>CSS Variables、Theme 与样式覆盖边界</h2>
-<h3>一句话核心</h3>
-<p>本章要解决的问题是：在「Element Plus 与 ECharts」的「Element Plus 基础、布局与主题」模块中，理解并能够实际使用 <strong>CSS Variables、Theme 与样式覆盖边界</strong>。</p>
-<h3>本章知识点</h3>
+<h3>4.1 Dialog</h3>
+<pre><code class="language-vue">&lt;el-dialog
+  v-model="visible"
+  :title="isEdit ? '编辑用户' : '新增用户'"
+  width="520px"
+  destroy-on-close
+  @closed="onClosed"
+&gt;
+  &lt;UserForm v-model="form" /&gt;
+  &lt;template #footer&gt;
+    &lt;el-button @click="visible = false"&gt;取消&lt;/el-button&gt;
+    &lt;el-button type="primary" :loading="submitting" @click="submit"&gt;确定&lt;/el-button&gt;
+  &lt;/template&gt;
+&lt;/el-dialog&gt;
+</code></pre>
+<p><strong><code>destroy-on-close</code></strong>：关闭时销毁内容，避免表单残留上一次的数据。</p>
+<p><strong>表单在弹窗里的经典坑</strong>：同一份 <code>form</code> 复用，新增时没清空，带了上一条的数据。要在打开时重置。</p>
+<pre><code class="language-js">function openCreate() {
+  Object.assign(form, createEmptyForm())
+  visible.value = true
+}
+</code></pre>
+<h3>4.2 Drawer</h3>
+<pre><code class="language-vue">&lt;el-drawer v-model="visible" title="详情" size="40%"&gt;
+  &lt;UserDetail :id="currentId" /&gt;
+&lt;/el-drawer&gt;
+</code></pre>
+<p><strong>Dialog 和 Drawer 怎么选</strong>：</p>
 <ul>
-<li>明确 <strong>CSS Variables、Theme 与样式覆盖边界</strong> 是什么、解决什么问题，以及它在整个技术链中的位置。</li>
-<li>掌握该主题对应的核心语法、API、配置项、协议字段或运行机制，而不是只记操作步骤。</li>
-<li>能说明它与本课程前后知识点的依赖关系，并建立从浏览器前端到 Java / Spring Boot 后端的语义连接。</li>
-<li>能完成一个最小可运行示例，并把该能力迁移到星雨笔录、管理后台或苍穹外卖式业务场景。</li>
-<li>能识别至少一种常见错误，知道如何利用 DevTools、IDE、日志、Network 或后端日志定位问题。</li>
+<li>简短表单 → Dialog。</li>
+<li>长表单、详情、多步骤 → Drawer。</li>
 </ul>
-<h3>实战任务</h3>
-<ol>
-<li>用自己的语言解释本章概念，不看教程完成 1 次口述。</li>
-<li>独立完成一个最小代码 / 配置实验并运行验证。</li>
-<li>将本章能力接入一个真实业务场景，说明输入、处理过程和输出。</li>
-<li>制造一个常见错误，再完成定位与修复。</li>
-</ol>
-<h3>秋招验收</h3>
-<ul>
-<li>能回答：<strong>是什么？为什么需要？底层或关键机制是什么？怎么使用？什么时候不应该使用？</strong></li>
-<li>能结合 Java 全栈项目给出真实例子，而不是只背定义。</li>
-<li>优先级：<strong>P1</strong>。</li>
-</ul>
+<h3>4.3 全局反馈</h3>
+<pre><code class="language-js">ElMessage.success('保存成功')
+ElMessage.error('保存失败')
+ElMessage.warning('请先选择数据')
+
+ElNotification({
+  title: '新消息',
+  message: '你有 3 条待处理工单',
+  type: 'info'
+})
+
+await ElMessageBox.confirm('确定删除？', '提示', {
+  type: 'warning',
+  confirmButtonText: '删除',
+  cancelButtonText: '取消'
+})
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Message</td>
+<td>轻提示，自动消失</td>
+</tr>
+<tr>
+<td>Notification</td>
+<td>右上角通知，可带标题</td>
+</tr>
+<tr>
+<td>MessageBox</td>
+<td>确认框，需要用户决策</td>
+</tr>
+</tbody>
+</table>
+<p><strong>删除必须用 MessageBox 确认</strong>，不能点了就删。</p>
+<h3>4.4 Upload</h3>
+<pre><code class="language-vue">&lt;el-upload
+  action="/api/file/upload"
+  :headers="{ Authorization: `Bearer ${token}` }"
+  :limit="1"
+  :on-success="onSuccess"
+  :before-upload="beforeUpload"
+  list-type="picture-card"
+&gt;
+  &lt;el-icon&gt;&lt;Plus /&gt;&lt;/el-icon&gt;
+&lt;/el-upload&gt;
+</code></pre>
+<pre><code class="language-js">function beforeUpload(file) {
+  const isImage = file.type.startsWith('image/')
+  const isLt2M = file.size / 1024 / 1024 &lt; 2
+
+  if (!isImage) {
+    ElMessage.error('只能上传图片')
+    return false
+  }
+  if (!isLt2M) {
+    ElMessage.error('图片不能超过 2MB')
+    return false
+  }
+  return true
+}
+
+function onSuccess(res) {
+  form.avatar = res.data.url
+}
+</code></pre>
+<p><strong><code>before-upload</code> 返回 false 会中止上传</strong>，这是前端能做的第一道校验。</p>
+<h3>4.5 Tree、Cascader、Transfer</h3>
+<pre><code class="language-vue">&lt;el-tree
+  :data="deptTree"
+  :props="{ label: 'name', children: 'children' }"
+  node-key="id"
+  default-expand-all
+  @node-click="onNodeClick"
+/&gt;
+
+&lt;el-cascader
+  v-model="form.region"
+  :options="regionOptions"
+  :props="{ value: 'code', label: 'name' }"
+/&gt;
+
+&lt;el-transfer v-model="selected" :data="allUsers" :titles="['待选', '已选']" /&gt;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tree</td>
+<td>部门、分类、权限</td>
+</tr>
+<tr>
+<td>Cascader</td>
+<td>省市区、多级分类</td>
+</tr>
+<tr>
+<td>Transfer</td>
+<td>权限分配、人员选择</td>
+</tr>
+</tbody>
+</table>
+<h3>4.6 其他常用</h3>
+<pre><code class="language-vue">&lt;el-tabs v-model="activeTab"&gt;
+  &lt;el-tab-pane label="基本信息" name="basic"&gt;...&lt;/el-tab-pane&gt;
+  &lt;el-tab-pane label="操作记录" name="log"&gt;...&lt;/el-tab-pane&gt;
+&lt;/el-tabs&gt;
+
+&lt;el-breadcrumb separator="/"&gt;
+  &lt;el-breadcrumb-item :to="{ path: '/' }"&gt;首页&lt;/el-breadcrumb-item&gt;
+  &lt;el-breadcrumb-item&gt;用户管理&lt;/el-breadcrumb-item&gt;
+&lt;/el-breadcrumb&gt;
+
+&lt;el-descriptions :column="2" border&gt;
+  &lt;el-descriptions-item label="用户名"&gt;小明&lt;/el-descriptions-item&gt;
+  &lt;el-descriptions-item label="手机号"&gt;138****8888&lt;/el-descriptions-item&gt;
+&lt;/el-descriptions&gt;
+
+&lt;el-empty description="暂无数据" /&gt;
+&lt;el-result icon="success" title="提交成功" sub-title="请等待审核" /&gt;
+</code></pre>

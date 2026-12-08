@@ -1,0 +1,53 @@
+<h3>9.1 三端形态</h3>
+<table>
+<thead>
+<tr>
+<th>端</th>
+<th>技术</th>
+<th>关注点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>管理端 Web</td>
+<td>Vue3 + Element Plus</td>
+<td>表单、表格、权限、上传</td>
+</tr>
+<tr>
+<td>运营 App</td>
+<td>Android 客户端 + Spring Boot/MyBatis-Plus</td>
+<td>移动网络、登录态、短信验证码</td>
+</tr>
+<tr>
+<td>设备屏幕</td>
+<td>H5 + Spring Boot/MyBatis-Plus</td>
+<td>全屏、弱网、二维码、支付跳转</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么</strong>：同一领域模型，不同端有不同交互和网络条件；后端按端提供接口，不把页面逻辑塞进一个 Controller。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li>接口按端前缀/网关区分，统一鉴权。</li>
+<li>App 端用短信验证码做二次校验。</li>
+<li>屏幕端 H5 要处理断网、刷新、轮询/回调。</li>
+</ul>
+<p><strong>边界</strong>：多端不要复制三套业务逻辑；公共领域服务复用，端上只做适配。</p>
+<h3>9.2 扫码支付回调流程</h3>
+<p><strong>是什么</strong>：H5 请求下单 → 后端创建订单 → 调第三方支付拿二维码链接 → 前端展示二维码 → 用户扫码 → 第三方回调 → 更新订单 → 通知设备出货。</p>
+<p><strong>为什么</strong>：支付结果不能信客户端；必须以第三方回调为准。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li>下单生成唯一订单号，落库。</li>
+<li>调支付渠道统一下单，拿 <code>code_url</code> 生成二维码。</li>
+<li>回调验签、验金额、验订单号。</li>
+<li>回调处理要幂等：同一笔回调重复到达只处理一次。</li>
+<li>订单状态机：待支付 → 已支付 → 已出货/已关闭；非法流转拒绝。</li>
+<li>超时未支付主动关单；每日对账。</li>
+</ul>
+<p><strong>边界</strong>：</p>
+<ul>
+<li>回调接口必须公网可达、HTTPS、验签。</li>
+<li>不能只靠前端“支付成功”页面；以服务端状态为准。</li>
+<li>回调失败要重试 + 告警 + 对账兜底。</li>
+</ul>

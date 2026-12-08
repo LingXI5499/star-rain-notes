@@ -1,0 +1,83 @@
+<h3>5.1 主从复制</h3>
+<pre><code class="language-bash"># 从节点
+REPLICAOF 192.168.1.10 6379
+</code></pre>
+<pre><code class="language-text">主节点写 → 生成 RDB + 命令 → 传给从节点 → 从节点重放
+</code></pre>
+<p><strong>异步复制</strong>：主节点不等从节点确认，可能丢最后几条。</p>
+<h3>5.2 哨兵</h3>
+<pre><code class="language-ini"># sentinel.conf
+sentinel monitor mymaster 192.168.1.10 6379 2
+sentinel down-after-milliseconds mymaster 30000
+sentinel failover-timeout mymaster 180000
+</code></pre>
+<pre><code class="language-bash">redis-sentinel sentinel.conf
+</code></pre>
+<p><strong>作用</strong>：监控主节点、自动故障转移、通知客户端新地址。</p>
+<p><strong><code>2</code> 是票数</strong>：至少 2 个哨兵认为主挂了才切换，防误判。</p>
+<h3>5.3 Cluster</h3>
+<pre><code class="language-bash">redis-cli --cluster create \
+  192.168.1.10:7000 192.168.1.11:7000 192.168.1.12:7000 \
+  --cluster-replicas 1
+</code></pre>
+<pre><code class="language-text">16384 个槽位，按 CRC16(key) % 16384 分配
+每个节点负责一部分槽
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>槽（slot）</td>
+<td>数据分片单位</td>
+</tr>
+<tr>
+<td>节点</td>
+<td>至少 3 主 3 从</td>
+</tr>
+<tr>
+<td>重定向</td>
+<td>客户端访问错节点会收到 MOVED</td>
+</tr>
+</tbody>
+</table>
+<p><strong>限制</strong>：多 key 操作要求 key 在同一槽，用 <code>{tag}</code> 强制：</p>
+<pre><code class="language-bash">MSET {user:1}:name tom {user:1}:age 18
+</code></pre>
+<h3>5.4 一致性取舍</h3>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>一致性</th>
+<th>可用性</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单机</td>
+<td>强</td>
+<td>低</td>
+</tr>
+<tr>
+<td>主从异步</td>
+<td>弱（可能丢）</td>
+<td>高</td>
+</tr>
+<tr>
+<td>哨兵</td>
+<td>中</td>
+<td>高</td>
+</tr>
+<tr>
+<td>Cluster</td>
+<td>中</td>
+<td>很高</td>
+</tr>
+</tbody>
+</table>
+<p><strong>缓存场景可以接受最终一致</strong>，别为了强一致把性能搭进去。</p>

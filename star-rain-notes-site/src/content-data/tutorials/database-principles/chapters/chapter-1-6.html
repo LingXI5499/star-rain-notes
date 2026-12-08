@@ -1,0 +1,5 @@
+<pre><code class="language-text">redo log：物理日志，循环写，保证崩溃后可重放（持久性）
+undo log：逻辑日志，回滚用（原子性 + MVCC 旧版本）
+binlog：  server 层逻辑日志，主从复制与备份
+</code></pre>
+<p>两阶段提交保证 redo 与 binlog 一致：先写 redo（prepare），再写 binlog，最后 redo 置 commit。</p>

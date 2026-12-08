@@ -1,0 +1,84 @@
+<h3>4.1 架构与 AMQP</h3>
+<pre><code class="language-text">Producer → Exchange → Binding → Queue → Consumer
+</code></pre>
+<p><strong>核心差异</strong>：生产者不直接发队列，发给 Exchange，由路由规则决定进哪个队列。</p>
+<h3>4.2 四种交换机</h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>路由规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>direct</code></td>
+<td>routing key 完全匹配</td>
+</tr>
+<tr>
+<td><code>fanout</code></td>
+<td>广播到所有绑定队列</td>
+</tr>
+<tr>
+<td><code>topic</code></td>
+<td>通配符匹配 <code>order.*.pay</code></td>
+</tr>
+<tr>
+<td><code>headers</code></td>
+<td>按 header 匹配</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">channel.exchangeDeclare("order.exchange", "topic");
+channel.queueDeclare("order.pay.queue", false, false, false, null);
+channel.queueBind("order.pay.queue", "order.exchange", "order.*.pay");
+</code></pre>
+<h3>4.3 确认机制</h3>
+<pre><code class="language-java">// 生产者确认
+channel.confirmSelect();
+channel.addConfirmListener((seq, ack) -&gt; {}, (seq, nack) -&gt; {});
+
+// 消费者手动 ack
+channel.basicConsume("queue", false, (tag, msg) -&gt; {
+    try {
+        handle(msg);
+        channel.basicAck(msg.getEnvelope().getDeliveryTag(), false);
+    } catch (Exception e) {
+        channel.basicNack(msg.getEnvelope().getDeliveryTag(), false, true);
+    }
+}, consumerTag -&gt; {});
+</code></pre>
+<p><strong><code>autoAck=true</code> 很危险</strong>：消息一到就确认，处理失败就丢了。</p>
+<h3>4.4 TTL 与死信</h3>
+<pre><code class="language-java">// 队列 TTL
+Map&lt;String, Object&gt; args = new HashMap&lt;&gt;();
+args.put("x-message-ttl", 30000);
+args.put("x-dead-letter-exchange", "dlx.exchange");
+args.put("x-dead-letter-routing-key", "dlx");
+channel.queueDeclare("order.queue", false, false, false, args);
+</code></pre>
+<p><strong>延迟队列的实现</strong>：消息进 TTL 队列，到期变死信，转到真正消费队列。</p>
+<h3>4.5 集群</h3>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>普通集群</td>
+<td>元数据同步，消息只存一个节点</td>
+</tr>
+<tr>
+<td>镜像队列</td>
+<td>消息复制到多节点（老方案）</td>
+</tr>
+<tr>
+<td>Quorum Queue</td>
+<td>新方案，Raft 一致</td>
+</tr>
+</tbody>
+</table>
+<p><strong>生产推荐 Quorum Queue</strong>，镜像队列已被官方标记为不推荐。</p>

@@ -1,0 +1,117 @@
+<h3>7.1 位置与地图</h3>
+<pre><code class="language-js">wx.getLocation({
+  type: 'gcj02',
+  success(res) {
+    console.log(res.latitude, res.longitude)
+  }
+})
+</code></pre>
+<p><strong>必须先在 <code>app.json</code> 声明</strong>：</p>
+<pre><code class="language-json">{
+  "requiredPrivateInfos": ["getLocation", "chooseLocation"],
+  "permission": {
+    "scope.userLocation": { "desc": "用于显示附近门店" }
+  }
+}
+</code></pre>
+<p><strong>不声明会直接调用失败</strong>，且审核会被拒。</p>
+<h3>7.2 其他能力</h3>
+<pre><code class="language-js">wx.scanCode({ success(res) { console.log(res.result) } })
+wx.makePhoneCall({ phoneNumber: '10086' })
+wx.setClipboardData({ data: '复制内容' })
+
+// 订阅消息
+wx.requestSubscribeMessage({
+  tmplIds: ['模板ID'],
+  success(res) {}
+})
+</code></pre>
+<p><strong>订阅消息要用户主动点，一次授权一次推送</strong>，不能后台偷偷发。</p>
+<h3>7.3 分包</h3>
+<pre><code class="language-json">{
+  "pages": ["pages/index/index"],
+  "subPackages": [
+    {
+      "root": "packageA",
+      "pages": ["pages/order/order", "pages/detail/detail"]
+    }
+  ],
+  "preloadRule": {
+    "pages/index/index": {
+      "network": "all",
+      "packages": ["packageA"]
+    }
+  }
+}
+</code></pre>
+<p><strong>限制</strong>：主包 ≤ 2MB，总包 ≤ 20MB（2024 后部分类目放宽）。</p>
+<p><strong>分包原则</strong>：首页、tabBar 页、公共组件放主包；低频页面放分包。</p>
+<h3>7.4 性能</h3>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>手段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>启动慢</td>
+<td>减少主包、分包预加载、图片压缩</td>
+</tr>
+<tr>
+<td>setData 卡</td>
+<td>只传变化字段、合并调用、减少数据量</td>
+</tr>
+<tr>
+<td>列表长</td>
+<td>分页、虚拟列表</td>
+</tr>
+<tr>
+<td>图片大</td>
+<td>WebP、CDN、懒加载</td>
+</tr>
+<tr>
+<td>请求慢</td>
+<td>合并接口、缓存</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-js">// 差：一次传 1000 条
+this.setData({ list: bigList })
+
+// 好：分页，每次 20 条
+this.setData({ list: [...this.data.list, ...pageList] })
+</code></pre>
+<h3>7.5 隐私与审核</h3>
+<table>
+<thead>
+<tr>
+<th>要求</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>隐私协议</td>
+<td>收集用户信息必须弹《隐私政策》</td>
+</tr>
+<tr>
+<td>权限声明</td>
+<td>位置、相册、麦克风要写用途</td>
+</tr>
+<tr>
+<td>类目匹配</td>
+<td>服务内容要和选的类目一致</td>
+</tr>
+<tr>
+<td>不能诱导</td>
+<td>不能强制关注、分享</td>
+</tr>
+<tr>
+<td>不能有虚拟支付</td>
+<td>iOS 虚拟支付受限</td>
+</tr>
+</tbody>
+</table>
+<p><strong>审核被拒的高频原因</strong>：类目不符、缺隐私协议、功能不完整、有测试数据。</p>

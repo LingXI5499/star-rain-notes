@@ -1,0 +1,54 @@
+<h3>9.1 后台管理</h3>
+<pre><code class="language-text">src/
+├── api/
+├── components/
+├── hooks/
+├── pages/
+├── router/
+├── store/
+└── App.tsx
+</code></pre>
+<p><strong>技术组合</strong>：React + TypeScript + React Router + Zustand + Ant Design。</p>
+<h3>9.2 Ant Design 常用</h3>
+<pre><code class="language-jsx">&lt;Form form={form} onFinish={onSubmit}&gt;
+  &lt;Form.Item name="username" rules={[{ required: true }]}&gt;
+    &lt;Input /&gt;
+  &lt;/Form.Item&gt;
+&lt;/Form&gt;
+
+&lt;Table
+  dataSource={list}
+  columns={columns}
+  rowKey="id"
+  loading={loading}
+  pagination={{ current, pageSize, total, onChange }}
+/&gt;
+</code></pre>
+<h3>9.3 面试高频</h3>
+<ol>
+<li><code>useState</code> 和 <code>useRef</code> 的区别？</li>
+<li><code>setState</code> 是同步还是异步？为什么？</li>
+<li>为什么不能直接改 state？</li>
+<li><code>useEffect</code> 的依赖数组怎么工作？</li>
+<li>什么时候不该用 <code>useEffect</code>？</li>
+<li><code>useMemo</code> 和 <code>useCallback</code> 的区别？</li>
+<li><code>memo</code> 为什么有时不生效？</li>
+<li>key 的作用？为什么不用 index？</li>
+<li>受控组件和非受控组件的区别？</li>
+<li>Context 的缺点？</li>
+<li>React 的渲染流程（Render / Commit）？</li>
+<li>Vue 和 React 的响应式区别？</li>
+</ol>
+<h3>9.4 本篇验收</h3>
+<p><strong>做一个任务管理后台</strong>：</p>
+<ol>
+<li>登录页 + token 持久化。</li>
+<li>任务列表：分页、筛选、搜索。</li>
+<li>新增/编辑弹窗，表单校验。</li>
+<li>删除二次确认。</li>
+<li>用 Zustand 管用户和任务状态。</li>
+<li>至少一个自定义 Hook（<code>useRequest</code> 或 <code>useTable</code>）。</li>
+<li>列表用 <code>memo</code>，长列表用虚拟滚动。</li>
+<li>路由守卫拦截未登录。</li>
+</ol>
+<p>能做到「状态不可变、渲染可控、Effect 不乱用」，React 这关就过了。下一篇 <a href="/tutorials/nodejs/">Node.js 服务端开发</a> 从前端跨界到服务端。</p>

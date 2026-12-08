@@ -1,11 +1,760 @@
-<h2>本章知识点</h2>
+<h3>6.1 HTTP 基础与报文</h3>
+<table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>是什么</th>
+<th>为什么</th>
+<th>怎么做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 HTTP 发展与版本演进</td>
+<td>HTTP/0.9 → 1.0 → 1.1 → 2 → 3；1.1 默认持久连接，2 多路复用，3 基于 QUIC</td>
+<td>每次演进都在解决上一代的性能瓶颈（连接复用、队头阻塞、握手延迟）</td>
+<td>服务端开 HTTP/2；公网优选 HTTPS + HTTP/2；HTTP/3 按 CDN/网关支持情况</td>
+</tr>
+<tr>
+<td>2 请求报文结构</td>
+<td>请求行（方法 + 路径 + 版本）+ 请求头 + 空行 + 请求体</td>
+<td>服务端按固定格式解析；空行标记头结束</td>
+<td>GET 参数在 URL，POST 参数在 body；<code>Content-Type</code> 说明 body 类型</td>
+</tr>
+<tr>
+<td>3 响应报文结构</td>
+<td>响应行（版本 + 状态码 + 描述）+ 响应头 + 空行 + 响应体</td>
+<td>浏览器按固定格式解析；响应体可以是 HTML/JSON/文件</td>
+<td><code>Content-Length</code> 或 <code>Transfer-Encoding: chunked</code> 决定 body 长度</td>
+</tr>
+<tr>
+<td>4 请求方法</td>
+<td>GET 查询、POST 提交、PUT 更新、DELETE 删除、PATCH 局部更新、HEAD 只要头、OPTIONS 预检</td>
+<td>方法表达语义；GET/PUT/DELETE/HEAD 应幂等，POST 不保证</td>
+<td>REST 风格：GET 查、POST 增、PUT 改、DELETE 删；查询别用 POST</td>
+</tr>
+<tr>
+<td>5 状态码与分类</td>
+<td>1xx 信息、2xx 成功、3xx 重定向、4xx 客户端错误、5xx 服务端错误</td>
+<td>状态码让客户端不解析 body 就知道结果；排查时先看状态码</td>
+<td>200/201/204/301/302/304/400/401/403/404/409/429/500/502/503/504</td>
+</tr>
+</tbody>
+</table>
+<p><strong>原始请求（GET）</strong></p>
+<pre><code class="language-http">GET /brand/findAll?name=OPPO&amp;status=1 HTTP/1.1
+Host: localhost:8080
+User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64)
+Accept: application/json
+Accept-Encoding: gzip, deflate
+Connection: keep-alive
+</code></pre>
+<p><strong>原始请求（POST）</strong></p>
+<pre><code class="language-http">POST /brand HTTP/1.1
+Host: localhost:8080
+Content-Type: application/json
+Content-Length: 34
+
+{"name":"OPPO","status":1}
+</code></pre>
+<p><strong>原始响应</strong></p>
+<pre><code class="language-http">HTTP/1.1 200 OK
+Content-Type: application/json;charset=utf-8
+Content-Length: 27
+Cache-Control: max-age=300
+Set-Cookie: JSESSIONID=8A9F...
+
+{"id":1,"name":"OPPO"}
+</code></pre>
+<p><strong>常见状态码</strong></p>
+<table>
+<thead>
+<tr>
+<th>状态码</th>
+<th>含义</th>
+<th>使用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>OK</td>
+<td>查询成功</td>
+</tr>
+<tr>
+<td>201</td>
+<td>Created</td>
+<td>创建成功（POST）</td>
+</tr>
+<tr>
+<td>204</td>
+<td>No Content</td>
+<td>删除成功、无响应体</td>
+</tr>
+<tr>
+<td>301/302</td>
+<td>永久/临时重定向</td>
+<td>域名迁移、登录跳转</td>
+</tr>
+<tr>
+<td>304</td>
+<td>Not Modified</td>
+<td>协商缓存命中</td>
+</tr>
+<tr>
+<td>400</td>
+<td>Bad Request</td>
+<td>参数格式错误</td>
+</tr>
+<tr>
+<td>401</td>
+<td>Unauthorized</td>
+<td>未登录/Token 无效</td>
+</tr>
+<tr>
+<td>403</td>
+<td>Forbidden</td>
+<td>已登录但无权限</td>
+</tr>
+<tr>
+<td>404</td>
+<td>Not Found</td>
+<td>路径不存在</td>
+</tr>
+<tr>
+<td>405</td>
+<td>Method Not Allowed</td>
+<td>方法不支持</td>
+</tr>
+<tr>
+<td>409</td>
+<td>Conflict</td>
+<td>唯一键冲突/并发修改</td>
+</tr>
+<tr>
+<td>429</td>
+<td>Too Many Requests</td>
+<td>限流</td>
+</tr>
+<tr>
+<td>500</td>
+<td>Internal Server Error</td>
+<td>未捕获异常</td>
+</tr>
+<tr>
+<td>502/503/504</td>
+<td>网关错误/不可用/超时</td>
+<td>下游服务故障</td>
+</tr>
+</tbody>
+</table>
+<p><strong>GET 与 POST 的区别</strong></p>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>GET</th>
+<th>POST</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>参数位置</td>
+<td>URL 查询串</td>
+<td>请求体</td>
+</tr>
+<tr>
+<td>长度限制</td>
+<td>受浏览器/服务器 URL 长度限制</td>
+<td>基本无限制</td>
+</tr>
+<tr>
+<td>幂等/缓存</td>
+<td>幂等、可缓存</td>
+<td>非幂等、默认不缓存</td>
+</tr>
+<tr>
+<td>安全性</td>
+<td>参数暴露在地址栏/日志</td>
+<td>相对隐蔽，但仍需 HTTPS</td>
+</tr>
+<tr>
+<td>典型场景</td>
+<td>查询、分页、筛选</td>
+<td>新增、提交表单、上传</td>
+</tr>
+</tbody>
+</table>
+<h3>6.2 Header、Cookie、连接与缓存</h3>
+<table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>是什么</th>
+<th>为什么</th>
+<th>怎么做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6 Header、Cookie、Content-Type</td>
+<td>Header 是键值对元数据；Cookie 是服务端让浏览器保存的小段数据；Content-Type 说明 body 媒体类型</td>
+<td>无状态协议需要靠 Header 传身份、内容类型、缓存策略；Cookie 让多次请求关联到同一会话</td>
+<td><code>Content-Type: application/json;charset=utf-8</code>；<code>Set-Cookie: JSESSIONID=...; HttpOnly; Secure</code>；请求带 <code>Cookie</code></td>
+</tr>
+<tr>
+<td>7 请求体与响应体</td>
+<td>body 承载真正数据；可以是表单、JSON、文件、二进制</td>
+<td>Header 描述 body，body 才是业务数据；编码/长度错了会乱码或截断</td>
+<td>JSON 用 <code>application/json</code>；表单用 <code>application/x-www-form-urlencoded</code> 或 <code>multipart/form-data</code>；文件上传用 multipart</td>
+</tr>
+<tr>
+<td>8 无状态与会话管理</td>
+<td>HTTP 本身不记请求；会话靠 Cookie/ Session / Token</td>
+<td>购物车、登录态需要跨请求共享；无状态让服务器易扩展</td>
+<td>单体用 Session + Cookie；前后端分离用 JWT；分布式 Session 用 Redis</td>
+</tr>
+<tr>
+<td>9 Keep-Alive 与持久连接</td>
+<td>一个 TCP 连接上发多个 HTTP 请求；<code>Connection: keep-alive</code></td>
+<td>避免每个请求都三次握手；减少延迟和端口消耗</td>
+<td>服务端连接池/keep-alive 超时要匹配；HTTP/2 默认长连接</td>
+</tr>
+<tr>
+<td>10 缓存机制与缓存控制</td>
+<td>强缓存 <code>Cache-Control: max-age</code> / <code>Expires</code>；协商缓存 <code>ETag</code>/<code>Last-Modified</code> + <code>If-None-Match</code>/<code>If-Modified-Since</code>，命中返回 304</td>
+<td>减少重复传输、降低服务端压力；缓存失效策略决定数据新鲜度</td>
+<td>静态资源长缓存 + 文件名 hash；接口用 <code>no-cache</code> 或短 TTL；ETag 由内容生成</td>
+</tr>
+<tr>
+<td>11 重定向与内容协商</td>
+<td>3xx + <code>Location</code> 让浏览器再发请求；<code>Accept</code>/<code>Accept-Language</code>/<code>Accept-Encoding</code> 协商返回内容</td>
+<td>重定向用于登录/域名迁移；内容协商让同一 URL 返回不同格式</td>
+<td>301 永久、302/307 临时；<code>Vary: Accept-Encoding</code>；压缩用 gzip/br</td>
+</tr>
+</tbody>
+</table>
+<p><strong>缓存决策流程</strong></p>
+<pre><code class="language-text">请求资源
+  → 有强缓存且未过期？ → 是：直接用本地缓存（200 from cache）
+  → 否：带 If-None-Match / If-Modified-Since 去服务端
+      → 服务端判断未变？ → 是：304，浏览器用本地缓存
+      → 否：200，返回新内容
+</code></pre>
+<h3>6.3 HTTPS、TLS 与 HTTP 版本</h3>
+<table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>是什么</th>
+<th>为什么</th>
+<th>怎么做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12 HTTPS、TLS 与安全通信</td>
+<td>HTTPS = HTTP over TLS；TLS 用非对称加密协商出对称密钥，再用对称加密传数据；证书链验证服务器身份</td>
+<td>防窃听、防篡改、防冒充；没有 TLS 的登录/支付等于明文广播</td>
+<td>申请证书（Let's Encrypt/云厂商）；服务端配置 keystore；客户端信任 CA；开发环境可自签但别上线</td>
+</tr>
+<tr>
+<td>13 HTTP/1.1、HTTP/2、HTTP/3</td>
+<td>1.1 文本、队头阻塞；2 二进制帧、多路复用、HPACK 头压缩、服务器推送；3 基于 QUIC/UDP、0-RTT、无 TCP 队头阻塞</td>
+<td>1.1 一个连接同时只能处理一个请求；2 解决应用层队头阻塞；3 解决 TCP 层队头阻塞和握手延迟</td>
+<td>服务端开 HTTP/2；静态资源用 CDN；HTTP/3 看网关/CDN 支持；Java HttpClient 可指定版本</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>版本</th>
+<th>传输</th>
+<th>多路复用</th>
+<th>头部压缩</th>
+<th>主要瓶颈</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HTTP/1.1</td>
+<td>TCP</td>
+<td>无（靠多连接）</td>
+<td>无</td>
+<td>队头阻塞、连接数</td>
+</tr>
+<tr>
+<td>HTTP/2</td>
+<td>TCP</td>
+<td>有（Stream）</td>
+<td>HPACK</td>
+<td>TCP 层队头阻塞</td>
+</tr>
+<tr>
+<td>HTTP/3</td>
+<td>QUIC/UDP</td>
+<td>有</td>
+<td>QPACK</td>
+<td>生态/中间设备兼容</td>
+</tr>
+</tbody>
+</table>
+<p><strong>TLS 1.3 握手（简化）</strong></p>
+<pre><code class="language-text">客户端 → 服务端：ClientHello（支持的套件、随机数）
+服务端 → 客户端：ServerHello + 证书 + 随机数
+双方用非对称算法协商出会话密钥
+之后用对称密钥加密 HTTP 报文
+</code></pre>
+<p>Java 中通过 <code>SSLContext</code> + <code>KeyManager/TrustManager</code> 管理证书；<code>HttpClient</code> 默认信任系统 CA，自签证书需要自定义 <code>SSLContext</code>（仅开发环境）。</p>
+<h3>6.4 重点展开：WebSocket 全双工通信</h3>
+<blockquote>
+<p>这一节是本篇的重点补充。HTTP 只能“客户端问、服务端答”，WebSocket 让服务端可以主动推。</p>
+</blockquote>
+<h4>6.4.1 为什么需要 WebSocket</h4>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>原理</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>短轮询</td>
+<td>客户端每隔几秒发一次 HTTP 请求</td>
+<td>大量无效请求、延迟高、服务端压力大</td>
+</tr>
+<tr>
+<td>长轮询</td>
+<td>请求挂起，直到有数据或超时再返回</td>
+<td>每次都要重建连接、占用线程</td>
+</tr>
+<tr>
+<td>SSE</td>
+<td>服务端单向推流</td>
+<td>只能服务端→客户端，不能客户端发消息</td>
+</tr>
+<tr>
+<td>WebSocket</td>
+<td>一次 HTTP 握手升级，之后全双工帧通信</td>
+<td>需要维护连接、心跳、集群广播</td>
+</tr>
+</tbody>
+</table>
+<p>适用场景：IM/客服、协同编辑、实时行情、游戏、任务进度、告警推送、在线课堂。</p>
+<h4>6.4.2 握手：从 HTTP 升级到 WebSocket</h4>
+<p>客户端请求：</p>
+<pre><code class="language-http">GET /chat HTTP/1.1
+Host: 127.0.0.1:8080
+Upgrade: websocket
+Connection: Upgrade
+Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==
+Sec-WebSocket-Version: 13
+</code></pre>
+<p>服务端响应：</p>
+<pre><code class="language-http">HTTP/1.1 101 Switching Protocols
+Upgrade: websocket
+Connection: Upgrade
+Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=
+</code></pre>
+<p><code>Sec-WebSocket-Accept</code> 的计算：</p>
+<pre><code class="language-java">String GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
+String accept = Base64.getEncoder().encodeToString(
+        MessageDigest.getInstance("SHA-1")
+                .digest((key + GUID).getBytes(StandardCharsets.US_ASCII)));
+</code></pre>
+<p><strong>为什么要有 Accept</strong>：证明服务端真的理解 WebSocket 协议，而不是普通 HTTP 服务端被误连；也能防止缓存/代理把升级请求当普通请求处理。</p>
+<h4>6.4.3 帧协议</h4>
+<pre><code class="language-text"> 0                   1                   2                   3
+ 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
++-+-+-+-+-------+-+-------------+-------------------------------+
+|F|R|R|R| opcode|M| Payload len |    Extended payload length    |
+|I|S|S|S|  (4)  |A|     (7)     |             (16/64)           |
+|N|V|V|V|       |S|             |   (if payload len==126/127)   |
+| |1|2|3|       |K|             |                               |
++-+-+-+-+-------+-+-------------+-------------------------------+
+|     Masking key (4 bytes, if MASK=1)                          |
+|                         Payload Data                          |
++---------------------------------------------------------------+
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FIN</td>
+<td>是否是消息的最后一帧（分片）</td>
+</tr>
+<tr>
+<td>opcode</td>
+<td>1=文本、2=二进制、8=关闭、9=Ping、10=Pong、0=续帧</td>
+</tr>
+<tr>
+<td>MASK</td>
+<td>客户端发往服务端必须为 1；服务端发往客户端必须为 0</td>
+</tr>
+<tr>
+<td>Payload len</td>
+<td>7 位；126 表示后跟 2 字节长度；127 表示后跟 8 字节长度</td>
+</tr>
+<tr>
+<td>Masking key</td>
+<td>4 字节掩码，payload 按 <code>i % 4</code> 异或</td>
+</tr>
+</tbody>
+</table>
+<p><strong>规则</strong></p>
 <ul>
-<li>对象监视器等待集</li>
-<li>wait</li>
-<li>notify</li>
-<li>notifyAll</li>
-<li>必须持有监视器的规则</li>
-<li>wait 与 sleep 的区别</li>
-<li>条件循环与虚假唤醒</li>
-<li>生产者消费者协作思想</li>
+<li>控制帧（Close/Ping/Pong）不能分片，长度不能超过 125 字节。</li>
+<li>文本帧必须是 UTF-8；二进制帧没有编码要求。</li>
+<li>客户端必须掩码，服务端必须不掩码；否则协议错误（1002）。</li>
+<li>消息可能分片：<code>FIN=0</code> 的帧后面跟 <code>opcode=0</code> 的续帧。</li>
 </ul>
+<h4>6.4.4 生命周期与关闭码</h4>
+<pre><code class="language-text">onOpen → onMessage（多次）→ onError / onClose
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>关闭码</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1000</td>
+<td>正常关闭</td>
+</tr>
+<tr>
+<td>1001</td>
+<td>端点离开（页面关闭/服务重启）</td>
+</tr>
+<tr>
+<td>1002</td>
+<td>协议错误</td>
+</tr>
+<tr>
+<td>1003</td>
+<td>不支持的数据类型</td>
+</tr>
+<tr>
+<td>1006</td>
+<td>异常关闭（不会真的发帧，本地感知）</td>
+</tr>
+<tr>
+<td>1008</td>
+<td>违反策略（鉴权失败等）</td>
+</tr>
+<tr>
+<td>1011</td>
+<td>服务端内部错误</td>
+</tr>
+</tbody>
+</table>
+<p>关闭要双方握手：一方发 Close，另一方回 Close，然后关闭 TCP。不要直接 <code>socket.close()</code> 了事。</p>
+<h4>6.4.5 心跳、重连与消息可靠性</h4>
+<ul>
+<li><strong>为什么心跳</strong>：Nginx/云负载均衡/防火墙会清理空闲连接；TCP 半开（对方断电）本地不知情；心跳能及时发现死连接。</li>
+<li><strong>怎么做</strong>：客户端每 30s 发 Ping（或应用层 JSON ping），服务端回 Pong；服务端也可主动 Ping；连续 2–3 次无响应则判定断线。</li>
+<li><strong>重连</strong>：指数退避 + 随机抖动，例如 1s、2s、4s、8s，上限 30s；避免服务端重启时所有客户端同时重连（惊群）。</li>
+<li><strong>消息可靠性</strong>：WebSocket 只保证“帧按序到达”，不保证业务消息不丢。需要业务层 seq + ACK + 去重 + 离线补发；重要消息落库，客户端重连后按 seq 拉取缺口。</li>
+</ul>
+<pre><code class="language-javascript">let ws;
+let retry = 0;
+
+function connect() {
+  ws = new WebSocket("wss://example.com/chat?token=" + token);
+  ws.onopen = () =&gt; { retry = 0; startHeartbeat(); };
+  ws.onmessage = (e) =&gt; handle(JSON.parse(e.data));
+  ws.onclose = () =&gt; {
+    stopHeartbeat();
+    const delay = Math.min(30000, 1000 * Math.pow(2, retry++)) + Math.random() * 1000;
+    setTimeout(connect, delay);
+  };
+}
+
+function startHeartbeat() {
+  timer = setInterval(() =&gt; ws.send(JSON.stringify({ type: "ping" })), 30000);
+}
+</code></pre>
+<h4>6.4.6 JDK WebSocket 客户端</h4>
+<pre><code class="language-java">HttpClient client = HttpClient.newHttpClient();
+WebSocket ws = client.newWebSocketBuilder()
+        .connectTimeout(Duration.ofSeconds(3))
+        .buildAsync(URI.create("ws://127.0.0.1:8080/chat"), new WebSocket.Listener() {
+            @Override
+            public void onOpen(WebSocket webSocket) {
+                webSocket.sendText("hello", true);
+                webSocket.request(1);          // 请求下一条消息
+            }
+
+            @Override
+            public CompletionStage&lt;?&gt; onText(WebSocket webSocket, CharSequence data, boolean last) {
+                System.out.println("收到: " + data);
+                webSocket.request(1);          // 背压：处理完再要下一条
+                return null;
+            }
+
+            @Override
+            public CompletionStage&lt;?&gt; onClose(WebSocket webSocket, int statusCode, String reason) {
+                System.out.println("关闭: " + statusCode + " " + reason);
+                return null;
+            }
+        }).join();
+
+ws.sendText("第二条", true);
+ws.sendClose(WebSocket.NORMAL_CLOSURE, "bye").join();
+</code></pre>
+<p><strong>要点</strong>：<code>request(1)</code> 是背压控制，不调用就不会继续收消息；<code>onText</code> 的 <code>last</code> 表示分片是否结束；回调里不要做长时间阻塞，否则会卡住读线程。</p>
+<h4>6.4.7 服务端实现</h4>
+<p><strong>方式一：Spring WebSocket（项目里最常用）</strong></p>
+<pre><code class="language-java">@Configuration
+@EnableWebSocket
+public class WsConfig implements WebSocketConfigurer {
+    @Override
+    public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
+        registry.addHandler(new ChatHandler(), "/ws/chat")
+                .addInterceptors(new AuthHandshakeInterceptor())
+                .setAllowedOrigins("*");
+    }
+}
+
+public class ChatHandler extends TextWebSocketHandler {
+    private static final Map&lt;String, WebSocketSession&gt; SESSIONS = new ConcurrentHashMap&lt;&gt;();
+
+    @Override
+    public void afterConnectionEstablished(WebSocketSession session) {
+        SESSIONS.put(session.getId(), session);
+    }
+
+    @Override
+    protected void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {
+        for (WebSocketSession s : SESSIONS.values()) {
+            if (s.isOpen()) {
+                s.sendMessage(new TextMessage(message.getPayload()));
+            }
+        }
+    }
+
+    @Override
+    public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
+        SESSIONS.remove(session.getId());
+    }
+}
+</code></pre>
+<p>鉴权放在 <code>HandshakeInterceptor</code>：从 query/header 取 token，校验后放进 <code>attributes</code>；不要等到连接建立后再校验。</p>
+<p><strong>方式二：Jakarta WebSocket（Tomcat 原生，JSR 356）</strong></p>
+<pre><code class="language-java">@ServerEndpoint("/ws/chat/{userId}")
+public class ChatEndpoint {
+    @OnOpen
+    public void onOpen(Session session, @PathParam("userId") String userId) { }
+
+    @OnMessage
+    public void onMessage(String message, Session session) throws IOException {
+        session.getBasicRemote().sendText("echo: " + message);
+    }
+
+    @OnClose
+    public void onClose(Session session) { }
+}
+</code></pre>
+<p><strong>方式三：STOMP + SockJS</strong>：Spring 提供 <code>@EnableWebSocketMessageBroker</code>，用 <code>@MessageMapping</code> 和 <code>SimpMessagingTemplate</code> 做订阅/广播，适合需要主题订阅的场景；SockJS 是旧浏览器降级方案。</p>
+<p><strong>方式四：Netty</strong>：<code>WebSocketServerProtocolHandler</code> + <code>TextWebSocketFrame</code>，适合超高并发/自定义协议，但复杂度高。</p>
+<h4>6.4.8 集群广播</h4>
+<p>单机用 <code>Map&lt;sessionId, session&gt;</code> 广播即可；多实例时，用户 A 连在节点 1、用户 B 连在节点 2，节点 1 的广播发不到 B。</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>做法</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>粘性会话</td>
+<td>网关按用户/IP 固定路由到同一节点</td>
+<td>简单，但扩容/故障转移差</td>
+</tr>
+<tr>
+<td>Redis Pub/Sub</td>
+<td>各节点订阅频道，收到消息后推给本机 session</td>
+<td>中小规模、允许丢消息</td>
+</tr>
+<tr>
+<td>MQ 广播</td>
+<td>RocketMQ/Kafka 广播，各节点消费</td>
+<td>大规模、可持久</td>
+</tr>
+<tr>
+<td>网关统一推送</td>
+<td>连接集中在网关层，业务服务通过网关推</td>
+<td>架构复杂但连接数可控</td>
+</tr>
+</tbody>
+</table>
+<p>注意：Redis Pub/Sub 不持久，节点离线期间的消息会丢；重要消息用 MQ + 离线补发。</p>
+<h4>6.4.9 性能与常见坑</h4>
+<ul>
+<li>消息别太大：单帧过大占内存，建议业务层限制 64KB–1MB。</li>
+<li>慢客户端：发送缓冲满会阻塞/丢消息，要有背压和超时剔除。</li>
+<li>Nginx 必须配置升级头，否则握手失败：</li>
+</ul>
+<pre><code class="language-nginx">proxy_http_version 1.1;
+proxy_set_header Upgrade $http_upgrade;
+proxy_set_header Connection "upgrade";
+proxy_read_timeout 3600s;
+</code></pre>
+<ul>
+<li>心跳间隔要小于中间设备的 idle timeout（常见 60s）。</li>
+<li>鉴权别只靠 URL 参数（会进日志），优先 <code>wss</code> + token；跨域用 <code>setAllowedOrigins</code> 白名单，不要 <code>*</code> 上线。</li>
+<li>连接建立后要清理 <code>ThreadLocal</code>、关闭 session、移除 map，避免内存泄漏。</li>
+<li>集群下不要假设“同一个用户永远连同一台机器”。</li>
+</ul>
+<h4>6.4.10 WebSocket / SSE / 长轮询对比</h4>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>WebSocket</th>
+<th>SSE</th>
+<th>长轮询</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>方向</td>
+<td>全双工</td>
+<td>服务端→客户端</td>
+<td>客户端发起，服务端挂起</td>
+</tr>
+<tr>
+<td>协议</td>
+<td>HTTP 升级后独立帧协议</td>
+<td>普通 HTTP <code>text/event-stream</code></td>
+<td>普通 HTTP</td>
+</tr>
+<tr>
+<td>浏览器 API</td>
+<td><code>WebSocket</code></td>
+<td><code>EventSource</code></td>
+<td><code>fetch</code>/XHR</td>
+</tr>
+<tr>
+<td>自动重连</td>
+<td>自己实现</td>
+<td>浏览器内置</td>
+<td>自己实现</td>
+</tr>
+<tr>
+<td>代理兼容</td>
+<td>需要 Upgrade 支持</td>
+<td>好</td>
+<td>好</td>
+</tr>
+<tr>
+<td>适用</td>
+<td>聊天/协同/游戏</td>
+<td>AI 流式/通知/日志</td>
+<td>兼容性要求极高的旧场景</td>
+</tr>
+</tbody>
+</table>
+<p><strong>结论</strong>：需要客户端也实时发消息 → WebSocket；只需服务端推 → SSE；旧浏览器/极简场景 → 长轮询。</p>
+<h4>6.4.11 实战：聊天室设计</h4>
+<ul>
+<li>协议：JSON <code>{type: "chat|private|online|join|leave|ping", from, to, content}</code>。</li>
+<li>服务端：<code>ConcurrentHashMap&lt;String, Session&gt;</code> 保存在线会话；<code>onOpen</code> 广播在线列表；<code>chat</code> 广播；<code>private</code> 按 <code>to</code> 找 session；<code>onClose</code> 移除并广播。</li>
+<li>客户端：断线重连 + 心跳 + 消息 seq；私聊失败提示离线。</li>
+<li>测试：两个浏览器窗口 + 一个 <code>wscat</code>/JDK 客户端，验证广播、私聊、在线列表、断线。</li>
+</ul>
+<h3>6.5 补充：SSE 服务端推送</h3>
+<p>SSE（Server-Sent Events）是普通 HTTP 响应，<code>Content-Type: text/event-stream</code>，服务端持续写事件，客户端用 <code>EventSource</code> 接收。</p>
+<pre><code class="language-http">HTTP/1.1 200 OK
+Content-Type: text/event-stream; charset=utf-8
+Cache-Control: no-cache
+
+id: 1
+event: message
+data: 第1条推送
+
+id: 2
+event: message
+data: 第2条推送
+
+event: end
+data: bye
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>是什么</th>
+<th>为什么</th>
+<th>怎么做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>格式</td>
+<td><code>id/event/data/retry</code> 字段，空行表示一个事件结束</td>
+<td>简单、浏览器原生支持、自动重连</td>
+<td><code>data:</code> 可多行；<code>retry:</code> 指定重连间隔</td>
+</tr>
+<tr>
+<td>服务端</td>
+<td>Spring <code>SseEmitter</code> 或 WebFlux <code>Flux&lt;ServerSentEvent&gt;</code></td>
+<td>适合 AI 流式输出、进度推送</td>
+<td><code>emitter.send(...)</code>；完成 <code>complete()</code>；超时 <code>onTimeout</code></td>
+</tr>
+<tr>
+<td>客户端</td>
+<td><code>EventSource</code> 或 JDK <code>HttpClient</code> 读流</td>
+<td>比 WebSocket 轻，代理友好</td>
+<td>逐行读，遇空行分发事件；断线带 <code>Last-Event-ID</code></td>
+</tr>
+<tr>
+<td>坑</td>
+<td>代理缓冲会导致“不流式”</td>
+<td>Nginx 默认缓冲</td>
+<td><code>proxy_buffering off</code>；设置 <code>X-Accel-Buffering: no</code></td>
+</tr>
+</tbody>
+</table>
+<p>本篇示例用原始 Socket 模拟 SSE：服务端写响应头和 3 条事件，客户端用 <code>HttpClient</code> 的 <code>ofInputStream</code> 逐行读取，实测能按 300ms 间隔收到事件。</p>
+<h3>6.6 综合实践：手写一个简单 HTTP Server</h3>
+<pre><code class="language-java">ServerSocket server = new ServerSocket(0);
+Socket socket = server.accept();
+
+BufferedReader reader = new BufferedReader(
+        new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+String requestLine = reader.readLine();          // GET /api/hello?name=Tom HTTP/1.1
+String line;
+while ((line = reader.readLine()) != null &amp;&amp; !line.isEmpty()) {
+    // 读取请求头
+}
+
+String body = "{\"message\":\"hello\"}";
+byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+OutputStream out = socket.getOutputStream();
+out.write("HTTP/1.1 200 OK\r\n".getBytes(StandardCharsets.US_ASCII));
+out.write("Content-Type: application/json; charset=utf-8\r\n".getBytes(StandardCharsets.US_ASCII));
+out.write(("Content-Length: " + bytes.length + "\r\n").getBytes(StandardCharsets.US_ASCII));
+out.write("Connection: close\r\n\r\n".getBytes(StandardCharsets.US_ASCII));
+out.write(bytes);
+out.flush();
+</code></pre>
+<p>实测请求行 <code>GET /api/hello?name=Tom HTTP/1.1</code>，响应 200，<code>X-Demo: raw-server</code>，body 正常返回。</p>
+<p><strong>Tomcat 帮你做了什么</strong>：解析 HTTP 报文 → 封装 <code>HttpServletRequest</code>/<code>HttpServletResponse</code> → 交给 Servlet/Spring MVC 的 <code>DispatcherServlet</code> → 你的 Controller 只处理参数和业务。理解这一层，才能明白为什么 Controller 里能直接拿到 <code>request.getParameter()</code>。</p>
+<p><strong>自测三问</strong></p>
+<ol>
+<li>HTTP 请求行、请求头、请求体之间靠什么分隔？GET 和 POST 的参数位置有什么不同？</li>
+<li>强缓存和协商缓存分别由哪些 Header 控制？304 是怎么产生的？</li>
+<li>WebSocket 握手和普通 HTTP 请求的区别是什么？<code>Sec-WebSocket-Accept</code> 的作用是什么？</li>
+</ol>

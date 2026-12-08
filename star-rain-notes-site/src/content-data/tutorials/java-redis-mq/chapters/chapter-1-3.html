@@ -1,0 +1,210 @@
+<h3>2.1 String</h3>
+<pre><code class="language-bash">SET user:1:name "小明"
+GET user:1:name
+SETNX lock:order:1 "1"          # 不存在才设置（分布式锁基础）
+SETEX code:13800138000 300 "1234"   # 5 分钟过期
+INCR article:1:views            # 自增
+INCRBY article:1:views 10
+DECR stock:1
+MSET k1 v1 k2 v2
+MGET k1 k2
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>用法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>缓存对象</td>
+<td><code>SET user:1 '{json}'</code></td>
+</tr>
+<tr>
+<td>计数器</td>
+<td><code>INCR</code></td>
+</tr>
+<tr>
+<td>分布式锁</td>
+<td><code>SET key value NX EX 10</code></td>
+</tr>
+<tr>
+<td>验证码</td>
+<td><code>SETEX</code></td>
+</tr>
+<tr>
+<td>限流</td>
+<td><code>INCR</code> + <code>EXPIRE</code></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-bash"># 分布式锁的正确写法
+SET lock:order:1001 "uuid-xxx" NX EX 30
+</code></pre>
+<p><strong>必须带过期时间</strong>，否则锁永远不释放。</p>
+<h3>2.2 List</h3>
+<pre><code class="language-bash">LPUSH queue:order 1001
+RPUSH queue:order 1002
+LPOP queue:order
+RPOP queue:order
+LRANGE queue:order 0 -1        # 全部
+LLEN queue:order
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>用法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>简单队列</td>
+<td><code>LPUSH</code> + <code>RPOP</code></td>
+</tr>
+<tr>
+<td>最新列表</td>
+<td><code>LPUSH</code> + <code>LTRIM</code> 保留 N 条</td>
+</tr>
+<tr>
+<td>时间线</td>
+<td>关注流</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>LPUSH</code> + <code>RPOP</code> 是 FIFO</strong>；<code>LPUSH</code> + <code>LPOP</code> 是 LIFO（栈）。</p>
+<h3>2.3 Hash</h3>
+<pre><code class="language-bash">HSET user:1 name "小明" age 18
+HGET user:1 name
+HGETALL user:1
+HDEL user:1 age
+HINCRBY user:1 score 5
+HEXISTS user:1 name
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>用法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>对象存储</td>
+<td>一个 key 存一个对象的多个字段</td>
+</tr>
+<tr>
+<td>购物车</td>
+<td><code>cart:用户id</code> → <code>商品id:数量</code></td>
+</tr>
+<tr>
+<td>配置</td>
+<td>分组配置</td>
+</tr>
+</tbody>
+</table>
+<p><strong>比 String 存 JSON 好在</strong>：能单独改一个字段，不用整个读出来再写回去。</p>
+<h3>2.4 Set</h3>
+<pre><code class="language-bash">SADD article:1:tags "java" "redis"
+SMEMBERS article:1:tags
+SISMEMBER article:1:tags "java"
+SREM article:1:tags "java"
+SCARD article:1:tags
+
+SINTER set:a set:b         # 交集（共同关注）
+SUNION set:a set:b         # 并集
+SDIFF set:a set:b          # 差集（可能认识）
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>用法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>去重</td>
+<td>文章标签、UV</td>
+</tr>
+<tr>
+<td>共同好友</td>
+<td><code>SINTER</code></td>
+</tr>
+<tr>
+<td>抽奖</td>
+<td><code>SRANDMEMBER</code></td>
+</tr>
+</tbody>
+</table>
+<h3>2.5 ZSet</h3>
+<pre><code class="language-bash">ZADD rank:score 100 "小明" 90 "小红"
+ZINCRBY rank:score 10 "小明"
+ZREVRANGE rank:score 0 9 WITHSCORES    # Top10
+ZRANGE rank:score 0 -1
+ZRANK rank:score "小明"
+ZSCORE rank:score "小明"
+ZREM rank:score "小明"
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>用法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>排行榜</td>
+<td><code>ZINCRBY</code> + <code>ZREVRANGE</code></td>
+</tr>
+<tr>
+<td>延迟队列</td>
+<td>score 存执行时间戳，轮询 <code>ZRANGEBYSCORE</code></td>
+</tr>
+<tr>
+<td>带权重的队列</td>
+<td>score 是优先级</td>
+</tr>
+</tbody>
+</table>
+<p><strong>ZSet 底层是跳表</strong>，范围查询是 O(logN + M)，比排序快得多。</p>
+<h3>2.6 底层编码</h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>小数据编码</th>
+<th>大数据编码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>String</td>
+<td>int / embstr</td>
+<td>raw</td>
+</tr>
+<tr>
+<td>List</td>
+<td>ziplist（7.0 后 quicklist/listpack）</td>
+<td>quicklist</td>
+</tr>
+<tr>
+<td>Hash</td>
+<td>ziplist</td>
+<td>hashtable</td>
+</tr>
+<tr>
+<td>Set</td>
+<td>intset / listpack</td>
+<td>hashtable</td>
+</tr>
+<tr>
+<td>ZSet</td>
+<td>ziplist</td>
+<td>skiplist</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么要懂</strong>：小数据用紧凑编码省内存，超过阈值转成哈希表，内存会突然涨。这就是「大 key 危险」的原因之一。</p>

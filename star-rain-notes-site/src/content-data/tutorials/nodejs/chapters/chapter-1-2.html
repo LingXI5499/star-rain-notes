@@ -1,0 +1,102 @@
+<h3>1.1 是什么</h3>
+<pre><code class="language-text">浏览器 JS：操作 DOM、发请求
+Node JS：读写文件、起服务、连数据库、跑构建
+</code></pre>
+<p>同一个 V8 引擎，不同的宿主环境给了不同的能力。</p>
+<pre><code class="language-bash">node -v
+npm -v
+node app.js
+</code></pre>
+<h3>1.2 版本管理</h3>
+<pre><code class="language-bash"># nvm（推荐）
+nvm install 20
+nvm use 20
+nvm list
+
+# 项目里锁版本
+echo "20" &gt; .nvmrc
+</code></pre>
+<p><strong>为什么锁版本</strong>：不同 Node 版本对 ESM、<code>fetch</code>、<code>node:test</code> 的支持不一样。团队要统一。</p>
+<h3>1.3 模块系统</h3>
+<pre><code class="language-js">// CommonJS（老）
+const fs = require('fs')
+module.exports = { readFile }
+
+// ESM（新）
+import fs from 'node:fs'
+export function readFile() {}
+</code></pre>
+<pre><code class="language-json">// package.json
+{ "type": "module" }
+</code></pre>
+<p>加了 <code>"type": "module"</code>，<code>.js</code> 就按 ESM 解析。</p>
+<p><strong><code>node:</code> 前缀</strong>：<code>node:fs</code>、<code>node:path</code> 明确表示内置模块，不会被 <code>node_modules</code> 里的同名包覆盖。</p>
+<h3>1.4 核心模块</h3>
+<pre><code class="language-js">import fs from 'node:fs/promises'
+import path from 'node:path'
+import os from 'node:os'
+
+// 读文件
+const content = await fs.readFile('./data.json', 'utf8')
+
+// 写文件
+await fs.writeFile('./out.json', JSON.stringify(data, null, 2))
+
+// 路径
+path.join('src', 'pages', 'index.js')
+path.resolve('./data')
+path.extname('a.txt')       // '.txt'
+path.basename('/a/b.txt')   // 'b.txt'
+path.dirname('/a/b.txt')    // '/a'
+
+// 系统
+os.cpus().length            // CPU 核数
+os.totalmem()               // 总内存
+os.platform()               // 'win32' / 'linux'
+</code></pre>
+<p><strong><code>path.join</code> 不要手拼字符串</strong>：Windows 是 <code>\</code>，Linux 是 <code>/</code>，手拼会跨平台出错。</p>
+<h3>1.5 全局对象与 process</h3>
+<pre><code class="language-js">console.log(process.argv)        // 命令行参数
+console.log(process.env.NODE_ENV)
+process.exit(0)                  // 正常退出
+process.exit(1)                  // 异常退出
+
+process.on('uncaughtException', err =&gt; {
+  console.error('未捕获异常', err)
+  process.exit(1)
+})
+
+process.on('unhandledRejection', reason =&gt; {
+  console.error('未处理的 Promise', reason)
+})
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>全局</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>process</code></td>
+<td>进程信息与控制</td>
+</tr>
+<tr>
+<td><code>Buffer</code></td>
+<td>二进制数据</td>
+</tr>
+<tr>
+<td><code>__dirname</code></td>
+<td>当前文件目录（CJS）</td>
+</tr>
+<tr>
+<td><code>import.meta.url</code></td>
+<td>当前文件 URL（ESM）</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-js">// ESM 里替代 __dirname
+import { fileURLToPath } from 'node:url'
+const __dirname = fileURLToPath(new URL('.', import.meta.url))
+</code></pre>

@@ -1,11 +1,102 @@
-<h2>本章知识点</h2>
-<ul>
-<li>递归的定义</li>
-<li>递归基线条件</li>
-<li>递归调用栈</li>
-<li>文件夹嵌套与树结构</li>
-<li>递归遍历目录</li>
-<li>文件搜索与统计</li>
-<li>深层递归与 StackOverflowError 风险</li>
-<li>递归与 Files.walk 的选择</li>
-</ul>
+<h3>3.1 Java Memory Model</h3>
+<table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>是什么</th>
+<th>为什么</th>
+<th>怎么做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–3 JMM、主内存/工作内存、三大特性</td>
+<td>JMM 是线程间可见性与有序性的抽象规范；每个线程有工作内存（缓存/寄存器/写缓冲的抽象），共享变量在主内存</td>
+<td>没有 JMM，缓存不一致和重排会让并发结果不可预测；JMM 用 happens-before 定义“什么时候能看到”</td>
+<td>用 volatile、synchronized、final、Atomic 建立 HB；不要试图用 <code>Thread.sleep</code> 当同步</td>
+</tr>
+<tr>
+<td>4–6 指令重排、happens-before、安全发布</td>
+<td>编译器/CPU 在不改变单线程语义的前提下重排指令；HB 规定跨线程的可见顺序；安全发布=别人能看到完整初始化的对象</td>
+<td>重排会让 DCL 拿到半初始化对象；<code>this</code> 逸出也会造成同样问题</td>
+<td>记住 8 条 HB：程序顺序、锁、volatile、start、join、中断、finalize、传递性；构造器不发 <code>this</code>，DCL 加 volatile</td>
+</tr>
+</tbody>
+</table>
+<p><strong>8 条 happens-before（判断要不要加 volatile/锁的依据）</strong></p>
+<ol>
+<li>程序顺序：同一线程内，前面的操作 HB 后面的操作。</li>
+<li>监视器锁：解锁 HB 后续对同一把锁的加锁。</li>
+<li>volatile：volatile 写 HB 后续对同一变量的读。</li>
+<li>线程启动：<code>start()</code> HB 新线程中的任何操作。</li>
+<li>线程终止：线程中的所有操作 HB 其他线程 <code>join()</code> 返回。</li>
+<li>中断：<code>interrupt()</code> HB 被中断线程检测到中断。</li>
+<li>对象终结：构造完成 HB <code>finalize()</code>。</li>
+<li>传递性：A HB B，B HB C，则 A HB C。</li>
+</ol>
+<h3>3.2 volatile 与原子类</h3>
+<table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>是什么</th>
+<th>为什么</th>
+<th>怎么做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–4 volatile 的可见性、有序性、与 synchronized 的区别、不保证原子性</td>
+<td>轻量同步：保证可见性 + 禁止特定重排，不保证复合操作原子性</td>
+<td>写 volatile 插内存屏障，强制刷回主内存；读从主内存读，解决“改了看不到”；<code>i++</code> 仍是三步，所以不行</td>
+<td>用于状态标志、DCL 单例、一次性发布；复合计数用 Atomic/LongAdder；数组元素不是 volatile</td>
+</tr>
+<tr>
+<td>5–7 CAS、自旋、ABA</td>
+<td>CAS 是一条 CPU 原子指令：比较内存值等于预期才写；失败自旋重试；ABA=值从 A 改 B 又改回 A，CAS 误以为没变</td>
+<td>无锁避免线程挂起/唤醒，低竞争比锁快；高竞争自旋浪费 CPU；ABA 会导致错误的“没变化”判断</td>
+<td><code>AtomicInteger.compareAndSet</code>；ABA 用 <code>AtomicStampedReference</code> 加版本号；高竞争改用锁或 LongAdder</td>
+</tr>
+<tr>
+<td>8–11 AtomicInteger/Long/Boolean、AtomicReference、AtomicStampedReference、LongAdder</td>
+<td>原子类封装 CAS；LongAdder 用 base + Cell[] 分段累加，减少竞争</td>
+<td>单变量原子更新简单高效；LongAdder 在高并发计数下比 AtomicLong 吞吐更高，但 <code>sum()</code> 是弱一致快照</td>
+<td>计数用 LongAdder；需要精确读用 AtomicLong；引用更新用 AtomicReference；字段更新用 <code>AtomicReferenceFieldUpdater</code></td>
+</tr>
+<tr>
+<td>12 适用场景与性能比较</td>
+<td>低竞争 CAS 快；高竞争锁更稳；LongAdder 适合写多读少</td>
+<td>没有万能方案，取决于竞争强度</td>
+<td>压测对比；不要为了“无锁”而无锁</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">// DCL：volatile 防止指令重排导致半初始化
+public class Singleton {
+    private static volatile Singleton instance;
+    public static Singleton getInstance() {
+        if (instance == null) {
+            synchronized (Singleton.class) {
+                if (instance == null) {
+                    instance = new Singleton();
+                }
+            }
+        }
+        return instance;
+    }
+}
+
+AtomicInteger count = new AtomicInteger();
+count.incrementAndGet();
+count.updateAndGet(v -&gt; v * 2);
+
+LongAdder adder = new LongAdder();
+adder.increment();
+long sum = adder.sum();
+</code></pre>
+<p><strong>自测三问</strong></p>
+<ol>
+<li>volatile 保证了什么、没保证什么？DCL 为什么必须加 volatile？</li>
+<li>CAS 的 ABA 问题是什么？怎么解决？</li>
+<li>LongAdder 为什么比 AtomicLong 快？它的 <code>sum()</code> 有什么特点？</li>
+</ol>

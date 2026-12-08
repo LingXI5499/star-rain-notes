@@ -1,0 +1,56 @@
+<h3>7.1 Socket.IO</h3>
+<pre><code class="language-js">import { Server } from 'socket.io'
+
+const io = new Server(server, { cors: { origin: '*' } })
+
+io.on('connection', socket =&gt; {
+  console.log('用户连接', socket.id)
+
+  socket.on('chat', msg =&gt; {
+    io.emit('chat', msg)          // 广播
+    socket.emit('self', msg)     // 只回自己
+  })
+
+  socket.on('disconnect', () =&gt; {})
+})
+</code></pre>
+<pre><code class="language-js">// 客户端
+import io from 'socket.io-client'
+const socket = io('http://localhost:3000')
+socket.emit('chat', { text: '你好' })
+socket.on('chat', msg =&gt; console.log(msg))
+</code></pre>
+<h3>7.2 SSE</h3>
+<pre><code class="language-js">app.get('/api/stream', (req, res) =&gt; {
+  res.setHeader('Content-Type', 'text/event-stream')
+  res.setHeader('Cache-Control', 'no-cache')
+  res.setHeader('Connection', 'keep-alive')
+
+  const timer = setInterval(() =&gt; {
+    res.write(`data: ${JSON.stringify({ time: Date.now() })}\n\n`)
+  }, 1000)
+
+  req.on('close', () =&gt; clearInterval(timer))
+})
+</code></pre>
+<h3>7.3 Redis 缓存</h3>
+<pre><code class="language-js">import Redis from 'ioredis'
+const redis = new Redis()
+
+// 读缓存
+const cached = await redis.get('user:1')
+if (cached) return JSON.parse(cached)
+
+// 查库 + 写缓存
+const user = await db.findUser(1)
+await redis.set('user:1', JSON.stringify(user), 'EX', 3600)
+</code></pre>
+<p><strong>缓存三坑</strong>：穿透（查不存在的数据）、击穿（热点 key 失效）、雪崩（大量 key 同时失效）。</p>
+<h3>7.4 PM2</h3>
+<pre><code class="language-bash">npm i -g pm2
+pm2 start app.js -i max      # 按 CPU 核数起多进程
+pm2 logs
+pm2 restart app
+pm2 save
+</code></pre>
+<p><strong>为什么要多进程</strong>：Node 单线程，一个进程只能用一核。<code>-i max</code> 用满所有核。</p>

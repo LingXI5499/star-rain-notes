@@ -1,0 +1,13 @@
+<p>模型调用是 IO 等待，不要占用 Tomcat 的工作线程。</p>
+<pre><code class="language-java">@Bean("llmExecutor")
+public Executor llmExecutor() {
+    ThreadPoolTaskExecutor e = new ThreadPoolTaskExecutor();
+    e.setCorePoolSize(8);
+    e.setMaxPoolSize(16);
+    e.setQueueCapacity(200);
+    e.setThreadNamePrefix("llm-");
+    e.initialize();
+    return e;
+}
+</code></pre>
+<p>队列必须有界，否则高峰期会把内存吃满；拒绝策略要明确（降级或快速失败）。</p>

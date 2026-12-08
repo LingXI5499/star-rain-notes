@@ -1,0 +1,31 @@
+<pre><code class="language-text">输入 / 输出 → 前向 → 双向 → 随机访问
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>容器</th>
+<th>迭代器类型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vector</code> / <code>deque</code></td>
+<td>随机访问</td>
+</tr>
+<tr>
+<td><code>list</code> / <code>set</code> / <code>map</code></td>
+<td>双向</td>
+</tr>
+<tr>
+<td><code>forward_list</code> / <code>unordered_*</code></td>
+<td>前向</td>
+</tr>
+</tbody>
+</table>
+<p>随机访问才能用 <code>sort</code>；双向只能用 <code>reverse</code>；前向容器不能后退。</p>
+<pre><code class="language-cpp">for (auto it = m.begin(); it != m.end(); ++it)
+    std::cout &lt;&lt; it-&gt;first &lt;&lt; "=" &lt;&lt; it-&gt;second;
+
+for (const auto&amp; [k, v] : m)          // C++17 结构化绑定
+    std::cout &lt;&lt; k &lt;&lt; "=" &lt;&lt; v;
+</code></pre>

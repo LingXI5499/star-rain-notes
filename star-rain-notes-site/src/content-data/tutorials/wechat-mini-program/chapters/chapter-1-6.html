@@ -1,0 +1,107 @@
+<h3>5.1 wx.request</h3>
+<pre><code class="language-js">wx.request({
+  url: 'https://api.example.com/user',
+  method: 'GET',
+  data: { page: 1 },
+  header: { 'Content-Type': 'application/json' },
+  success(res) {
+    console.log(res.data)
+  },
+  fail(err) {
+    console.error(err)
+  }
+})
+</code></pre>
+<p><strong>三个限制</strong>：</p>
+<ol>
+<li>必须 <strong>HTTPS</strong>（开发时可勾选「不校验合法域名」）。</li>
+<li>域名要在小程序后台<strong>配置白名单</strong>。</li>
+<li>并发最多 10 个。</li>
+</ol>
+<h3>5.2 请求封装</h3>
+<pre><code class="language-js">// utils/request.js
+const BASE_URL = 'https://api.example.com'
+
+function request(options) {
+  return new Promise((resolve, reject) =&gt; {
+    wx.request({
+      url: BASE_URL + options.url,
+      method: options.method || 'GET',
+      data: options.data || {},
+      header: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${wx.getStorageSync('token')}`,
+        ...options.header
+      },
+      success(res) {
+        if (res.statusCode === 200) {
+          const { code, msg, data } = res.data
+          if (code === 200) return resolve(data)
+          if (code === 401) return handleLogin()
+          wx.showToast({ title: msg, icon: 'none' })
+          reject(new Error(msg))
+        } else {
+          wx.showToast({ title: `请求失败 ${res.statusCode}`, icon: 'none' })
+          reject(new Error(`HTTP ${res.statusCode}`))
+        }
+      },
+      fail(err) {
+        wx.showToast({ title: '网络异常', icon: 'none' })
+        reject(err)
+      }
+    })
+  })
+}
+
+module.exports = { request, get: ..., post: ... }
+</code></pre>
+<h3>5.3 登录失效处理</h3>
+<pre><code class="language-js">let isRelogin = false
+
+function handleLogin() {
+  if (isRelogin) return
+  isRelogin = true
+
+  wx.login({
+    success: async ({ code }) =&gt; {
+      const { token } = await loginByCode(code)
+      wx.setStorageSync('token', token)
+      isRelogin = false
+    }
+  })
+}
+</code></pre>
+<p><strong>防重复</strong>：多个请求同时 401，只走一次登录。</p>
+<h3>5.4 选择图片与上传</h3>
+<pre><code class="language-js">wx.chooseMedia({
+  count: 1,
+  mediaType: ['image'],
+  sizeType: ['compressed'],
+  success(res) {
+    const file = res.tempFiles[0]
+    wx.uploadFile({
+      url: BASE_URL + '/file/upload',
+      filePath: file.tempFilePath,
+      name: 'file',                        // 对应 @RequestParam("file")
+      header: { Authorization: `Bearer ${token}` },
+      success(res) {
+        const data = JSON.parse(res.data)
+        console.log(data.data.url)
+      }
+    })
+  }
+})
+</code></pre>
+<p><strong><code>name: 'file'</code> 必须和后端参数名一致</strong>，这是小程序上传最常见的错。</p>
+<h3>5.5 下载与打开文档</h3>
+<pre><code class="language-js">wx.downloadFile({
+  url: fileUrl,
+  success(res) {
+    wx.openDocument({
+      filePath: res.tempFilePath,
+      fileType: 'pdf',
+      showMenu: true
+    })
+  }
+})
+</code></pre>

@@ -1,0 +1,40 @@
+<p>初学阶段可以使用经典分层：</p>
+<pre><code class="language-text">modules/order
+├── controller
+├── dto
+├── vo
+├── entity
+├── mapper
+├── service
+├── enums
+└── support
+</code></pre>
+<p>职责：</p>
+<p>包           职责</p>
+<hr />
+<p>controller   HTTP 接口、参数接收、调用应用服务
+dto          请求参数模型
+vo           返回给前端的展示模型
+entity       数据库实体
+mapper       数据访问接口
+service      业务规则和事务编排
+enums        订单状态、类型等枚举
+support      模块内部辅助组件</p>
+<p>当模块变复杂时，可以进一步演进：</p>
+<pre><code class="language-text">modules/order
+├── interfaces
+│   ├── rest
+│   └── dto
+├── application
+│   ├── service
+│   └── command
+├── domain
+│   ├── model
+│   ├── service
+│   ├── event
+│   └── repository
+└── infrastructure
+    ├── persistence
+    └── client
+</code></pre>
+<p>这属于向领域驱动设计（DDD）和模块化单体靠拢的组织方式，不是初学者必须一次性采用的复杂模板。</p>

@@ -1,0 +1,51 @@
+<table>
+<thead>
+<tr>
+<th>机制</th>
+<th>可迁移到</th>
+<th>关键点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>代码生成器</td>
+<td>任何重复 CRUD 的工程</td>
+<td>表元数据 + 模板 + 生成配置</td>
+</tr>
+<tr>
+<td>RBAC</td>
+<td>任何后台系统的权限</td>
+<td>用户-角色-权限-菜单，功能权限与数据权限分离</td>
+</tr>
+<tr>
+<td>Spring Security + JWT</td>
+<td>无状态鉴权</td>
+<td>过滤器链、AuthenticationManager、SecurityContext</td>
+</tr>
+<tr>
+<td>注解 + AOP</td>
+<td>审计日志、数据权限、限流、幂等</td>
+<td>切点、顺序、参数、异常、上下文</td>
+</tr>
+<tr>
+<td>AsyncManager</td>
+<td>异步日志、通知</td>
+<td>单例 + 线程池 + 工厂，注意丢任务</td>
+</tr>
+<tr>
+<td>Quartz</td>
+<td>单机/集群定时任务</td>
+<td>JobDetail/Trigger、JDBC JobStore、misfire</td>
+</tr>
+<tr>
+<td>数据权限</td>
+<td>行级权限</td>
+<td>注解 + AOP + 受控 SQL 拼接</td>
+</tr>
+<tr>
+<td>模块化工程</td>
+<td>任何中小型项目</td>
+<td>依赖方向、公共模块、扩展点</td>
+</tr>
+</tbody>
+</table>

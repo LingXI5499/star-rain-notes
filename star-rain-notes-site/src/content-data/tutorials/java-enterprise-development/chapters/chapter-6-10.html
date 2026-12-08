@@ -1,0 +1,68 @@
+<table>
+<thead>
+<tr>
+<th>注解</th>
+<th>作用</th>
+<th>数据来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@RestController</code></td>
+<td>REST 控制器</td>
+<td>类</td>
+</tr>
+<tr>
+<td><code>@RequestMapping</code></td>
+<td>路径映射</td>
+<td>类/方法</td>
+</tr>
+<tr>
+<td><code>@GetMapping/@PostMapping</code></td>
+<td>方法映射</td>
+<td>方法</td>
+</tr>
+<tr>
+<td><code>@RequestParam</code></td>
+<td>查询参数</td>
+<td>URL/表单</td>
+</tr>
+<tr>
+<td><code>@PathVariable</code></td>
+<td>路径参数</td>
+<td>URL 占位符</td>
+</tr>
+<tr>
+<td><code>@RequestBody</code></td>
+<td>JSON 体</td>
+<td>Body</td>
+</tr>
+<tr>
+<td><code>@Valid/@Validated</code></td>
+<td>参数校验</td>
+<td>方法参数</td>
+</tr>
+<tr>
+<td><code>@RestControllerAdvice</code></td>
+<td>全局异常</td>
+<td>类</td>
+</tr>
+<tr>
+<td><code>@ExceptionHandler</code></td>
+<td>异常处理方法</td>
+<td>方法</td>
+</tr>
+</tbody>
+</table>
+<p><strong>代码示例</strong>：</p>
+<pre><code class="language-java">@GetMapping("/{id}")
+public Result&lt;User&gt; detail(@PathVariable Long id) {
+    return Result.ok(userService.getById(id));
+}
+
+@PostMapping
+public Result&lt;Void&gt; add(@RequestBody @Valid UserDTO dto) {
+    userService.add(dto);
+    return Result.ok(null);
+}
+</code></pre>

@@ -1,0 +1,31 @@
+{
+  "slug": "smartblog-auth",
+  "title": "SmartBlog Auth · 账号认证系统",
+  "description": "覆盖注册、登录、刷新令牌、注销与账号生命周期的完整认证系统，Spring Boot 3.3 + MyBatis + MySQL 后端，Vue 3 + Axios 前端。",
+  "category": "软件项目",
+  "format": "认证模块",
+  "techStack": [
+    "Spring Boot 3.3",
+    "MyBatis",
+    "MySQL",
+    "Spring Security Crypto",
+    "JWT",
+    "Vue 3",
+    "Axios"
+  ],
+  "status": "COMPLETED",
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-01",
+  "startedOn": null,
+  "endedOn": null,
+  "featured": false,
+  "screenshots": [],
+  "links": [
+    {
+      "label": "查看代码",
+      "url": "https://github.com/LingXI5499/ai-coding-portfolio/tree/main/loginregister",
+      "type": "GITHUB"
+    }
+  ],
+  "path": "/portfolio/smartblog-auth/"
+}

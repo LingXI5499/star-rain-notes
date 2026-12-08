@@ -1,0 +1,8 @@
+<ul>
+<li>传大对象用 <code>const&amp;</code>，不要按值。</li>
+<li><code>vector</code> 预留容量 <code>reserve</code>，避免反复扩容。</li>
+<li><code>emplace_back</code> 原地构造，省一次临时对象。</li>
+<li>不要在循环里 <code>push_back</code> 一个临时 <code>string</code> 再拷贝。</li>
+<li>迭代器失效：<code>vector</code> 扩容后旧迭代器全部失效。</li>
+<li><code>std::endl</code> 会刷新缓冲，循环里用 <code>'\n'</code>。</li>
+</ul>

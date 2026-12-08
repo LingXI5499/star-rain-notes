@@ -1,0 +1,51 @@
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>典型 SQL</th>
+<th>关键点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>建表/改表</td>
+<td><code>CREATE TABLE</code>、<code>ALTER TABLE</code></td>
+<td>主键、非空、默认值、字符集</td>
+</tr>
+<tr>
+<td>列表查询</td>
+<td><code>SELECT ... WHERE ... ORDER BY ... LIMIT</code></td>
+<td>索引、分页、排序字段</td>
+</tr>
+<tr>
+<td>条件筛选</td>
+<td>动态 <code>WHERE</code> + <code>LIKE</code></td>
+<td>前导模糊失效、条件顺序</td>
+</tr>
+<tr>
+<td>多表关联</td>
+<td><code>JOIN</code>、子查询、<code>EXISTS</code></td>
+<td>连接字段索引、避免笛卡尔积</td>
+</tr>
+<tr>
+<td>统计报表</td>
+<td><code>GROUP BY</code> + <code>COUNT/SUM/AVG</code></td>
+<td>统计口径、<code>HAVING</code></td>
+</tr>
+<tr>
+<td>事务扣减</td>
+<td><code>UPDATE ... SET balance = balance - ?</code></td>
+<td>行锁、影响行数、幂等</td>
+</tr>
+<tr>
+<td>批量导入</td>
+<td>多值 <code>INSERT</code> / <code>LOAD DATA</code></td>
+<td>批次大小、事务长度</td>
+</tr>
+<tr>
+<td>慢查询治理</td>
+<td><code>EXPLAIN</code>、慢日志</td>
+<td><code>type/key/rows/Extra</code></td>
+</tr>
+</tbody>
+</table>

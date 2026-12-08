@@ -1,10 +1,10 @@
-<h2>本章知识点</h2>
 <ul>
-<li>Closeable 与 AutoCloseable</li>
-<li>为什么 IO 资源必须关闭</li>
-<li>传统 try-finally 关闭资源的问题</li>
-<li>try-with-resources</li>
-<li>多个资源的关闭顺序</li>
-<li>抑制异常 suppressed exception</li>
-<li>资源所有权与关闭责任</li>
+<li><strong>接口聚合</strong>：一个页面要查用户、订单、优惠券，串行 3 次 100ms，并发后 100ms 出头。</li>
+<li><strong>批量任务</strong>：导入 10 万条数据，用线程池分批处理，避免单线程跑几小时。</li>
+<li><strong>异步解耦</strong>：下单后发短信、写日志、加积分，交给线程池或 MQ，不阻塞主流程。</li>
+<li><strong>定时任务</strong>：报表、对账、清理，用 <code>ScheduledExecutorService</code> 或 XXL-JOB。</li>
+<li><strong>高并发读写</strong>：<code>ConcurrentHashMap</code>、<code>BlockingQueue</code>、<code>LongAdder</code> 支撑缓存与计数。</li>
+<li><strong>虚拟线程</strong>：IO 密集型服务用 JDK 21 虚拟线程，少量平台线程撑起大量请求。</li>
 </ul>
+<p><strong>语法解析</strong>：<code>Runnable</code> 无返回值，<code>Callable&lt;T&gt;</code> 有返回值；<code>Future.get()</code> 会阻塞，<code>CompletableFuture</code> 支持编排；<code>synchronized</code> 锁对象，<code>ReentrantLock</code> 支持可中断、超时、公平锁；线程池核心参数是 <code>corePoolSize/maximumPoolSize/queueCapacity/rejectedExecutionHandler</code>。</p>
+<p><strong>学习建议</strong>：先写一个「串行 vs 并发」的计时对比，再学 JMM 和锁；不要一上来背 AQS 源码。</p>

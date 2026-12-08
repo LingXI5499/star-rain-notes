@@ -1,0 +1,75 @@
+{
+  "slug": "cross-platform",
+  "title": "跨端与桌面开发",
+  "description": "React Native、Flutter、Electron、Tauri 与 uni-app 的选型与落地。",
+  "category": "前端开发",
+  "categorySlug": "546626728421",
+  "categoryId": "7",
+  "publishedAt": "2026-12-01",
+  "chapterCount": 7,
+  "wordCount": 6994,
+  "groups": [
+    {
+      "title": "跨端与桌面开发",
+      "chapters": [
+        {
+          "slug": "chapter-1-1",
+          "title": "导读：跨端的三条技术路线",
+          "description": "路线一：WebView 套壳 H5 页面放进原生容器 → 改得快，性能一般 路线二：桥接原生组件 JS 调用原生控件 →…",
+          "path": "/tutorials/cross-platform/chapter-1-1/",
+          "wordCount": 281,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-2",
+          "title": "一、跨端开发全景",
+          "description": "1.1 什么叫「跨端」 一份代码，运行在： iOS / Android App 微信小程序 H5 网页 Windows …",
+          "path": "/tutorials/cross-platform/chapter-1-2/",
+          "wordCount": 405,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-3",
+          "title": "二、React Native",
+          "description": "2.1 环境与项目 npx @react-native-community/cli init MyApp cd MyAp…",
+          "path": "/tutorials/cross-platform/chapter-1-3/",
+          "wordCount": 1742,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-4",
+          "title": "三、Flutter",
+          "description": "3.1 Dart 基础 void main() { var name = '小明'; int age = 18; Lis…",
+          "path": "/tutorials/cross-platform/chapter-1-4/",
+          "wordCount": 1364,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-5",
+          "title": "四、桌面开发",
+          "description": "4.1 Electron 架构 主进程（Node） 渲染进程（浏览器） 窗口管理 页面 UI 系统 API ←──IPC…",
+          "path": "/tutorials/cross-platform/chapter-1-5/",
+          "wordCount": 1377,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-6",
+          "title": "五、小程序与跨端框架",
+          "description": "5.1 uni-app npx degit dcloudio/uni-preset-vue#vite my-app te…",
+          "path": "/tutorials/cross-platform/chapter-1-6/",
+          "wordCount": 746,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-7",
+          "title": "六、选型与自测",
+          "description": "6.1 选型速查 需求 推荐 只做微信小程序 原生小程序 小程序 + H5 + App uni-app（Vue）/ Ta…",
+          "path": "/tutorials/cross-platform/chapter-1-7/",
+          "wordCount": 1079,
+          "hasBody": true
+        }
+      ]
+    }
+  ],
+  "path": "/tutorials/cross-platform/"
+}

@@ -1,0 +1,42 @@
+<h3>2.1 Windows</h3>
+<p>两种方式，推荐第一种：</p>
+<ol>
+<li><strong>Docker Desktop</strong>：官网下载安装包，安装时勾选使用 WSL2 后端。装完启动，任务栏出现小鲸鱼图标。首次启动可能需要开启 BIOS 虚拟化（VT-x / SVM）。</li>
+<li><strong>WSL2 里装 Docker Engine</strong>：适合不想装桌面程序的场景。WSL2 内执行官方 apt 安装脚本，然后在 Windows 侧用 <code>docker context</code> 连接。</li>
+</ol>
+<p>WSL2 的内存默认会吃掉宿主机一半，在 <code>C:\Users\&lt;用户名&gt;\.wslconfig</code> 里限制：</p>
+<pre><code class="language-ini">[wsl2]
+memory=4GB
+processors=4
+swap=2GB
+</code></pre>
+<p>改完 <code>wsl --shutdown</code> 重启。</p>
+<h3>2.2 Linux（CentOS / Ubuntu）</h3>
+<pre><code class="language-bash"># 卸载旧版本
+sudo yum remove -y docker docker-client docker-common docker-latest
+# 安装依赖与仓库
+sudo yum install -y yum-utils
+sudo yum-config-manager --add-repo https://download.docker.com/linux/centos/docker-ce.repo
+# 安装
+sudo yum install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
+# 启动并开机自启
+sudo systemctl enable --now docker
+# 免 sudo（重新登录生效）
+sudo usermod -aG docker $USER
+</code></pre>
+<p>国内服务器拉不动镜像时配加速器，写入 <code>/etc/docker/daemon.json</code>：</p>
+<pre><code class="language-json">{
+  "registry-mirrors": ["https://&lt;你的加速器地址&gt;.mirror.aliyuncs.com"],
+  "log-driver": "json-file",
+  "log-opts": { "max-size": "100m", "max-file": "3" },
+  "data-root": "/data/docker"
+}
+</code></pre>
+<p><code>log-opts</code> 很关键：不限制的话，容器日志能把磁盘写满，这是线上最常见的「磁盘 100%」原因之一。改完 <code>systemctl daemon-reload &amp;&amp; systemctl restart docker</code>。</p>
+<h3>2.3 验证安装</h3>
+<pre><code class="language-bash">docker version          # 客户端 + 服务端两段都要有
+docker info             # 看 Storage Driver、Registry Mirrors、Docker Root Dir
+docker run --rm hello-world
+</code></pre>
+<p>三行都正常，说明 Client、Daemon、Registry 三段链路都通了。</p>
+<hr />

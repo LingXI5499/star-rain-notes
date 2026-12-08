@@ -1,0 +1,101 @@
+<h3>1.1 密码存储</h3>
+<p><strong>永远不要明文存储，也不要用 MD5 直接存。</strong> 正确做法是加盐哈希，用专门算法：</p>
+<pre><code class="language-java">// Spring Security 提供 BCrypt，自带随机盐
+PasswordEncoder encoder = new BCryptPasswordEncoder();
+String hash = encoder.encode("123456");       // $2a$10$...
+boolean ok = encoder.matches("123456", hash); // true
+</code></pre>
+<p>为什么不用 MD5：</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>太快</td>
+<td>现代显卡每秒可算几十亿次，弱密码瞬间爆破</td>
+</tr>
+<tr>
+<td>无盐</td>
+<td>相同密码哈希相同，彩虹表直接查</td>
+</tr>
+<tr>
+<td>已破</td>
+<td>MD5/SHA1 已有碰撞攻击</td>
+</tr>
+</tbody>
+</table>
+<p>BCrypt 故意设计得慢（可调 cost），并且每次盐不同，同样密码两次哈希结果不同。</p>
+<h3>1.2 Session vs Token</h3>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Session</th>
+<th>JWT Token</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>状态</td>
+<td>服务端存</td>
+<td>客户端存，服务端无状态</td>
+</tr>
+<tr>
+<td>扩展</td>
+<td>多实例要共享（Redis）</td>
+<td>天然支持多实例</td>
+</tr>
+<tr>
+<td>注销</td>
+<td>删 session 立即失效</td>
+<td>签发后到期前一直有效，需黑名单</td>
+</tr>
+<tr>
+<td>适合</td>
+<td>单体、管理后台</td>
+<td>前后端分离、多端</td>
+</tr>
+</tbody>
+</table>
+<p>没有绝对优劣，只有取舍。管理后台用 Session + Redis 更简单可控；开放 API 用 JWT 更方便。</p>
+<h3>1.3 JWT 的结构</h3>
+<pre><code>xxxxx.yyyyy.zzzzz
+header.payload.signature
+</code></pre>
+<ul>
+<li>header：算法与类型。</li>
+<li>payload：用户 id、角色、过期时间（<strong>Base64 编码，不是加密，谁都能解</strong>）。</li>
+<li>signature：用密钥对前两段签名，防篡改。</li>
+</ul>
+<p>所以 <strong>JWT 里绝不能放密码、手机号、身份证号</strong>。</p>
+<h3>1.4 双令牌</h3>
+<table>
+<thead>
+<tr>
+<th>令牌</th>
+<th>有效期</th>
+<th>存哪</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Access Token</td>
+<td>15—30 分钟</td>
+<td>内存 / 请求头</td>
+<td>调接口</td>
+</tr>
+<tr>
+<td>Refresh Token</td>
+<td>7—30 天</td>
+<td>HttpOnly Cookie</td>
+<td>换新 Access</td>
+</tr>
+</tbody>
+</table>
+<p>为什么要短 Access：被窃取后的窗口小。为什么要长 Refresh：避免用户频繁登录。Refresh 必须能撤销（存服务端或白名单），否则等于永久通行证。</p>
+<hr />

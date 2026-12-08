@@ -1,0 +1,38 @@
+<h3>6.1 ConfigMap</h3>
+<pre><code class="language-bash">kubectl create configmap app-config --from-file=application-prod.yml
+</code></pre>
+<pre><code class="language-yaml">apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  LOG_LEVEL: info
+  application-prod.yml: |
+    server:
+      port: 8080
+</code></pre>
+<p>两种用法：</p>
+<pre><code class="language-yaml"># 1. 全量注入环境变量
+envFrom:
+  - configMapRef: { name: app-config }
+# 2. 挂成文件（Spring Boot 直接读 /config/application-prod.yml）
+volumeMounts:
+  - name: cfg
+    mountPath: /config
+volumes:
+  - name: cfg
+    configMap: { name: app-config }
+</code></pre>
+<p>注意：<strong>挂成文件时 ConfigMap 更新会自动同步到容器（有延迟），注入成环境变量则不会</strong>，必须重启 Pod。所以生产推荐挂文件 + 应用支持配置热加载。</p>
+<h3>6.2 Secret</h3>
+<pre><code class="language-bash">kubectl create secret generic db-secret \
+  --from-literal=username=root \
+  --from-literal=password='S3cr3t!'
+</code></pre>
+<pre><code class="language-yaml">env:
+  - name: DB_PASSWORD
+    valueFrom:
+      secretKeyRef: { name: db-secret, key: password }
+</code></pre>
+<p>Secret 默认只是 base64 编码，<strong>不是加密</strong>。真正的安全要靠：etcd 加密（<code>--encryption-provider-config</code>）、RBAC 限制读权限、或用外部密钥管理（Vault / 云 KMS）。把 Secret 提交进 Git 是最常见的泄密方式。</p>
+<hr />

@@ -1,0 +1,70 @@
+<table>
+<thead>
+<tr>
+<th>容器</th>
+<th>底层</th>
+<th>查找</th>
+<th>插入删除</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vector</code></td>
+<td>动态数组</td>
+<td>O(1) 下标</td>
+<td>尾部 O(1)，中间 O(n)</td>
+<td>默认首选，缓存友好</td>
+</tr>
+<tr>
+<td><code>deque</code></td>
+<td>分段数组</td>
+<td>O(1) 下标</td>
+<td>头尾 O(1)</td>
+<td>双端队列</td>
+</tr>
+<tr>
+<td><code>list</code></td>
+<td>双向链表</td>
+<td>O(n)</td>
+<td>已知位置 O(1)</td>
+<td>频繁中间插删</td>
+</tr>
+<tr>
+<td><code>forward_list</code></td>
+<td>单向链表</td>
+<td>O(n)</td>
+<td>已知前驱 O(1)</td>
+<td>省内存</td>
+</tr>
+<tr>
+<td><code>set</code> / <code>map</code></td>
+<td>红黑树</td>
+<td>O(log n)</td>
+<td>O(log n)</td>
+<td>有序</td>
+</tr>
+<tr>
+<td><code>unordered_set</code> / <code>map</code></td>
+<td>哈希表</td>
+<td>平均 O(1)</td>
+<td>平均 O(1)</td>
+<td>无序，更快</td>
+</tr>
+<tr>
+<td><code>stack</code> / <code>queue</code></td>
+<td>适配器</td>
+<td>—</td>
+<td>—</td>
+<td>基于 deque</td>
+</tr>
+<tr>
+<td><code>priority_queue</code></td>
+<td>堆</td>
+<td>取顶 O(1)</td>
+<td>O(log n)</td>
+<td>最值优先</td>
+</tr>
+</tbody>
+</table>
+<p>选型三问：要不要有序？查找多还是插删多？数据量多大？</p>

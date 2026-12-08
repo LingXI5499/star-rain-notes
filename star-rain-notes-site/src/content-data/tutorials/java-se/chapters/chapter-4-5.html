@@ -1,10 +1,70 @@
-<h2>本章知识点</h2>
+<h3>4.1 为什么需要 BigDecimal</h3>
+<pre><code class="language-java">System.out.println(0.1 + 0.2);   // 0.30000000000000004
+</code></pre>
+<p><strong>是什么</strong>：<code>double</code> 是二进制浮点，无法精确表示 0.1、0.2 这类十进制小数；<code>BigDecimal</code> 用“无标度整数 + scale”表示十进制，能精确计算。</p>
+<p><strong>为什么</strong>：金额、利率、折扣、发票，差一分钱都是事故；<code>float/double</code> 只适合科学计算/图形。</p>
+<p><strong>怎么做</strong>：<strong>用字符串构造</strong>，不要用 double 构造。</p>
+<pre><code class="language-java">BigDecimal a = new BigDecimal("0.1");
+BigDecimal b = new BigDecimal("0.2");
+System.out.println(a.add(b));                       // 0.3
+
+BigDecimal price = new BigDecimal("199.00");
+BigDecimal discount = new BigDecimal("0.85");
+System.out.println(price.multiply(discount)
+        .setScale(2, RoundingMode.HALF_UP));       // 169.15
+</code></pre>
+<h3>4.2 运算与舍入</h3>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>add/subtract/multiply</code></td>
+<td>加/减/乘</td>
+</tr>
+<tr>
+<td><code>divide(other, scale, RoundingMode)</code></td>
+<td>除法必须指定精度和舍入，否则可能 <code>ArithmeticException</code></td>
+</tr>
+<tr>
+<td><code>setScale(scale, mode)</code></td>
+<td>设置小数位</td>
+</tr>
+<tr>
+<td><code>compareTo</code></td>
+<td>数值比较（推荐）</td>
+</tr>
+<tr>
+<td><code>equals</code></td>
+<td>数值 + scale 都相等才 true</td>
+</tr>
+<tr>
+<td><code>stripTrailingZeros</code></td>
+<td>去掉末尾 0</td>
+</tr>
+<tr>
+<td><code>negate/abs/pow</code></td>
+<td>取负/绝对值/幂</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">BigDecimal one = new BigDecimal("1");
+BigDecimal three = new BigDecimal("3");
+System.out.println(one.divide(three, 2, RoundingMode.HALF_UP));   // 0.33
+
+System.out.println(new BigDecimal("1.0").equals(new BigDecimal("1.00")));     // false
+System.out.println(new BigDecimal("1.0").compareTo(new BigDecimal("1.00")));  // 0
+</code></pre>
+<p><strong>舍入模式</strong>：<code>HALF_UP</code>（四舍五入，最常用）、<code>HALF_EVEN</code>（银行家舍入）、<code>DOWN</code>（截断）、<code>UP</code>（远离零）。</p>
+<h3>4.3 金额实践</h3>
 <ul>
-<li>Math 常量与基础数学方法</li>
-<li>abs、max、min、pow、sqrt</li>
-<li>ceil、floor、round</li>
-<li>随机数与伪随机的基本概念</li>
-<li>Random 的创建与常用方法</li>
-<li>随机整数范围的设计</li>
-<li>随机数 API 使用中的边界与可重复性意识</li>
+<li>数据库用 <code>DECIMAL(18,2)</code>，不要用 <code>double</code>。</li>
+<li>Java 用 <code>BigDecimal</code>，scale 统一为 2；比较用 <code>compareTo</code>。</li>
+<li>或者用 <code>long</code> 存“分”，展示时再除 100；性能更好，但要统一单位。</li>
+<li>除法必须给 scale 和舍入模式；折扣计算先乘后舍入。</li>
+<li>序列化给前端时用字符串，避免 JS 精度丢失。</li>
 </ul>

@@ -1,13 +1,82 @@
-<h2>本章知识点</h2>
+<h3>5.1 怎么判断是垃圾</h3>
+<p>主流用<strong>可达性分析</strong>：从 GC Roots 出发能走到的对象才存活。GC Roots 包括栈上引用、静态变量、常量、JNI 引用。</p>
+<p>引用类型影响回收时机：</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>何时回收</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>强引用</td>
+<td>永不主动回收</td>
+<td>普通对象</td>
+</tr>
+<tr>
+<td>软引用</td>
+<td>内存不足时</td>
+<td>图片缓存</td>
+</tr>
+<tr>
+<td>弱引用</td>
+<td>下次 GC</td>
+<td>ThreadLocalMap 的 key</td>
+</tr>
+<tr>
+<td>虚引用</td>
+<td>随时，仅用于收到通知</td>
+<td>直接内存回收跟踪</td>
+</tr>
+</tbody>
+</table>
+<h3>5.2 分代与收集器</h3>
+<pre><code class="language-text">新生代（Eden + S0 + S1）—— 朝生夕死，用复制算法
+老年代 —— 活得久，用标记-整理 / 标记-清除
+</code></pre>
+<p>对象在 Eden 分配，Minor GC 后存活对象进 Survivor，年龄到阈值（默认 15）晋升老年代。大对象可能直接进老年代。</p>
+<table>
+<thead>
+<tr>
+<th>收集器</th>
+<th>特点</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Serial</td>
+<td>单线程，简单</td>
+<td>客户端、小内存</td>
+</tr>
+<tr>
+<td>Parallel</td>
+<td>多线程，吞吐优先</td>
+<td>批处理</td>
+</tr>
+<tr>
+<td>CMS</td>
+<td>并发标记清除，低停顿</td>
+<td>已废弃</td>
+</tr>
+<tr>
+<td>G1</td>
+<td>分区，可预测停顿</td>
+<td>大堆主流默认</td>
+</tr>
+<tr>
+<td>ZGC</td>
+<td>染色指针，停顿极低</td>
+<td>超大堆、低延迟</td>
+</tr>
+</tbody>
+</table>
+<h3>5.3 一次 Full GC 的常见原因</h3>
 <ul>
-<li>加载、验证、准备、解析、初始化</li>
-<li>类初始化触发条件的基础</li>
-<li>ClassLoader</li>
-<li>Bootstrap、Platform、Application ClassLoader</li>
-<li>双亲委派的基本过程</li>
-<li>类的唯一性与类加载器</li>
-<li>自定义类加载器的基础认识</li>
-<li>classpath 与类加载查找的关系</li>
-<li>Class.forName 与 ClassLoader.loadClass 在类初始化行为上的常见差异</li>
-<li>线程上下文类加载器（TCCL）只作 SPI / 框架场景的基础认识</li>
+<li>老年代被占满（内存泄漏或晋升过快）</li>
+<li>元空间不足（动态生成类过多）</li>
+<li><code>System.gc()</code> 被显式调用</li>
+<li>担保失败（Minor GC 前预估老年代放不下）</li>
 </ul>

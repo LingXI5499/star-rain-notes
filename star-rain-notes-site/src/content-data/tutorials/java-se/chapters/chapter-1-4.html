@@ -1,0 +1,375 @@
+<h3>3.1 源文件、编译与运行（提纲 1—3）</h3>
+<p>一个 <code>.java</code> 文件可以写多个类，但只能有一个 <code>public</code> 类，且文件名必须与它同名。编译后每个类生成一个 <code>.class</code> 文件，字节码文件名跟着类名走。</p>
+<pre><code class="language-text">HelloWorld.java
+   │ javac
+   ├── HelloWorld.class   ← 主类，含 main
+   └── Helper.class       ← 非 public 类也能生成
+   │ java
+   └── JVM 加载 HelloWorld，执行 main
+</code></pre>
+<p><code>main</code> 方法是 JVM 的入口，签名固定：</p>
+<pre><code class="language-java">public static void main(String[] args) { }
+</code></pre>
+<p><code>args</code> 接收命令行参数：无包时 <code>java HelloWorld a b</code>，<code>args = ["a", "b"]</code>；有包时用 <code>java -cp out com.itheima.basic.HelloWorld a b</code>。</p>
+<h3>3.2 注释与 Javadoc（提纲 4—5）</h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>写法</th>
+<th>用途</th>
+<th>会不会进 class 文件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单行注释</td>
+<td><code>// ...</code></td>
+<td>解释一行代码</td>
+<td>不会</td>
+</tr>
+<tr>
+<td>多行注释</td>
+<td><code>/* ... */</code></td>
+<td>解释一段代码、临时注释掉代码</td>
+<td>不会</td>
+</tr>
+<tr>
+<td>文档注释</td>
+<td><code>/** ... */</code></td>
+<td>生成 API 文档，写在类/方法/字段上</td>
+<td>不会，但会被 javadoc 提取</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">/**
+ * 计算两个整数的和。
+ *
+ * @param a 第一个加数
+ * @param b 第二个加数
+ * @return 两数之和，溢出时按 int 规则回绕
+ * @throws IllegalArgumentException 当参数为负数时抛出
+ */
+public static int add(int a, int b) {
+    if (a &lt; 0 || b &lt; 0) {
+        throw new IllegalArgumentException("只支持非负数");
+    }
+    return a + b;
+}
+</code></pre>
+<p>生成文档：</p>
+<pre><code class="language-bash">javadoc -d doc -encoding UTF-8 -charset UTF-8 src/com/itheima/basic/*.java
+</code></pre>
+<p>常用标签：<code>@param</code>、<code>@return</code>、<code>@throws</code>、<code>@author</code>、<code>@since</code>、<code>@see</code>、<code>{@link}</code>。</p>
+<h3>3.3 关键字、标识符、变量与常量（提纲 6—9）</h3>
+<p><strong>关键字</strong>：Java 自己保留、有特殊含义的词，不能拿来当类名/变量名。常见的有 <code>public</code>、<code>class</code>、<code>static</code>、<code>final</code>、<code>void</code>、<code>int</code>、<code>new</code>、<code>this</code>、<code>super</code>、<code>if</code>、<code>else</code>、<code>for</code>、<code>while</code>、<code>switch</code>、<code>case</code>、<code>break</code>、<code>continue</code>、<code>return</code>、<code>try</code>、<code>catch</code>、<code>finally</code>、<code>throw</code>、<code>throws</code>、<code>interface</code>、<code>implements</code>、<code>extends</code>、<code>abstract</code>、<code>enum</code>、<code>instanceof</code>、<code>package</code>、<code>import</code>、<code>synchronized</code>、<code>volatile</code>、<code>transient</code>、<code>native</code> 等。<code>true</code>、<code>false</code>、<code>null</code> 是字面量，不是关键字。</p>
+<p><strong>标识符规则</strong>：由字母、数字、下划线 <code>_</code>、美元符 <code>$</code> 组成；不能以数字开头；不能是关键字；不能含 <code>&amp;</code>、<code>%</code>、<code>#</code> 等特殊字符。中文也可以做标识符，但工程里不要这么干。</p>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>规范</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>类名</td>
+<td>大驼峰</td>
+<td><code>StudentScoreManager</code></td>
+</tr>
+<tr>
+<td>方法名 / 变量名</td>
+<td>小驼峰</td>
+<td><code>getTotalScore</code>、<code>studentCount</code></td>
+</tr>
+<tr>
+<td>常量</td>
+<td>全大写 + 下划线</td>
+<td><code>MAX_RETRY_COUNT</code></td>
+</tr>
+<tr>
+<td>包名</td>
+<td>全小写、域名倒置</td>
+<td><code>com.itheima.basic</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>变量</strong>：内存中一块有名字的区域，用来装程序要处理的数据。</p>
+<pre><code class="language-java">int age = 18;        // 声明 + 初始化
+age = 19;            // 重新赋值
+System.out.println(age); // 19
+</code></pre>
+<p>变量的三要素：<strong>类型、名字、值</strong>。局部变量必须先赋值后使用；成员变量有默认值（<code>int</code> 为 0，引用为 <code>null</code>）。</p>
+<p><strong>常量</strong>：</p>
+<ul>
+<li><code>final</code> 修饰的变量只能赋值一次；</li>
+<li><code>static final</code> 修饰的成员变量叫常量，常用于配置、错误码；</li>
+<li>常量在编译后会被“宏替换”成字面量，性能与直接写字面量一致。</li>
+</ul>
+<pre><code class="language-java">public static final int MAX_LOGIN_ATTEMPTS = 3;
+public static final String SYSTEM_NAME = "学生成绩管理系统";
+</code></pre>
+<p><strong>作用域与生命周期</strong>：局部变量在所在 <code>{}</code> 内有效，方法结束即销毁；成员变量跟随对象；静态变量跟随类。作用域越小，越不容易被误改。</p>
+<h3>3.4 基本数据类型（提纲 10—14）</h3>
+<p>Java 有 4 类 8 种基本类型：</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>字节</th>
+<th>范围 / 取值</th>
+<th>默认值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>byte</code></td>
+<td>1</td>
+<td>-128 ~ 127</td>
+<td>0</td>
+<td>小整数、文件字节</td>
+</tr>
+<tr>
+<td><code>short</code></td>
+<td>2</td>
+<td>-32768 ~ 32767</td>
+<td>0</td>
+<td>很少用</td>
+</tr>
+<tr>
+<td><code>int</code></td>
+<td>4</td>
+<td>-2147483648 ~ 2147483647（约 21 亿）</td>
+<td>0</td>
+<td>整数默认类型</td>
+</tr>
+<tr>
+<td><code>long</code></td>
+<td>8</td>
+<td>-9223372036854775808 ~ 9223372036854775807</td>
+<td>0L</td>
+<td>时间戳、大 ID，字面量加 <code>L</code></td>
+</tr>
+<tr>
+<td><code>float</code></td>
+<td>4</td>
+<td>约 ±3.4E+38，精度 6—7 位</td>
+<td>0.0f</td>
+<td>字面量加 <code>F</code></td>
+</tr>
+<tr>
+<td><code>double</code></td>
+<td>8</td>
+<td>约 ±1.7E+308，精度 15—16 位</td>
+<td>0.0</td>
+<td>小数默认类型</td>
+</tr>
+<tr>
+<td><code>char</code></td>
+<td>2</td>
+<td>0 ~ 65535（Unicode）</td>
+<td><code>'\u0000'</code></td>
+<td>单个字符，用单引号</td>
+</tr>
+<tr>
+<td><code>boolean</code></td>
+<td>1（通常）</td>
+<td><code>true</code> / <code>false</code></td>
+<td><code>false</code></td>
+<td>不能与 0/1 互转</td>
+</tr>
+</tbody>
+</table>
+<p><strong>字面量规则</strong>：</p>
+<pre><code class="language-java">int a = 100;          // 整数默认 int
+long b = 100L;        // 超出 int 范围必须加 L
+float c = 3.14F;      // 小数默认 double，float 必须加 F
+double d = 3.14;
+char e = 'A';         // 单引号，只能是 1 个字符
+String f = "ABC";     // 双引号，内容可有可无
+boolean g = true;
+</code></pre>
+<p><strong>字符与编码</strong>：</p>
+<ul>
+<li><code>char</code> 存的是 Unicode 码点，<code>'A'</code> 是 65，<code>'a'</code> 是 97，<code>'0'</code> 是 48；</li>
+<li><code>'中'</code> 是一个字符，占 2 字节（UTF-16 码元），但存到文件里按 UTF-8 通常是 3 字节；</li>
+<li>转义字符：<code>\n</code> 换行、<code>\t</code> 制表、<code>\\</code> 反斜杠、<code>\'</code> 单引号、<code>\"</code> 双引号、<code>\u4e2d</code> Unicode；</li>
+<li>字符串拼接时，<code>char</code> 会先转成字符本身参与，<code>char + int</code> 才是数值相加（见 3.6 的坑）。</li>
+</ul>
+<pre><code class="language-java">System.out.println('A' + 1);    // 66，char 先提升为 int
+System.out.println("A" + 1);    // A1，字符串连接
+System.out.println((char) ('A' + 1)); // B
+</code></pre>
+<p><strong>类型转换</strong>：</p>
+<ul>
+<li>自动（隐式）：小范围 → 大范围，<code>byte → short → int → long → float → double</code>，<code>char → int</code>；<code>boolean</code> 不参与转换。</li>
+<li>强制（显式）：大范围 → 小范围，可能丢精度或溢出，必须写强转：<code>(byte) 1500</code> 得到 <code>-36</code>，<code>(int) 3.9</code> 得到 <code>3</code>。</li>
+<li>表达式提升：<code>byte</code>、<code>short</code>、<code>char</code> 参与算术运算时先提升为 <code>int</code>，所以 <code>byte b = 1; b = b + 2;</code> 编译报错，<code>b += 2</code> 才隐式强转。</li>
+<li>字符串转数值：<code>Integer.parseInt("98")</code>、<code>Double.parseDouble("3.14")</code>；数值转字符串：<code>String.valueOf(98)</code>、<code>Integer.toString(98)</code>。</li>
+</ul>
+<pre><code class="language-java">int i = 100;
+long l = i;          // 自动
+byte b = (byte) i;   // 强制，100 没溢出
+double d = 3.9;
+int trunc = (int) d; // 3，截断小数
+</code></pre>
+<h3>3.5 进制、补码、溢出与精度（提纲 15—18）</h3>
+<p><strong>进制写法</strong>：</p>
+<pre><code class="language-java">int bin = 0b1010;   // 二进制 10
+int oct = 010;      // 八进制 8
+int hex = 0x1A;     // 十六进制 26
+</code></pre>
+<p>十进制转二进制用“除二取余，倒序排列”；二进制转十进制按位权相加。八进制每 3 位一组，十六进制每 4 位一组。</p>
+<p><strong>补码</strong>：计算机用补码表示有符号整数，正数补码 = 原码，负数补码 = 反码 + 1（符号位不变）。好处是减法统一成加法，<code>0</code> 只有一种表示。</p>
+<pre><code class="language-java">System.out.println(Integer.toBinaryString(-1));  // 32 个 1
+System.out.println((byte) 1500);                 // -36，强制转换溢出
+System.out.println(Integer.MAX_VALUE + 1);       // -2147483648，溢出回绕
+</code></pre>
+<p><strong>浮点精度</strong>：<code>float</code>/<code>double</code> 按 IEEE 754 用二进制表示小数，很多十进制小数无法精确表示。</p>
+<pre><code class="language-java">System.out.println(0.1 + 0.2);            // 0.30000000000000004
+System.out.println(0.1 + 0.2 == 0.3);     // false
+</code></pre>
+<ul>
+<li>金额、利率一律用 <code>BigDecimal</code>（见 03A）；</li>
+<li>比较浮点数用差值阈值：<code>Math.abs(a - b) &lt; 1e-9</code>；</li>
+<li>不要用 <code>float</code>/<code>double</code> 做精确等值判断。</li>
+</ul>
+<h3>3.6 运算符与表达式（提纲 19—22）</h3>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>运算符</th>
+<th>要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>算术</td>
+<td><code>+ - * / %</code></td>
+<td>两个整数相除结果还是整数；除数为 0 抛 <code>ArithmeticException</code></td>
+</tr>
+<tr>
+<td>连接</td>
+<td><code>+</code></td>
+<td>只要有一边是字符串，就变成拼接；“能算则算，不能算就连接”</td>
+</tr>
+<tr>
+<td>自增自减</td>
+<td><code>++ --</code></td>
+<td>单独使用无区别；参与表达式时，前置“先加再用”，后置“先用再加”</td>
+</tr>
+<tr>
+<td>赋值</td>
+<td><code>= += -= *= /= %=</code></td>
+<td>扩展赋值隐含强制类型转换：<code>byte b = 1; b += 2;</code> 等价于 <code>b = (byte)(b + 2)</code></td>
+</tr>
+<tr>
+<td>关系</td>
+<td><code>&gt; &gt;= &lt; &lt;= == !=</code></td>
+<td>结果是 <code>boolean</code>；判断相等用 <code>==</code>，别写成 <code>=</code></td>
+</tr>
+<tr>
+<td>逻辑</td>
+<td>逻辑与、逻辑或、逻辑非、异或、短路与、短路或</td>
+<td>短路版本左边能定结果就不算右边；开发中优先用短路版本</td>
+</tr>
+<tr>
+<td>位运算</td>
+<td>按位与、按位或、按位异或、取反、左移、带符号右移、无符号右移</td>
+<td>直接操作二进制位，常用于标志位、权限、哈希</td>
+</tr>
+<tr>
+<td>三元</td>
+<td><code>条件 ? 值1 : 值2</code></td>
+<td>适合二选一，不要嵌套太深</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">boolean ok = a &gt; 0 &amp;&amp; b &gt; 0;    // 短路与：a &lt;= 0 时不算 b
+boolean has = a &gt; 0 || b &gt; 0;   // 短路或：a &gt; 0 时不算 b
+int flags = READ | WRITE;       // 位或：合并权限标志
+int mask = 1 &lt;&lt; 3;              // 左移：第 4 位为 1
+</code></pre>
+<p><strong>优先级记忆</strong>：括号 &gt; 一元（<code>!</code>、<code>++</code>、<code>--</code>、强转）&gt; 算术 &gt; 移位 &gt; 关系 &gt; 相等 &gt; 位与/异或/位或 &gt; 逻辑与/或 &gt; 三元 &gt; 赋值。拿不准就加括号，可读性比“背优先级”重要。</p>
+<p><strong>经典坑</strong></p>
+<pre><code class="language-java">int a = 10;
+int rs = ++a;      // rs = 11, a = 11
+int b = 10;
+int rs2 = b++;     // rs2 = 10, b = 11
+
+System.out.println("itheima" + a + 'a'); // itheima11a
+System.out.println(a + 'a' + "itheima"); // 108itheima（先算 11 + 97）
+</code></pre>
+<h3>3.7 字符串、null 与输入输出（提纲 23—26）</h3>
+<p><strong>String 初步</strong>（细节在 03A）：</p>
+<pre><code class="language-java">String s1 = "java";          // 字符串常量池
+String s2 = new String("java"); // 堆上新对象
+System.out.println(s1 == s2);      // false，比较地址
+System.out.println(s1.equals(s2)); // true，比较内容
+</code></pre>
+<ul>
+<li>字符串不可变，每次拼接都产生新对象；循环拼接用 <code>StringBuilder</code>；</li>
+<li>判断内容一律用 <code>equals</code>，判断空用 <code>isEmpty()</code> / <code>isBlank()</code>；</li>
+<li><code>null</code> 表示“没有引用”，调用任何方法都会抛 <code>NullPointerException</code>。</li>
+</ul>
+<p><strong>Scanner 输入</strong>：</p>
+<pre><code class="language-java">import java.util.Scanner;
+
+Scanner sc = new Scanner(System.in);
+System.out.print("请输入年龄：");
+int age = sc.nextInt();
+sc.nextLine();                 // 吃掉 nextInt 后面的换行
+System.out.print("请输入姓名：");
+String name = sc.nextLine();
+</code></pre>
+<p>三步：导包 → <code>new Scanner(System.in)</code> → <code>nextInt()</code> / <code>next()</code> / <code>nextLine()</code>。注意 <code>nextInt()</code> 后直接 <code>nextLine()</code> 会读到空串，这是最常见的新手坑。</p>
+<p><strong>格式化输出</strong>：</p>
+<pre><code class="language-java">System.out.printf("姓名：%s，年龄：%d，成绩：%.2f%n", name, age, score);
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>占位符</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>%s</code></td>
+<td>字符串</td>
+</tr>
+<tr>
+<td><code>%d</code></td>
+<td>整数</td>
+</tr>
+<tr>
+<td><code>%f</code></td>
+<td>浮点，默认 6 位小数</td>
+</tr>
+<tr>
+<td><code>%.2f</code></td>
+<td>保留 2 位小数</td>
+</tr>
+<tr>
+<td><code>%c</code></td>
+<td>字符</td>
+</tr>
+<tr>
+<td><code>%b</code></td>
+<td>布尔</td>
+</tr>
+<tr>
+<td><code>%n</code></td>
+<td>平台换行符</td>
+</tr>
+</tbody>
+</table>
+<p><strong>自测三问</strong></p>
+<ol>
+<li><code>byte b = 1; b = b + 2;</code> 为什么编译报错，而 <code>b += 2</code> 可以？</li>
+<li><code>0.1 + 0.2 == 0.3</code> 为什么是 <code>false</code>？工程上怎么处理金额？</li>
+<li><code>nextInt()</code> 后接 <code>nextLine()</code> 为什么会读到空串？怎么解决？</li>
+</ol>

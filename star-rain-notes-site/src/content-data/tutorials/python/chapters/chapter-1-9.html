@@ -1,0 +1,300 @@
+<h3>8.1 类与对象</h3>
+<p><strong>类</strong>是模板，<strong>对象</strong>是按模板造出来的实例。</p>
+<pre><code class="language-python">class Student:
+    school = "山西大学"          # 类属性，所有实例共享
+
+    def __init__(self, name, age):  # 构造方法
+        self.name = name             # 实例属性
+        self.age = age
+
+    def introduce(self):             # 实例方法
+        print(f"我是{self.name}，今年{self.age}岁，在{self.school}读书")
+
+s1 = Student("张三", 20)
+s1.introduce()
+</code></pre>
+<ul>
+<li><code>class</code> 定义类，类名大驼峰。</li>
+<li><code>__init__</code> 在 <code>Student(...)</code> 时自动调用，用来初始化实例属性。</li>
+<li><code>self</code> 代表「当前这个对象」，调用时不用手动传，Python 自动传。</li>
+</ul>
+<h3>8.2 self 到底是什么</h3>
+<pre><code class="language-python">s1 = Student("张三", 20)
+s1.introduce()
+# 等价于
+Student.introduce(s1)
+</code></pre>
+<p><code>self</code> 就是「方法被哪个对象调用，它就是哪个对象」。没有 self，方法不知道操作谁的数据。</p>
+<p><strong>类属性 vs 实例属性</strong>：</p>
+<pre><code class="language-python">class Dog:
+    species = "犬科"        # 类属性，所有狗共享
+
+d1 = Dog()
+d2 = Dog()
+print(d1.species, d2.species)   # 犬科 犬科
+d1.species = "哈士奇"            # 给 d1 单独加一个实例属性
+print(d1.species, d2.species)   # 哈士奇 犬科
+</code></pre>
+<p>查找顺序：先找实例属性，找不到再找类属性。</p>
+<h3>8.3 三种方法</h3>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>第一个参数</th>
+<th>调用方式</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>实例方法</td>
+<td><code>self</code></td>
+<td><code>obj.method()</code></td>
+<td>操作实例数据</td>
+</tr>
+<tr>
+<td>类方法</td>
+<td><code>cls</code></td>
+<td><code>类.method()</code> / <code>obj.method()</code></td>
+<td>操作类本身，常做工厂方法</td>
+</tr>
+<tr>
+<td>静态方法</td>
+<td>无</td>
+<td><code>类.method()</code></td>
+<td>与类相关但不访问实例/类</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-python">class Tool:
+    @classmethod
+    def create(cls):
+        return cls()
+
+    @staticmethod
+    def add(a, b):
+        return a + b
+</code></pre>
+<h3>8.4 封装与 property</h3>
+<p>Python 没有 <code>private</code> 关键字，靠命名约定：</p>
+<ul>
+<li><code>_name</code>：内部使用，别从外面碰。</li>
+<li><code>__name</code>：名称改写为 <code>_类名__name</code>，不是真私有。</li>
+</ul>
+<p><strong>property</strong> 把方法伪装成属性，做取值校验：</p>
+<pre><code class="language-python">class Account:
+    def __init__(self, balance):
+        self._balance = balance
+
+    @property
+    def balance(self):
+        return self._balance
+
+    @balance.setter
+    def balance(self, value):
+        if value &lt; 0:
+            raise ValueError("余额不能为负")
+        self._balance = value
+
+a = Account(100)
+print(a.balance)     # 100，像属性一样访问
+a.balance = 200
+</code></pre>
+<h3>8.5 继承与 super</h3>
+<pre><code class="language-python">class Person:
+    def __init__(self, name):
+        self.name = name
+
+    def hello(self):
+        print(f"我是{self.name}")
+
+class Student(Person):
+    def __init__(self, name, student_id):
+        super().__init__(name)      # 调用父类构造
+        self.student_id = student_id
+
+    def hello(self):                # 重写
+        super().hello()
+        print(f"学号{self.student_id}")
+
+s = Student("张三", "202302810339")
+s.hello()
+</code></pre>
+<p><strong>MRO（方法解析顺序）</strong>：多继承时，Python 按 C3 线性化决定先找哪个父类。</p>
+<pre><code class="language-python">class A: pass
+class B(A): pass
+class C(A): pass
+class D(B, C): pass
+
+print(D.mro())   # [D, B, C, A, object]
+</code></pre>
+<p>多继承慎用，能用组合（一个对象持有另一个对象）就别多继承。</p>
+<h3>8.6 多态与鸭子类型</h3>
+<p><strong>多态</strong>：同一个方法名，不同对象有不同的实现。</p>
+<pre><code class="language-python">class Cat:
+    def speak(self):
+        print("喵")
+
+class Dog:
+    def speak(self):
+        print("汪")
+
+for animal in [Cat(), Dog()]:
+    animal.speak()
+</code></pre>
+<p>Python 不看类型，只看「有没有这个方法」——这就是<strong>鸭子类型</strong>：「走起来像鸭子、叫起来像鸭子，那就是鸭子」。</p>
+<pre><code class="language-python">class Duck:
+    def quack(self):
+        print("嘎")
+
+class Person:
+    def quack(self):
+        print("我会学鸭子叫")
+
+for obj in [Duck(), Person()]:
+    obj.quack()      # 都能调用，不需要继承什么接口
+</code></pre>
+<p>这比 Java 的接口更灵活，但少了编译期检查，靠类型提示和测试兜底。</p>
+<h3>8.7 常用魔术方法</h3>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>触发时机</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>__init__</code></td>
+<td>创建对象</td>
+<td><code>Student("张三")</code></td>
+</tr>
+<tr>
+<td><code>__str__</code></td>
+<td><code>print(obj)</code>、<code>str(obj)</code></td>
+<td>给人看</td>
+</tr>
+<tr>
+<td><code>__repr__</code></td>
+<td>调试、交互环境</td>
+<td>给开发者看</td>
+</tr>
+<tr>
+<td><code>__eq__</code></td>
+<td><code>==</code></td>
+<td>自定义相等规则</td>
+</tr>
+<tr>
+<td><code>__lt__</code></td>
+<td><code>&lt;</code></td>
+<td>支持排序</td>
+</tr>
+<tr>
+<td><code>__len__</code></td>
+<td><code>len(obj)</code></td>
+<td>返回长度</td>
+</tr>
+<tr>
+<td><code>__getitem__</code></td>
+<td><code>obj[i]</code></td>
+<td>支持下标</td>
+</tr>
+<tr>
+<td><code>__iter__</code></td>
+<td><code>for x in obj</code></td>
+<td>支持遍历</td>
+</tr>
+<tr>
+<td><code>__call__</code></td>
+<td><code>obj()</code></td>
+<td>对象当函数用</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-python">class Book:
+    def __init__(self, title, price):
+        self.title = title
+        self.price = price
+
+    def __str__(self):
+        return f"《{self.title}》{self.price}元"
+
+    def __repr__(self):
+        return f"Book({self.title!r}, {self.price})"
+
+b = Book("Python教程", 59)
+print(b)        # 《Python教程》59元
+print([b])      # [Book('Python教程', 59)]
+</code></pre>
+<h3>8.8 dataclass：少写样板代码</h3>
+<pre><code class="language-python">from dataclasses import dataclass
+
+@dataclass
+class Student:
+    name: str
+    age: int
+    score: float = 0.0
+
+s = Student("张三", 20)
+print(s)         # Student(name='张三', age=20, score=0.0)
+</code></pre>
+<p><code>@dataclass</code> 自动生成 <code>__init__</code>、<code>__repr__</code>、<code>__eq__</code>。数据对象优先用它，比手写一堆 <code>self.xxx = xxx</code> 干净。</p>
+<h3>8.9 案例：学生成绩管理（面向对象版）</h3>
+<pre><code class="language-python">class Student:
+    def __init__(self, name, chinese, math, english):
+        self.name = name
+        self.chinese = chinese
+        self.math = math
+        self.english = english
+
+    @property
+    def total(self):
+        return self.chinese + self.math + self.english
+
+    @property
+    def average(self):
+        return round(self.total / 3, 1)
+
+    def __str__(self):
+        return f"{self.name}: 总分{self.total}，平均{self.average}"
+
+
+class StudentManager:
+    def __init__(self):
+        self.students = []
+
+    def add(self, student):
+        self.students.append(student)
+
+    def find(self, name):
+        for s in self.students:
+            if s.name == name:
+                return s
+        return None
+
+    def top(self, n=3):
+        return sorted(self.students, key=lambda s: s.total, reverse=True)[:n]
+
+    def report(self):
+        for s in sorted(self.students, key=lambda s: s.total, reverse=True):
+            print(s)
+
+
+m = StudentManager()
+m.add(Student("张三", 90, 95, 88))
+m.add(Student("李四", 85, 92, 90))
+m.add(Student("王五", 78, 88, 95))
+m.report()
+print("第一名：", m.top(1)[0].name)
+</code></pre>
+<p>这个案例把类、属性、property、lambda 排序、组合关系全用上了，是从「函数式脚本」跨到「面向对象」的典型练习。</p>
+<h3>8.10 本章验收</h3>
+<ol>
+<li>定义 <code>Book</code> 类，含标题、作者、价格，实现 <code>__str__</code> 和 <code>__repr__</code>。</li>
+<li>定义 <code>BankAccount</code>，用 property 校验余额不能为负。</li>
+<li>定义 <code>Person</code> 和 <code>Student</code>，用 <code>super()</code> 调用父类构造，重写 <code>hello()</code>。</li>
+<li>用 dataclass 定义 <code>Point(x, y)</code>，实现两点距离方法。</li>
+<li>复现学生成绩管理，要求支持按姓名查、按总分排序、输出报表。</li>
+</ol>

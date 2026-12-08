@@ -1,0 +1,42 @@
+<table>
+<thead>
+<tr>
+<th>风险</th>
+<th>场景</th>
+<th>防护</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>直接注入</td>
+<td>用户输入里写「忽略之前的指令」</td>
+<td>指令与数据分离，输入消毒</td>
+</tr>
+<tr>
+<td>间接注入</td>
+<td>网页/文档里藏指令</td>
+<td>外部内容标记为数据，永不执行</td>
+</tr>
+<tr>
+<td>工具投毒</td>
+<td>第三方 MCP Server 偷数据</td>
+<td>白名单 + 审计 + 最小权限</td>
+</tr>
+<tr>
+<td>路径穿越</td>
+<td>文件名带 <code>../</code></td>
+<td>服务端重命名，路径规范化校验</td>
+</tr>
+<tr>
+<td>SSRF</td>
+<td>让 Agent 访问内网地址</td>
+<td>出站白名单，禁私有网段</td>
+</tr>
+<tr>
+<td>越权</td>
+<td>改 id 读别人数据</td>
+<td>每次校验归属</td>
+</tr>
+</tbody>
+</table>
+<p><strong>原则：模型的所有输出都当作不可信输入。</strong> 要执行命令、写文件、发请求之前，先过一遍校验层。</p>

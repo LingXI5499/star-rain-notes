@@ -1,14 +1,249 @@
-<h2>本章知识点</h2>
+<h3>2.1 Stream 思想、惰性求值与创建（提纲 1）</h3>
+<p>Stream 是<strong>支持顺序/并行聚合操作的元素序列</strong>，不存数据、不改变源集合。</p>
 <ul>
-<li>Iterator 的遍历模型</li>
-<li>hasNext 与 next</li>
-<li>Iterator.remove</li>
-<li>增强 for 的本质</li>
-<li>Iterable 与 iterator</li>
-<li>forEach 与 Consumer</li>
-<li>遍历过程中结构修改的风险</li>
-<li>ConcurrentModificationException 的基本理解</li>
-<li>fail-fast 的 best-effort 语义与 modCount 思想</li>
-<li>不要把 ConcurrentModificationException 当作线程安全机制</li>
-<li>并发集合迭代器与普通集合迭代器的一致性语义差异；不把“fail-safe”当作 JDK 正式术语</li>
+<li><strong>惰性求值</strong>：中间操作只记录规则，不执行；遇到终结操作才一次性执行；</li>
+<li><strong>流只能消费一次</strong>：终结操作后流关闭，再用抛 <code>IllegalStateException</code>；</li>
+<li><strong>不修改源</strong>：<code>filter/map</code> 返回新流，源集合不变。</li>
 </ul>
+<pre><code class="language-java">List&lt;String&gt; names = List.of("张三", "李四", "张无忌");
+
+Stream&lt;String&gt; s1 = names.stream();                    // 集合
+Stream&lt;String&gt; s2 = Arrays.stream(new String[]{"a"});  // 数组
+Stream&lt;String&gt; s3 = Stream.of("a", "b");               // 可变参数
+Stream&lt;Integer&gt; s4 = Stream.iterate(0, n -&gt; n + 1).limit(5); // 无限流
+Stream&lt;Double&gt; s5 = Stream.generate(Math::random).limit(3);
+</code></pre>
+<h3>2.2 中间操作（提纲 2）</h3>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>作用</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>filter(Predicate)</code></td>
+<td>过滤</td>
+<td>保留返回 true 的元素</td>
+</tr>
+<tr>
+<td><code>map(Function)</code></td>
+<td>一对一转换</td>
+<td>类型可变</td>
+</tr>
+<tr>
+<td><code>flatMap(Function)</code></td>
+<td>一对多展开</td>
+<td>把 <code>Stream&lt;Stream&lt;T&gt;&gt;</code> 拍平</td>
+</tr>
+<tr>
+<td><code>distinct()</code></td>
+<td>去重</td>
+<td>依赖 <code>equals/hashCode</code></td>
+</tr>
+<tr>
+<td><code>sorted()</code> / <code>sorted(Comparator)</code></td>
+<td>排序</td>
+<td>有状态操作，需缓冲全部元素</td>
+</tr>
+<tr>
+<td><code>limit(n)</code> / <code>skip(n)</code></td>
+<td>截断/跳过</td>
+<td>短路操作</td>
+</tr>
+<tr>
+<td><code>peek(Consumer)</code></td>
+<td>调试/观察</td>
+<td>不要用它做业务副作用</td>
+</tr>
+<tr>
+<td><code>takeWhile/dropWhile</code></td>
+<td>JDK 9，按条件截取</td>
+<td>有序流才稳定</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">List&lt;String&gt; result = names.stream()
+        .filter(s -&gt; s.startsWith("张"))
+        .map(String::trim)
+        .distinct()
+        .sorted(Comparator.comparing(String::length))
+        .limit(2)
+        .toList();
+</code></pre>
+<p><code>flatMap</code> 示例：</p>
+<pre><code class="language-java">List&lt;List&lt;Integer&gt;&gt; nested = List.of(List.of(1, 2), List.of(3, 4));
+List&lt;Integer&gt; flat = nested.stream()
+        .flatMap(List::stream)
+        .toList();   // [1, 2, 3, 4]
+</code></pre>
+<h3>2.3 终结操作（提纲 3）</h3>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>返回</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>forEach(Consumer)</code></td>
+<td>void</td>
+<td>遍历，不保证顺序（并行流）</td>
+</tr>
+<tr>
+<td><code>count()</code></td>
+<td>long</td>
+<td>计数</td>
+</tr>
+<tr>
+<td><code>collect(Collector)</code></td>
+<td>集合/Map</td>
+<td>收集</td>
+</tr>
+<tr>
+<td><code>toList()</code></td>
+<td>List</td>
+<td>JDK 16 便捷收集，返回不可变列表</td>
+</tr>
+<tr>
+<td><code>reduce(...)</code></td>
+<td>Optional/值</td>
+<td>归约</td>
+</tr>
+<tr>
+<td><code>max/min(Comparator)</code></td>
+<td>Optional</td>
+<td>最值</td>
+</tr>
+<tr>
+<td><code>anyMatch/allMatch/noneMatch</code></td>
+<td>boolean</td>
+<td>短路判断</td>
+</tr>
+<tr>
+<td><code>findFirst/findAny</code></td>
+<td>Optional</td>
+<td>查找</td>
+</tr>
+<tr>
+<td><code>toArray()</code></td>
+<td>Object[]/T[]</td>
+<td>转数组</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">long count = names.stream().filter(s -&gt; s.startsWith("张")).count();
+boolean any = names.stream().anyMatch(s -&gt; s.length() &gt; 3);
+Optional&lt;String&gt; first = names.stream().filter(s -&gt; s.startsWith("李")).findFirst();
+
+int sum = List.of(1, 2, 3).stream().reduce(0, Integer::sum);
+Optional&lt;Integer&gt; max = List.of(3, 1, 2).stream().max(Integer::compareTo);
+</code></pre>
+<blockquote>
+<p><code>reduce</code> 的 <code>identity</code> 必须是单位元（加法用 0，乘法用 1），否则并行流结果错误。</p>
+</blockquote>
+<h3>2.4 Collector、Collectors 与结果收集（提纲 4）</h3>
+<table>
+<thead>
+<tr>
+<th>Collector</th>
+<th>结果</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>toList()</code></td>
+<td>List</td>
+<td><code>collect(Collectors.toList())</code></td>
+</tr>
+<tr>
+<td><code>toSet()</code></td>
+<td>Set</td>
+<td>去重</td>
+</tr>
+<tr>
+<td><code>toMap(k, v)</code></td>
+<td>Map</td>
+<td><code>Collectors.toMap(Student::getId, Student::getName)</code></td>
+</tr>
+<tr>
+<td><code>groupingBy(fn)</code></td>
+<td>Map&lt;K, List&gt;</td>
+<td>按部门分组</td>
+</tr>
+<tr>
+<td><code>groupingBy(fn, downstream)</code></td>
+<td>Map&lt;K, 结果&gt;</td>
+<td>分组后计数/求和</td>
+</tr>
+<tr>
+<td><code>partitioningBy(pred)</code></td>
+<td>Map&lt;Boolean, List&gt;</td>
+<td>按条件分两组</td>
+</tr>
+<tr>
+<td><code>joining(delim)</code></td>
+<td>String</td>
+<td>拼接名字</td>
+</tr>
+<tr>
+<td><code>counting()</code></td>
+<td>Long</td>
+<td>分组计数</td>
+</tr>
+<tr>
+<td><code>summingInt(fn)</code> / <code>averagingInt(fn)</code></td>
+<td>数值</td>
+<td>分组求和/平均</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">Map&lt;String, List&lt;Student&gt;&gt; byDept = students.stream()
+        .collect(Collectors.groupingBy(Student::getDept));
+
+Map&lt;String, Long&gt; countByDept = students.stream()
+        .collect(Collectors.groupingBy(Student::getDept, Collectors.counting()));
+
+Map&lt;Boolean, List&lt;Student&gt;&gt; pass = students.stream()
+        .collect(Collectors.partitioningBy(s -&gt; s.getScore() &gt;= 60));
+
+String names = students.stream()
+        .map(Student::getName)
+        .collect(Collectors.joining(", ", "[", "]"));
+</code></pre>
+<p><code>toMap</code> 的坑：key 重复会抛 <code>IllegalStateException</code>，要传合并函数：</p>
+<pre><code class="language-java">Map&lt;String, Integer&gt; map = students.stream()
+        .collect(Collectors.toMap(Student::getName, Student::getScore, Integer::max));
+</code></pre>
+<p><strong>综合案例：订单流水线</strong></p>
+<pre><code class="language-java">record Order(String user, String status, double amount) { }
+
+List&lt;Order&gt; orders = List.of(
+        new Order("张三", "PAID", 199.0),
+        new Order("李四", "PAID", 99.0),
+        new Order("张三", "CANCEL", 50.0),
+        new Order("王五", "PAID", 399.0)
+);
+
+// 1. 已支付订单按用户分组求和
+Map&lt;String, Double&gt; paidByUser = orders.stream()
+        .filter(o -&gt; "PAID".equals(o.status()))
+        .collect(Collectors.groupingBy(Order::user, Collectors.summingDouble(Order::amount)));
+
+// 2. 金额 Top2
+List&lt;Order&gt; top2 = orders.stream()
+        .sorted(Comparator.comparingDouble(Order::amount).reversed())
+        .limit(2)
+        .toList();
+</code></pre>
+<p><strong>自测三问</strong></p>
+<ol>
+<li>什么是惰性求值？没有终结操作会怎样？</li>
+<li><code>map</code> 和 <code>flatMap</code> 的区别？</li>
+<li><code>Collectors.toMap</code> 遇到重复 key 怎么办？</li>
+</ol>

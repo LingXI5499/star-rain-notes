@@ -1,0 +1,117 @@
+<h3>5.1 为什么用 NestJS</h3>
+<p>Express 太自由：路由、分层、校验全靠自己约定。NestJS 给了「Spring Boot 式」的规范。</p>
+<pre><code class="language-bash">npm i -g @nestjs/cli
+nest new my-app
+</code></pre>
+<h3>5.2 三层结构</h3>
+<pre><code class="language-text">src/
+├── user/
+│   ├── user.controller.ts
+│   ├── user.service.ts
+│   ├── user.module.ts
+│   └── dto/
+└── app.module.ts
+</code></pre>
+<pre><code class="language-ts">// controller
+@Controller('user')
+export class UserController {
+  constructor(private readonly userService: UserService) {}
+
+  @Get()
+  findAll(@Query() query: UserQueryDto) {
+    return this.userService.findAll(query)
+  }
+
+  @Post()
+  create(@Body() dto: CreateUserDto) {
+    return this.userService.create(dto)
+  }
+}
+</code></pre>
+<pre><code class="language-ts">// service
+@Injectable()
+export class UserService {
+  constructor(@InjectRepository(User) private repo: Repository&lt;User&gt;) {}
+
+  async findAll(query: UserQueryDto) {
+    return this.repo.findAndCount({ skip: (query.page - 1) * query.size, take: query.size })
+  }
+}
+</code></pre>
+<pre><code class="language-ts">// module
+@Module({
+  imports: [TypeOrmModule.forFeature([User])],
+  controllers: [UserController],
+  providers: [UserService]
+})
+export class UserModule {}
+</code></pre>
+<h3>5.3 与 Spring 对照</h3>
+<table>
+<thead>
+<tr>
+<th>Spring</th>
+<th>NestJS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@RestController</code></td>
+<td><code>@Controller</code></td>
+</tr>
+<tr>
+<td><code>@Service</code></td>
+<td><code>@Injectable</code></td>
+</tr>
+<tr>
+<td><code>@Autowired</code></td>
+<td>构造函数注入</td>
+</tr>
+<tr>
+<td><code>@RequestBody</code></td>
+<td><code>@Body</code></td>
+</tr>
+<tr>
+<td><code>@RequestParam</code></td>
+<td><code>@Query</code></td>
+</tr>
+<tr>
+<td><code>@PathVariable</code></td>
+<td><code>@Param</code></td>
+</tr>
+<tr>
+<td><code>@Valid</code></td>
+<td><code>ValidationPipe</code> + class-validator</td>
+</tr>
+<tr>
+<td><code>@Configuration</code></td>
+<td><code>@Module</code></td>
+</tr>
+<tr>
+<td>Filter</td>
+<td>Middleware</td>
+</tr>
+<tr>
+<td>Interceptor</td>
+<td>Interceptor</td>
+</tr>
+<tr>
+<td>AOP</td>
+<td>Guard / Interceptor</td>
+</tr>
+</tbody>
+</table>
+<p><strong>会 Spring 的人学 NestJS 很快</strong>，概念一一对应。</p>
+<h3>5.4 守卫与拦截器</h3>
+<pre><code class="language-ts">@Injectable()
+export class AuthGuard implements CanActivate {
+  canActivate(context: ExecutionContext) {
+    const req = context.switchToHttp().getRequest()
+    return !!req.headers.authorization
+  }
+}
+
+@UseGuards(AuthGuard)
+@Get('profile')
+getProfile() {}
+</code></pre>

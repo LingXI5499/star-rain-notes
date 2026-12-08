@@ -1,24 +1,126 @@
-<h2>MIME Type、Content-Type 与数据格式协商</h2>
-<h3>一句话核心</h3>
-<p>本章要解决的问题是：在「JSON 与 XML」的「结构化数据、序列化与格式生态」模块中，理解并能够实际使用 <strong>MIME Type、Content-Type 与数据格式协商</strong>。</p>
-<h3>本章知识点</h3>
-<ul>
-<li>明确 <strong>MIME Type、Content-Type 与数据格式协商</strong> 是什么、解决什么问题，以及它在整个技术链中的位置。</li>
-<li>掌握该主题对应的核心语法、API、配置项、协议字段或运行机制，而不是只记操作步骤。</li>
-<li>能说明它与本课程前后知识点的依赖关系，并建立从浏览器前端到 Java / Spring Boot 后端的语义连接。</li>
-<li>能完成一个最小可运行示例，并把该能力迁移到星雨笔录、管理后台或苍穹外卖式业务场景。</li>
-<li>能识别至少一种常见错误，知道如何利用 DevTools、IDE、日志、Network 或后端日志定位问题。</li>
-</ul>
-<h3>实战任务</h3>
-<ol>
-<li>用自己的语言解释本章概念，不看教程完成 1 次口述。</li>
-<li>独立完成一个最小代码 / 配置实验并运行验证。</li>
-<li>将本章能力接入一个真实业务场景，说明输入、处理过程和输出。</li>
-<li>制造一个常见错误，再完成定位与修复。</li>
-</ol>
-<h3>秋招验收</h3>
-<ul>
-<li>能回答：<strong>是什么？为什么需要？底层或关键机制是什么？怎么使用？什么时候不应该使用？</strong></li>
-<li>能结合 Java 全栈项目给出真实例子，而不是只背定义。</li>
-<li>优先级：<strong>P0</strong>。</li>
-</ul>
+<h3>3.1 JSON.stringify</h3>
+<pre><code class="language-js">const user = { name: '小明', age: 18, vip: true }
+
+JSON.stringify(user)
+// '{"name":"小明","age":18,"vip":true}'
+</code></pre>
+<p><strong>格式化输出</strong>（第三个参数是缩进）：</p>
+<pre><code class="language-js">JSON.stringify(user, null, 2)
+/*
+{
+  "name": "小明",
+  "age": 18,
+  "vip": true
+}
+*/
+</code></pre>
+<p><strong>只要部分字段</strong>（第二个参数是 replacer 数组）：</p>
+<pre><code class="language-js">JSON.stringify(user, ['name', 'age'])
+// '{"name":"小明","age":18}'
+</code></pre>
+<p><strong>replacer 函数</strong>：</p>
+<pre><code class="language-js">JSON.stringify(user, (key, value) =&gt; {
+  if (key === 'password') return undefined   // 丢弃密码
+  return value
+})
+</code></pre>
+<h3>3.2 JSON.parse</h3>
+<pre><code class="language-js">const text = '{"name":"小明","age":18}'
+const obj = JSON.parse(text)
+console.log(obj.name)     // 小明
+</code></pre>
+<p><strong>reviver 还原日期</strong>：</p>
+<pre><code class="language-js">const text = '{"name":"小明","birth":"2020-05-01T00:00:00.000Z"}'
+
+const obj = JSON.parse(text, (key, value) =&gt; {
+  if (key === 'birth') return new Date(value)
+  return value
+})
+</code></pre>
+<h3>3.3 特殊值的处理</h3>
+<p><code>JSON.stringify</code> 会<strong>静默丢失</strong>这些：</p>
+<pre><code class="language-js">JSON.stringify({ a: undefined, b: function () {}, c: Symbol('x') })
+// '{}'
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>值</th>
+<th>stringify 结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>undefined</code></td>
+<td>对象里被丢弃，数组里变 <code>null</code></td>
+</tr>
+<tr>
+<td>函数</td>
+<td>丢弃</td>
+</tr>
+<tr>
+<td><code>Symbol</code></td>
+<td>丢弃</td>
+</tr>
+<tr>
+<td><code>NaN</code> / <code>Infinity</code></td>
+<td>变 <code>null</code></td>
+</tr>
+<tr>
+<td><code>Date</code></td>
+<td>变 ISO 字符串</td>
+</tr>
+<tr>
+<td><code>BigInt</code></td>
+<td><strong>直接抛错</strong></td>
+</tr>
+<tr>
+<td>循环引用</td>
+<td><strong>直接抛错</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>处理 Date</strong>：后端一般传 ISO 字符串，前端自己转 <code>new Date(str)</code>。</p>
+<p><strong>处理 BigInt</strong>：</p>
+<pre><code class="language-js">JSON.stringify({ id: 10n }, (k, v) =&gt;
+  typeof v === 'bigint' ? v.toString() : v
+)
+</code></pre>
+<p><strong>处理循环引用</strong>：</p>
+<pre><code class="language-js">const seen = new WeakSet()
+JSON.stringify(obj, (key, value) =&gt; {
+  if (typeof value === 'object' &amp;&amp; value !== null) {
+    if (seen.has(value)) return '[Circular]'
+    seen.add(value)
+  }
+  return value
+})
+</code></pre>
+<p><strong>深拷贝的局限</strong>（在 JS 篇讲过，这里补原因）：</p>
+<pre><code class="language-js">const copy = JSON.parse(JSON.stringify(obj))
+</code></pre>
+<p>丢 <code>undefined</code>、函数、Symbol，Date 变字符串，BigInt 抛错，循环引用抛错。要完整深拷贝用 <code>structuredClone()</code>。</p>
+<h3>3.4 本地存储中的 JSON</h3>
+<p><code>localStorage</code> 只能存字符串，所以必须序列化：</p>
+<pre><code class="language-js">// 存
+localStorage.setItem('cart', JSON.stringify(cart))
+
+// 取
+const cart = JSON.parse(localStorage.getItem('cart')) || []
+</code></pre>
+<p><strong>封装</strong>：</p>
+<pre><code class="language-js">const storage = {
+  set(key, value) {
+    localStorage.setItem(key, JSON.stringify(value))
+  },
+  get(key, fallback = null) {
+    try {
+      const raw = localStorage.getItem(key)
+      return raw ? JSON.parse(raw) : fallback
+    } catch {
+      return fallback
+    }
+  }
+}
+</code></pre>
+<p><code>try/catch</code> 是必须的：旧数据可能不是合法 JSON，直接 parse 会让整个页面崩掉。</p>

@@ -1,0 +1,12 @@
+<pre><code class="language-text">main        始终可发布
+develop     集成分支
+feature/*   功能分支
+hotfix/*    紧急修复
+release/*   发布准备
+</code></pre>
+<p>小团队不必全套，但两条要守住：<strong>main 随时可发布</strong>、<strong>功能在分支上做</strong>。</p>
+<pre><code class="language-bash">git switch -c feature/dept-page
+git switch main
+git branch -d feature/dept-page
+</code></pre>
+<p><code>switch</code> 比 <code>checkout</code> 语义更清晰（<code>checkout</code> 还能切文件，容易误用）。</p>

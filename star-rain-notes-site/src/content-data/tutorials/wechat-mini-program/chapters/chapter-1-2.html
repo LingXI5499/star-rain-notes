@@ -1,24 +1,148 @@
-<h2>账号、AppID、开发者工具、模拟器与真机</h2>
-<h3>一句话核心</h3>
-<p>本章要解决的问题是：在「微信小程序」的「平台、工具与 JSON 配置」模块中，理解并能够实际使用 <strong>账号、AppID、开发者工具、模拟器与真机</strong>。</p>
-<h3>本章知识点</h3>
-<ul>
-<li>明确 <strong>账号、AppID、开发者工具、模拟器与真机</strong> 是什么、解决什么问题，以及它在整个技术链中的位置。</li>
-<li>掌握该主题对应的核心语法、API、配置项、协议字段或运行机制，而不是只记操作步骤。</li>
-<li>能说明它与本课程前后知识点的依赖关系，并建立从浏览器前端到 Java / Spring Boot 后端的语义连接。</li>
-<li>能完成一个最小可运行示例，并把该能力迁移到星雨笔录、管理后台或苍穹外卖式业务场景。</li>
-<li>能识别至少一种常见错误，知道如何利用 DevTools、IDE、日志、Network 或后端日志定位问题。</li>
-</ul>
-<h3>实战任务</h3>
-<ol>
-<li>用自己的语言解释本章概念，不看教程完成 1 次口述。</li>
-<li>独立完成一个最小代码 / 配置实验并运行验证。</li>
-<li>将本章能力接入一个真实业务场景，说明输入、处理过程和输出。</li>
-<li>制造一个常见错误，再完成定位与修复。</li>
-</ol>
-<h3>秋招验收</h3>
-<ul>
-<li>能回答：<strong>是什么？为什么需要？底层或关键机制是什么？怎么使用？什么时候不应该使用？</strong></li>
-<li>能结合 Java 全栈项目给出真实例子，而不是只背定义。</li>
-<li>优先级：<strong>P1</strong>。</li>
-</ul>
+<h3>1.1 双线程模型</h3>
+<pre><code class="language-text">逻辑层（JSCore）        渲染层（WebView）
+  业务 JS                  WXML + WXSS
+      ↓  setData  ──────────→  更新视图
+      ←──────  事件  ──────────
+</code></pre>
+<p><strong>为什么要双线程</strong>：不让 JS 阻塞渲染，也防止开发者随意操作 DOM 破坏页面结构。</p>
+<p><strong>代价</strong>：<code>setData</code> 是跨线程通信，有开销。数据量大、调用频繁就会卡。</p>
+<h3>1.2 项目结构</h3>
+<pre><code class="language-text">project/
+├── app.js              # 全局逻辑
+├── app.json            # 全局配置
+├── app.wxss            # 全局样式
+├── project.config.json # 工具配置
+├── sitemap.json        # 收录配置
+├── pages/
+│   ├── index/
+│   │   ├── index.js
+│   │   ├── index.json
+│   │   ├── index.wxml
+│   │   └── index.wxss
+│   └── user/
+└── components/
+</code></pre>
+<p><strong>一个页面 = 四个文件</strong>（js/json/wxml/wxss），缺一不可。</p>
+<h3>1.3 app.json</h3>
+<pre><code class="language-json">{
+  "pages": [
+    "pages/index/index",
+    "pages/user/user"
+  ],
+  "window": {
+    "navigationBarTitleText": "星雨外卖",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f5f5f5"
+  },
+  "tabBar": {
+    "color": "#666666",
+    "selectedColor": "#ff6600",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "images/home.png",
+        "selectedIconPath": "images/home-active.png"
+      },
+      {
+        "pagePath": "pages/user/user",
+        "text": "我的",
+        "iconPath": "images/user.png",
+        "selectedIconPath": "images/user-active.png"
+      }
+    ]
+  },
+  "requiredPrivateInfos": ["getLocation"],
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于显示附近的门店"
+    }
+  }
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pages</code></td>
+<td>页面路径，<strong>第一个是首页</strong></td>
+</tr>
+<tr>
+<td><code>window</code></td>
+<td>导航栏、背景色</td>
+</tr>
+<tr>
+<td><code>tabBar</code></td>
+<td>底部标签栏，2—5 个</td>
+</tr>
+<tr>
+<td><code>permission</code></td>
+<td>授权说明</td>
+</tr>
+<tr>
+<td><code>subPackages</code></td>
+<td>分包</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>pages</code> 里没登记的页面，路由跳不过去</strong>。这是新手最常见的 404 原因。</p>
+<h3>1.4 app.js</h3>
+<pre><code class="language-js">App({
+  globalData: {
+    userInfo: null,
+    token: ''
+  },
+
+  onLaunch() {
+    console.log('小程序启动')
+    const token = wx.getStorageSync('token')
+    if (token) this.globalData.token = token
+  },
+
+  onShow() {
+    console.log('显示')
+  },
+
+  onHide() {
+    console.log('隐藏')
+  }
+})
+</code></pre>
+<pre><code class="language-js">// 页面里取
+const app = getApp()
+app.globalData.token
+</code></pre>
+<h3>1.5 开发者工具</h3>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模拟器</td>
+<td>选机型、看效果</td>
+</tr>
+<tr>
+<td>调试器</td>
+<td>Console、WXML、AppData、Network、Storage</td>
+</tr>
+<tr>
+<td>真机预览</td>
+<td>扫码在手机上跑</td>
+</tr>
+<tr>
+<td>编译模式</td>
+<td>指定启动页和参数</td>
+</tr>
+</tbody>
+</table>
+<p><strong>AppData 面板</strong>是小程序调试的核心：能实时看 <code>data</code> 里有什么。</p>

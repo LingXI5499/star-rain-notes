@@ -1,0 +1,150 @@
+<h3>12.1 模块依赖</h3>
+<pre><code class="language-text">ruoyi-admin       启动模块、Controller、配置
+ruoyi-framework   Security、JWT、AOP、数据权限、异步
+ruoyi-system      系统管理业务（用户/角色/菜单/部门）
+ruoyi-common      工具、常量、统一响应、BaseEntity
+ruoyi-quartz      定时任务
+ruoyi-generator   代码生成
+</code></pre>
+<p><strong>规则</strong>：<code>admin</code> 依赖 <code>framework/system</code>；<code>system</code> 依赖 <code>common</code>；<code>common</code> 不依赖任何业务模块。新增业务模块按 <code>ruoyi-xxx</code> 建，Controller 放 admin 或独立模块。</p>
+<h3>12.2 登录流程</h3>
+<pre><code class="language-java">@PostMapping("/login")
+public AjaxResult login(@RequestBody LoginBody body) {
+    Authentication authentication = authenticationManager.authenticate(
+        new UsernamePasswordAuthenticationToken(body.getUsername(), body.getPassword()));
+    LoginUser loginUser = (LoginUser) authentication.getPrincipal();
+    String token = tokenService.createToken(loginUser);
+    return AjaxResult.success().put("token", token);
+}
+</code></pre>
+<pre><code class="language-java">@Service
+public class UserDetailsServiceImpl implements UserDetailsService {
+    @Override
+    public UserDetails loadUserByUsername(String username) {
+        SysUser user = userService.selectUserByUserName(username);
+        if (user == null) throw new ServiceException("用户不存在");
+        if (!"0".equals(user.getStatus())) throw new ServiceException("账号已停用");
+        return new LoginUser(user.getUserId(), user.getDeptId(), user, permissionService.getMenuPermission(user));
+    }
+}
+</code></pre>
+<p><strong>流程</strong>：<code>AuthenticationManager</code> → <code>UserDetailsService</code> 查用户 → <code>PasswordEncoder</code> 校验 → 生成 <code>LoginUser</code>（含权限集合）→ <code>TokenService</code> 生成 JWT 并缓存。</p>
+<h3>12.3 JWT 过滤器</h3>
+<pre><code class="language-java">@Component
+public class JwtAuthenticationTokenFilter extends OncePerRequestFilter {
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
+                                    FilterChain chain) throws ServletException, IOException {
+        LoginUser loginUser = tokenService.getLoginUser(request);
+        if (loginUser != null &amp;&amp; SecurityContextHolder.getContext().getAuthentication() == null) {
+            tokenService.verifyToken(loginUser);
+            UsernamePasswordAuthenticationToken authentication =
+                new UsernamePasswordAuthenticationToken(loginUser, null, loginUser.getAuthorities());
+            authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+        }
+        chain.doFilter(request, response);
+    }
+}
+</code></pre>
+<p><strong>要点</strong>：过滤器只负责「解析 token + 放 SecurityContext」，不负责登录；token 过期/刷新在 <code>TokenService</code>；<code>OncePerRequestFilter</code> 保证一次请求只执行一次。</p>
+<h3>12.4 权限注解</h3>
+<pre><code class="language-java">@PreAuthorize("@ss.hasPermi('system:user:list')")
+@GetMapping("/list")
+public TableDataInfo list(SysUser user) {
+    startPage();
+    return getDataTable(userService.selectUserList(user));
+}
+</code></pre>
+<pre><code class="language-java">@Component("ss")
+public class PermissionService {
+    public boolean hasPermi(String permission) {
+        LoginUser user = SecurityUtils.getLoginUser();
+        return user.getPermissions().contains("*:*:*")
+            || user.getPermissions().contains(permission);
+    }
+}
+</code></pre>
+<p><strong>语法解析</strong>：<code>@PreAuthorize</code> 里的 <code>@ss</code> 是 Bean 名，<code>hasPermi</code> 是方法名；权限字符串按 <code>模块:实体:动作</code> 命名。前端 <code>v-hasPermi</code> 只是隐藏按钮，后端必须再校验。</p>
+<h3>12.5 操作日志</h3>
+<pre><code class="language-java">@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface Log {
+    String title() default "";
+    BusinessType businessType() default BusinessType.OTHER;
+    boolean saveRequestData() default true;
+}
+</code></pre>
+<pre><code class="language-java">@Aspect
+@Component
+public class LogAspect {
+
+    @AfterReturning(pointcut = "@annotation(controllerLog)", returning = "jsonResult")
+    public void doAfterReturning(JoinPoint jp, Log controllerLog, Object jsonResult) {
+        handleLog(jp, controllerLog, null, jsonResult);
+    }
+
+    @AfterThrowing(pointcut = "@annotation(controllerLog)", throwing = "e")
+    public void doAfterThrowing(JoinPoint jp, Log controllerLog, Exception e) {
+        handleLog(jp, controllerLog, e, null);
+    }
+}
+</code></pre>
+<p><strong>要点</strong>：日志写库用异步管理器，避免拖慢业务；请求参数要脱敏（密码、token）；日志表要定期归档，否则会爆。</p>
+<h3>12.6 Quartz 集群</h3>
+<pre><code class="language-java">@Configuration
+public class QuartzConfig {
+    @Bean
+    public SchedulerFactoryBean schedulerFactoryBean(DataSource dataSource) {
+        SchedulerFactoryBean factory = new SchedulerFactoryBean();
+        factory.setDataSource(dataSource);
+        factory.setOverwriteExistingJobs(true);
+        factory.setStartupDelay(10);
+        Properties props = new Properties();
+        props.setProperty("org.quartz.jobStore.class", "org.quartz.impl.jdbcjobstore.JobStoreTX");
+        props.setProperty("org.quartz.jobStore.isClustered", "true");
+        props.setProperty("org.quartz.jobStore.clusterCheckinInterval", "15000");
+        factory.setQuartzProperties(props);
+        return factory;
+    }
+}
+</code></pre>
+<p><strong>原理</strong>：集群模式用数据库表 <code>QRTZ_LOCKS</code> 做锁，多个节点竞争触发；<code>misfire</code> 处理错过的触发时间。集群要求节点时钟同步，否则触发时间会漂移。</p>
+<h3>12.7 数据权限</h3>
+<pre><code class="language-java">@DataScope(deptAlias = "d", userAlias = "u")
+public List&lt;SysUser&gt; selectUserList(SysUser user) {
+    return userMapper.selectUserList(user);
+}
+</code></pre>
+<pre><code class="language-java">@Aspect
+@Component
+public class DataScopeAspect {
+
+    @Before("@annotation(dataScope)")
+    public void doBefore(JoinPoint jp, DataScope dataScope) {
+        if (!(jp.getArgs()[0] instanceof BaseEntity entity)) return;
+        entity.getParams().put("dataScope", ""); // 先清空，防注入
+
+        LoginUser loginUser = SecurityUtils.getLoginUser();
+        if (loginUser.isAdmin()) return;
+
+        String conditions = loginUser.getRoles().stream()
+            .map(role -&gt; switch (role.getDataScope()) {
+                case "1" -&gt; ""; // 全部数据
+                case "2" -&gt; " OR d.dept_id IN (SELECT dept_id FROM sys_dept WHERE ancestors LIKE CONCAT('%', "
+                        + loginUser.getDeptId() + ",%'))";
+                case "3" -&gt; " OR d.dept_id = " + loginUser.getDeptId();
+                case "4" -&gt; " OR d.dept_id IN (SELECT dept_id FROM sys_role_dept WHERE role_id = "
+                        + role.getRoleId() + ")";
+                default -&gt; " OR d.dept_id = " + loginUser.getDeptId();
+            })
+            .collect(Collectors.joining());
+
+        if (!conditions.isBlank()) {
+            entity.getParams().put("dataScope", " AND (" + conditions.substring(4) + ")");
+        }
+    }
+}
+</code></pre>
+<p><strong>注意</strong>：上面只展示原理，生产要严格判空、只允许受控枚举、所有 ID 来自服务端登录态；<code>${params.dataScope}</code> 只能拼接这段受控 SQL，绝不能拼用户输入。</p>

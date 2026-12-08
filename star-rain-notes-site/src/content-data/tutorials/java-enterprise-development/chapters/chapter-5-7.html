@@ -1,0 +1,8 @@
+<ul>
+<li><strong>对象管理</strong>：Controller/Service/Mapper 不再手动 <code>new</code>，由 IoC 容器创建、装配、销毁。</li>
+<li><strong>横切逻辑</strong>：日志、事务、权限、缓存、限流，用 AOP 统一处理，不污染业务代码。</li>
+<li><strong>事务管理</strong>：<code>@Transactional</code> 声明式事务，失败回滚，减少模板代码。</li>
+<li><strong>整合第三方</strong>：MyBatis、Redis、MQ、事务管理器，通过 Bean 装配进来。</li>
+<li><strong>测试</strong>：<code>@SpringBootTest</code> 启动容器，<code>@MockBean</code> 替换依赖。</li>
+</ul>
+<p><strong>学习建议</strong>：先手写一个「工厂 + 反射 + 注解」的迷你容器，再看 Spring 源码，就不会觉得是魔法。</p>

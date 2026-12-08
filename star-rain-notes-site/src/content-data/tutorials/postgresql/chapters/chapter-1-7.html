@@ -1,0 +1,148 @@
+<h3>6.1 流复制</h3>
+<pre><code class="language-bash"># 主库 postgresql.conf
+wal_level = replica
+max_wal_senders = 10
+
+# 从库
+pg_basebackup -h master -D /data/pg -U repl -P -R
+</code></pre>
+<pre><code class="language-sql">-- 主库看从库状态
+SELECT * FROM pg_stat_replication;
+</code></pre>
+<h3>6.2 故障转移</h3>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Patroni</td>
+<td>最主流，自动选主 + etcd 协调</td>
+</tr>
+<tr>
+<td>repmgr</td>
+<td>老牌，简单</td>
+</tr>
+<tr>
+<td>pg_auto_failover</td>
+<td>官方背景</td>
+</tr>
+</tbody>
+</table>
+<p><strong>手动切换</strong>：</p>
+<pre><code class="language-bash">pg_ctl promote -D /data/pg
+</code></pre>
+<h3>6.3 备份</h3>
+<pre><code class="language-bash"># 逻辑备份
+pg_dump -U postgres shop &gt; shop.sql
+pg_dump -U postgres -Fc shop &gt; shop.dump      # 自定义格式，压缩
+
+# 恢复
+psql -U postgres shop &lt; shop.sql
+pg_restore -U postgres -d shop shop.dump
+
+# 全实例
+pg_dumpall -U postgres &gt; all.sql
+</code></pre>
+<h3>6.4 PITR（时间点恢复）</h3>
+<pre><code class="language-text">1. 基础备份（pg_basebackup）
+2. 持续归档 WAL
+3. 恢复时：还原基础备份 + 重放 WAL 到指定时间
+</code></pre>
+<pre><code class="language-ini">archive_mode = on
+archive_command = 'cp %p /archive/%f'
+</code></pre>
+<pre><code class="language-bash"># recovery.conf / postgresql.conf
+restore_command = 'cp /archive/%f %p'
+recovery_target_time = '2026-12-01 10:30:00'
+</code></pre>
+<p><strong>这是「误删数据后救回来」的唯一办法</strong>，生产必须配。</p>
+<h3>6.5 监控</h3>
+<pre><code class="language-sql">-- 当前活动查询
+SELECT pid, usename, state, query, query_start
+FROM pg_stat_activity
+WHERE state != 'idle';
+
+-- 慢查询（需装 pg_stat_statements）
+SELECT query, calls, mean_exec_time
+FROM pg_stat_statements
+ORDER BY mean_exec_time DESC
+LIMIT 10;
+
+-- 表膨胀
+SELECT relname, n_dead_tup FROM pg_stat_user_tables ORDER BY 2 DESC;
+</code></pre>
+<h3>6.6 与 MySQL 的选型</h3>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>推荐</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>简单 CRUD、读多写少</td>
+<td>MySQL</td>
+</tr>
+<tr>
+<td>复杂查询、报表、分析</td>
+<td>PostgreSQL</td>
+</tr>
+<tr>
+<td>JSON 半结构化</td>
+<td>PostgreSQL（JSONB）</td>
+</tr>
+<tr>
+<td>地理信息</td>
+<td>PostgreSQL（PostGIS）</td>
+</tr>
+<tr>
+<td>生态/运维熟悉度</td>
+<td>看团队</td>
+</tr>
+<tr>
+<td>云厂商支持</td>
+<td>两者都支持</td>
+</tr>
+</tbody>
+</table>
+<p><strong>迁移注意</strong>：</p>
+<ol>
+<li>自增 → <code>IDENTITY</code>。</li>
+<li><code>LIMIT a, b</code> → <code>LIMIT b OFFSET a</code>。</li>
+<li>反引号 → 双引号（或干脆不加）。</li>
+<li><code>GROUP_CONCAT</code> → <code>STRING_AGG</code>。</li>
+<li><code>IFNULL</code> → <code>COALESCE</code>。</li>
+<li>日期函数大量不同。</li>
+<li>大小写敏感，建表全小写。</li>
+</ol>
+<h3>6.7 本篇自测</h3>
+<ol>
+<li>PG 和 MySQL 的进程模型区别？连接数为什么不能开大？</li>
+<li>库、模式、表三层关系？</li>
+<li><code>JSON</code> 和 <code>JSONB</code> 的区别？</li>
+<li>GIN 索引适合什么？BRIN 呢？</li>
+<li>部分索引和表达式索引解决什么问题？</li>
+<li>为什么 PG 会表膨胀？<code>VACUUM</code> 干什么？</li>
+<li><code>EXPLAIN ANALYZE</code> 怎么看？</li>
+<li>递归 CTE 怎么写？</li>
+<li><code>FOR UPDATE SKIP LOCKED</code> 有什么用？</li>
+<li>流复制和逻辑复制的区别？</li>
+<li>PITR 怎么配？</li>
+<li>从 MySQL 迁到 PG，要注意哪些语法差异？</li>
+</ol>
+<h3>6.8 本篇验收</h3>
+<ol>
+<li>Docker 起一个 PG 16，用 psql 连上。</li>
+<li>建 <code>app</code> 模式，建 user 表，插入 10 条数据。</li>
+<li>用 JSONB 存商品属性，建 GIN 索引，用 <code>@&gt;</code> 查询。</li>
+<li>写一个窗口函数查「每个部门薪资前 3」。</li>
+<li>写一个递归 CTE 查部门树。</li>
+<li>造 100 万行数据，对比 <code>Seq Scan</code> 和 <code>Index Scan</code> 的 <code>EXPLAIN ANALYZE</code>。</li>
+<li>用 <code>pg_dump</code> 备份并恢复。</li>
+</ol>
+<p>能做到「复杂查询写得出来、索引选得对、膨胀管得住」，PG 这关就过了。下一篇 <a href="/tutorials/oracle/"><code>03-Oracle.md</code></a> 看企业级老大哥。</p>

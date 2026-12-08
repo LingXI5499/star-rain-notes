@@ -1,0 +1,53 @@
+<h3>2.1 三种方式</h3>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>特点</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>minikube</td>
+<td>单节点，功能全，支持 <code>minikube service</code> 暴露服务</td>
+<td>学习首选</td>
+</tr>
+<tr>
+<td>kind</td>
+<td>用 Docker 容器当节点，可建多节点，快</td>
+<td>CI 里跑测试</td>
+</tr>
+<tr>
+<td>k3s</td>
+<td>轻量发行版，一条脚本装完</td>
+<td>边缘、开发机、小生产</td>
+</tr>
+</tbody>
+</table>
+<h3>2.2 minikube 上手</h3>
+<pre><code class="language-bash"># Windows 用 winget 或官网安装包；Linux 用二进制
+minikube start --cpus=2 --memory=4g --driver=docker
+minikube status
+kubectl get nodes          # 应看到 minikube Ready
+
+# 开启 dashboard 与 ingress 插件
+minikube addons enable ingress
+minikube dashboard
+</code></pre>
+<h3>2.3 kubectl 基础</h3>
+<pre><code class="language-bash">kubectl get pods -A                    # 所有命名空间的 Pod
+kubectl get pods -o wide               # 带 IP、节点
+kubectl describe pod &lt;name&gt;            # 排障第一命令，事件在最后
+kubectl logs -f &lt;pod&gt;                  # 日志
+kubectl exec -it &lt;pod&gt; -- sh           # 进容器
+kubectl apply -f xxx.yaml              # 声明式创建/更新
+kubectl delete -f xxx.yaml
+kubectl get all -n default
+</code></pre>
+<p>两个提效技巧：</p>
+<pre><code class="language-bash">alias k=kubectl
+kubectl config set-context --current --namespace=dev   # 免得每次 -n
+</code></pre>
+<p><strong>排障铁律</strong>：Pod 不正常，先 <code>describe</code> 看 Events，再看 <code>logs</code>。90% 的「起不来」在 Events 里写着原因（镜像拉不到、探针失败、资源不足、调度不上）。</p>
+<hr />

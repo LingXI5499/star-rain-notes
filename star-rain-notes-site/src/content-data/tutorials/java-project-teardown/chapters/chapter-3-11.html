@@ -1,0 +1,15 @@
+<p><strong>是什么</strong>：用 Prompt 让大模型生成 DDL、数据库文档、CRUD 代码、DTO/VO、Mermaid 流程图。</p>
+<p><strong>为什么</strong>：重复的“读表、写模板、画流程”耗时；AI 可以先出草稿，人再审查。</p>
+<p><strong>怎么做</strong>：Prompt 六要素——角色、指示、上下文、例子、输入、输出格式。</p>
+<ul>
+<li>生成表：给字段、类型、注释、索引、时间/操作人字段要求。</li>
+<li>生成文档：给 DDL，要求 Markdown 表格说明字段和关系。</li>
+<li>生成代码：给 DDL 或接口文档，要求分层、注解、异常、权限。</li>
+<li>生成流程图：给方法代码，要求 Mermaid。</li>
+</ul>
+<p><strong>边界</strong>：</p>
+<ul>
+<li>AI 输出必须人工审查：类型、约束、索引、事务、权限。</li>
+<li>不要把密钥、真实数据贴进 Prompt。</li>
+<li>Prompt 要版本化，团队共用一套模板。</li>
+</ul>

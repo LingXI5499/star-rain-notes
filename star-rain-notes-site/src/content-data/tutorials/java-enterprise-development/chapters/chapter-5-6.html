@@ -1,0 +1,16 @@
+<h3>5.1 循环依赖</h3>
+<p>A 依赖 B，B 依赖 A。Spring 用「三级缓存」解决单例 setter/字段注入的循环依赖：提前暴露未完成初始化的 bean 引用。</p>
+<p>但以下情况解决不了：</p>
+<ul>
+<li>构造器循环依赖（对象还没造出来，无法提前暴露）。</li>
+<li>prototype 作用域的循环依赖。</li>
+<li>使用了 <code>@Async</code> 等需要早期代理的场景。</li>
+</ul>
+<p>正确做法不是背三级缓存，而是<strong>消除循环依赖</strong>：抽公共层、用事件解耦、把双向依赖改成单向。</p>
+<h3>5.2 启动失败的排查顺序</h3>
+<ol>
+<li>看第一段 <code>APPLICATION FAILED TO START</code> 的 <code>Description</code>，Spring 会直接告诉你原因。</li>
+<li><code>BeanCreationException</code> 往上翻，找到最内层 <code>Caused by</code>。</li>
+<li>常见原因：包扫描路径不对、Bean 名冲突、缺依赖、配置项绑定失败、端口占用。</li>
+</ol>
+<hr />

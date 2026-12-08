@@ -1,0 +1,17 @@
+<h3>2.1 一句话版本</h3>
+<p>模型在做的事：给定前文，预测下一个 token 的概率分布；训练就是不断调整参数让正确答案的概率更高。</p>
+<h3>2.2 自注意力</h3>
+<pre><code class="language-text">Q = XW_q, K = XW_k, V = XW_v
+Attention(Q,K,V) = softmax(QKᵀ / √d_k) V
+</code></pre>
+<ul>
+<li><code>QKᵀ</code> 算「每个词该关注哪些词」。</li>
+<li>除以 <code>√d_k</code> 防止点积过大导致 softmax 饱和。</li>
+<li>多头就是多组不同的 <code>W</code>，各自关注不同关系（指代、语法、语义）。</li>
+</ul>
+<p>注意力本身对顺序无感，所以要加位置编码（正弦或 RoPE）。这也是长上下文外推难的根本原因之一。</p>
+<h3>2.3 残差与前馈</h3>
+<pre><code class="language-text">x = x + Attention(LN(x))
+x = x + FFN(LN(x))
+</code></pre>
+<p>残差让深层网络可训练，LayerNorm 让数值稳定。FFN 通常把维度放大 4 倍再压回，是参数量的主要来源。</p>

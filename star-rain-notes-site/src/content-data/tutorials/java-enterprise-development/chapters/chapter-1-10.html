@@ -1,0 +1,42 @@
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>不用 Maven 的痛点</th>
+<th>Maven 的做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>引入第三方库</td>
+<td>手动下载 jar、漏依赖、版本乱</td>
+<td>坐标 + 传递依赖</td>
+</tr>
+<tr>
+<td>团队统一构建</td>
+<td>每个人 IDEA 配置不同</td>
+<td>POM 固化编译、测试、打包</td>
+</tr>
+<tr>
+<td>多模块项目</td>
+<td>模块间复制代码、版本不同步</td>
+<td>父工程 + 聚合 + 继承</td>
+</tr>
+<tr>
+<td>多环境打包</td>
+<td>手改配置容易出错</td>
+<td>profile + 外部化配置</td>
+</tr>
+<tr>
+<td>依赖冲突</td>
+<td><code>NoSuchMethodError</code> 难排查</td>
+<td><code>dependency:tree</code> + 排除/锁定版本</td>
+</tr>
+<tr>
+<td>私服/制品管理</td>
+<td>jar 在聊天群里传</td>
+<td><code>deploy</code> 到 Nexus/Artifactory</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一句话</strong>：Maven 是「项目对象模型 + 依赖管理 + 标准生命周期」三件事，核心价值是让构建可重复。</p>

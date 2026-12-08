@@ -1,10 +1,146 @@
-<h2>本章知识点</h2>
+<blockquote>
+<p>文档未覆盖 NIO，这里只补核心概念；完整 Reactor/Selector 实战见 <code>08-网络编程.md</code> 第五章。</p>
+</blockquote>
+<h3>4.1 Buffer（提纲 4.1 第 3—6）</h3>
+<p><code>Buffer</code> 是 NIO 的缓冲区，核心四个属性：</p>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>capacity</code></td>
+<td>总容量，创建后不变</td>
+</tr>
+<tr>
+<td><code>position</code></td>
+<td>当前读写位置</td>
+</tr>
+<tr>
+<td><code>limit</code></td>
+<td>可读/可写的边界</td>
+</tr>
+<tr>
+<td><code>mark</code></td>
+<td>标记位置，<code>reset()</code> 回到这里</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">ByteBuffer buffer = ByteBuffer.allocate(1024);
+buffer.put("hello".getBytes(StandardCharsets.UTF_8));
+buffer.flip();                 // 写模式 → 读模式：limit=position, position=0
+while (buffer.hasRemaining()) {
+    System.out.print((char) buffer.get());
+}
+buffer.clear();                // 读模式 → 写模式：position=0, limit=capacity
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>flip()</code></td>
+<td>写完转读</td>
+</tr>
+<tr>
+<td><code>clear()</code></td>
+<td>清空，准备重写</td>
+</tr>
+<tr>
+<td><code>rewind()</code></td>
+<td>position 归零，可重读</td>
+</tr>
+<tr>
+<td><code>compact()</code></td>
+<td>保留未读数据，准备继续写</td>
+</tr>
+</tbody>
+</table>
+<h3>4.2 Channel 与 FileChannel（提纲 4.1 第 7—9）</h3>
+<p><code>Channel</code> 是双向通道，可读可写；<code>FileChannel</code> 用于文件：</p>
+<pre><code class="language-java">try (FileChannel channel = FileChannel.open(Path.of("a.txt"), StandardOpenOption.READ)) {
+    ByteBuffer buffer = ByteBuffer.allocate(1024);
+    while (channel.read(buffer) != -1) {
+        buffer.flip();
+        while (buffer.hasRemaining()) {
+            System.out.print((char) buffer.get());
+        }
+        buffer.clear();
+    }
+}
+</code></pre>
+<p>零拷贝：</p>
+<pre><code class="language-java">try (FileChannel in = FileChannel.open(src, StandardOpenOption.READ);
+     FileChannel out = FileChannel.open(dest, StandardOpenOption.WRITE, StandardOpenOption.CREATE)) {
+    in.transferTo(0, in.size(), out);
+}
+</code></pre>
+<h3>4.3 Selector 与 NIO 模型（提纲 4.1 第 10—13）</h3>
 <ul>
-<li>静态方法引用</li>
-<li>特定对象的实例方法引用</li>
-<li>某类型任意对象的实例方法引用</li>
-<li>构造器引用</li>
-<li>数组构造器引用</li>
-<li>方法引用与 Lambda 的等价条件</li>
-<li>可读性与方法引用的使用边界</li>
+<li><code>Selector</code> 让一个线程管理多个 <code>Channel</code>（多路复用）；</li>
+<li><code>Channel</code> 注册到 <code>Selector</code>，关注 <code>ACCEPT</code>、<code>READ</code>、<code>WRITE</code> 事件；</li>
+<li><code>select()</code> 阻塞直到有事件，返回就绪通道数；</li>
+<li>适合高并发、连接多但活跃少的场景（聊天服务器、网关）。</li>
 </ul>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>传统 IO（BIO）</th>
+<th>NIO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模型</td>
+<td>一连接一线程，阻塞</td>
+<td>多路复用，非阻塞</td>
+</tr>
+<tr>
+<td>适用</td>
+<td>连接少、逻辑重</td>
+<td>连接多、IO 密集</td>
+</tr>
+<tr>
+<td>编程难度</td>
+<td>低</td>
+<td>高（Buffer/Selector/事件循环）</td>
+</tr>
+<tr>
+<td>Java 实现</td>
+<td><code>Socket</code>/<code>ServerSocket</code></td>
+<td><code>SocketChannel</code>/<code>Selector</code></td>
+</tr>
+</tbody>
+</table>
+<h3>4.4 NIO.2 文件增强（提纲 4.2）</h3>
+<ul>
+<li><code>Files</code>/<code>Path</code> 已在上文；</li>
+<li><code>WatchService</code> 监听目录变化：</li>
+</ul>
+<pre><code class="language-java">try (WatchService service = FileSystems.getDefault().newWatchService()) {
+    Path dir = Path.of("E:/resource");
+    dir.register(service, StandardWatchEventKinds.ENTRY_CREATE,
+            StandardWatchEventKinds.ENTRY_MODIFY, StandardWatchEventKinds.ENTRY_DELETE);
+    while (true) {
+        WatchKey key = service.take();
+        for (WatchEvent&lt;?&gt; event : key.pollEvents()) {
+            System.out.println(event.kind() + " " + event.context());
+        }
+        if (!key.reset()) break;
+    }
+}
+</code></pre>
+<p><strong>自测三问</strong></p>
+<ol>
+<li><code>flip()</code> 到底改了什么？为什么写完必须 flip 才能读？</li>
+<li>NIO 一定比 BIO 快吗？什么场景不适合 NIO？</li>
+<li><code>transferTo</code> 为什么叫零拷贝？</li>
+</ol>

@@ -1,0 +1,163 @@
+<h3>9.1 ACID</h3>
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th>含义</th>
+<th>靠什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原子性 A</td>
+<td>要么全成，要么全败</td>
+<td>undo log</td>
+</tr>
+<tr>
+<td>一致性 C</td>
+<td>约束不被破坏</td>
+<td>应用 + 数据库约束</td>
+</tr>
+<tr>
+<td>隔离性 I</td>
+<td>并发互不干扰</td>
+<td>锁 + MVCC</td>
+</tr>
+<tr>
+<td>持久性 D</td>
+<td>提交就不丢</td>
+<td>redo log</td>
+</tr>
+</tbody>
+</table>
+<h3>9.2 并发问题</h3>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>现象</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>脏读</td>
+<td>读到别人没提交的数据</td>
+</tr>
+<tr>
+<td>不可重复读</td>
+<td>同一事务内两次读，结果不同（别人改了）</td>
+</tr>
+<tr>
+<td>幻读</td>
+<td>同一事务内两次查，行数变了（别人插了）</td>
+</tr>
+</tbody>
+</table>
+<h3>9.3 隔离级别</h3>
+<table>
+<thead>
+<tr>
+<th>级别</th>
+<th>脏读</th>
+<th>不可重复读</th>
+<th>幻读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>READ UNCOMMITTED</td>
+<td>有</td>
+<td>有</td>
+<td>有</td>
+</tr>
+<tr>
+<td>READ COMMITTED</td>
+<td>无</td>
+<td>有</td>
+<td>有</td>
+</tr>
+<tr>
+<td>REPEATABLE READ（MySQL 默认）</td>
+<td>无</td>
+<td>无</td>
+<td>基本无（MVCC + 间隙锁）</td>
+</tr>
+<tr>
+<td>SERIALIZABLE</td>
+<td>无</td>
+<td>无</td>
+<td>无</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql">SELECT @@transaction_isolation;
+SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;
+</code></pre>
+<p><strong>为什么 MySQL 默认 RR 而不是 RC</strong>：历史原因 + 主从复制一致性。互联网公司常改成 RC，减少间隙锁、提升并发。</p>
+<h3>9.4 MVCC</h3>
+<pre><code class="language-text">每行有隐藏列：trx_id（最后修改的事务）、roll_pointer（指向 undo log）
+读的时候按 ReadView 判断「这个版本我能不能看见」
+</code></pre>
+<p><strong>作用</strong>：读不加锁，读写不阻塞。这就是「快照读」。</p>
+<pre><code class="language-sql">-- 快照读（走 MVCC）
+SELECT * FROM student WHERE id = 1;
+
+-- 当前读（加锁）
+SELECT * FROM student WHERE id = 1 FOR UPDATE;
+</code></pre>
+<h3>9.5 锁</h3>
+<table>
+<thead>
+<tr>
+<th>锁</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>共享锁 S</td>
+<td>读锁，多个可共存</td>
+</tr>
+<tr>
+<td>排他锁 X</td>
+<td>写锁，独占</td>
+</tr>
+<tr>
+<td>意向锁 IS/IX</td>
+<td>表级标记，表示行上有锁</td>
+</tr>
+<tr>
+<td>记录锁</td>
+<td>锁某一行</td>
+</tr>
+<tr>
+<td>间隙锁</td>
+<td>锁区间，防插入</td>
+</tr>
+<tr>
+<td>临键锁</td>
+<td>记录 + 间隙，RR 默认</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql">-- 加排他锁
+BEGIN;
+SELECT * FROM account WHERE id = 1 FOR UPDATE;
+UPDATE account SET balance = balance - 100 WHERE id = 1;
+COMMIT;
+</code></pre>
+<h3>9.6 死锁</h3>
+<pre><code class="language-text">事务 A：锁行 1 → 等行 2
+事务 B：锁行 2 → 等行 1
+→ 互相等待，死锁
+</code></pre>
+<p><strong>排查</strong>：</p>
+<pre><code class="language-sql">SHOW ENGINE INNODB STATUS;   -- 看 LATEST DETECTED DEADLOCK
+</code></pre>
+<p><strong>预防</strong>：</p>
+<ol>
+<li>按固定顺序加锁（比如永远先锁 id 小的）。</li>
+<li>事务尽量短，别在事务里调远程接口。</li>
+<li>降低隔离级别（RC 减少间隙锁）。</li>
+<li>加锁前先 <code>SELECT ... FOR UPDATE</code> 一次性锁住。</li>
+</ol>

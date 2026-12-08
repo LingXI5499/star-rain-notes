@@ -10,10 +10,17 @@ const featuredCourses = featuredSlugs.map(slug=>catalog.courses.find(c=>c.slug==
 const featuredWorkSlugs = home.find(s=>s.code==='PORTFOLIO')?.items.map(i=>i.slug) || [];
 const featuredWorks = featuredWorkSlugs.map(slug=>catalog.works.find(w=>w.slug===slug)).filter((w): w is typeof catalog.works[number]=>!!w);
 const types: Record<string,string> = { TUTORIAL:'教程章节',BLOG:'博客记录',PORTFOLIO:'项目作品' };
+const chapterTotal = catalog.courses.reduce((n,c)=>n+Number(c.chapterCount||0),0);
+const metrics = [
+  { value: catalog.courses.length, unit: '门', label: '系统课程' },
+  { value: chapterTotal, unit: '章', label: '公开章节' },
+  { value: catalog.works.length, unit: '个', label: '项目作品' },
+  { value: catalog.blogs.length, unit: '篇', label: '公开文章' },
+];
 ---
 <BaseLayout title={site.name} description={site.description}>
   <div class="home-page">
-    <section class="home-hero" aria-labelledby="home-title"><ThemeHero/><div class="home-hero__copy"><p class="public-eyebrow home-hero__kicker">STAR RAIN NOTES</p><h1 id="home-title" class="public-display">{site.name}</h1><h2>{site.tagline}</h2><p class="home-hero__intro">{site.intro}</p><div class="home-hero__actions"><a class="public-button primary" href="/tutorials/">开始学习 <span aria-hidden="true">↗</span></a><a class="public-button" href="/portfolio/">查看作品 <span aria-hidden="true">→</span></a></div></div></section>
+    <section class="home-hero" aria-labelledby="home-title"><ThemeHero/><div class="home-hero__copy"><p class="public-eyebrow home-hero__kicker">STAR RAIN NOTES</p><h1 id="home-title" class="public-display">{site.name}</h1><h2>{site.tagline}</h2><p class="home-hero__intro">{site.intro}</p><div class="home-hero__actions"><a class="public-button primary" href="/tutorials/">开始学习 <span aria-hidden="true">↗</span></a><a class="public-button" href="/portfolio/">查看作品 <span aria-hidden="true">→</span></a></div><dl class="home-metrics">{metrics.map(m=><div><dt>{m.label}</dt><dd>{m.value.toLocaleString()}<i>{m.unit}</i></dd></div>)}</dl></div></section>
     <nav class="home-rail" aria-label="站点主要内容">{modules.map((m,i)=><a href={m.href} class="public-interactive"><span>{String(i+1).padStart(2,'0')}</span><div><small>{m.en}</small><strong>{m.label}</strong><p>{m.desc}</p></div><i aria-hidden="true">→</i></a>)}</nav>
     <div class="home-content">
       <section class="home-section"><SectionHeading eyebrow="LATEST NOTES" title="最近更新" href="/search/"/><ol class="home-updates">{latest.map((item,i)=><li><a class="public-interactive" href={(item.path||'/search').replace(/\/$/,'')+'/'}><span class="home-updates__index">{String(i+1).padStart(2,'0')}</span><div><small>{types[item.type||'']||'内容更新'}</small><h3>{item.title}</h3></div><time datetime={item.publishedAt}>{dateLabel(item.publishedAt)}</time><i aria-hidden="true">↗</i></a></li>)}</ol></section>

@@ -1,11 +1,177 @@
-<h2>本章知识点</h2>
+<h3>6.1 Map 模型与 API（提纲 1—3）</h3>
+<p>键唯一、值可重复；一个键对应一个值。</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>put(k, v)</code></td>
+<td>添加/覆盖，返回旧值</td>
+</tr>
+<tr>
+<td><code>get(k)</code></td>
+<td>取值，没找到返回 <code>null</code></td>
+</tr>
+<tr>
+<td><code>getOrDefault(k, def)</code></td>
+<td>没找到返回默认值</td>
+</tr>
+<tr>
+<td><code>remove(k)</code></td>
+<td>按键删除</td>
+</tr>
+<tr>
+<td><code>containsKey/containsValue</code></td>
+<td>判断键/值</td>
+</tr>
+<tr>
+<td><code>keySet()</code></td>
+<td>全部键的 <code>Set</code></td>
+</tr>
+<tr>
+<td><code>values()</code></td>
+<td>全部值的 <code>Collection</code></td>
+</tr>
+<tr>
+<td><code>entrySet()</code></td>
+<td>键值对集合</td>
+</tr>
+<tr>
+<td><code>putIfAbsent(k, v)</code></td>
+<td>键不存在才放</td>
+</tr>
+<tr>
+<td><code>computeIfAbsent(k, fn)</code></td>
+<td>键不存在才计算并放</td>
+</tr>
+<tr>
+<td><code>merge(k, v, fn)</code></td>
+<td>存在则合并</td>
+</tr>
+</tbody>
+</table>
+<p>三种遍历：</p>
+<pre><code class="language-java">map.forEach((k, v) -&gt; System.out.println(k + "=" + v));
+
+for (String key : map.keySet()) {
+    System.out.println(key + "=" + map.get(key));
+}
+
+for (Map.Entry&lt;String, Integer&gt; e : map.entrySet()) {
+    System.out.println(e.getKey() + "=" + e.getValue());
+}
+</code></pre>
+<h3>6.2 HashMap 底层结构（提纲 4—6）</h3>
 <ul>
-<li>类型参数声明</li>
-<li>泛型类</li>
-<li>泛型接口</li>
-<li>泛型方法</li>
-<li>静态方法与类级类型参数的边界</li>
-<li>多类型参数</li>
-<li>类型参数命名约定</li>
-<li>泛型 API 的设计思路</li>
+<li>数组 <code>table</code>（桶）+ 链表 + 红黑树；</li>
+<li>默认初始容量 16，负载因子 0.75，阈值 12；</li>
+<li><code>hash(key) = (h = key.hashCode()) ^ (h &gt;&gt;&gt; 16)</code>，让高位参与下标计算；</li>
+<li>下标 <code>(n - 1) &amp; hash</code>，等价于对 2 的幂取模；</li>
+<li>冲突：同桶先用链表，链表长度 ≥ 8 且数组 ≥ 64 转红黑树；反之扩容后可能退化。</li>
 </ul>
+<h3>6.3 扩容与树化（提纲 7—8）</h3>
+<ul>
+<li>元素数 &gt; 阈值 → 扩容为 2 倍，重新分布（JDK 8 用高低位链表拆分，避免全部重算）；</li>
+<li>扩容成本高，能预估大小就 <code>new HashMap&lt;&gt;(expectedSize)</code>；</li>
+<li>树化条件：<code>binCount &gt;= 8</code> 且 <code>table.length &gt;= 64</code>；否则先扩容；</li>
+<li>退化：删除节点后树节点 ≤ 6，转回链表。</li>
+</ul>
+<h3>6.4 put/get/remove 流程（提纲 9—10）</h3>
+<p><code>put</code>：</p>
+<ol>
+<li><code>table</code> 为空 → 初始化 16；</li>
+<li>计算下标，桶空 → 新建节点；</li>
+<li>桶首节点 hash/key 相同 → 覆盖值；</li>
+<li>是树节点 → 走红黑树插入；</li>
+<li>否则遍历链表，找到相同 key 覆盖，否则尾插；链表 ≥ 8 且 <code>table.length ≥ 64</code> → 树化，否则先扩容；</li>
+<li><code>size++</code>，超过阈值 → 扩容。</li>
+</ol>
+<p><code>get</code>：算 hash → 定位桶 → 比较首节点 → 链表/树查找。</p>
+<p><code>remove</code>：定位后删除，树节点减少到 6 退化链表。</p>
+<h3>6.5 容量、null 与性能（提纲 10—11）</h3>
+<ul>
+<li><code>HashMap</code> 允许一个 <code>null</code> 键、多个 <code>null</code> 值；<code>Hashtable</code>/<code>ConcurrentHashMap</code> 不允许 null；</li>
+<li>初始容量建议设为 2 的幂，且 ≥ 预期元素数 / 0.75；</li>
+<li>查/增/删平均 <code>O(1)</code>，最坏 <code>O(log n)</code>（树化后）；</li>
+<li>自定义 key 必须不可变、正确重写 <code>equals/hashCode</code>；作为 key 后不要改参与哈希的字段。</li>
+</ul>
+<h3>6.6 LinkedHashMap、TreeMap、EnumMap（提纲 12—15）</h3>
+<table>
+<thead>
+<tr>
+<th>实现</th>
+<th>顺序</th>
+<th>底层</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HashMap</code></td>
+<td>无序</td>
+<td>哈希表</td>
+<td>通用映射</td>
+</tr>
+<tr>
+<td><code>LinkedHashMap</code></td>
+<td>插入顺序/访问顺序</td>
+<td>哈希表 + 双向链表</td>
+<td>保顺序、LRU 缓存</td>
+</tr>
+<tr>
+<td><code>TreeMap</code></td>
+<td>按键排序</td>
+<td>红黑树</td>
+<td>排行榜、范围查询</td>
+</tr>
+<tr>
+<td><code>EnumMap</code></td>
+<td>枚举声明顺序</td>
+<td>数组</td>
+<td>枚举键的高性能映射</td>
+</tr>
+</tbody>
+</table>
+<p><strong>LinkedHashMap 实现 LRU</strong>：</p>
+<pre><code class="language-java">LinkedHashMap&lt;String, Integer&gt; lru = new LinkedHashMap&lt;&gt;(16, 0.75f, true) {
+    @Override
+    protected boolean removeEldestEntry(Map.Entry&lt;String, Integer&gt; eldest) {
+        return size() &gt; 3;
+    }
+};
+lru.put("a", 1);
+lru.put("b", 2);
+lru.put("c", 3);
+lru.get("a");        // 访问 a，a 移到末尾
+lru.put("d", 4);     // 超出 3，淘汰最久未使用的 b
+</code></pre>
+<p><code>TreeMap</code> 排序：</p>
+<pre><code class="language-java">TreeMap&lt;String, Integer&gt; scores = new TreeMap&lt;&gt;();
+scores.put("Tom", 90);
+scores.put("Amy", 95);
+System.out.println(scores.firstKey());       // Amy
+System.out.println(scores.subMap("A", "T")); // 范围视图
+</code></pre>
+<h3>6.7 高频 API 与视图（提纲 16—17）</h3>
+<pre><code class="language-java">Map&lt;String, List&lt;String&gt;&gt; groups = new HashMap&lt;&gt;();
+groups.computeIfAbsent("Java", k -&gt; new ArrayList&lt;&gt;()).add("Spring");
+
+Map&lt;String, Integer&gt; counts = new HashMap&lt;&gt;();
+for (String w : words) {
+    counts.merge(w, 1, Integer::sum);
+}
+</code></pre>
+<ul>
+<li><code>keySet()</code>、<code>values()</code>、<code>entrySet()</code> 是<strong>视图</strong>，改它们会改原 Map；</li>
+<li>遍历中删除用 <code>Iterator.remove()</code> 或 <code>map.entrySet().removeIf(...)</code>。</li>
+</ul>
+<p><strong>自测三问</strong></p>
+<ol>
+<li>HashMap 的 hash 为什么要 <code>h ^ (h &gt;&gt;&gt; 16)</code>？</li>
+<li>链表转红黑树的两个条件是什么？</li>
+<li><code>LinkedHashMap</code> 怎么实现 LRU？<code>accessOrder</code> 起什么作用？</li>
+</ol>

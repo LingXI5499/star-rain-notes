@@ -1,0 +1,57 @@
+---
+import Breadcrumbs from './EnglishBreadcrumbs.astro';
+import VocabTaxonomyFilters from './VocabTaxonomyFilters.astro';
+import WordList from './EnglishWordList.astro';
+import {
+  vocabCategories,
+  vocabStats,
+  vocabCategoryWords,
+  vocabTopicWords,
+  vocabCategoryCount,
+  vocabTopicCount,
+  vocabCategoryHref,
+} from '../../utils/vocabulary-books';
+import type { VocabCategory, VocabTopic } from '../../utils/vocabulary-books';
+import { vocabularyBrowserEntries } from '../../utils/vocabulary-browser';
+
+interface Props {
+  category?: VocabCategory;
+  topic?: VocabTopic;
+}
+
+const { category, topic } = Astro.props;
+const entries = vocabularyBrowserEntries(topic ? vocabTopicWords(topic.code) : category ? vocabCategoryWords(category.code) : undefined);
+const counts = Object.fromEntries(
+  vocabCategories.flatMap((item) => [
+    [item.code, vocabCategoryCount(item.code)],
+    ...item.topics.map((entry) => [entry.code, vocabTopicCount(entry.code)]),
+  ]),
+);
+const total = vocabStats.words;
+const heading = topic?.title || category?.title || '全部词汇';
+const pageTitle = category || topic ? heading : '词汇';
+const lead = topic
+  ? `${category?.title || ''} / ${topic.title}，${entries.length.toLocaleString()} 个词，按拼写或中文释义筛选。`
+  : category
+    ? `${category.title}，${entries.length.toLocaleString()} 个词，按主题和拼写筛选。`
+    : '按分类与主题筛选，直接浏览单词、音标和释义。';
+const crumbs = [
+  { title: '词汇', path: category ? '/english/vocabulary/' : undefined },
+  ...(category ? [{ title: category.title, path: topic ? vocabCategoryHref(category) : undefined }] : []),
+  ...(topic ? [{ title: topic.title }] : []),
+];
+---
+
+<div class="english-module english-browse" data-english-page="vocabulary">
+  <Breadcrumbs items={crumbs} />
+  <header class="english-module__heading">
+    <p class="public-eyebrow">VOCABULARY</p>
+    <h1>{pageTitle}</h1>
+    <p>{lead}</p>
+  </header>
+
+  <VocabTaxonomyFilters categoryCode={category?.code} topicCode={topic?.code} counts={counts} total={total} />
+  <h2 class="english-results-title">{heading}</h2>
+  <p class="english-browse-status" data-english-navigation-status role="status" aria-live="polite"></p>
+  <WordList entries={entries} />
+</div>

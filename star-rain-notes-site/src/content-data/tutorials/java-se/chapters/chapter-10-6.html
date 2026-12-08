@@ -1,10 +1,8 @@
-<h2>本章知识点</h2>
 <ul>
-<li>服务端持续 accept</li>
-<li>一连接一任务模型</li>
-<li>多线程处理客户端连接</li>
-<li>线程池管理连接任务</li>
-<li>共享状态与线程安全</li>
-<li>连接异常与资源释放</li>
-<li>并发客户端的容量边界</li>
+<li><strong>反射</strong>：Spring 扫描 Bean、MyBatis 映射结果、Jackson 序列化、JUnit 调测试方法。</li>
+<li><strong>注解</strong>：<code>@RequestMapping</code>、<code>@Transactional</code>、<code>@Autowired</code>、<code>@Test</code>，本质是元数据，靠反射读取。</li>
+<li><strong>动态代理</strong>：Spring AOP、MyBatis Mapper 接口、Feign 客户端、事务代理。</li>
+<li><strong>SPI</strong>：JDBC 驱动、日志实现、Spring Boot 自动配置的扩展点。</li>
+<li><strong>自定义框架</strong>：写一个「注解 + 反射 + 代理」的小框架，是理解 Spring 的最快方式。</li>
 </ul>
+<p><strong>学习建议</strong>：手写一个 <code>@Log</code> 注解 + 动态代理的 Demo，比背「JDK 代理和 CGLIB 区别」更有用。</p>

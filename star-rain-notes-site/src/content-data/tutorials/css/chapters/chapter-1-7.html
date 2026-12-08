@@ -1,6 +1,171 @@
-<p><strong>核心：</strong> <code>:first-child</code>、<code>:last-child</code>、<code>:checked</code>、<code>:focus-visible</code> 可按结构或状态选择元素。</p>
-<p><strong>最小示例：</strong></p>
-<pre><code class="language-css">li:first-child { color: red; }
-input:checked { accent-color: green; }
+<h3>6.1 为什么用 Flex</h3>
+<p>浮动布局的痛点：脱标、要清除浮动、垂直居中麻烦、等高卡片难做。Flex 一次性解决。</p>
+<pre><code class="language-css">.father {
+  display: flex;
+}
 </code></pre>
-<p><strong>学完能做：</strong> 根据状态和结构组合常用伪类条件。</p>
+<p>给<strong>父级</strong>设置 <code>display: flex</code>，子级自动变成弹性盒子，可以挤压、拉伸、对齐。</p>
+<p>四个概念：</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>弹性容器</td>
+<td>设置了 <code>display: flex</code> 的父元素</td>
+</tr>
+<tr>
+<td>弹性盒子</td>
+<td>容器里的直接子元素</td>
+</tr>
+<tr>
+<td>主轴</td>
+<td>默认水平方向，由 <code>flex-direction</code> 决定</td>
+</tr>
+<tr>
+<td>交叉轴（侧轴）</td>
+<td>默认垂直方向，与主轴垂直</td>
+</tr>
+</tbody>
+</table>
+<h3>6.2 主轴对齐 justify-content</h3>
+<pre><code class="language-css">justify-content: flex-start;      /* 起点对齐，默认 */
+justify-content: flex-end;        /* 终点对齐 */
+justify-content: center;          /* 居中 */
+justify-content: space-between;   /* 两端对齐，中间平分 */
+justify-content: space-around;    /* 每个盒子两侧都有空隙 */
+justify-content: space-evenly;    /* 所有空隙相等 */
+</code></pre>
+<p>最常用的是 <code>space-between</code>：导航两端对齐、卡片列表两端对齐。</p>
+<h3>6.3 交叉轴对齐 align-items</h3>
+<pre><code class="language-css">align-items: flex-start;   /* 顶部对齐 */
+align-items: center;       /* 垂直居中 */
+align-items: flex-end;     /* 底部对齐 */
+align-items: stretch;      /* 拉伸填满，默认 */
+</code></pre>
+<p><code>align-self</code> 给单个子元素设置，覆盖父级的 <code>align-items</code>。</p>
+<pre><code class="language-css">.item {
+  align-self: flex-end;
+}
+</code></pre>
+<h3>6.4 修改主轴方向 flex-direction</h3>
+<pre><code class="language-css">flex-direction: row;             /* 水平，默认 */
+flex-direction: row-reverse;     /* 水平反向 */
+flex-direction: column;          /* 垂直 */
+flex-direction: column-reverse;  /* 垂直反向 */
+</code></pre>
+<p>改主轴方向后，<code>justify-content</code> 和 <code>align-items</code> 的作用方向也跟着换。做纵向卡片、纵向导航时用 <code>column</code>。</p>
+<h3>6.5 弹性伸缩比 flex</h3>
+<pre><code class="language-css">.left { flex: 1; }
+.right { flex: 2; }
+</code></pre>
+<p>数字表示「占父级剩余空间的份数」。<code>flex: 1</code> 是均分剩余空间。</p>
+<p>常见配方：左固定、右自适应。</p>
+<pre><code class="language-css">.sidebar { width: 200px; }
+.main { flex: 1; }
+</code></pre>
+<h3>6.6 换行与行对齐</h3>
+<pre><code class="language-css">.father {
+  display: flex;
+  flex-wrap: wrap;              /* 允许换行 */
+  align-content: space-between; /* 多行之间的对齐 */
+}
+</code></pre>
+<ul>
+<li><code>flex-wrap: nowrap</code>（默认）不换行，子元素会被挤压。</li>
+<li><code>align-content</code> 只对多行有效，单行无效。</li>
+</ul>
+<h3>6.7 常见布局配方</h3>
+<p><strong>1. 水平垂直居中</strong>：</p>
+<pre><code class="language-css">.father {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+</code></pre>
+<p><strong>2. 导航：logo 左，菜单右</strong>：</p>
+<pre><code class="language-css">.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+</code></pre>
+<p><strong>3. 搜索栏三段式</strong>：</p>
+<pre><code class="language-css">.search {
+  display: flex;
+  align-items: center;
+}
+.search input { flex: 1; }    /* 中间自适应 */
+.search button { width: 80px; }
+</code></pre>
+<p><strong>4. 卡片底部按钮对齐</strong>：</p>
+<pre><code class="language-css">.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 300px;
+}
+</code></pre>
+<p><strong>5. 图标 + 文字</strong>：</p>
+<pre><code class="language-css">.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;      /* 子元素间距，现代浏览器支持 */
+}
+</code></pre>
+<p><code>gap</code> 是 Flex/Grid 的间距属性，比给每个子元素加 margin 干净。</p>
+<h3>6.8 Grid 基础（补充）</h3>
+<p>Flex 是一维（一行或一列），Grid 是二维（行 + 列）。</p>
+<pre><code class="language-css">.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);   /* 三列等宽 */
+  gap: 20px;
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>grid-template-columns</code></td>
+<td>定义列</td>
+</tr>
+<tr>
+<td><code>grid-template-rows</code></td>
+<td>定义行</td>
+</tr>
+<tr>
+<td><code>gap</code></td>
+<td>行列间距</td>
+</tr>
+<tr>
+<td><code>grid-column: span 2</code></td>
+<td>跨两列</td>
+</tr>
+<tr>
+<td><code>grid-row: span 2</code></td>
+<td>跨两行</td>
+</tr>
+<tr>
+<td><code>grid-template-areas</code></td>
+<td>命名区域</td>
+</tr>
+</tbody>
+</table>
+<p><strong>自适应卡片</strong>（不写媒体查询也能响应式）：</p>
+<pre><code class="language-css">.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+</code></pre>
+<p><code>auto-fit + minmax</code> 是 Grid 最有价值的配方：容器宽就多排几列，窄就少排几列。</p>

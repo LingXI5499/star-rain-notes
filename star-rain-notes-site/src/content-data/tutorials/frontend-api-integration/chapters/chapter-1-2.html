@@ -1,24 +1,207 @@
-<h2>Path、Query、Header、Body</h2>
-<h3>一句话核心</h3>
-<p>本章要解决的问题是：在「前后端通信与接口联调」的「HTTP、REST 与数据契约」模块中，理解并能够实际使用 <strong>Path、Query、Header、Body</strong>。</p>
-<h3>本章知识点</h3>
+<h3>1.1 方法与语义</h3>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>语义</th>
+<th>幂等</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td>查询</td>
+<td>是</td>
+<td>列表、详情</td>
+</tr>
+<tr>
+<td>POST</td>
+<td>新增</td>
+<td>否</td>
+<td>创建、登录</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td>全量更新</td>
+<td>是</td>
+<td>修改整条</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td>局部更新</td>
+<td>否</td>
+<td>改一个字段</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td>删除</td>
+<td>是</td>
+<td>删除</td>
+</tr>
+</tbody>
+</table>
+<p><strong>幂等</strong>：同样请求执行多次，结果一样。GET/PUT/DELETE 应该幂等，POST 不要求。</p>
+<p><strong>为什么重要</strong>：网络超时后前端会重试，非幂等接口重试可能创建两条订单。</p>
+<h3>1.2 请求的四个位置</h3>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>例子</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Path</td>
+<td><code>/user/1</code></td>
+<td>资源标识</td>
+</tr>
+<tr>
+<td>Query</td>
+<td><code>?page=2&amp;size=10</code></td>
+<td>筛选、分页</td>
+</tr>
+<tr>
+<td>Header</td>
+<td><code>Authorization: Bearer xxx</code></td>
+<td>认证、内容类型</td>
+</tr>
+<tr>
+<td>Body</td>
+<td><code>{"name":"小明"}</code></td>
+<td>提交数据</td>
+</tr>
+</tbody>
+</table>
+<p><strong>约定</strong>：</p>
 <ul>
-<li>明确 <strong>Path、Query、Header、Body</strong> 是什么、解决什么问题，以及它在整个技术链中的位置。</li>
-<li>掌握该主题对应的核心语法、API、配置项、协议字段或运行机制，而不是只记操作步骤。</li>
-<li>能说明它与本课程前后知识点的依赖关系，并建立从浏览器前端到 Java / Spring Boot 后端的语义连接。</li>
-<li>能完成一个最小可运行示例，并把该能力迁移到星雨笔录、管理后台或苍穹外卖式业务场景。</li>
-<li>能识别至少一种常见错误，知道如何利用 DevTools、IDE、日志、Network 或后端日志定位问题。</li>
+<li>GET 不带 body（虽然 HTTP 允许，但很多服务器/代理会丢）。</li>
+<li>POST/PUT 的数据放 body，JSON 格式。</li>
+<li>分页/筛选放 query。</li>
 </ul>
-<h3>实战任务</h3>
-<ol>
-<li>用自己的语言解释本章概念，不看教程完成 1 次口述。</li>
-<li>独立完成一个最小代码 / 配置实验并运行验证。</li>
-<li>将本章能力接入一个真实业务场景，说明输入、处理过程和输出。</li>
-<li>制造一个常见错误，再完成定位与修复。</li>
-</ol>
-<h3>秋招验收</h3>
-<ul>
-<li>能回答：<strong>是什么？为什么需要？底层或关键机制是什么？怎么使用？什么时候不应该使用？</strong></li>
-<li>能结合 Java 全栈项目给出真实例子，而不是只背定义。</li>
-<li>优先级：<strong>P0</strong>。</li>
-</ul>
+<h3>1.3 Content-Type 与协商</h3>
+<pre><code class="language-http">POST /api/user
+Content-Type: application/json
+Accept: application/json
+
+{"name": "小明", "age": 18}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Content-Type</th>
+<th>场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>application/json</code></td>
+<td>普通 JSON</td>
+</tr>
+<tr>
+<td><code>application/x-www-form-urlencoded</code></td>
+<td>传统表单</td>
+</tr>
+<tr>
+<td><code>multipart/form-data</code></td>
+<td>文件上传</td>
+</tr>
+<tr>
+<td><code>text/plain</code></td>
+<td>纯文本</td>
+</tr>
+</tbody>
+</table>
+<p><strong>常见错误</strong>：传 JSON 但写了 <code>application/x-www-form-urlencoded</code>，后端 <code>@RequestBody</code> 收不到，报 415。</p>
+<h3>1.4 数据契约</h3>
+<pre><code class="language-ts">// 统一响应外壳
+interface Result&lt;T&gt; {
+  code: number
+  msg: string
+  data: T
+}
+
+// 分页
+interface PageResult&lt;T&gt; {
+  total: number
+  list: T[]
+  page: number
+  size: number
+}
+
+// 请求参数
+interface UserQuery {
+  keyword?: string
+  page: number
+  size: number
+}
+
+// 提交数据
+interface UserDTO {
+  name: string
+  age: number
+}
+</code></pre>
+<p><strong>DTO / VO / Entity 的区别</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>在哪</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Entity</td>
+<td>后端</td>
+<td>对应数据库表</td>
+</tr>
+<tr>
+<td>DTO</td>
+<td>后端入参</td>
+<td>接收前端提交</td>
+</tr>
+<tr>
+<td>VO</td>
+<td>后端出参</td>
+<td>返回给前端</td>
+</tr>
+<tr>
+<td>Model</td>
+<td>前端</td>
+<td>前端使用的类型</td>
+</tr>
+</tbody>
+</table>
+<p><strong>原则</strong>：不要让 Entity 直接出入接口。数据库字段（<code>is_deleted</code>、<code>password</code>）不该暴露给前端。</p>
+<h3>1.5 REST、RPC、GraphQL</h3>
+<table>
+<thead>
+<tr>
+<th>风格</th>
+<th>特点</th>
+<th>适合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>REST</td>
+<td>资源 + 方法，通用</td>
+<td>大多数业务</td>
+</tr>
+<tr>
+<td>RPC</td>
+<td>按「动作」定义接口</td>
+<td>内部服务、动作型业务</td>
+</tr>
+<tr>
+<td>GraphQL</td>
+<td>前端声明要哪些字段</td>
+<td>字段需求多变、聚合多源</td>
+</tr>
+</tbody>
+</table>
+<p><strong>现实</strong>：国内业务系统 90% 用 REST 风格 + 统一 <code>Result</code> 外壳。GraphQL 多见于特定场景，不要为了新而新。</p>

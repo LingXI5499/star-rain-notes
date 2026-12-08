@@ -1,0 +1,45 @@
+<pre><code class="language-yaml">name: build-and-deploy
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn -B clean verify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-jar
+          path: target/*.jar
+
+  docker:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          push: true
+          tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
+</code></pre>
+<p><strong>关键点</strong>：</p>
+<ul>
+<li>CI 里跑 <code>verify</code>，测试失败就不要构建镜像。</li>
+<li>镜像 tag 用 commit sha，天然可追溯、可回滚。</li>
+<li>密钥放 GitHub Secrets，不要写进 workflow。</li>
+<li>部署 job 应该用环境审批或手动触发，避免每次 push 直接上生产。</li>
+</ul>

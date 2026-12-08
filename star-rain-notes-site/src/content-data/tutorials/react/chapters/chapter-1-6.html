@@ -1,0 +1,102 @@
+<h3>5.1 useRef</h3>
+<pre><code class="language-jsx">const count = useRef(0)
+count.current++      // 不触发重渲染
+</code></pre>
+<p><strong>ref 和 state 的区别</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>state</th>
+<th>ref</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>触发渲染</td>
+<td>是</td>
+<td>否</td>
+</tr>
+<tr>
+<td>读取时机</td>
+<td>异步</td>
+<td>即时</td>
+</tr>
+<tr>
+<td>用途</td>
+<td>UI 状态</td>
+<td>存 DOM、定时器 ID</td>
+</tr>
+</tbody>
+</table>
+<h3>5.2 操作 DOM</h3>
+<pre><code class="language-jsx">function Input() {
+  const inputRef = useRef(null)
+
+  function focus() {
+    inputRef.current.focus()
+  }
+
+  return (
+    &lt;&gt;
+      &lt;input ref={inputRef} /&gt;
+      &lt;button onClick={focus}&gt;聚焦&lt;/button&gt;
+    &lt;/&gt;
+  )
+}
+</code></pre>
+<h3>5.3 自定义 Hook</h3>
+<pre><code class="language-jsx">function useRequest(fn, deps = []) {
+  const [data, setData] = useState(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(null)
+
+  useEffect(() =&gt; {
+    let cancelled = false
+    setLoading(true)
+
+    fn()
+      .then(res =&gt; { if (!cancelled) setData(res) })
+      .catch(err =&gt; { if (!cancelled) setError(err) })
+      .finally(() =&gt; { if (!cancelled) setLoading(false) })
+
+    return () =&gt; { cancelled = true }
+  }, deps)
+
+  return { data, loading, error }
+}
+</code></pre>
+<p><strong>命名必须以 <code>use</code> 开头</strong>，React 靠这个识别 Hook。</p>
+<h3>5.4 children 与组合</h3>
+<pre><code class="language-jsx">function Card({ title, children }) {
+  return (
+    &lt;div className="card"&gt;
+      &lt;h3&gt;{title}&lt;/h3&gt;
+      {children}
+    &lt;/div&gt;
+  )
+}
+
+&lt;Card title="用户"&gt;
+  &lt;p&gt;内容&lt;/p&gt;
+&lt;/Card&gt;
+</code></pre>
+<p><strong>组合优于继承</strong>：React 没有继承，全靠组合。</p>
+<h3>5.5 Portal</h3>
+<pre><code class="language-jsx">import { createPortal } from 'react-dom'
+
+function Modal({ children }) {
+  return createPortal(
+    &lt;div className="modal"&gt;{children}&lt;/div&gt;,
+    document.body
+  )
+}
+</code></pre>
+<p><strong>用途</strong>：弹窗、下拉菜单脱离父级 <code>overflow</code> 和 <code>z-index</code> 的限制。</p>
+<h3>5.6 Suspense 与懒加载</h3>
+<pre><code class="language-jsx">const HeavyChart = lazy(() =&gt; import('./HeavyChart'))
+
+&lt;Suspense fallback={&lt;Spinner /&gt;}&gt;
+  &lt;HeavyChart /&gt;
+&lt;/Suspense&gt;
+</code></pre>

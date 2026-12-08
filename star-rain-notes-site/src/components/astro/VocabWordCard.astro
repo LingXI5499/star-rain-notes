@@ -1,0 +1,35 @@
+---
+import { vocabAnchor } from '../../utils/vocabulary-books';
+import type { VocabWord } from '../../utils/vocabulary-books';
+
+interface Props {
+  word: VocabWord;
+  idPrefix?: string;
+}
+
+const { word, idPrefix = '' } = Astro.props;
+const anchor = vocabAnchor(word.w, idPrefix);
+---
+
+<article
+  class="vword"
+  id={anchor}
+  data-word={`${word.w} ${word.z}`.toLowerCase()}
+  data-key={word.w.toLowerCase()}
+>
+  <div class="vword__top">
+    <h3 class="vword__w">{word.w}</h3>
+    {word.p && <span class="vword__p">{word.p}</span>}
+    <button class="vword__add" type="button" data-save aria-pressed="false">+ 生词本</button>
+    <button class="vword__spk" type="button" data-say={word.w} aria-label={`朗读 ${word.w}`} title="朗读">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/></svg>
+    </button>
+  </div>
+  {word.z && <p class="vword__z">{word.z}</p>}
+  {word.en && (
+    <blockquote class="vword__eg">
+      <p class="vword__en">{word.en}</p>
+      <p class="vword__zh">{word.zh}</p>
+    </blockquote>
+  )}
+</article>

@@ -1,0 +1,10 @@
+<p><strong>现象</strong>：接口每 10 分钟抖动一次，耗时从 50ms 涨到 2s。</p>
+<p><strong>排查顺序</strong>：</p>
+<ol>
+<li><code>jstat -gcutil &lt;pid&gt; 1000</code> 看 Full GC 次数和时间点。</li>
+<li>如果 Full GC 与抖动时间吻合，导出 GC 日志，看是老年代增长还是元空间增长。</li>
+<li><code>jmap -histo:live &lt;pid&gt;</code> 看存活对象 Top 20。</li>
+<li>需要根因就 dump 堆，用 MAT 看支配树和 GC Roots 引用链。</li>
+<li>结论如果是缓存无上限，加 Caffeine <code>maximumSize</code>；如果是大对象直接进老年代，调整批次大小。</li>
+</ol>
+<p><strong>不要做的事</strong>：一看到 Full GC 就把 <code>-Xmx</code> 加大。堆越大，单次 Full GC 越久，可能把 2s 抖动变成 10s。</p>

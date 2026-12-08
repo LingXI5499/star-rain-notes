@@ -1,10 +1,104 @@
-<h2>本章知识点</h2>
+<h3>4.1 Set 特点（提纲 1—2）</h3>
+<p>不重复、无索引。<code>Set</code> 基本复用 <code>Collection</code> 的方法，没有 <code>get</code>。</p>
+<table>
+<thead>
+<tr>
+<th>实现</th>
+<th>顺序</th>
+<th>底层</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HashSet</code></td>
+<td>无序</td>
+<td><code>HashMap</code> 的 key</td>
+</tr>
+<tr>
+<td><code>LinkedHashSet</code></td>
+<td>插入顺序</td>
+<td>哈希表 + 双向链表</td>
+</tr>
+<tr>
+<td><code>TreeSet</code></td>
+<td>排序（默认升序）</td>
+<td>红黑树</td>
+</tr>
+<tr>
+<td><code>EnumSet</code></td>
+<td>枚举声明顺序</td>
+<td>位向量</td>
+</tr>
+</tbody>
+</table>
+<h3>4.2 哈希值、哈希表与 equals/hashCode（提纲 3—6）</h3>
 <ul>
-<li>cause 与异常链</li>
-<li>包装异常与保留根因</li>
-<li>getCause 与堆栈跟踪</li>
-<li>记录异常上下文</li>
-<li>空 catch 与吞异常问题</li>
-<li>在正确层次处理异常</li>
-<li>用户信息、日志信息与技术细节的边界</li>
+<li><code>hashCode()</code> 返回一个 int，同一个对象多次调用应相同；</li>
+<li>不同对象哈希值<strong>可能相同</strong>（哈希碰撞）；</li>
+<li>哈希表 = 数组 + 链表 + 红黑树（JDK 8+）；</li>
+<li><code>HashSet</code> 的 <code>add</code> 实际是 <code>HashMap.put(key, PRESENT)</code>。</li>
 </ul>
+<p><strong>HashSet 添加流程</strong>：</p>
+<ol>
+<li>计算 <code>hash(key)</code>，定位桶下标；</li>
+<li>桶为空 → 直接放；</li>
+<li>桶不为空 → 逐个比较：<code>hash</code> 相同且 <code>equals</code> 为 true → 视为重复，不存；</li>
+<li>都不相等 → 挂到链表尾部；</li>
+<li>链表长度 ≥ 8 且数组长度 ≥ 64 → 转红黑树；</li>
+<li>元素数 &gt; 阈值（16×0.75=12）→ 扩容 2 倍。</li>
+</ol>
+<p><strong>契约</strong>：<code>equals</code> 相等的对象，<code>hashCode</code> 必须相等；反之不要求。只重写 <code>equals</code> 不重写 <code>hashCode</code>，HashSet 会“去重失败”。</p>
+<pre><code class="language-java">class Student {
+    private String name;
+    private int age;
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Student s)) return false;
+        return age == s.age &amp;&amp; Objects.equals(name, s.name);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(name, age);
+    }
+}
+</code></pre>
+<h3>4.3 LinkedHashSet（提纲 7）</h3>
+<p>哈希表 + 双向链表记录插入顺序；遍历顺序 = 添加顺序；去重规则与 <code>HashSet</code> 相同。</p>
+<pre><code class="language-java">Set&lt;String&gt; set = new LinkedHashSet&lt;&gt;();
+set.add("b");
+set.add("a");
+set.add("b");
+System.out.println(set);   // [b, a]
+</code></pre>
+<h3>4.4 TreeSet 与排序（提纲 8—11）</h3>
+<p>红黑树实现，元素有序、不重复。排序规则：</p>
+<ol>
+<li>元素实现 <code>Comparable</code>，重写 <code>compareTo</code>；</li>
+<li>或构造 <code>TreeSet</code> 时传 <code>Comparator</code>。</li>
+</ol>
+<pre><code class="language-java">TreeSet&lt;Integer&gt; nums = new TreeSet&lt;&gt;(List.of(3, 1, 2));
+System.out.println(nums);   // [1, 2, 3]
+
+TreeSet&lt;Student&gt; students = new TreeSet&lt;&gt;(Comparator.comparingInt(Student::getAge)
+        .thenComparing(Student::getName));
+</code></pre>
+<ul>
+<li><code>compareTo</code> 返回 0 时，<code>TreeSet</code> 认为重复，只保留一个；</li>
+<li><code>TreeSet</code> 不允许 <code>null</code>（要比较）；</li>
+<li>自定义对象不实现 <code>Comparable</code> 且不传 <code>Comparator</code> → <code>ClassCastException</code>。</li>
+</ul>
+<h3>4.5 EnumSet（提纲 12）</h3>
+<p>枚举专用集合，内部用位向量，极省内存、极快：</p>
+<pre><code class="language-java">EnumSet&lt;Direction&gt; dirs = EnumSet.of(Direction.UP, Direction.LEFT);
+EnumSet&lt;Direction&gt; all = EnumSet.allOf(Direction.class);
+EnumSet&lt;Direction&gt; none = EnumSet.noneOf(Direction.class);
+</code></pre>
+<p><strong>自测三问</strong></p>
+<ol>
+<li><code>HashSet</code> 如何去重？只重写 <code>equals</code> 会怎样？</li>
+<li><code>HashSet</code> 的链表什么时候转红黑树？</li>
+<li><code>TreeSet</code> 怎么判断两个元素重复？</li>
+</ol>

@@ -1,0 +1,19 @@
+<pre><code class="language-c">int a = 10;
+int *p = &amp;a;
+printf("%d\n", *p);   // 解引用
+*p = 20;              // 通过指针改值
+</code></pre>
+<h3>3.1 指针与数组</h3>
+<pre><code class="language-c">int arr[5] = {1,2,3,4,5};
+int *p = arr;          // 等价于 &amp;arr[0]
+printf("%d", *(p + 2)); // 3
+</code></pre>
+<p>数组名在多数场景退化为首元素地址，但 <code>sizeof(arr)</code> 仍是整个数组大小——一旦传参就退化，所以函数里必须另传长度。</p>
+<h3>3.2 指针运算</h3>
+<p><code>p + 1</code> 前进的是 <code>sizeof(*p)</code> 个字节，不是 1 个字节。这就是为什么指针要带类型。</p>
+<h3>3.3 函数指针</h3>
+<pre><code class="language-c">int add(int a, int b) { return a + b; }
+int (*op)(int, int) = add;
+printf("%d", op(1, 2));
+</code></pre>
+<p>回调、状态机、驱动表都用它。C 没有类，靠「结构体 + 函数指针」模拟面向对象。</p>

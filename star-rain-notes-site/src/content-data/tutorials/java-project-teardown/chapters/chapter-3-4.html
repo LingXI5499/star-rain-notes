@@ -1,0 +1,80 @@
+<h3>3.1 RuoYi + Spring Boot 分层</h3>
+<p><strong>是什么</strong>：Controller 接参、Service 编排、Mapper 访问数据库，DTO/PO/VO 分离。</p>
+<p><strong>为什么</strong>：分层让接口、领域、持久化各自变化，不被互相拖死。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li>Controller 只做参数校验、权限、调用 Service、返回统一响应。</li>
+<li>Service 写事务、校验、编排；Mapper 只写 SQL。</li>
+<li>DTO 接输入，PO 对应表，VO 接输出；用 <code>BeanUtil.copyProperties</code> 或 MapStruct 转换。</li>
+<li><code>copyProperties</code> 注意忽略主键/只读字段，避免把来源 ID 覆盖到目标对象。</li>
+</ul>
+<p><strong>边界</strong>：</p>
+<ul>
+<li>不要在 Controller 写业务规则；不要在 Mapper 写业务判断。</li>
+<li>DTO 不要直接当 PO 用，否则接口字段和表字段耦合。</li>
+</ul>
+<h3>3.2 MyBatis 嵌套查询</h3>
+<p><strong>是什么</strong>：用 <code>resultMap</code> 的 <code>association</code>（一对一）和 <code>collection</code>（一对多）把多个单表查询嵌套成对象。</p>
+<p><strong>为什么</strong>：复杂对象用一条大 JOIN 可能很臃肿；嵌套查询把 SQL 拆小，映射更清晰。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li><code>association</code> 配 <code>select</code> 属性，查单个关联对象。</li>
+<li><code>collection</code> 配 <code>select</code>，查关联集合。</li>
+<li>用 <code>column</code> 传外键，<code>javaType</code>/<code>ofType</code> 指定类型。</li>
+</ul>
+<p><strong>边界</strong>：</p>
+<ul>
+<li>嵌套查询容易 N+1；列表场景优先 JOIN，详情/小数据量再用嵌套。</li>
+<li>简单单表查询可用 <code>@Select</code> 注解；动态条件、多表关联仍用 XML。</li>
+<li>要开 SQL 日志，确认实际执行条数。</li>
+</ul>
+<h3>3.3 MyBatis-Plus（App/屏幕端）</h3>
+<p><strong>是什么</strong>：<code>BaseMapper</code>、<code>IService</code>/<code>ServiceImpl</code>、<code>LambdaQueryWrapper</code>、分页插件。</p>
+<p><strong>为什么</strong>：标准 CRUD 不重复写 SQL，条件构造器比字符串拼接安全。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li>Mapper 继承 <code>BaseMapper&lt;T&gt;</code>。</li>
+<li>Service 继承 <code>IService&lt;T&gt;</code> / <code>ServiceImpl&lt;Mapper,T&gt;</code>。</li>
+<li>条件用 <code>LambdaQueryWrapper</code>，避免硬编码列名。</li>
+<li>分页用插件，不要手写 <code>limit</code>。</li>
+</ul>
+<p><strong>边界</strong>：</p>
+<ul>
+<li>复杂多表查询仍写 XML；不要用 Wrapper 硬拼复杂 SQL。</li>
+<li>逻辑删除、自动填充、乐观锁要显式配置，不然不生效。</li>
+</ul>
+<h3>3.4 批量插入与事务</h3>
+<p><strong>是什么</strong>：Mapper XML 用 <code>&lt;foreach&gt;</code> 拼多值 <code>insert</code>，Service 加 <code>@Transactional</code>。</p>
+<p><strong>为什么</strong>：循环单条插入网络往返多、慢；批量插入一次提交快。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li><code>insert into ... values &lt;foreach collection="list" item="item" separator=","&gt;...&lt;/foreach&gt;</code>。</li>
+<li><code>useGeneratedKeys="true" keyProperty="id"</code> 回填主键。</li>
+<li>大批量按 500/1000 分批，避免 SQL 过长。</li>
+<li>失败要整批回滚或记录失败行。</li>
+</ul>
+<p><strong>边界</strong>：</p>
+<ul>
+<li><code>@Transactional</code> 自调用会失效（同类内部调用不走代理）。</li>
+<li>批量插入要评估锁、日志量、内存。</li>
+</ul>
+<h3>3.5 代码生成器</h3>
+<p><strong>是什么</strong>：读表元数据，用 Velocity 模板生成 Entity、Mapper、Service、Controller、XML、前端页面。</p>
+<p><strong>为什么</strong>：大量标准 CRUD 重复，生成器能统一风格、减少手写错误。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li>导入表 → 配包名/模块/字段 → 生成 → 编译 → 改造成真实页面。</li>
+<li>生成后重点审查：权限、校验、事务、索引、脱敏。</li>
+</ul>
+<p><strong>边界</strong>：生成的是脚手架，不是最终代码；模板改了要全量回归。</p>
+<h3>3.6 认证、权限与审计</h3>
+<p><strong>是什么</strong>：RuoYi 的 Spring Security + JWT 过滤器 + <code>LoginUser</code>；接口用 <code>@PreAuthorize("@ss.hasPermi('...')")</code>，操作日志用 <code>@Log</code> + AOP。</p>
+<p><strong>为什么</strong>：功能权限控制“谁能调”，审计日志记录“谁调了什么”；两者都是后台系统的底座。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li>登录成功后生成 token，前端每次请求带 <code>Authorization</code>。</li>
+<li>JWT 过滤器解析 token，把用户信息写入 <code>SecurityContext</code>。</li>
+<li>Controller 方法加 <code>@PreAuthorize</code>，权限字符串统一 <code>模块:资源:动作</code>。</li>
+<li>关键操作加 <code>@Log</code>，切面异步落库。</li>
+</ul>
+<p><strong>边界</strong>：前端 <code>v-hasPermi</code> 只控制显示；后端注解才是安全边界。数据权限是另一套机制，见 25B。</p>

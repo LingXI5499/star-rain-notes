@@ -1,0 +1,25 @@
+{
+  "slug": "cangqiong-takeout",
+  "title": "苍穹外卖 · 全栈外卖业务系统",
+  "description": "基于 Spring Boot + MyBatis + MySQL + Redis 的外卖业务项目，覆盖商家管理端、用户点餐端与微信小程序，实践菜品分类、订单状态流转、缓存与登录鉴权。",
+  "category": "软件项目",
+  "format": "全栈系统",
+  "techStack": [
+    "Java 17",
+    "Spring Boot",
+    "MyBatis",
+    "MySQL",
+    "Redis",
+    "Vue 3",
+    "uni-app"
+  ],
+  "status": "COMPLETED",
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-01",
+  "startedOn": null,
+  "endedOn": null,
+  "featured": false,
+  "screenshots": [],
+  "links": [],
+  "path": "/portfolio/cangqiong-takeout/"
+}

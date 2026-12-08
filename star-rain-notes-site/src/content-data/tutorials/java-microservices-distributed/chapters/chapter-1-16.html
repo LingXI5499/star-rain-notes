@@ -1,0 +1,35 @@
+<pre><code class="language-java">@FeignClient(name = "stock-service", fallbackFactory = StockFallbackFactory.class)
+public interface StockClient {
+
+    @PostMapping("/stock/decrease")
+    Result&lt;Void&gt; decrease(@RequestBody StockDTO dto);
+}
+</code></pre>
+<pre><code class="language-java">@Component
+@Slf4j
+public class StockFallbackFactory implements FallbackFactory&lt;StockClient&gt; {
+    @Override
+    public StockClient create(Throwable cause) {
+        return dto -&gt; {
+            log.error("stock decrease failed", cause);
+            return Result.fail("库存服务暂不可用");
+        };
+    }
+}
+</code></pre>
+<pre><code class="language-yaml">feign:
+  client:
+    config:
+      default:
+        connect-timeout: 1000
+        read-timeout: 3000
+  circuitbreaker:
+    enabled: true
+</code></pre>
+<p><strong>语法解析</strong>：</p>
+<ul>
+<li><code>name</code> 是服务名，不是 URL；Feign 从注册中心拿实例。</li>
+<li><code>fallbackFactory</code> 能拿到异常，比 <code>fallback</code> 更适合记录原因。</li>
+<li>超时必须显式配，默认超时可能很长，故障时会拖死调用方。</li>
+<li>Feign 默认不开启熔断，<code>spring.cloud.openfeign.circuitbreaker.enabled=true</code> 才和 Sentinel/Resilience4j 整合。</li>
+</ul>

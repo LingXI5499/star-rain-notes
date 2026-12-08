@@ -1,11 +1,84 @@
-<h2>本章知识点</h2>
-<ul>
-<li>forEach 与 forEachOrdered</li>
-<li>count</li>
-<li>min 与 max</li>
-<li>findFirst 与 findAny</li>
-<li>anyMatch、allMatch、noneMatch</li>
-<li>reduce</li>
-<li>toArray</li>
-<li>短路终结操作</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>核心技术</th>
+<th>关键点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本地文件管理</td>
+<td><code>File</code>/<code>Files</code></td>
+<td>列举、创建、删除、重命名</td>
+</tr>
+<tr>
+<td>批量复制/移动</td>
+<td>字节流 + <code>Files.copy/move</code></td>
+<td>递归目录、覆盖策略</td>
+</tr>
+<tr>
+<td>目录扫描统计</td>
+<td><code>Files.walk</code></td>
+<td>按扩展名/大小分类</td>
+</tr>
+<tr>
+<td>文本编码转换</td>
+<td><code>InputStreamReader</code></td>
+<td>指定源/目标编码</td>
+</tr>
+<tr>
+<td>大文件分块读取</td>
+<td><code>FileChannel</code>/缓冲流</td>
+<td>固定块大小、内存可控</td>
+</tr>
+<tr>
+<td>目录变化监听</td>
+<td><code>WatchService</code></td>
+<td>创建/修改/删除事件</td>
+</tr>
+<tr>
+<td>配置管理</td>
+<td><code>Properties</code></td>
+<td>默认值、UTF-8、classpath</td>
+</tr>
+<tr>
+<td>日志分析</td>
+<td><code>BufferedReader</code> + 集合</td>
+<td>按级别/异常类型统计，输出报告</td>
+</tr>
+</tbody>
+</table>
+<p><strong>复制文件夹</strong></p>
+<pre><code class="language-java">public static void copyDir(Path src, Path dest) throws IOException {
+    try (Stream&lt;Path&gt; stream = Files.walk(src)) {
+        for (Path path : stream.toList()) {
+            Path target = dest.resolve(src.relativize(path));
+            if (Files.isDirectory(path)) {
+                Files.createDirectories(target);
+            } else {
+                Path parent = target.getParent();
+                if (parent != null) {
+                    Files.createDirectories(parent);
+                }
+                Files.copy(path, target, StandardCopyOption.REPLACE_EXISTING);
+            }
+        }
+    }
+}
+</code></pre>
+<p><strong>日志分析</strong></p>
+<pre><code class="language-java">public static Map&lt;String, Long&gt; countErrors(Path logFile) throws IOException {
+    Map&lt;String, Long&gt; counter = new HashMap&lt;&gt;();
+    try (BufferedReader br = Files.newBufferedReader(logFile, StandardCharsets.UTF_8)) {
+        String line;
+        while ((line = br.readLine()) != null) {
+            if (line.contains("ERROR")) {
+                String type = line.substring(line.indexOf("ERROR")).split("\\s+")[1];
+                counter.merge(type, 1L, Long::sum);
+            }
+        }
+    }
+    return counter;
+}
+</code></pre>

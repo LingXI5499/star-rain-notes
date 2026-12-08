@@ -1,0 +1,62 @@
+<h3>2.1 回调地狱</h3>
+<pre><code class="language-js">fs.readFile('a.txt', (err, a) =&gt; {
+  if (err) return handle(err)
+  fs.readFile('b.txt', (err, b) =&gt; {
+    if (err) return handle(err)
+    fs.readFile('c.txt', (err, c) =&gt; {
+      // 三层嵌套，错误处理重复
+    })
+  })
+})
+</code></pre>
+<h3>2.2 Promise 与 async/await</h3>
+<pre><code class="language-js">const a = await fs.readFile('a.txt', 'utf8')
+const b = await fs.readFile('b.txt', 'utf8')
+const c = await fs.readFile('c.txt', 'utf8')
+</code></pre>
+<p><strong>并发执行</strong>：</p>
+<pre><code class="language-js">// 串行：3 秒
+const a = await readA()
+const b = await readB()
+
+// 并行：1.5 秒
+const [a, b] = await Promise.all([readA(), readB()])
+</code></pre>
+<h3>2.3 事件循环</h3>
+<pre><code class="language-text">timers（setTimeout/setInterval）
+  → pending callbacks
+  → poll（IO）
+  → check（setImmediate）
+  → close callbacks
+每阶段之间清空微任务（Promise.then、process.nextTick）
+</code></pre>
+<pre><code class="language-js">console.log('1')
+
+setTimeout(() =&gt; console.log('2'), 0)
+setImmediate(() =&gt; console.log('3'))
+
+Promise.resolve().then(() =&gt; console.log('4'))
+
+console.log('5')
+
+// 1 5 4 2 3（2 和 3 的顺序在某些情况下会互换）
+</code></pre>
+<p><strong><code>process.nextTick</code> 优先于 Promise</strong>：它在本轮操作结束后、微任务之前执行。</p>
+<h3>2.4 错误处理与优雅退出</h3>
+<pre><code class="language-js">async function main() {
+  try {
+    await startServer()
+  } catch (err) {
+    console.error('启动失败', err)
+    process.exit(1)
+  }
+}
+
+process.on('SIGTERM', async () =&gt; {
+  console.log('收到退出信号，关闭连接')
+  await server.close()
+  await db.disconnect()
+  process.exit(0)
+})
+</code></pre>
+<p><strong>优雅退出</strong>：先停止接收新请求 → 等现有请求处理完 → 关数据库 → 退出。容器部署必须做，否则会丢请求。</p>

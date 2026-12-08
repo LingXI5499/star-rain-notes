@@ -1,0 +1,231 @@
+<h3>3.1 用户与权限</h3>
+<pre><code class="language-sql">CREATE USER app IDENTIFIED BY "Password123";
+GRANT CONNECT, RESOURCE TO app;
+GRANT SELECT ON hr.employees TO app;
+GRANT UNLIMITED TABLESPACE TO app;
+
+REVOKE SELECT ON hr.employees FROM app;
+
+DROP USER app CASCADE;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>权限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CONNECT</code></td>
+<td>能连接</td>
+</tr>
+<tr>
+<td><code>RESOURCE</code></td>
+<td>能建表、序列等</td>
+</tr>
+<tr>
+<td><code>DBA</code></td>
+<td>全部管理权限</td>
+</tr>
+</tbody>
+</table>
+<p><strong>最小权限原则</strong>：应用账号只给 <code>CONNECT</code> + 业务对象权限，别给 DBA。</p>
+<h3>3.2 表空间管理</h3>
+<pre><code class="language-sql">CREATE TABLESPACE app_data
+DATAFILE '/u01/app/oradata/app_data01.dbf' SIZE 1G
+AUTOEXTEND ON NEXT 100M MAXSIZE 10G;
+
+ALTER TABLESPACE app_data ADD DATAFILE '...02.dbf' SIZE 1G;
+
+DROP TABLESPACE app_data INCLUDING CONTENTS AND DATAFILES;
+</code></pre>
+<p><strong>生产建议</strong>：业务表空间单独建、开自动扩展、设上限防打满磁盘。</p>
+<h3>3.3 Undo 与 Redo</h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Undo</td>
+<td>回滚、闪回、读一致性</td>
+</tr>
+<tr>
+<td>Redo</td>
+<td>崩溃恢复</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql">SHOW PARAMETER undo_tablespace;
+SHOW PARAMETER undo_retention;
+
+SELECT tablespace_name, status, SUM(bytes)/1024/1024 mb
+FROM dba_undo_extents GROUP BY tablespace_name, status;
+</code></pre>
+<p><strong>Undo 不够会报 <code>ORA-30036</code></strong>：加大 undo 表空间或缩短事务。</p>
+<h3>3.4 优化器与执行计划</h3>
+<pre><code class="language-sql">EXPLAIN PLAN FOR SELECT * FROM user_t WHERE id = 1;
+
+SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY());
+
+-- 真实执行统计
+SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY_CURSOR(NULL, NULL, 'ALLSTATS LAST'));
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>看什么</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TABLE ACCESS FULL</code></td>
+<td>全表扫</td>
+</tr>
+<tr>
+<td><code>INDEX RANGE SCAN</code></td>
+<td>索引范围扫</td>
+</tr>
+<tr>
+<td><code>INDEX UNIQUE SCAN</code></td>
+<td>唯一索引</td>
+</tr>
+<tr>
+<td><code>NESTED LOOPS</code></td>
+<td>嵌套循环</td>
+</tr>
+<tr>
+<td><code>HASH JOIN</code></td>
+<td>哈希连接</td>
+</tr>
+<tr>
+<td><code>SORT ORDER BY</code></td>
+<td>排序</td>
+</tr>
+<tr>
+<td><code>Cost</code></td>
+<td>估算成本</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Oracle 的优化器很强</strong>：多数时候不用 hint，先看统计信息是否过期。</p>
+<pre><code class="language-sql">EXEC DBMS_STATS.GATHER_TABLE_STATS('APP', 'USER_T');
+</code></pre>
+<h3>3.5 索引</h3>
+<pre><code class="language-sql">CREATE INDEX idx_user_name ON user_t(name);
+CREATE UNIQUE INDEX idx_user_email ON user_t(email);
+CREATE BITMAP INDEX idx_user_status ON user_t(status);
+CREATE INDEX idx_upper_name ON user_t(UPPER(name));
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>适合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B-tree</td>
+<td>默认，高基数</td>
+</tr>
+<tr>
+<td>Bitmap</td>
+<td>低基数（状态、性别），OLAP</td>
+</tr>
+<tr>
+<td>函数索引</td>
+<td>列上有函数</td>
+</tr>
+<tr>
+<td>反向键</td>
+<td>避免热块竞争</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Bitmap 索引不能用在 OLTP 高并发写</strong>：锁粒度是块级，写会互斥。</p>
+<h3>3.6 分区表</h3>
+<pre><code class="language-sql">CREATE TABLE orders (
+    id NUMBER,
+    created_at DATE,
+    total NUMBER(10,2)
+)
+PARTITION BY RANGE (created_at) (
+    PARTITION p2026_01 VALUES LESS THAN (DATE '2026-02-01'),
+    PARTITION p2026_02 VALUES LESS THAN (DATE '2026-03-01'),
+    PARTITION pmax VALUES LESS THAN (MAXVALUE)
+);
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>用法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RANGE</td>
+<td>时间/数值</td>
+</tr>
+<tr>
+<td>LIST</td>
+<td>枚举（省份）</td>
+</tr>
+<tr>
+<td>HASH</td>
+<td>均匀分布</td>
+</tr>
+</tbody>
+</table>
+<p><strong>分区的好处</strong>：查询裁剪、分区级维护、老分区 <code>DROP</code> 秒删。</p>
+<h3>3.7 AWR</h3>
+<pre><code class="language-sql">-- 生成快照
+EXEC DBMS_WORKLOAD_REPOSITORY.CREATE_SNAPSHOT();
+
+-- 生成报告
+@?/rdbms/admin/awrrpt.sql
+</code></pre>
+<p><strong>AWR 报告看什么</strong>：</p>
+<ol>
+<li><code>Top 5 Timed Events</code>：时间花在哪。</li>
+<li><code>SQL ordered by Elapsed Time</code>：最慢的 SQL。</li>
+<li><code>Instance Efficiency</code>：Buffer 命中率。</li>
+<li><code>Wait Events</code>：等待事件。</li>
+</ol>
+<p><strong>常见等待事件</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>事件</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>db file sequential read</code></td>
+<td>单块读（索引读）</td>
+</tr>
+<tr>
+<td><code>db file scattered read</code></td>
+<td>多块读（全表扫）</td>
+</tr>
+<tr>
+<td><code>log file sync</code></td>
+<td>等待 redo 落盘（提交慢）</td>
+</tr>
+<tr>
+<td><code>enq: TX - row lock contention</code></td>
+<td>行锁竞争</td>
+</tr>
+<tr>
+<td><code>library cache lock</code></td>
+<td>硬解析竞争</td>
+</tr>
+</tbody>
+</table>

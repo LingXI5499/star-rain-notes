@@ -1,8 +1,139 @@
-<p><strong>核心：</strong> 空格选任意后代、<code>&gt;</code> 选直接子元素；<code>,</code> 是并集，<code>.a.b</code> 是同时满足两个类的交集。</p>
-<p><strong>最小示例：</strong></p>
-<pre><code class="language-css">.card p { color: gray; }
-.card &gt; p { font-weight: bold; }
-.btn.primary { background: blue; }
-h2, h3 { margin: 0; }
+<h3>4.1 单位</h3>
+<table>
+<thead>
+<tr>
+<th>单位</th>
+<th>含义</th>
+<th>场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>px</code></td>
+<td>像素</td>
+<td>PC 端最常用</td>
+</tr>
+<tr>
+<td><code>em</code></td>
+<td>当前字号倍数</td>
+<td>首行缩进 <code>2em</code></td>
+</tr>
+<tr>
+<td><code>rem</code></td>
+<td>根字号（html）倍数</td>
+<td>移动端适配</td>
+</tr>
+<tr>
+<td><code>%</code></td>
+<td>相对父级</td>
+<td>宽度、高度</td>
+</tr>
+<tr>
+<td><code>vw</code> / <code>vh</code></td>
+<td>视口宽/高的 1%</td>
+<td>全屏布局</td>
+</tr>
+<tr>
+<td><code>dvh</code></td>
+<td>动态视口高度</td>
+<td>移动端浏览器地址栏场景</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-css">html { font-size: 16px; }
+p { font-size: 1.5rem; }   /* 24px */
 </code></pre>
-<p><strong>学完能做：</strong> 区分后代、直接子代、并集与复合选择。</p>
+<h3>4.2 盒模型组成</h3>
+<p>每个盒子由四层组成，从内到外：</p>
+<pre><code class="language-text">content（内容区：width × height）
+padding（内边距：内容和边框之间）
+border（边框）
+margin（外边距：盒子和其他盒子之间）
+</code></pre>
+<pre><code class="language-css">div {
+  width: 200px;
+  height: 200px;
+  padding: 20px;
+  border: 5px solid brown;
+  margin: 50px;
+  background-color: pink;
+}
+</code></pre>
+<h3>4.3 border、padding、margin</h3>
+<p><strong>边框</strong>：</p>
+<pre><code class="language-css">border: 5px solid brown;        /* 粗细 样式 颜色，顺序不限 */
+border-top: 2px solid red;      /* 单方向 */
+</code></pre>
+<p>样式：<code>solid</code> 实线、<code>dashed</code> 虚线、<code>dotted</code> 点线、<code>double</code> 双线。</p>
+<p><strong>内边距 padding</strong>：</p>
+<pre><code class="language-css">padding: 30px;                  /* 四边一样 */
+padding: 10px 20px 40px 80px;   /* 上 右 下 左，顺时针 */
+padding: 10px 20px;             /* 上下 10，左右 20 */
+padding-top: 10px;              /* 单方向 */
+</code></pre>
+<p><strong>外边距 margin</strong>：写法和 padding 完全一样，作用在盒子外面。</p>
+<h3>4.4 盒子尺寸计算与 box-sizing</h3>
+<p>默认（<code>content-box</code>）：</p>
+<pre><code class="language-text">盒子实际宽度 = width + padding-left + padding-right + border-left + border-right
+</code></pre>
+<pre><code class="language-css">div {
+  width: 200px;
+  padding: 20px;
+  border: 5px solid #000;
+}
+/* 实际占 200 + 40 + 10 = 250px */
+</code></pre>
+<p>加了 padding/border 会撑大盒子，这是新手最常踩的坑。</p>
+<p><strong>解决方式一</strong>：手动减。</p>
+<pre><code class="language-css">width: 150px;   /* 想占 200，减去 padding 40 和 border 10 */
+</code></pre>
+<p><strong>解决方式二（推荐）</strong>：内减模式。</p>
+<pre><code class="language-css">* {
+  box-sizing: border-box;
+}
+</code></pre>
+<p><code>border-box</code> 之后，<code>width: 200px</code> 就是「包含 padding 和 border 的总宽度」，内容区自动缩小。</p>
+<blockquote>
+<p>现代项目一律全局 <code>box-sizing: border-box</code>。这一行能省掉 80% 的尺寸计算错误。</p>
+</blockquote>
+<h3>4.5 版心居中</h3>
+<pre><code class="language-css">.wrapper {
+  width: 1200px;
+  margin: 0 auto;      /* 上下 0，左右自动 */
+}
+</code></pre>
+<p><code>margin: 0 auto</code> 让有固定宽度的盒子水平居中。<strong>盒子必须有宽度</strong>，否则占满一行，居中看不出来。</p>
+<p>学成在线：<code>width: 1200px</code>；小兔鲜 PC：<code>width: 1240px</code>。不同项目版心宽度不同，看设计稿。</p>
+<h3>4.6 外边距合并与塌陷</h3>
+<p><strong>兄弟合并</strong>：垂直排列的两个盒子，上下 margin 会合并，取较大值。</p>
+<pre><code class="language-css">.one { margin-bottom: 50px; }
+.two { margin-top: 20px; }
+/* 实际间距 50px，不是 70px */
+</code></pre>
+<p><strong>父子塌陷</strong>：子级设置 <code>margin-top</code>，父级没有 padding/border，子级会带着父级一起往下移。</p>
+<p>解决方法：</p>
+<ol>
+<li>父级加 <code>padding-top</code>，子级 margin 改 0。</li>
+<li>父级加 <code>overflow: hidden</code>。</li>
+<li>父级加 <code>border-top</code>。</li>
+<li>父级用 <code>display: flex</code>（最省事）。</li>
+</ol>
+<pre><code class="language-css">.father {
+  overflow: hidden;     /* 解决塌陷 */
+}
+</code></pre>
+<h3>4.7 元素溢出 overflow</h3>
+<pre><code class="language-css">overflow: visible;   /* 默认，溢出可见 */
+overflow: hidden;    /* 裁掉溢出 */
+overflow: scroll;    /* 一直显示滚动条 */
+overflow: auto;      /* 需要时显示滚动条 */
+overflow-x / overflow-y;   /* 单方向 */
+</code></pre>
+<p>用途：轮播图裁切、圆角图片裁切、长文本省略（配合 <code>text-overflow: ellipsis</code>）。</p>
+<pre><code class="language-css">.ellipsis {
+  width: 200px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+</code></pre>

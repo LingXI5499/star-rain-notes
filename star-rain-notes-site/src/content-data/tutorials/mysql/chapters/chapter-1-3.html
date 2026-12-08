@@ -1,0 +1,70 @@
+<h3>2.1 Windows 安装</h3>
+<ol>
+<li>运行 <code>mysql-installer-community-8.0.30.0.msi</code>。</li>
+<li>选 <code>Custom</code>，勾选 <code>MySQL Server 8.0</code> + <code>MySQL Workbench</code>（可选）。</li>
+<li><code>Configuration Type</code> 选 <code>Development Computer</code>。</li>
+<li>端口 3306，认证方式选 <code>Use Strong Password Encryption</code>。</li>
+<li>设置 root 密码（记牢，后面全要用）。</li>
+<li><code>Windows Service</code> 勾选开机自启。</li>
+</ol>
+<p><strong>配置环境变量</strong>：把 <code>C:\Program Files\MySQL\MySQL Server 8.0\bin</code> 加进 <code>Path</code>，否则命令行找不到 <code>mysql</code>。</p>
+<pre><code class="language-bash">mysql -uroot -p
+</code></pre>
+<h3>2.2 Docker 安装（推荐）</h3>
+<pre><code class="language-bash">docker run -d --name mysql \
+  -p 3306:3306 \
+  -e MYSQL_ROOT_PASSWORD=123456 \
+  -e MYSQL_DATABASE=shop \
+  -v /data/mysql:/var/lib/mysql \
+  mysql:8.0
+</code></pre>
+<p><strong><code>-v</code> 挂载数据目录</strong>，容器删了数据还在。不挂载等于数据随时会没。</p>
+<h3>2.3 Linux 安装</h3>
+<pre><code class="language-bash"># CentOS
+yum install -y mysql-server
+systemctl enable --now mysqld
+mysql_secure_installation
+
+# Ubuntu
+apt install -y mysql-server
+systemctl enable --now mysql
+</code></pre>
+<h3>2.4 客户端工具</h3>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>命令行 <code>mysql</code></td>
+<td>原生、快、脚本友好</td>
+</tr>
+<tr>
+<td>DBeaver</td>
+<td>开源免费、跨平台、课程使用</td>
+</tr>
+<tr>
+<td>Navicat</td>
+<td>好用但收费</td>
+</tr>
+<tr>
+<td>DataGrip</td>
+<td>JetBrains 出品，收费</td>
+</tr>
+<tr>
+<td>MySQL Workbench</td>
+<td>官方</td>
+</tr>
+</tbody>
+</table>
+<p><strong>DBeaver 连接步骤</strong>：新建连接 → 选 MySQL → 填 host/port/user/password → 测试连接 → 完成。</p>
+<h3>2.5 基础命令</h3>
+<pre><code class="language-sql">SHOW DATABASES;              -- 有哪些库
+USE shop;                    -- 切库
+SHOW TABLES;                 -- 有哪些表
+SELECT DATABASE();           -- 当前库
+EXIT;                        -- 退出
+</code></pre>

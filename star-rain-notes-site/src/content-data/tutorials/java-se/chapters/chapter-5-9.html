@@ -1,11 +1,152 @@
-<h2>本章知识点</h2>
-<ul>
-<li>类型擦除的基本概念</li>
-<li>擦除后的运行时类型信息边界</li>
-<li>原始类型 raw type</li>
-<li>unchecked warning</li>
-<li>不能直接 new T() 的原因</li>
-<li>不能创建泛型数组的核心原因</li>
-<li>static 与类型参数限制</li>
-<li>instanceof 与参数化类型的限制</li>
-</ul>
+<h3>8.1 复杂度总表（提纲 1—2）</h3>
+<table>
+<thead>
+<tr>
+<th>集合</th>
+<th>查</th>
+<th>增</th>
+<th>删</th>
+<th>有序</th>
+<th>重复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ArrayList</code></td>
+<td><code>O(1)</code> 索引</td>
+<td>尾部均摊 <code>O(1)</code>，中间 <code>O(n)</code></td>
+<td><code>O(n)</code></td>
+<td>是</td>
+<td>是</td>
+</tr>
+<tr>
+<td><code>LinkedList</code></td>
+<td><code>O(n)</code></td>
+<td>头尾 <code>O(1)</code>，中间 <code>O(n)</code></td>
+<td>头尾 <code>O(1)</code>，中间 <code>O(n)</code></td>
+<td>是</td>
+<td>是</td>
+</tr>
+<tr>
+<td><code>HashSet</code></td>
+<td><code>O(1)</code></td>
+<td><code>O(1)</code></td>
+<td><code>O(1)</code></td>
+<td>否</td>
+<td>否</td>
+</tr>
+<tr>
+<td><code>LinkedHashSet</code></td>
+<td><code>O(1)</code></td>
+<td><code>O(1)</code></td>
+<td><code>O(1)</code></td>
+<td>插入序</td>
+<td>否</td>
+</tr>
+<tr>
+<td><code>TreeSet</code></td>
+<td><code>O(log n)</code></td>
+<td><code>O(log n)</code></td>
+<td><code>O(log n)</code></td>
+<td>排序</td>
+<td>否</td>
+</tr>
+<tr>
+<td><code>HashMap</code></td>
+<td><code>O(1)</code></td>
+<td><code>O(1)</code></td>
+<td><code>O(1)</code></td>
+<td>否</td>
+<td>键不重复</td>
+</tr>
+<tr>
+<td><code>TreeMap</code></td>
+<td><code>O(log n)</code></td>
+<td><code>O(log n)</code></td>
+<td><code>O(log n)</code></td>
+<td>键排序</td>
+<td>键不重复</td>
+</tr>
+<tr>
+<td><code>ArrayDeque</code></td>
+<td>头尾 <code>O(1)</code></td>
+<td>头尾 <code>O(1)</code></td>
+<td>头尾 <code>O(1)</code></td>
+<td>FIFO</td>
+<td>是</td>
+</tr>
+<tr>
+<td><code>PriorityQueue</code></td>
+<td>堆顶 <code>O(1)</code></td>
+<td><code>O(log n)</code></td>
+<td><code>O(log n)</code></td>
+<td>优先级</td>
+<td>是</td>
+</tr>
+</tbody>
+</table>
+<h3>8.2 选型决策（提纲 3—6）</h3>
+<pre><code class="language-text">需要键值对？
+├── 是 → 需要按 key 排序？ → TreeMap
+│        需要插入/访问顺序？ → LinkedHashMap
+│        都不需要 → HashMap
+└── 否 → 需要去重？
+          ├── 是 → 需要排序？ → TreeSet
+          │        需要插入顺序？ → LinkedHashSet
+          │        都不需要 → HashSet
+          └── 否 → 需要索引/按位置访问？ → ArrayList
+                   需要频繁头尾操作？ → ArrayDeque / LinkedList
+</code></pre>
+<h3>8.3 常见坑（提纲 7—10）</h3>
+<table>
+<thead>
+<tr>
+<th>坑</th>
+<th>后果</th>
+<th>正确做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>用可变对象做 HashMap key 后改字段</td>
+<td>哈希变了，查不到</td>
+<td>key 用不可变对象</td>
+</tr>
+<tr>
+<td>遍历中 <code>list.remove</code></td>
+<td><code>ConcurrentModificationException</code></td>
+<td>迭代器 <code>remove</code> / <code>removeIf</code></td>
+</tr>
+<tr>
+<td><code>Arrays.asList</code> 后 <code>add</code></td>
+<td><code>UnsupportedOperationException</code></td>
+<td><code>new ArrayList&lt;&gt;(Arrays.asList(...))</code></td>
+</tr>
+<tr>
+<td><code>List.of</code> 塞 null</td>
+<td><code>NullPointerException</code></td>
+<td>不允许 null，先过滤</td>
+</tr>
+<tr>
+<td><code>TreeSet</code> 比较器返回 0</td>
+<td>元素被当成重复丢弃</td>
+<td>比较器要能区分所有元素</td>
+</tr>
+<tr>
+<td>多线程共享 <code>ArrayList</code></td>
+<td>数据错乱/异常</td>
+<td><code>CopyOnWriteArrayList</code> / 加锁</td>
+</tr>
+<tr>
+<td><code>HashMap</code> 初始容量太小</td>
+<td>频繁扩容</td>
+<td>预估容量 <code>new HashMap&lt;&gt;(n * 4 / 3 + 1)</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>自测三问</strong></p>
+<ol>
+<li>为什么 <code>ArrayList</code> 中间插入是 <code>O(n)</code>，而 <code>LinkedList</code> 也未必快？</li>
+<li>多线程下哪些集合不能直接用？替代方案是什么？</li>
+<li>为什么 <code>HashMap</code> 的 key 推荐用 <code>String</code>/<code>Integer</code> 这类不可变对象？</li>
+</ol>

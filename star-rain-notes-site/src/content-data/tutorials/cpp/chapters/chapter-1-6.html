@@ -1,0 +1,20 @@
+<pre><code class="language-cpp">template &lt;typename T&gt;
+T maxOf(T a, T b) { return a &gt; b ? a : b; }
+
+template &lt;typename T, size_t N&gt;
+constexpr size_t arrayLen(T (&amp;)[N]) { return N; }
+</code></pre>
+<p>模板是编译期展开，没有运行时开销，但会让编译变慢、错误信息变长。</p>
+<h3>6.1 特化与约束</h3>
+<pre><code class="language-cpp">template &lt;typename T&gt;
+struct is_pointer { static constexpr bool value = false; };
+
+template &lt;typename T&gt;
+struct is_pointer&lt;T*&gt; { static constexpr bool value = true; };
+
+// C++20 概念
+template &lt;typename T&gt;
+requires std::integral&lt;T&gt;
+T twice(T x) { return x + x; }
+</code></pre>
+<p>概念（concepts）把「模板参数必须满足什么」写进签名，错误信息终于能读了。</p>

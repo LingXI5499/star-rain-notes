@@ -1,0 +1,25 @@
+<pre><code class="language-text">索引 → 主分片（写） → 副本分片（读 + 高可用）
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主分片数</td>
+<td>建索引时定死，不能改（只能 reindex）</td>
+</tr>
+<tr>
+<td>副本数</td>
+<td>可动态调整</td>
+</tr>
+<tr>
+<td>路由</td>
+<td><code>hash(routing) % 主分片数</code></td>
+</tr>
+</tbody>
+</table>
+<p>经验值：单分片 10~50GB，节点数 ≥ 副本数 + 1。分片过多会增加集群状态负担，过少则无法水平扩展。</p>

@@ -1,0 +1,25 @@
+<h3>8.1 能力验收</h3>
+<ul>
+<li>能画出一次请求经过 DispatcherServlet 的完整链路。</li>
+<li>能写出统一响应体 + 全局异常 + 参数校验三件套。</li>
+<li>能处理日期、Long、金额、枚举四类序列化问题。</li>
+<li>能完成带类型与大小校验的文件上传。</li>
+<li>能说清 Filter、Interceptor、AOP 各适合做什么。</li>
+</ul>
+<h3>8.2 自测题</h3>
+<ol>
+<li><code>@RestController</code> 与 <code>@Controller</code> 的区别？</li>
+<li><code>@RequestParam</code> 和 <code>@RequestBody</code> 分别对应什么请求格式？</li>
+<li>请求返回 415 通常是什么原因？</li>
+<li>Long 类型为什么要在 JSON 里转成字符串？</li>
+<li><code>@Valid</code> 与 <code>@Validated</code> 的区别？分组校验怎么用？</li>
+<li>全局异常处理器里为什么不能把堆栈返回给前端？</li>
+<li>Filter 能拿到 HandlerMethod 吗？为什么？</li>
+<li>拦截器的 <code>preHandle</code> 返回 false 会怎样？</li>
+<li><code>allowCredentials(true)</code> 时为什么 allowedOrigins 不能是 <code>*</code>？</li>
+<li>上传文件只校验扩展名有什么风险？</li>
+<li>支付回调怎么做幂等？说出两种方案。</li>
+<li>接口加字段和删字段，哪个是兼容变更？</li>
+</ol>
+<hr />
+<p><strong>下一篇</strong>：<a href="/tutorials/java-enterprise-development/"><code>18-SpringBoot.md</code></a> 讲怎么把上面这些配置从「一堆 XML」变成「一个 starter 加几行 yml」。</p>

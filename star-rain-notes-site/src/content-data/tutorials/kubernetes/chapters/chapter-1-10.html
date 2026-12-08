@@ -1,0 +1,73 @@
+<h3>9.1 RBAC</h3>
+<p>三个概念：Role（能做什么）、RoleBinding（谁有这个权限）、ServiceAccount（Pod 的身份）。</p>
+<pre><code class="language-yaml">apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { namespace: dev, name: pod-reader }
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "pods/log"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { namespace: dev, name: read-pods }
+subjects:
+  - kind: ServiceAccount
+    name: ci-runner
+    namespace: dev
+roleRef:
+  kind: Role
+  name: pod-reader
+  apiGroup: rbac.authorization.k8s.io
+</code></pre>
+<p>原则：<strong>最小权限</strong>。CI 只需要部署权限，不要给它 cluster-admin，否则一个流水线被攻破等于集群失守。</p>
+<h3>9.2 命名空间与配额</h3>
+<pre><code class="language-yaml">apiVersion: v1
+kind: ResourceQuota
+metadata: { namespace: dev, name: quota }
+spec:
+  hard:
+    requests.cpu: "4"
+    requests.memory: 8Gi
+    limits.cpu: "8"
+    limits.memory: 16Gi
+    pods: "20"
+</code></pre>
+<p>按团队/环境分命名空间（<code>dev</code>、<code>test</code>、<code>prod</code>），配 ResourceQuota 防某个服务把集群吃光。</p>
+<h3>9.3 日志与监控</h3>
+<table>
+<thead>
+<tr>
+<th>需求</th>
+<th>方案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>看日志</td>
+<td><code>kubectl logs</code>；集中采集用 Loki / ELK</td>
+</tr>
+<tr>
+<td>指标</td>
+<td>Prometheus + Grafana，抓 kubelet、cAdvisor、应用 <code>/actuator/prometheus</code></td>
+</tr>
+<tr>
+<td>链路追踪</td>
+<td>SkyWalking / Jaeger</td>
+</tr>
+<tr>
+<td>告警</td>
+<td>Alertmanager，按 Pod 重启数、5xx 率、P95 延迟配规则</td>
+</tr>
+</tbody>
+</table>
+<p>Java 应用接 Prometheus：加 <code>micrometer-registry-prometheus</code> 依赖，暴露 <code>/actuator/prometheus</code>，Pod 上加注解让 Prometheus 抓取。</p>
+<h3>9.4 优雅退出</h3>
+<p>Pod 被删除时：先标 Terminating → 从 Service 端点摘除 → 发 SIGTERM → 等 <code>terminationGracePeriodSeconds</code>（默认 30s）→ SIGKILL。</p>
+<p>Java 应用要做两件事：</p>
+<ol>
+<li>注册 shutdown hook，停止接收新请求、处理完在途请求。</li>
+<li><code>server.shutdown=graceful</code> + <code>spring.lifecycle.timeout-per-shutdown-phase=20s</code>。</li>
+</ol>
+<p>否则滚动更新时正在处理的请求会被打断，用户看到 502。</p>
+<hr />

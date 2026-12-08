@@ -1,0 +1,30 @@
+<h3>8.1 准备</h3>
+<p>项目根目录执行：</p>
+<pre><code class="language-bash">mvn clean package -DskipTests
+ls target/*.jar
+</code></pre>
+<h3>8.2 构建与运行</h3>
+<pre><code class="language-bash">docker build -t myapp:1.0 .
+docker run -d --name myapp -p 8080:8080 \
+  -e SPRING_PROFILES_ACTIVE=prod \
+  -e TZ=Asia/Shanghai \
+  -v /opt/logs:/app/logs \
+  myapp:1.0
+docker logs -f myapp
+curl http://127.0.0.1:8080/actuator/health
+</code></pre>
+<h3>8.3 JVM 在容器里的坑</h3>
+<p>JDK 8u191 之前，JVM 读不到容器内存限制，会按宿主机内存算堆大小，容器一跑就 OOM。三个处理：</p>
+<ol>
+<li>用 JDK 11+（默认 <code>UseContainerSupport</code>）。</li>
+<li>显式写 <code>-Xmx</code>，别用百分比。</li>
+<li>用 <code>-XX:MaxRAMPercentage=75.0</code> 让 JVM 按容器限额算。</li>
+</ol>
+<pre><code class="language-dockerfile">ENTRYPOINT ["sh", "-c", "java -XX:MaxRAMPercentage=75.0 -Duser.timezone=Asia/Shanghai -jar /app/app.jar"]
+</code></pre>
+<h3>8.4 非 root 运行</h3>
+<pre><code class="language-dockerfile">RUN groupadd -r app &amp;&amp; useradd -r -g app app
+USER app
+</code></pre>
+<p>root 容器逃逸风险高，等保和多数云平台都要求非 root。注意切用户后要确保 <code>/app</code> 目录对该用户可读。</p>
+<hr />

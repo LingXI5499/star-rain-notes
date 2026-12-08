@@ -1,0 +1,31 @@
+<pre><code class="language-cpp">try {
+    risky();
+} catch (const std::invalid_argument&amp; e) {
+    std::cerr &lt;&lt; e.what() &lt;&lt; '\n';
+} catch (...) {
+    std::cerr &lt;&lt; "unknown\n";
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>异常</td>
+<td>真正异常、无法就地处理</td>
+</tr>
+<tr>
+<td>返回码</td>
+<td>预期内的失败（文件不存在）</td>
+</tr>
+<tr>
+<td><code>optional</code> / <code>expected</code></td>
+<td>可能没有值</td>
+</tr>
+</tbody>
+</table>
+<p>不要用异常做流程控制；析构函数里不要抛异常。</p>

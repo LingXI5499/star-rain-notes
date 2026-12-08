@@ -1,0 +1,36 @@
+<h3>6.1 四种模式（只需懂两种）</h3>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>授权码 + PKCE</td>
+<td>第三方登录（最常用）</td>
+</tr>
+<tr>
+<td>客户端凭证</td>
+<td>服务间调用</td>
+</tr>
+<tr>
+<td>隐式</td>
+<td>已淘汰，不要用</td>
+</tr>
+<tr>
+<td>密码模式</td>
+<td>已淘汰，不要用</td>
+</tr>
+</tbody>
+</table>
+<p>流程：用户跳转授权页 → 同意 → 回调带 code → 后端用 code 换 token → 用 token 取用户信息。</p>
+<h3>6.2 单点登录</h3>
+<p>多个系统共用一套登录态。两种实现：</p>
+<ol>
+<li><strong>共享 Session</strong>：都连同一个 Redis，Cookie 同域。</li>
+<li><strong>统一认证中心 + Token</strong>：各系统校验同一份 token。</li>
+</ol>
+<p>关键点：注销要能全局生效，否则一个系统退出，其他还在。</p>
+<hr />

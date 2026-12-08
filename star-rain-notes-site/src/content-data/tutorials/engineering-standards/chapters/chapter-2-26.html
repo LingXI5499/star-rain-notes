@@ -1,0 +1,31 @@
+<p>典型场景：</p>
+<ul>
+<li>每天凌晨统计数据。</li>
+<li>每分钟扫描超时订单。</li>
+<li>定期清理过期验证码。</li>
+<li>定期生成报表。</li>
+<li>定期同步第三方数据。</li>
+</ul>
+<p>Spring 常用能力：</p>
+<ul>
+<li><code>@EnableScheduling</code></li>
+<li><code>@Scheduled</code></li>
+<li><code>TaskScheduler</code></li>
+<li>Quartz</li>
+</ul>
+<p>必须理解：</p>
+<ul>
+<li>Fixed Rate：按任务开始时间间隔调度。</li>
+<li>Fixed Delay：按前一次任务完成后间隔调度。</li>
+<li>Cron：按照日历表达式调度。</li>
+<li>时区。</li>
+<li>执行记录。</li>
+<li>异常处理。</li>
+<li>重复执行和并发执行。</li>
+<li>多实例部署时的任务协调。</li>
+</ul>
+<p>单实例简单任务可以使用 Spring
+Scheduling。多个实例部署时，必须额外设计任务唯一执行机制，不能假设
+<code>@Scheduled</code> 自动保证全局只执行一次。</p>
+<p>官方资料：<a href="https://docs.spring.io/spring-framework/reference/integration/scheduling.html">Spring Task Execution and
+Scheduling</a></p>

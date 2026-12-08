@@ -1,0 +1,23 @@
+<pre><code class="language-cpp">std::map&lt;std::string, int&gt; ordered;
+ordered["b"] = 2;
+ordered["a"] = 1;             // 遍历时按 key 升序
+
+std::unordered_map&lt;std::string, int&gt; fast;
+fast.reserve(1024);
+fast["x"] = 1;
+
+if (auto it = fast.find("x"); it != fast.end()) {
+    std::cout &lt;&lt; it-&gt;second;
+}
+</code></pre>
+<p><strong>注意 <code>operator[]</code> 会插入默认值</strong>。只想查询时用 <code>find</code> 或 <code>at</code>（<code>at</code> 越界抛异常）。</p>
+<p>自定义 key 需要提供哈希与相等比较：</p>
+<pre><code class="language-cpp">struct Point { int x, y; bool operator==(const Point&amp;) const = default; };
+
+struct PointHash {
+    size_t operator()(const Point&amp; p) const {
+        return std::hash&lt;int&gt;{}(p.x) ^ (std::hash&lt;int&gt;{}(p.y) &lt;&lt; 1);
+    }
+};
+std::unordered_map&lt;Point, std::string, PointHash&gt; grid;
+</code></pre>

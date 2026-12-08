@@ -1,0 +1,24 @@
+{
+  "slug": "tianjixuetang",
+  "title": "天机学堂 · 高并发专题实践",
+  "description": "在线教育项目的专题实践仓库，按天拆分高并发优化、点赞系统等模块的课件、压测脚本与作业，用于理解微服务拆分后的性能治理与缓存设计。",
+  "category": "实验与研究",
+  "format": "学习项目",
+  "techStack": [
+    "Java",
+    "Spring Cloud",
+    "Redis",
+    "RocketMQ",
+    "MySQL",
+    "JMeter"
+  ],
+  "status": "ARCHIVED",
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-01",
+  "startedOn": null,
+  "endedOn": null,
+  "featured": false,
+  "screenshots": [],
+  "links": [],
+  "path": "/portfolio/tianjixuetang/"
+}

@@ -1,0 +1,182 @@
+<h3>一、认证要回答三个问题</h3>
+<ol>
+<li>你是谁 —— 登录，校验账号密码。</li>
+<li>你怎么证明 —— 令牌，每次请求带上。</li>
+<li>你能做什么 —— 授权，接口级别判断。</li>
+</ol>
+<h3>二、Session 方案</h3>
+<pre><code class="language-text">登录成功 → 服务端生成 Session → 返回 JSESSIONID Cookie
+后续请求 → 浏览器自动带 Cookie → 服务端查 Session
+</code></pre>
+<pre><code class="language-java">@PostMapping("/login")
+public Result&lt;Void&gt; login(@RequestBody LoginForm form, HttpSession session) {
+    Emp emp = empService.login(form.username(), form.password());
+    session.setAttribute("empId", emp.getId());
+    return Result.ok(null);
+}
+</code></pre>
+<p>优点是服务端可随时失效；缺点是分布式部署要共享 Session（Redis），移动端与跨域也麻烦。</p>
+<h3>三、JWT 方案</h3>
+<h4>3.1 结构</h4>
+<pre><code class="language-text">header.payload.signature
+eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwiZXhwIjoxNzY0NTY3ODkwfQ.xxxx
+</code></pre>
+<ul>
+<li>header：算法</li>
+<li>payload：声明（用户 ID、过期时间），<strong>只是 Base64，不是加密</strong></li>
+<li>signature：用密钥签名，防篡改</li>
+</ul>
+<h4>3.2 生成与解析</h4>
+<pre><code class="language-java">public String createToken(Long empId) {
+    return Jwts.builder()
+        .subject(String.valueOf(empId))
+        .issuedAt(new Date())
+        .expiration(new Date(System.currentTimeMillis() + 2 * 3600_000))
+        .signWith(key)
+        .compact();
+}
+
+public Long parseToken(String token) {
+    Claims claims = Jwts.parser().verifyWith(key).build()
+        .parseSignedClaims(token).getPayload();
+    return Long.valueOf(claims.getSubject());
+}
+</code></pre>
+<p>密钥放配置或环境变量，长度足够（HS256 至少 32 字节），不要写死在代码里。</p>
+<h4>3.3 拦截器统一校验</h4>
+<pre><code class="language-java">public class TokenInterceptor implements HandlerInterceptor {
+    @Override
+    public boolean preHandle(HttpServletRequest req, HttpServletResponse resp, Object handler) throws IOException {
+        if (!(handler instanceof HandlerMethod)) return true;
+        String auth = req.getHeader("Authorization");
+        if (auth == null || !auth.startsWith("Bearer ")) {
+            write401(resp, "未登录");
+            return false;
+        }
+        try {
+            Long empId = tokenService.parseToken(auth.substring(7));
+            ThreadLocalUtil.set(empId);
+            return true;
+        } catch (Exception e) {
+            write401(resp, "登录已过期");
+            return false;
+        }
+    }
+
+    @Override
+    public void afterCompletion(HttpServletRequest req, HttpServletResponse resp, Object handler, Exception ex) {
+        ThreadLocalUtil.remove();
+    }
+}
+</code></pre>
+<p><code>afterCompletion</code> 里必须清理 ThreadLocal，否则线程复用会把上一个请求的用户带给下一个请求。</p>
+<h4>3.4 放行白名单</h4>
+<pre><code class="language-java">registry.addInterceptor(new TokenInterceptor())
+    .addPathPatterns("/**")
+    .excludePathPatterns("/login", "/files/**", "/error");
+</code></pre>
+<h3>四、两种方案怎么选</h3>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Session</th>
+<th>JWT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>存储</td>
+<td>服务端</td>
+<td>客户端</td>
+</tr>
+<tr>
+<td>失效</td>
+<td>立即</td>
+<td>到期前无法撤销</td>
+</tr>
+<tr>
+<td>扩展</td>
+<td>需共享存储</td>
+<td>无状态，易扩展</td>
+</tr>
+<tr>
+<td>跨端</td>
+<td>Cookie 受限</td>
+<td>请求头通用</td>
+</tr>
+<tr>
+<td>适合</td>
+<td>单体后台</td>
+<td>前后端分离、多端</td>
+</tr>
+</tbody>
+</table>
+<p>实践常见组合：JWT 短期 + Redis 存刷新令牌，兼顾无状态与可撤销。</p>
+<h3>五、密码存储</h3>
+<pre><code class="language-java">String salt = RandomUtil.randomString(8);
+String hash = DigestUtil.sha256(raw + salt);
+</code></pre>
+<p>更好的是 BCrypt，自带盐与计算成本：</p>
+<pre><code class="language-java">String hash = BCrypt.hashpw(raw, BCrypt.gensalt(10));
+boolean ok = BCrypt.checkpw(raw, hash);
+</code></pre>
+<p>永远不要用 MD5 存密码，也不要在日志里打印密码。</p>
+<h3>六、前端配合</h3>
+<pre><code class="language-js">// 登录成功后保存
+localStorage.setItem('token', data.token);
+
+// 请求头带上
+config.headers.Authorization = `Bearer ${token}`;
+
+// 401 统一跳登录
+if (body.code === 401) { localStorage.removeItem('token'); router.push('/login'); }
+</code></pre>
+<p>前端存 token 有 XSS 风险，因此所有输出要转义、富文本要过滤。更严格的方案是 HttpOnly Cookie + CSRF Token。</p>
+<h3>七、常见漏洞自查</h3>
+<table>
+<thead>
+<tr>
+<th>风险</th>
+<th>表现</th>
+<th>防护</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>越权</td>
+<td>改 URL 里的 id 就能看别人数据</td>
+<td>每次校验数据归属</td>
+</tr>
+<tr>
+<td>暴力破解</td>
+<td>无限次尝试密码</td>
+<td>失败计数 + 验证码 + 锁定</td>
+</tr>
+<tr>
+<td>令牌泄露</td>
+<td>token 写进 URL 或日志</td>
+<td>只放请求头，日志脱敏</td>
+</tr>
+<tr>
+<td>固定会话</td>
+<td>登录后不换 Session ID</td>
+<td>登录成功重建会话</td>
+</tr>
+<tr>
+<td>弱密钥</td>
+<td>JWT 密钥是 <code>123456</code></td>
+<td>长随机密钥，定期轮换</td>
+</tr>
+</tbody>
+</table>
+<p><strong>越权是最容易被忽略的一条</strong>：认证只解决「你是谁」，授权要解决「这条数据是不是你的」。</p>
+<h3>八、验收标准</h3>
+<ul>
+<li>[ ] 用 JWT 完成登录、拦截、放行白名单</li>
+<li>[ ] 说清 JWT 的 payload 为什么不能放敏感信息</li>
+<li>[ ] 解释 ThreadLocal 为什么必须在 <code>afterCompletion</code> 清理</li>
+<li>[ ] 给一个「改 id 看别人数据」的场景加上归属校验</li>
+<li>[ ] 对比 Session 与 JWT 的失效能力差异</li>
+</ul>
+<hr />

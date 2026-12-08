@@ -1,0 +1,131 @@
+<h3>3.1 命令的结构</h3>
+<pre><code class="language-bash">命令 [选项] [参数]
+ls -lh /var/log
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>部分</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>命令</td>
+<td>程序名</td>
+</tr>
+<tr>
+<td>选项</td>
+<td>以 <code>-</code> 或 <code>--</code> 开头，控制行为</td>
+</tr>
+<tr>
+<td>参数</td>
+<td>操作对象</td>
+</tr>
+</tbody>
+</table>
+<p><strong>短选项可合并</strong>：<code>ls -l -h -a</code> = <code>ls -lha</code>。</p>
+<h3>3.2 路径</h3>
+<pre><code class="language-bash">/var/log/nginx      绝对路径，从 / 开始
+log/nginx           相对路径，从当前目录开始
+./run.sh            当前目录下的 run.sh
+../conf             上一级目录的 conf
+~/data              家目录下的 data
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>符号</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.</code></td>
+<td>当前目录</td>
+</tr>
+<tr>
+<td><code>..</code></td>
+<td>上级目录</td>
+</tr>
+<tr>
+<td><code>~</code></td>
+<td>家目录</td>
+</tr>
+<tr>
+<td><code>-</code></td>
+<td>上一次所在目录</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-bash">cd -                 # 回到上一个目录
+</code></pre>
+<h3>3.3 家目录</h3>
+<table>
+<thead>
+<tr>
+<th>用户</th>
+<th>家目录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>root</td>
+<td><code>/root</code></td>
+</tr>
+<tr>
+<td>普通用户</td>
+<td><code>/home/用户名</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>登录后默认在家目录</strong>，配置文件（<code>.bashrc</code>、<code>.ssh</code>）也在这里。</p>
+<h3>3.4 历史、补全、别名</h3>
+<pre><code class="language-bash">history              # 历史命令
+!123                 # 执行第 123 条
+!!                   # 执行上一条
+Ctrl + R             # 搜索历史
+
+Tab                  # 补全路径/命令
+Ctrl + C             # 中断当前命令
+Ctrl + D             # 退出登录
+Ctrl + L             # 清屏
+</code></pre>
+<pre><code class="language-bash">alias ll='ls -lh --color=auto'
+unalias ll
+</code></pre>
+<p><strong>永久别名</strong>写进 <code>~/.bashrc</code>，然后 <code>source ~/.bashrc</code>。</p>
+<h3>3.5 环境变量</h3>
+<pre><code class="language-bash">export JAVA_HOME=/usr/local/jdk
+export PATH=$JAVA_HOME/bin:$PATH
+
+echo $JAVA_HOME
+env                  # 所有环境变量
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>生效范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>~/.bashrc</code></td>
+<td>当前用户，每次开 shell</td>
+</tr>
+<tr>
+<td><code>~/.bash_profile</code></td>
+<td>当前用户，登录时</td>
+</tr>
+<tr>
+<td><code>/etc/profile</code></td>
+<td>所有用户，登录时</td>
+</tr>
+<tr>
+<td><code>/etc/bashrc</code></td>
+<td>所有用户，开 shell</td>
+</tr>
+</tbody>
+</table>
+<p><strong>改了不生效</strong>：<code>source /etc/profile</code> 或重新登录。</p>

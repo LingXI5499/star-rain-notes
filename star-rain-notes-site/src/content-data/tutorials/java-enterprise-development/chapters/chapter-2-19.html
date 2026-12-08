@@ -1,0 +1,9 @@
+<ol>
+<li><strong>404</strong>：先看 URL 是否被 <code>@RequestMapping</code> 拼接正确，再看 Controller 是否在启动类同级或子包下。</li>
+<li><strong>400</strong>：看请求体 JSON 字段名、类型、日期格式；参数校验失败也会 400。</li>
+<li><strong>401/403</strong>：401 是没登录或 token 过期，403 是登录了但没权限。</li>
+<li><strong>500</strong>：看后端日志第一段 <code>Caused by</code>；常见是 SQL 语法、字段名、空指针、事务回滚。</li>
+<li><strong>跨域</strong>：看浏览器 Network 的预检 <code>OPTIONS</code> 是否返回 200，以及响应头有没有 <code>Access-Control-Allow-Origin</code>。</li>
+<li><strong>数据库连不上</strong>：先 <code>telnet host 3306</code>，再核对用户名/密码/库名/时区，最后看连接池是否耗尽。</li>
+</ol>
+<p>排查顺序永远是：<strong>先看日志和请求，再猜代码</strong>。不要一上来改配置。</p>

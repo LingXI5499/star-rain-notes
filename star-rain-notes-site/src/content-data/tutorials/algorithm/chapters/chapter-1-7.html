@@ -1,0 +1,46 @@
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>算法</th>
+<th>关键点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>无权最短路</td>
+<td>BFS</td>
+<td>一层层推进</td>
+</tr>
+<tr>
+<td>非负权最短路</td>
+<td>Dijkstra</td>
+<td>优先队列，不处理负边</td>
+</tr>
+<tr>
+<td>含负权</td>
+<td>Bellman-Ford</td>
+<td>松弛 V-1 轮，再判负环</td>
+</tr>
+<tr>
+<td>连通块</td>
+<td>DFS/BFS/并查集</td>
+<td>并查集更快</td>
+</tr>
+<tr>
+<td>依赖顺序</td>
+<td>拓扑排序</td>
+<td>入度为 0 入队</td>
+</tr>
+<tr>
+<td>最小生成树</td>
+<td>Kruskal</td>
+<td>按边排序 + 并查集</td>
+</tr>
+</tbody>
+</table>
+<p><strong>并查集</strong>三行核心：</p>
+<pre><code class="language-java">int find(int x) { return parent[x] == x ? x : (parent[x] = find(parent[x])); }
+void union(int a, int b) { parent[find(a)] = find(b); }
+</code></pre>
+<p>路径压缩后接近 O(1)，是「动态连通性」的首选。</p>

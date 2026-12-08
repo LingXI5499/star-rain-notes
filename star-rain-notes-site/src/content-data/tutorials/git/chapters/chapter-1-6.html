@@ -1,0 +1,52 @@
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>命令</th>
+<th>影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>工作区改动不要了</td>
+<td><code>git restore file</code></td>
+<td>丢弃未暂存改动</td>
+</tr>
+<tr>
+<td>暂存了但想撤回</td>
+<td><code>git restore --staged file</code></td>
+<td>退回工作区</td>
+</tr>
+<tr>
+<td>最近一次提交写错说明</td>
+<td><code>git commit --amend</code></td>
+<td>改写最近提交</td>
+</tr>
+<tr>
+<td>撤回提交但保留改动</td>
+<td><code>git reset --soft HEAD~1</code></td>
+<td>改动回到暂存区</td>
+</tr>
+<tr>
+<td>撤回提交并保留在工作区</td>
+<td><code>git reset --mixed HEAD~1</code></td>
+<td>改动回到工作区</td>
+</tr>
+<tr>
+<td>彻底丢弃</td>
+<td><code>git reset --hard HEAD~1</code></td>
+<td><strong>改动消失</strong></td>
+</tr>
+<tr>
+<td>已推送的提交要撤销</td>
+<td><code>git revert &lt;sha&gt;</code></td>
+<td>新增反向提交</td>
+</tr>
+</tbody>
+</table>
+<p><code>reset --hard</code> 是唯一会真正丢代码的命令。执行前先 <code>git stash</code> 或建一个临时分支。</p>
+<h3>6.1 reflog 是后悔药</h3>
+<pre><code class="language-bash">git reflog
+git reset --hard HEAD@{3}
+</code></pre>
+<p>只要提交过，reflog 里就有记录，误删也能找回（默认保留 90 天）。</p>

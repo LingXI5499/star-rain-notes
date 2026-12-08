@@ -1,0 +1,146 @@
+<h3>5.1 一个完整的 XML</h3>
+<pre><code class="language-xml">&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;bookstore&gt;
+  &lt;book category="编程"&gt;
+    &lt;title lang="zh"&gt;JavaScript 高级程序设计&lt;/title&gt;
+    &lt;author&gt;Matt Frisbie&lt;/author&gt;
+    &lt;price&gt;129.00&lt;/price&gt;
+  &lt;/book&gt;
+&lt;/bookstore&gt;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>组成</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;?xml ...?&gt;</code></td>
+<td>声明，必须在第一行</td>
+</tr>
+<tr>
+<td>根元素</td>
+<td>只能有一个，这里是 <code>bookstore</code></td>
+</tr>
+<tr>
+<td>元素</td>
+<td>成对标签，可嵌套</td>
+</tr>
+<tr>
+<td>属性</td>
+<td>写在开始标签里，值必须加引号</td>
+</tr>
+<tr>
+<td>文本</td>
+<td>标签之间的内容</td>
+</tr>
+</tbody>
+</table>
+<h3>5.2 良构（Well-Formed）的五条规则</h3>
+<ol>
+<li>必须有且只有一个根元素。</li>
+<li>标签必须正确闭合，<code>&lt;a&gt;&lt;/a&gt;</code> 或 <code>&lt;a/&gt;</code>。</li>
+<li>标签必须正确嵌套，不能交叉：<code>&lt;a&gt;&lt;b&gt;&lt;/a&gt;&lt;/b&gt;</code> 是错的。</li>
+<li>属性值必须加引号，且不能重复。</li>
+<li>区分大小写，<code>&lt;Book&gt;</code> 和 <code>&lt;book&gt;</code> 是两个元素。</li>
+</ol>
+<p><strong>良构 ≠ 合法</strong>。良构只是语法正确；是否符合业务规则，要靠 DTD/XSD 校验。</p>
+<h3>5.3 实体、注释与 CDATA</h3>
+<p><strong>实体引用</strong>（XML 里 <code>&lt;</code>、<code>&gt;</code>、<code>&amp;</code> 有特殊含义）：</p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>表示</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&amp;lt;</code></td>
+<td><code>&lt;</code></td>
+</tr>
+<tr>
+<td><code>&amp;gt;</code></td>
+<td><code>&gt;</code></td>
+</tr>
+<tr>
+<td><code>&amp;amp;</code></td>
+<td><code>&amp;</code></td>
+</tr>
+<tr>
+<td><code>&amp;quot;</code></td>
+<td><code>"</code></td>
+</tr>
+<tr>
+<td><code>&amp;apos;</code></td>
+<td><code>'</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>注释</strong>：</p>
+<pre><code class="language-xml">&lt;!-- 这是注释，不能嵌套 --&gt;
+</code></pre>
+<p><strong>CDATA</strong>：整段原样输出，不解析标签。</p>
+<pre><code class="language-xml">&lt;script&gt;
+  &lt;![CDATA[
+    if (a &lt; b &amp;&amp; c &gt; d) {
+      console.log("不需要转义");
+    }
+  ]]&gt;
+&lt;/script&gt;
+</code></pre>
+<p>CDATA 里不能包含 <code>]]&gt;</code>，否则提前结束。</p>
+<h3>5.4 命名空间</h3>
+<p>多个 Schema 混用时，同名元素会冲突。用 <code>xmlns</code> 声明命名空间：</p>
+<pre><code class="language-xml">&lt;beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xsi:schemaLocation="
+         http://www.springframework.org/schema/beans
+         https://www.springframework.org/schema/beans/spring-beans.xsd"&gt;
+
+  &lt;context:component-scan base-package="com.example"/&gt;
+&lt;/beans&gt;
+</code></pre>
+<ul>
+<li><code>xmlns:context="..."</code> 定义前缀 <code>context</code>。</li>
+<li>元素写成 <code>&lt;context:component-scan&gt;</code>。</li>
+<li>默认命名空间 <code>xmlns="..."</code> 作用于没有前缀的元素。</li>
+</ul>
+<h3>5.5 DOM 树模型</h3>
+<p>XML 解析后同样是一棵树：</p>
+<pre><code class="language-text">bookstore
+└── book (category="编程")
+    ├── title (lang="zh") → "JavaScript 高级程序设计"
+    ├── author → "Matt Frisbie"
+    └── price → "129.00"
+</code></pre>
+<p>Java 里常见三种解析方式：</p>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>特点</th>
+<th>场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DOM</td>
+<td>全量加载，可增删改</td>
+<td>小文件、需要修改</td>
+</tr>
+<tr>
+<td>SAX</td>
+<td>流式，只读，省内存</td>
+<td>大文件</td>
+</tr>
+<tr>
+<td>StAX</td>
+<td>拉模式流式</td>
+<td>大文件、可控</td>
+</tr>
+</tbody>
+</table>

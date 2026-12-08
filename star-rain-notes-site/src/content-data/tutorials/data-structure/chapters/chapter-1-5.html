@@ -1,0 +1,35 @@
+<h3>5.1 它凭什么快</h3>
+<pre><code class="language-text">key → hash 函数 → 桶下标 → 桶内查找
+</code></pre>
+<p>理想情况桶里只有一个元素，O(1)。冲突不可避免（鸽巢原理），两种解法：</p>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>做法</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>链地址法</td>
+<td>每个桶挂链表/红黑树</td>
+<td>Java HashMap 采用，实现简单</td>
+</tr>
+<tr>
+<td>开放寻址</td>
+<td>冲突了就往后找空位</td>
+<td>缓存友好，删除需标记</td>
+</tr>
+</tbody>
+</table>
+<h3>5.2 Java HashMap 的关键数字</h3>
+<ul>
+<li>默认容量 16，负载因子 0.75，超过就扩容为两倍。</li>
+<li>链表长度 ≥ 8 且容量 ≥ 64 时转红黑树，退化到 O(log n)。</li>
+<li>扩容时元素要么留在原位，要么移动「原容量」的距离——因为容量是 2 的幂。</li>
+</ul>
+<p><strong>为什么容量要是 2 的幂</strong>：<code>hash &amp; (n-1)</code> 等价于取模，但位运算更快。</p>
+<p><strong>为什么重写 equals 必须重写 hashCode</strong>：相等的对象必须有相同哈希，否则放进 HashMap 会「找不到」。</p>
+<h3>5.3 一致性哈希</h3>
+<p>普通取模分片，扩容时几乎全部 key 都要迁移。一致性哈希把节点和 key 都映射到一个环上，扩容只影响相邻一段，虚拟节点用来解决数据倾斜。</p>

@@ -1,0 +1,3 @@
+<pre><code class="language-bash">mvn wrapper:wrapper -Dmaven=3.9.9
+</code></pre>
+<p>生成 <code>mvnw</code>、<code>mvnw.cmd</code>、<code>.mvn/wrapper/</code>。之后用 <code>./mvnw clean package</code>，不依赖本机装了什么 Maven 版本。CI 里尤其应该用 wrapper。</p>

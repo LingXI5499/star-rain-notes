@@ -1,0 +1,39 @@
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>对策</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>调用慢</td>
+<td>超时 + 重试（仅幂等）+ 降级文案</td>
+</tr>
+<tr>
+<td>费用高</td>
+<td>小模型分流、缓存常见问题、限制 max_tokens</td>
+</tr>
+<tr>
+<td>上游限流</td>
+<td>令牌桶 + 队列 + 429 退避</td>
+</tr>
+<tr>
+<td>输出不可控</td>
+<td>低 temperature + 结构化输出 + 后置校验</td>
+</tr>
+<tr>
+<td>上下文超限</td>
+<td>截断 + 摘要 + 检索替代全量</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">@Bean
+public RetryTemplate retryTemplate() {
+    return RetryTemplate.builder()
+        .maxAttempts(3)
+        .exponentialBackoff(500, 2, 5000)
+        .retryOn(WebClientResponseException.TooManyRequests.class)
+        .build();
+}
+</code></pre>

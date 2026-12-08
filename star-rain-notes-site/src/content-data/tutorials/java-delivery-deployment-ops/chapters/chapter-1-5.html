@@ -1,0 +1,19 @@
+<pre><code class="language-dockerfile">FROM eclipse-temurin:17-jre
+WORKDIR /app
+COPY target/app.jar app.jar
+ENV TZ=Asia/Shanghai JAVA_OPTS="-Xms512m -Xmx1g"
+EXPOSE 8080
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]
+</code></pre>
+<p>原则：一个容器一个进程、镜像尽量小、不把密钥打进镜像、用 <code>.dockerignore</code> 排除无关文件。</p>
+<pre><code class="language-yaml">services:
+  app:
+    image: registry.example.com/app:1.2.0
+    restart: always
+    env_file: .env
+    ports: ["8080:8080"]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      retries: 3
+</code></pre>

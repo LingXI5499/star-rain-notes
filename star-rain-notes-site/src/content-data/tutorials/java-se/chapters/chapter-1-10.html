@@ -1,0 +1,61 @@
+<table>
+<thead>
+<tr>
+<th>语法</th>
+<th>规则</th>
+<th>常见坑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>变量</td>
+<td>先声明后使用，局部变量必须初始化</td>
+<td>成员变量有默认值，局部变量没有</td>
+</tr>
+<tr>
+<td>类型转换</td>
+<td>小转大自动，大转小强制</td>
+<td><code>int</code> 转 <code>byte</code> 溢出；<code>float</code> 精度丢失</td>
+</tr>
+<tr>
+<td><code>==</code> / <code>equals</code></td>
+<td>基本类型比值，引用类型比地址</td>
+<td>字符串内容比较必须 <code>equals</code></td>
+</tr>
+<tr>
+<td><code>switch</code></td>
+<td>支持 byte/short/int/char/String/enum</td>
+<td>忘记 <code>break</code> 会贯穿</td>
+</tr>
+<tr>
+<td>方法重载</td>
+<td>同名不同参数列表</td>
+<td>只看参数，不看返回值</td>
+</tr>
+<tr>
+<td>可变参数</td>
+<td><code>int... nums</code> 必须是最后一个参数</td>
+<td>传 <code>null</code> 会 NPE</td>
+</tr>
+<tr>
+<td>数组</td>
+<td>长度固定，索引 0 开始</td>
+<td><code>ArrayIndexOutOfBoundsException</code></td>
+</tr>
+<tr>
+<td>值传递</td>
+<td>Java 只有值传递</td>
+<td>传对象传的是引用副本，改属性有效、换对象无效</td>
+</tr>
+</tbody>
+</table>
+<p><strong>代码示例</strong>：</p>
+<pre><code class="language-java">int a = 10;
+long b = a;              // 自动
+byte c = (byte) 200;     // 强制，结果是 -56
+
+String s1 = "abc";
+String s2 = new String("abc");
+System.out.println(s1 == s2);      // false
+System.out.println(s1.equals(s2)); // true
+</code></pre>

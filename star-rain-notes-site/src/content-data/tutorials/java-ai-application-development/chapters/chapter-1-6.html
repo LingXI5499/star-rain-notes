@@ -1,0 +1,15 @@
+<pre><code class="language-text">文档 → 切块 → 向量化 → 存向量库
+问题 → 向量化 → top-k 检索 → 拼上下文 → 调用模型 → 返回 + 引用
+</code></pre>
+<pre><code class="language-java">@Bean
+VectorStore vectorStore(EmbeddingModel model) {
+    return new SimpleVectorStore(model);   // 演示用，生产换 Milvus / pgvector
+}
+
+String answer = chatClient.prompt()
+    .advisors(new QuestionAnswerAdvisor(vectorStore))
+    .user(question)
+    .call()
+    .content();
+</code></pre>
+<p>生产关注四件事：切块大小（300~800 字）、重叠（10%~15%）、混合检索（向量 + 关键词）、重排。</p>

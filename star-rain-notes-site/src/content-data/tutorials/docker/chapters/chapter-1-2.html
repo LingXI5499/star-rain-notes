@@ -1,0 +1,56 @@
+<h3>1.1 两者的隔离层次不同</h3>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>虚拟机</th>
+<th>容器</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>隔离单位</td>
+<td>整台硬件虚拟化，每个 VM 跑独立内核</td>
+<td>进程级隔离，共享宿主机内核</td>
+</tr>
+<tr>
+<td>启动速度</td>
+<td>分钟级</td>
+<td>秒级甚至毫秒级</td>
+</tr>
+<tr>
+<td>体积</td>
+<td>GB 级</td>
+<td>MB 级</td>
+</tr>
+<tr>
+<td>资源开销</td>
+<td>每个 VM 固定占内存、CPU</td>
+<td>按需占用，几乎无额外开销</td>
+</tr>
+<tr>
+<td>隔离强度</td>
+<td>强（硬件级）</td>
+<td>中（namespace + cgroup）</td>
+</tr>
+<tr>
+<td>适用场景</td>
+<td>需要不同内核、强隔离</td>
+<td>应用打包、快速交付、弹性扩容</td>
+</tr>
+</tbody>
+</table>
+<p>容器靠 Linux 的两项能力实现隔离：</p>
+<ul>
+<li><strong>Namespace</strong>：让进程「看不见」别人的东西——自己的 PID 编号、自己的网卡、自己的主机名、自己的挂载目录。<code>docker exec</code> 进容器看到 PID 是 1，就是 PID namespace 的效果。</li>
+<li><strong>Cgroup</strong>：限制「能用多少」——CPU 核数、内存上限、磁盘 IO 速率。</li>
+</ul>
+<p>所以容器不是「小虚拟机」，它就是<strong>一个被关起来、资源被限额的普通进程</strong>。容器里 <code>ps</code> 只能看到自己那几个进程，是因为它看到的是一棵被隔离的进程树。</p>
+<h3>1.2 为什么企业都用它</h3>
+<ol>
+<li><strong>环境一致</strong>：开发、测试、生产用同一个镜像，不再有「我这儿没问题」。</li>
+<li><strong>交付标准化</strong>：交付物从「一份 war 包 + 一堆部署文档」变成「一个镜像 + 一条命令」。</li>
+<li><strong>弹性与密度</strong>：一台 16G 服务器能跑几十个容器，虚拟机最多两三个。</li>
+<li><strong>回滚快</strong>：出问题换回上一个 tag 的镜像，秒级回滚。</li>
+</ol>
+<hr />

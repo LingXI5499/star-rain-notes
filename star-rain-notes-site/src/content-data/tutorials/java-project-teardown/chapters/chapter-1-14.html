@@ -1,0 +1,10 @@
+<ul>
+<li><strong>在线教育/内容平台</strong>：课程、章节、学习进度、排行榜、签到、优惠券。</li>
+<li><strong>高并发计数</strong>：点赞、播放量、学习时长，用 Redis + 定时落库。</li>
+<li><strong>排行榜</strong>：学习榜、积分榜，用 ZSet + 周期任务。</li>
+<li><strong>资格校验</strong>：秒杀/领券前预校验，用 Lua 原子扣减。</li>
+<li><strong>异步任务</strong>：通知、导出、对账，用 RabbitMQ + XXL-JOB。</li>
+<li><strong>微服务治理</strong>：Nacos、Feign、Sentinel、Seata 的通用组合。</li>
+</ul>
+<p><strong>语法解析</strong>：<code>@XxlJob</code> 标记任务方法，<code>XxlJobHelper.getShardIndex()</code> 取分片；<code>@RabbitListener</code> 声明消费者，手动 ACK 用 <code>Channel</code>；Redisson <code>RLock.tryLock(wait, lease, unit)</code> 三个时间参数分别控制等待、持有、单位。</p>
+<p><strong>学习建议</strong>：不要按源码顺序读，先画「请求 → 缓存 → DB → MQ → 任务」的链路图，再按链路找类。</p>

@@ -1,0 +1,123 @@
+{
+  "slug": "kubernetes",
+  "title": "Kubernetes 与云原生",
+  "description": "Pod、Deployment、Service、存储、调度、探针与排障。",
+  "category": "通用编程与开发工具体系",
+  "categorySlug": "315825310246",
+  "categoryId": "3",
+  "publishedAt": "2026-12-01",
+  "chapterCount": 13,
+  "wordCount": 12155,
+  "groups": [
+    {
+      "title": "Kubernetes与云原生",
+      "chapters": [
+        {
+          "slug": "chapter-1-1",
+          "title": "导读：有了 Docker 为什么还要 K8s",
+          "description": "Docker 解决的是「一个容器怎么跑」，K8s 解决的是「一百个容器怎么管」。 单机 Compose 的问题在规模化时…",
+          "path": "/tutorials/kubernetes/chapter-1-1/",
+          "wordCount": 314,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-2",
+          "title": "第一章 云原生与 K8s 全景",
+          "description": "1.1 云原生是什么 CNCF 的定义可以简化成四层： 容器化 ：应用打包成镜像（Docker）。 编排 ：容器由 K8…",
+          "path": "/tutorials/kubernetes/chapter-1-2/",
+          "wordCount": 731,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-3",
+          "title": "第二章 本地集群搭建",
+          "description": "2.1 三种方式 工具 特点 适用 minikube 单节点，功能全，支持 minikube service 暴露服务 …",
+          "path": "/tutorials/kubernetes/chapter-1-3/",
+          "wordCount": 689,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-4",
+          "title": "第三章 Pod：最小调度单元",
+          "description": "3.1 一个 Pod 是什么 Pod 是「一个或多个容器的共享运行环境」：共享网络命名空间（同一 Pod 内 local…",
+          "path": "/tutorials/kubernetes/chapter-1-4/",
+          "wordCount": 554,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-5",
+          "title": "第四章 Deployment 与滚动更新",
+          "description": "4.1 Deployment 清单 apiVersion: apps/v1 kind: Deployment metad…",
+          "path": "/tutorials/kubernetes/chapter-1-5/",
+          "wordCount": 1475,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-6",
+          "title": "第五章 Service 与 Ingress",
+          "description": "5.1 Service 四种类型 类型 作用 场景 ClusterIP（默认） 集群内虚拟 IP，DNS 可解析 服务间…",
+          "path": "/tutorials/kubernetes/chapter-1-6/",
+          "wordCount": 836,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-7",
+          "title": "第六章 配置与密钥",
+          "description": "6.1 ConfigMap kubectl create configmap app-config --from-fil…",
+          "path": "/tutorials/kubernetes/chapter-1-7/",
+          "wordCount": 747,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-8",
+          "title": "第七章 存储：Volume、PV、PVC",
+          "description": "7.1 三个层次 概念 谁定义 说明 Volume Pod 内 容器间共享目录，生命周期跟 Pod PV（Persist…",
+          "path": "/tutorials/kubernetes/chapter-1-8/",
+          "wordCount": 1099,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-9",
+          "title": "第八章 网络与调度",
+          "description": "8.1 网络模型 K8s 要求： 每个 Pod 有独立 IP，Pod 之间可直接通信，不需 NAT 。实现靠 CNI 插…",
+          "path": "/tutorials/kubernetes/chapter-1-9/",
+          "wordCount": 960,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-10",
+          "title": "第九章 安全、配额与可观测",
+          "description": "9.1 RBAC 三个概念：Role（能做什么）、RoleBinding（谁有这个权限）、ServiceAccount（…",
+          "path": "/tutorials/kubernetes/chapter-1-10/",
+          "wordCount": 1212,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-11",
+          "title": "第十章 Helm、GitOps 与弹性伸缩",
+          "description": "10.1 Helm Helm 是 K8s 的「包管理器」，把一组 YAML 参数化成 Chart，用 values.ya…",
+          "path": "/tutorials/kubernetes/chapter-1-11/",
+          "wordCount": 892,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-12",
+          "title": "第十一章 排障手册",
+          "description": "11.1 按状态查 状态 常见原因 排查 Pending 资源不足、亲和性不满足、PVC 没绑上 describe 看 …",
+          "path": "/tutorials/kubernetes/chapter-1-12/",
+          "wordCount": 977,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-13",
+          "title": "第十二章 综合实战与验收",
+          "description": "12.1 实战：把 Docker 篇的博客搬到 K8s 前提：镜像已推到仓库，minikube 已启动。 步骤 1：命名…",
+          "path": "/tutorials/kubernetes/chapter-1-13/",
+          "wordCount": 1669,
+          "hasBody": true
+        }
+      ]
+    }
+  ],
+  "path": "/tutorials/kubernetes/"
+}

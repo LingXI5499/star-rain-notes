@@ -1,0 +1,68 @@
+[
+  {
+    "id": "900",
+    "title": "专题清单",
+    "type": "FEATURE_LIST",
+    "html": "",
+    "data": {
+      "items": [
+        {
+          "title": "高并发优化",
+          "description": "缓存穿透/击穿/雪崩的处理，热点数据预热与降级。"
+        },
+        {
+          "title": "点赞系统",
+          "description": "点赞、取消、计数与排行榜的写入放大问题。"
+        },
+        {
+          "title": "压测与观测",
+          "description": "JMeter 脚本、瓶颈定位与优化前后对比。"
+        }
+      ]
+    },
+    "media": []
+  },
+  {
+    "id": "901",
+    "title": "技术栈",
+    "type": "TECH_STACK",
+    "html": "",
+    "data": {
+      "items": [
+        {
+          "name": "Java",
+          "group": ""
+        },
+        {
+          "name": "Spring Cloud",
+          "group": ""
+        },
+        {
+          "name": "Redis",
+          "group": ""
+        },
+        {
+          "name": "RocketMQ",
+          "group": ""
+        },
+        {
+          "name": "MySQL",
+          "group": ""
+        },
+        {
+          "name": "JMeter",
+          "group": ""
+        }
+      ]
+    },
+    "media": []
+  },
+  {
+    "id": "902",
+    "title": "边界说明",
+    "type": "MARKDOWN",
+    "html": "<p>学习型仓库：以课件、脚本和作业为主，不承诺完整业务可运行，也不代表生产级实现。</p>",
+    "data": {},
+    "media": []
+  }
+]

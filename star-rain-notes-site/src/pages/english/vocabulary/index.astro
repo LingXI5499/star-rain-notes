@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import VocabBrowser from '../../../components/astro/VocabBrowser.astro';
+import { vocabStats } from '../../../utils/vocabulary-books';
+
+const title = '词汇';
+const description = `人教版中学教材词汇 ${vocabStats.words.toLocaleString()} 个去重单词，按 ${vocabStats.categories} 类 ${vocabStats.topics} 个主题筛选，含音标、释义与教材例句。`;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: title,
+  description,
+  inLanguage: 'zh-CN',
+};
+---
+
+<BaseLayout title={title} description={description} schema={schema}>
+  <VocabBrowser />
+</BaseLayout>

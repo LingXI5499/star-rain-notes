@@ -1,0 +1,135 @@
+<h3>3.1 Dart 基础</h3>
+<pre><code class="language-dart">void main() {
+  var name = '小明';
+  int age = 18;
+  List&lt;String&gt; list = ['a', 'b'];
+
+  // 空安全
+  String? nickname;
+  String title = nickname ?? '未命名';
+
+  // 异步
+  Future&lt;void&gt; load() async {
+    final data = await fetchData();
+  }
+}
+</code></pre>
+<p><strong>和 TS 的相似</strong>：类型注解、泛型、async/await。<strong>不同</strong>：Dart 是空安全语言，默认非空。</p>
+<h3>3.2 环境与热重载</h3>
+<pre><code class="language-bash">flutter create my_app
+cd my_app
+flutter run
+</code></pre>
+<p><strong>热重载（Hot Reload）</strong>：改代码按 <code>r</code>，界面立刻更新，状态保留。这是 Flutter 开发体验最好的地方。</p>
+<h3>3.3 Widget 体系</h3>
+<pre><code class="language-dart">class UserCard extends StatelessWidget {
+  final String name;
+
+  const UserCard({super.key, required this.name});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(name, style: const TextStyle(fontSize: 16)),
+          const SizedBox(height: 8),
+          ElevatedButton(onPressed: () {}, child: const Text('查看')),
+        ],
+      ),
+    );
+  }
+}
+</code></pre>
+<p><strong>核心认知</strong>：<strong>一切皆 Widget</strong>。布局、文字、间距、按钮都是 Widget。</p>
+<table>
+<thead>
+<tr>
+<th>布局</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Row</code> / <code>Column</code></td>
+<td>横/竖排列</td>
+</tr>
+<tr>
+<td><code>Stack</code></td>
+<td>层叠</td>
+</tr>
+<tr>
+<td><code>Expanded</code></td>
+<td>占满剩余空间</td>
+</tr>
+<tr>
+<td><code>Padding</code></td>
+<td>内边距</td>
+</tr>
+<tr>
+<td><code>SizedBox</code></td>
+<td>固定尺寸/间距</td>
+</tr>
+<tr>
+<td><code>ListView</code></td>
+<td>列表</td>
+</tr>
+</tbody>
+</table>
+<h3>3.4 状态管理</h3>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setState</code></td>
+<td>最简单，只适合局部</td>
+</tr>
+<tr>
+<td>Provider</td>
+<td>官方推荐，轻量</td>
+</tr>
+<tr>
+<td>Riverpod</td>
+<td>Provider 升级版，编译期安全</td>
+</tr>
+<tr>
+<td>Bloc</td>
+<td>事件驱动，适合复杂业务</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-dart">// Provider
+final countProvider = ChangeNotifierProvider((ref) =&gt; Counter());
+
+class Counter extends ChangeNotifier {
+  int count = 0;
+  void inc() {
+    count++;
+    notifyListeners();
+  }
+}
+</code></pre>
+<h3>3.5 路由与网络</h3>
+<pre><code class="language-dart">// 路由
+Navigator.pushNamed(context, '/detail');
+
+// 网络
+final res = await http.get(Uri.parse('https://api.example.com/user'));
+final data = jsonDecode(res.body);
+</code></pre>
+<h3>3.6 打包</h3>
+<pre><code class="language-bash">flutter build apk --release
+flutter build ios --release
+flutter build windows
+</code></pre>

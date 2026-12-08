@@ -1,0 +1,142 @@
+<h3>14.1 构建可运行的 jar</h3>
+<pre><code class="language-bash">mvn clean package -DskipTests
+java -jar target/app-1.0.0.jar --spring.profiles.active=prod
+</code></pre>
+<p><strong>语法解析</strong>：</p>
+<ul>
+<li><code>--spring.profiles.active=prod</code> 是 Spring Boot 的命令行参数，优先级高于配置文件。</li>
+<li>生产不要用 <code>-DskipTests</code> 长期跳过测试，CI 里应单独跑测试阶段。</li>
+<li>jar 启动慢时加 <code>-XX:TieredStopAtLevel=1</code> 只适合本地，不适合生产。</li>
+</ul>
+<h3>14.2 systemd 托管</h3>
+<pre><code class="language-ini">[Unit]
+Description=star-rain app
+After=network.target
+
+[Service]
+User=app
+WorkingDirectory=/opt/app
+Environment="JAVA_OPTS=-Xms512m -Xmx1g -XX:+UseG1GC"
+EnvironmentFile=/opt/app/.env
+ExecStart=/usr/bin/java $JAVA_OPTS -jar /opt/app/app.jar
+SuccessExitStatus=143
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+</code></pre>
+<pre><code class="language-bash">sudo systemctl daemon-reload
+sudo systemctl enable --now app
+sudo systemctl status app
+journalctl -u app -f
+</code></pre>
+<p><strong>语法解析</strong>：<code>Restart=always</code> 让进程崩溃后自动拉起；<code>SuccessExitStatus=143</code> 把 SIGTERM 当成正常退出；<code>EnvironmentFile</code> 把密钥放在文件里，不要写进 unit。</p>
+<h3>14.3 Nginx 完整配置</h3>
+<pre><code class="language-nginx">upstream app {
+    server 127.0.0.1:8080;
+    keepalive 32;
+}
+
+server {
+    listen 80;
+    server_name example.com;
+
+    client_max_body_size 20m;
+
+    location /api/ {
+        proxy_pass http://app/;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_connect_timeout 3s;
+        proxy_read_timeout 60s;
+        proxy_buffering off;
+    }
+
+    location / {
+        root /var/www/web;
+        try_files $uri $uri/ /index.html;
+        expires 7d;
+    }
+
+    location = /health {
+        proxy_pass http://app/actuator/health;
+        access_log off;
+    }
+}
+</code></pre>
+<p><strong>语法解析</strong>：</p>
+<ul>
+<li><code>proxy_pass http://app/;</code> 末尾斜杠会把 <code>/api/</code> 前缀替换掉；不写斜杠则保留。</li>
+<li><code>try_files $uri $uri/ /index.html</code> 解决单页应用刷新 404。</li>
+<li><code>proxy_buffering off</code> 让 SSE/流式响应实时到达。</li>
+<li><code>client_max_body_size</code> 控制上传大小，默认 1MB 很容易踩坑。</li>
+</ul>
+<h3>14.4 多阶段 Dockerfile</h3>
+<pre><code class="language-dockerfile"># 构建阶段
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /src
+COPY pom.xml .
+RUN mvn -B dependency:go-offline
+COPY src ./src
+RUN mvn -B clean package -DskipTests
+
+# 运行阶段
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+RUN useradd -r -u 1001 app
+COPY --from=build /src/target/app-1.0.0.jar app.jar
+USER app
+ENV TZ=Asia/Shanghai
+EXPOSE 8080
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75.0", "-jar", "/app/app.jar"]
+</code></pre>
+<p><strong>语法解析</strong>：</p>
+<ul>
+<li>多阶段构建把 Maven 和源码留在构建阶段，运行镜像只带 JRE + jar，体积小、攻击面小。</li>
+<li>先 <code>COPY pom.xml</code> 再 <code>go-offline</code>，利用 Docker 层缓存，改代码不用重下依赖。</li>
+<li>用非 root 用户运行，降低容器逃逸风险。</li>
+<li><code>MaxRAMPercentage</code> 让 JVM 按容器内存限制算堆，比写死 <code>-Xmx</code> 更适合 K8s。</li>
+</ul>
+<h3>14.5 Docker Compose 编排</h3>
+<pre><code class="language-yaml">services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_DATABASE: app
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./sql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      retries: 10
+
+  app:
+    build: .
+    env_file: .env
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  nginx:
+    image: nginx:1.27
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./dist:/usr/share/nginx/html:ro
+    depends_on:
+      - app
+
+volumes:
+  mysql-data:
+</code></pre>
+<p><strong>语法解析</strong>：<code>depends_on</code> 只保证启动顺序，<code>condition: service_healthy</code> 才等健康检查通过；数据库数据必须用 volume；配置用 <code>:ro</code> 只读挂载。</p>

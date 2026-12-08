@@ -1,0 +1,14 @@
+<p><strong>是什么</strong>：Swagger 的增强 UI，提供 <code>/doc.html</code>、接口排序、离线文档、在线调试。</p>
+<p><strong>为什么</strong>：前后端联调需要契约；Knife4j 比原生 Swagger UI 更好用。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li>加 <code>knife4j-spring-boot-starter</code>。</li>
+<li>配 Docket/OpenAPI 信息。</li>
+<li>用 <code>@Api</code>、<code>@ApiOperation</code>、<code>@ApiModel</code>、<code>@ApiModelProperty</code> 描述。</li>
+<li>前端 iframe 指向 <code>/doc.html</code>。</li>
+</ul>
+<p><strong>边界</strong>：</p>
+<ul>
+<li>若依 <code>AjaxResult</code> 继承 <code>HashMap</code>，Swagger 解析会异常；用 <code>R</code> 或明确泛型结构。</li>
+<li>生产关闭或加权限，别把接口和字段暴露给公网。</li>
+</ul>

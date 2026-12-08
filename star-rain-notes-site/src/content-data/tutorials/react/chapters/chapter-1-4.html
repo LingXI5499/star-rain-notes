@@ -1,0 +1,124 @@
+<h3>3.1 事件处理</h3>
+<pre><code class="language-jsx">function Button() {
+  function handleClick(e) {
+    console.log(e.target)
+  }
+
+  return &lt;button onClick={handleClick}&gt;点我&lt;/button&gt;
+}
+</code></pre>
+<pre><code class="language-jsx">// 传参：用箭头函数包一层
+&lt;button onClick={() =&gt; deleteItem(id)}&gt;删除&lt;/button&gt;
+
+// 错：直接调用，渲染时就执行了
+&lt;button onClick={deleteItem(id)}&gt;
+</code></pre>
+<h3>3.2 useState</h3>
+<pre><code class="language-jsx">import { useState } from 'react'
+
+function Counter() {
+  const [count, setCount] = useState(0)
+
+  return (
+    &lt;div&gt;
+      &lt;p&gt;{count}&lt;/p&gt;
+      &lt;button onClick={() =&gt; setCount(count + 1)}&gt;+1&lt;/button&gt;
+    &lt;/div&gt;
+  )
+}
+</code></pre>
+<p><strong>useState 的三个要点</strong>：</p>
+<ol>
+<li>初始值只在首次渲染用。</li>
+<li><code>setState</code> 是<strong>替换</strong>，不是合并（对象要手动展开）。</li>
+<li><code>setState</code> 是异步批量的，改完不能立刻读到新值。</li>
+</ol>
+<h3>3.3 渲染与提交</h3>
+<pre><code class="language-text">setState
+  → 标记需要更新
+  → 重新执行组件函数（Render）
+  → 生成新 JSX
+  → 对比（Reconciliation）
+  → 提交到 DOM（Commit）
+</code></pre>
+<p><strong>关键</strong>：<code>setState</code> 不是「改值」，是「请求重新渲染」。</p>
+<h3>3.4 State 快照</h3>
+<pre><code class="language-jsx">function Counter() {
+  const [count, setCount] = useState(0)
+
+  function handle() {
+    setCount(count + 1)
+    setCount(count + 1)
+    setCount(count + 1)
+    // 结果是 1，不是 3
+  }
+}
+</code></pre>
+<p><strong>原因</strong>：三次用的都是同一个快照 <code>count = 0</code>。</p>
+<p><strong>正确写法</strong>（函数式更新）：</p>
+<pre><code class="language-jsx">setCount(c =&gt; c + 1)
+setCount(c =&gt; c + 1)
+setCount(c =&gt; c + 1)
+// 结果 3
+</code></pre>
+<h3>3.5 更新对象与数组</h3>
+<pre><code class="language-jsx">// 对象：展开新建
+setUser({ ...user, name: '小红' })
+
+// 数组：增
+setList([...list, newItem])
+
+// 删
+setList(list.filter(i =&gt; i.id !== id))
+
+// 改
+setList(list.map(i =&gt; i.id === id ? { ...i, done: true } : i))
+</code></pre>
+<p><strong>绝对不能原地改</strong>：</p>
+<pre><code class="language-jsx">// 错：React 检测不到变化
+list.push(item)
+setList(list)
+
+user.name = 'x'
+setUser(user)
+</code></pre>
+<h3>3.6 受控组件</h3>
+<pre><code class="language-jsx">function LoginForm() {
+  const [form, setForm] = useState({ username: '', password: '' })
+
+  function change(e) {
+    const { name, value } = e.target
+    setForm({ ...form, [name]: value })
+  }
+
+  return (
+    &lt;form onSubmit={e =&gt; { e.preventDefault(); submit(form) }}&gt;
+      &lt;input name="username" value={form.username} onChange={change} /&gt;
+      &lt;input name="password" value={form.password} onChange={change} /&gt;
+      &lt;button type="submit"&gt;登录&lt;/button&gt;
+    &lt;/form&gt;
+  )
+}
+</code></pre>
+<p><strong>受控 vs 非受控</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>值从哪来</th>
+<th>适合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>受控</td>
+<td>state</td>
+<td>需要校验、联动</td>
+</tr>
+<tr>
+<td>非受控</td>
+<td>DOM 自己管</td>
+<td>简单表单、文件</td>
+</tr>
+</tbody>
+</table>

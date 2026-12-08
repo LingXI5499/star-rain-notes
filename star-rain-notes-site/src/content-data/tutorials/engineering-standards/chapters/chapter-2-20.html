@@ -1,0 +1,31 @@
+<p><strong>核心问题</strong>：一组相关数据库操作，要么全部成功，要么全部失败。</p>
+<p>例如创建订单：</p>
+<pre><code class="language-text">创建订单
+  ↓
+创建订单明细
+  ↓
+扣减库存
+  ↓
+提交事务
+</code></pre>
+<p>任何关键步骤失败，都应该按业务规则回滚。</p>
+<p>常见工具：</p>
+<ul>
+<li><code>@Transactional</code></li>
+<li><code>PlatformTransactionManager</code></li>
+<li><code>TransactionTemplate</code></li>
+<li>事务传播行为</li>
+<li>隔离级别</li>
+<li>回滚规则</li>
+</ul>
+<p>必须理解：</p>
+<ol>
+<li>事务边界应放在业务 Service 层。</li>
+<li>默认代理模式下，同一个对象内部自调用不会经过代理，因此可能导致
+<code>@Transactional</code> 不生效。</li>
+<li>普通线程事务不会自动传播到新创建的线程。</li>
+<li>数据库事务不能自动覆盖远程 HTTP 调用或消息系统。</li>
+<li>不要在事务中长时间等待第三方接口。</li>
+</ol>
+<p>官方资料：<a href="https://docs.spring.io/spring-framework/reference/data-access/transaction.html">Spring Transaction
+Management</a></p>

@@ -1,0 +1,16 @@
+<pre><code class="language-python">from pydantic import BaseModel, ValidationError
+
+class WeatherArgs(BaseModel):
+    city: str
+    date: str | None = None
+
+def handle_tool(name: str, raw: str) -&gt; str:
+    if name == "get_weather":
+        try:
+            args = WeatherArgs.model_validate_json(raw)
+        except ValidationError as e:
+            return f"参数不合法：{e.errors()}"
+        return f"{args.city} 明天多云"
+    return f"未知工具：{name}"
+</code></pre>
+<p>模型返回的 JSON 必须当成不可信输入：先校验，再执行。工具执行失败要把错误文本回传模型，让它自己纠正，而不是直接抛 500。</p>

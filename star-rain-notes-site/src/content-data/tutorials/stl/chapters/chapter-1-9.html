@@ -1,0 +1,8 @@
+<pre><code class="language-cpp">std::stack&lt;int&gt; st;                    // 默认基于 deque
+std::queue&lt;int&gt; q;
+std::priority_queue&lt;int&gt; maxHeap;      // 大顶堆
+std::priority_queue&lt;int, std::vector&lt;int&gt;, std::greater&lt;int&gt;&gt; minHeap;
+
+std::vector&lt;int&gt; v{3,1,2};
+std::sort(v.rbegin(), v.rend());       // 反向迭代器
+</code></pre>

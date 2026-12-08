@@ -1,11 +1,8 @@
-<h2>本章知识点</h2>
 <ul>
-<li>正则表达式的用途与匹配模型</li>
-<li>普通字符、字符类与量词</li>
-<li>边界、分组与转义</li>
-<li>String.matches、split、replaceAll</li>
-<li>Pattern 的编译</li>
-<li>Matcher 的 matches、find、group</li>
-<li>捕获组</li>
-<li>输入校验与文本提取的适用边界</li>
+<li><strong>字符串处理</strong>：用户名/手机号校验、日志拼接、模板替换、URL 参数解析。</li>
+<li><strong>金额计算</strong>：<code>BigDecimal</code> 做价格、折扣、税费，避免 <code>double</code> 精度误差。</li>
+<li><strong>日期时间</strong>：订单超时、签到、统计按天/按月、时区转换，用 <code>java.time</code> 而不是 <code>Date</code>。</li>
+<li><strong>集合工具</strong>：<code>Arrays.asList</code>、<code>Collections.sort</code>、<code>Objects.equals</code> 在日常业务里出现频率极高。</li>
+<li><strong>正则</strong>：手机号、邮箱、身份证、车牌、日志解析；正则要预编译，避免回溯爆炸。</li>
 </ul>
+<p><strong>学习建议</strong>：把这一篇当速查表，遇到业务先想「JDK 有没有现成 API」，不要手写一堆循环。</p>

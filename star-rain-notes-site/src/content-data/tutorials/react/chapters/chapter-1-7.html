@@ -1,0 +1,66 @@
+<h3>6.1 路由表</h3>
+<pre><code class="language-jsx">import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+
+const router = createBrowserRouter([
+  {
+    path: '/',
+    element: &lt;Layout /&gt;,
+    children: [
+      { index: true, element: &lt;Home /&gt; },
+      { path: 'user', element: &lt;UserList /&gt; },
+      { path: 'user/:id', element: &lt;UserDetail /&gt; }
+    ]
+  },
+  { path: '*', element: &lt;NotFound /&gt; }
+])
+
+&lt;RouterProvider router={router} /&gt;
+</code></pre>
+<h3>6.2 布局路由</h3>
+<pre><code class="language-jsx">function Layout() {
+  return (
+    &lt;div className="layout"&gt;
+      &lt;Sidebar /&gt;
+      &lt;main&gt;
+        &lt;Outlet /&gt;   &lt;!-- 子路由渲染在这 --&gt;
+      &lt;/main&gt;
+    &lt;/div&gt;
+  )
+}
+</code></pre>
+<h3>6.3 参数</h3>
+<pre><code class="language-jsx">// 动态参数
+const { id } = useParams()
+
+// 查询参数
+const [searchParams] = useSearchParams()
+const page = Number(searchParams.get('page') || 1)
+</code></pre>
+<h3>6.4 编程式导航</h3>
+<pre><code class="language-jsx">const navigate = useNavigate()
+
+navigate('/user/1')
+navigate('/login', { state: { from: location.pathname } })
+navigate(-1)
+</code></pre>
+<h3>6.5 路由守卫</h3>
+<p>React Router 没有「守卫」，用组件包一层：</p>
+<pre><code class="language-jsx">function AuthRoute({ children }) {
+  const token = useUserStore(s =&gt; s.token)
+  const navigate = useNavigate()
+
+  useEffect(() =&gt; {
+    if (!token) navigate('/login')
+  }, [token])
+
+  return token ? children : null
+}
+
+&lt;AuthRoute&gt;&lt;UserList /&gt;&lt;/AuthRoute&gt;
+</code></pre>
+<h3>6.6 懒加载</h3>
+<pre><code class="language-jsx">{
+  path: 'user',
+  lazy: () =&gt; import('./pages/UserList')
+}
+</code></pre>

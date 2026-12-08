@@ -1,0 +1,13 @@
+<p>一个提交只做一件事。写不清的提交说明，通常是提交里塞了太多事。</p>
+<pre><code class="language-text">feat: 新增部门分页查询
+fix: 修复登录令牌过期未跳转
+refactor: 抽取统一返回结构
+docs: 补充部署说明
+test: 补充分页边界用例
+chore: 升级 Spring Boot 到 3.5
+</code></pre>
+<p>规范的价值：出问题时能 <code>git log</code> 快速定位，回滚时能只回滚一件事。</p>
+<h3>3.1 分块暂存</h3>
+<pre><code class="language-bash">git add -p        # 逐块选择要提交的改动
+</code></pre>
+<p>调试用的 <code>print</code>、临时的注释，都能被挡在提交之外。</p>

@@ -1,0 +1,17 @@
+<h3>4.1 ReAct</h3>
+<p>推理（Reason）与行动（Act）交替：</p>
+<pre><code class="language-text">Thought: 我需要知道今天的汇率
+Action: get_exchange_rate(currency="USD")
+Observation: 7.12
+Thought: 有了汇率，可以计算
+Answer: ...
+</code></pre>
+<p>优点是灵活，缺点是步数不可预测，容易在错误方向上打转。</p>
+<h3>4.2 Plan-and-Execute</h3>
+<p>先出完整计划，再逐步执行，必要时重规划：</p>
+<pre><code class="language-text">Plan: 1) 查资料  2) 提取要点  3) 写报告  4) 自检
+Execute step 1 → 观察 → 若信息不足，修改 plan
+</code></pre>
+<p>适合长任务，因为计划本身可以被人工审阅。</p>
+<h3>4.3 Reflection</h3>
+<p>让模型检查自己的输出，再改一遍。对写作、代码类任务提升明显，但会增加一次调用成本。</p>

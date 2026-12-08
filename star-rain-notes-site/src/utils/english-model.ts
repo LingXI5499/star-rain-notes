@@ -43,21 +43,20 @@ export function entriesForCategory(entries:VocabularyEntry[], category:EnglishCa
   const codes=new Set(category.topics.map(t=>t.code));
   return entries.filter(e=>e.migrationStatus==='confirmed'&&e.topicCodes.some(c=>codes.has(c)));
 }
-export function englishRoutes(vocabulary:EnglishTaxonomy, world:EnglishTaxonomy, reading:EnglishArticle[], essays:EnglishArticle[]) {
+export function englishRoutes(world:EnglishTaxonomy, reading:EnglishArticle[], essays:EnglishArticle[]) {
   return [
-    ...(['vocabulary','world'] as const).flatMap(module=>(module==='vocabulary'?vocabulary:world).categories.flatMap(c=>[
-      {route:taxonomyPath(module,c.code).slice(1,-1),kind:`${module}-category`,slug:c.code},
-      ...c.topics.map(t=>({route:taxonomyPath(module,c.code,t.code).slice(1,-1),kind:`${module}-topic`,slug:t.code})),
-    ])),
+    ...world.categories.flatMap(c=>[
+      {route:taxonomyPath('world',c.code).slice(1,-1),kind:'world-category',slug:c.code},
+      ...c.topics.map(t=>({route:taxonomyPath('world',c.code,t.code).slice(1,-1),kind:'world-topic',slug:t.code})),
+    ]),
     ...(['world','essays'] as const).flatMap(module=>publishedArticles(module==='world'?reading:essays).map(a=>({route:articlePath(module,a.slug).slice(1,-1),kind:`${module}-article`,slug:a.slug}))),
   ];
 }
-export function emptyEnglishPaths(vocabulary:EnglishTaxonomy, entries:VocabularyEntry[], world:EnglishTaxonomy, articles:EnglishArticle[], essays:EnglishArticle[]) {
+export function emptyEnglishPaths(world:EnglishTaxonomy, articles:EnglishArticle[], essays:EnglishArticle[]) {
   const empty:string[]=[];
-  for(const [module,taxonomy] of [['vocabulary',vocabulary],['world',world]] as const)for(const category of taxonomy.categories){
-    const categoryCount=module==='vocabulary'?entriesForCategory(entries,category).length:articlesForCategory(articles,category).length;
-    if(!categoryCount)empty.push(taxonomyPath(module,category.code));
-    for(const topic of category.topics){const count=module==='vocabulary'?entriesForTopic(entries,topic.code).length:articlesForTopic(articles,topic.code).length;if(!count)empty.push(taxonomyPath(module,category.code,topic.code));}
+  for(const category of world.categories){
+    if(!articlesForCategory(articles,category).length)empty.push(taxonomyPath('world',category.code));
+    for(const topic of category.topics)if(!articlesForTopic(articles,topic.code).length)empty.push(taxonomyPath('world',category.code,topic.code));
   }
   if(!publishedArticles(articles).length)empty.push('/english/world/');
   if(!publishedArticles(essays).length)empty.push('/english/essays/');

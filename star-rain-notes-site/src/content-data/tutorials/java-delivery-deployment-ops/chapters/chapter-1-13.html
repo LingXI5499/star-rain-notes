@@ -1,0 +1,47 @@
+<table>
+<thead>
+<tr>
+<th>环节</th>
+<th>解决的问题</th>
+<th>产物</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>构建</td>
+<td>代码能不能编译、测试过不过</td>
+<td>jar / 前端 dist</td>
+</tr>
+<tr>
+<td>打包</td>
+<td>运行环境一致</td>
+<td>Docker 镜像</td>
+</tr>
+<tr>
+<td>部署</td>
+<td>进程怎么起、怎么重启</td>
+<td>systemd / Compose / K8s</td>
+</tr>
+<tr>
+<td>反向代理</td>
+<td>域名、HTTPS、静态资源、跨域</td>
+<td>Nginx 配置</td>
+</tr>
+<tr>
+<td>发布</td>
+<td>怎么做到不中断、可回滚</td>
+<td>滚动/蓝绿/灰度</td>
+</tr>
+<tr>
+<td>监控</td>
+<td>出问题怎么知道</td>
+<td>指标、日志、告警</td>
+</tr>
+<tr>
+<td>排障</td>
+<td>出了问题怎么定位</td>
+<td>traceId、堆栈、火焰图</td>
+</tr>
+</tbody>
+</table>
+<p><strong>顺序不能反</strong>：没有构建和测试，不要谈 CI/CD；没有监控，不要谈自动发布。</p>

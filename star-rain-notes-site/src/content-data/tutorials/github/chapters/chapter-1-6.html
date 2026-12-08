@@ -1,0 +1,30 @@
+<pre><code class="language-yaml">name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+</code></pre>
+<p>要点：</p>
+<ul>
+<li><code>npm ci</code> 而不是 <code>npm install</code>，按 lock 文件装，可复现。</li>
+<li>加 <code>cache</code> 省时间。</li>
+<li>密钥放 <code>Settings → Secrets</code>，用 <code>${{ secrets.XXX }}</code> 引用。</li>
+</ul>
+<h3>5.1 常见流水线</h3>
+<pre><code class="language-text">PR：lint + 单元测试 + 构建
+main：以上 + 部署到预发
+tag：构建产物 + 发布 Release
+</code></pre>

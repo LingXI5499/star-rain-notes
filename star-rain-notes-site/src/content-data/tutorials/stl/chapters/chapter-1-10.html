@@ -1,0 +1,8 @@
+<ol>
+<li><strong>优先 <code>vector</code></strong>：连续内存，缓存命中率高，即使中间插入 O(n) 也常常更快。</li>
+<li><strong><code>reserve</code> 预分配</strong>：避免多次扩容与拷贝。</li>
+<li><strong><code>emplace_back</code> 优于 <code>push_back</code></strong>：原地构造，省一次移动。</li>
+<li><strong>避免在循环里 <code>map[key]</code> 查询</strong>：会插入默认值，用 <code>find</code>。</li>
+<li><strong><code>unordered_map</code> 先 <code>reserve</code></strong>：减少 rehash。</li>
+<li><strong>传参用 <code>const&amp;</code></strong>：大对象按值传递会拷贝。</li>
+</ol>

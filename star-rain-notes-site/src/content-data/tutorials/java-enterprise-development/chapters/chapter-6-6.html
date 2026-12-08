@@ -1,0 +1,54 @@
+<table>
+<thead>
+<tr>
+<th>机制</th>
+<th>作用范围</th>
+<th>能拿到什么</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Filter</td>
+<td>Servlet 层，所有请求</td>
+<td>原始 request/response</td>
+<td>编码、CORS、请求体包装、XSS 过滤</td>
+</tr>
+<tr>
+<td>Interceptor</td>
+<td>Spring MVC 层，Controller 前后</td>
+<td>HandlerMethod、ModelAndView</td>
+<td>登录校验、权限、日志</td>
+</tr>
+<tr>
+<td>AOP</td>
+<td>Bean 方法层</td>
+<td>方法参数、返回值</td>
+<td>事务、限流、审计</td>
+</tr>
+</tbody>
+</table>
+<p>选型口诀：<strong>能拿到 HTTP 原始对象就用 Filter；需要知道「调用了哪个 Controller 方法」用 Interceptor；只关心业务方法本身用 AOP。</strong></p>
+<pre><code class="language-java">@Component
+public class AuthInterceptor implements HandlerInterceptor {
+    @Override
+    public boolean preHandle(HttpServletRequest req, HttpServletResponse resp, Object handler) {
+        String token = req.getHeader("Authorization");
+        if (!tokenService.valid(token)) {
+            throw new BizException(401, "未登录");
+        }
+        return true;
+    }
+}
+</code></pre>
+<pre><code class="language-java">@Configuration
+public class WebConfig implements WebMvcConfigurer {
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(new AuthInterceptor())
+                .addPathPatterns("/api/**")
+                .excludePathPatterns("/api/auth/login", "/api/auth/register");
+    }
+}
+</code></pre>
+<hr />

@@ -1,0 +1,9 @@
+<pre><code class="language-java">public record Summary(String title, List&lt;String&gt; points, String riskLevel) {}
+
+Summary s = chatClient.prompt()
+    .user(u -&gt; u.text("总结这段变更说明：{text}").param("text", text))
+    .call()
+    .entity(Summary.class);
+</code></pre>
+<p>框架会注入格式约束并解析 JSON。要点：给字段加中文说明、字段尽量少、枚举用字符串。</p>
+<p>模型返回的 JSON 仍然可能不合规，必须捕获解析异常并降级。</p>

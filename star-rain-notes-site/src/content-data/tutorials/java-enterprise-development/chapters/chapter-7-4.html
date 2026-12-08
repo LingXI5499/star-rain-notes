@@ -1,0 +1,39 @@
+<h3>3.1 配置文件与优先级</h3>
+<p><code>application.yml</code> 比 <code>application.properties</code> 可读性好，二选一即可。</p>
+<p>优先级（高到低，常用部分）：</p>
+<pre><code>命令行参数 &gt; 环境变量 &gt; application-{profile}.yml &gt; application.yml &gt; 默认值
+</code></pre>
+<p>多环境：</p>
+<pre><code class="language-yaml"># application.yml
+spring:
+  profiles:
+    active: dev
+---
+# application-dev.yml
+server:
+  port: 8080
+---
+# application-prod.yml
+server:
+  port: 80
+</code></pre>
+<h3>3.2 类型安全配置</h3>
+<pre><code class="language-java">@ConfigurationProperties(prefix = "app.jwt")
+public record JwtProperties(String secret, Duration expire, String issuer) {}
+</code></pre>
+<pre><code class="language-yaml">app:
+  jwt:
+    secret: ${JWT_SECRET}      # 从环境变量读，不写死在仓库
+    expire: 2h
+    issuer: demo
+</code></pre>
+<p>相比 <code>@Value</code>，<code>@ConfigurationProperties</code> 支持层级、类型转换、校验（<code>@Validated</code>），且 IDE 有提示。</p>
+<h3>3.3 密钥管理</h3>
+<p><strong>永远不要把密码、密钥提交进 Git。</strong> 三种做法：</p>
+<ol>
+<li>环境变量 + <code>${VAR}</code> 占位。</li>
+<li><code>.env</code> 文件（加进 <code>.gitignore</code>），用 <code>spring-dotenv</code> 或启动脚本加载。</li>
+<li>配置中心（Nacos/Apollo）或云密钥服务。</li>
+</ol>
+<p>如果已经提交过，光删文件不够，历史记录里还在，必须轮换密钥。</p>
+<hr />

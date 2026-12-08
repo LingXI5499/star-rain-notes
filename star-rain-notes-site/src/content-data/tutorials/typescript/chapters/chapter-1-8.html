@@ -1,0 +1,139 @@
+<h3>7.1 一份能用的 tsconfig</h3>
+<pre><code class="language-json">{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "moduleResolution": "Bundler",
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"]
+    },
+    "skipLibCheck": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true
+  },
+  "include": ["src/**/*.ts", "src/**/*.d.ts", "src/**/*.vue"]
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>target</code></td>
+<td>编译到哪个 JS 版本</td>
+</tr>
+<tr>
+<td><code>module</code></td>
+<td>模块格式</td>
+</tr>
+<tr>
+<td><code>lib</code></td>
+<td>引入哪些内置类型声明</td>
+</tr>
+<tr>
+<td><code>strict</code></td>
+<td>开启全部严格检查（<strong>必须开</strong>）</td>
+</tr>
+<tr>
+<td><code>moduleResolution</code></td>
+<td>模块解析策略，Vite 项目用 <code>Bundler</code></td>
+</tr>
+<tr>
+<td><code>paths</code></td>
+<td>路径别名，配合 Vite <code>resolve.alias</code></td>
+</tr>
+<tr>
+<td><code>noEmit</code></td>
+<td>只检查不输出（构建交给 Vite）</td>
+</tr>
+<tr>
+<td><code>skipLibCheck</code></td>
+<td>跳过依赖库的类型检查，加快速度</td>
+</tr>
+</tbody>
+</table>
+<h3>7.2 strict 里的关键项</h3>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>strictNullChecks</code></td>
+<td><code>null</code>/<code>undefined</code> 不能随便赋给其他类型</td>
+</tr>
+<tr>
+<td><code>noImplicitAny</code></td>
+<td>不允许隐式 any</td>
+</tr>
+<tr>
+<td><code>strictFunctionTypes</code></td>
+<td>函数参数逆变检查</td>
+</tr>
+<tr>
+<td><code>strictPropertyInitialization</code></td>
+<td>类属性必须初始化</td>
+</tr>
+<tr>
+<td><code>noUnusedLocals</code></td>
+<td>未使用变量报错</td>
+</tr>
+<tr>
+<td><code>noUncheckedIndexedAccess</code></td>
+<td>索引访问结果可能 undefined</td>
+</tr>
+</tbody>
+</table>
+<p><strong>新手建议</strong>：一开始就开 <code>strict</code>。半路再开，会面对几百个报错，很难受。</p>
+<h3>7.3 tsc、vue-tsc、Vite 的分工</h3>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tsc</code></td>
+<td>类型检查 + 编译（纯 TS 项目）</td>
+</tr>
+<tr>
+<td><code>vue-tsc</code></td>
+<td>检查 <code>.vue</code> 文件里的类型</td>
+</tr>
+<tr>
+<td>Vite / esbuild</td>
+<td>转换和打包，<strong>不做类型检查</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键认知</strong>：Vite 启动快，是因为它用 esbuild <strong>只擦除类型、不检查类型</strong>。所以：</p>
+<pre><code class="language-json">// package.json
+"scripts": {
+  "dev": "vite",
+  "build": "vue-tsc --noEmit &amp;&amp; vite build",
+  "type-check": "vue-tsc --noEmit"
+}
+</code></pre>
+<p>类型错误要靠 <code>vue-tsc</code> / <code>tsc</code> 单独跑，不能指望 Vite 帮你发现。</p>
+<h3>7.4 Source Map 与排错</h3>
+<pre><code class="language-json">{
+  "compilerOptions": {
+    "sourceMap": true
+  }
+}
+</code></pre>
+<p>上线后报错指向压缩后的一行，靠 Source Map 映射回源码。生产环境一般上传到监控平台，不公开暴露。</p>

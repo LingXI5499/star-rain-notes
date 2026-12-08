@@ -1,0 +1,9 @@
+<pre><code class="language-cpp">std::set&lt;int&gt; s{3, 1, 2};         // 自动排序去重
+s.insert(2);                       // 已存在，插入无效
+s.count(2);                        // 0 或 1
+
+std::vector&lt;int&gt; v{1,1,2,3,3};
+std::sort(v.begin(), v.end());
+v.erase(std::unique(v.begin(), v.end()), v.end());
+</code></pre>
+<p><code>unique</code> 只把重复元素移到末尾并返回新逻辑结尾，<strong>不会真的删除</strong>，必须配合 <code>erase</code>。</p>

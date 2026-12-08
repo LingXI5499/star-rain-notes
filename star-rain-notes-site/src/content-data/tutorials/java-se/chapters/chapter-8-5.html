@@ -1,11 +1,44 @@
-<h2>本章知识点</h2>
-<ul>
-<li>字符、字符集与编码的区别</li>
-<li>ASCII</li>
-<li>Unicode 码点</li>
-<li>UTF-8 的变长编码思想</li>
-<li>UTF-16 与 Java char 的关系基础</li>
-<li>Charset</li>
-<li>默认字符集</li>
-<li>字符编码知识与 Java 字符串的边界</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>是什么</th>
+<th>为什么</th>
+<th>怎么做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–5 ThreadLocal、set/get/remove、ThreadLocalMap、内存泄漏、InheritableThreadLocal</td>
+<td>线程私有变量；每个线程有 <code>ThreadLocalMap</code>，key 是 ThreadLocal 的弱引用，value 强引用；InheritableThreadLocal 在创建子线程时复制</td>
+<td>免去层层传参；把非线程安全对象变线程私有；线程池线程长期存活时，key 被回收而 value 还在，造成泄漏；线程池复用不会重新继承</td>
+<td>必须 <code>try/finally remove()</code>；异步/线程池上下文用 TransmittableThreadLocal 或手动包装；不要存大对象</td>
+</tr>
+<tr>
+<td>6–9 死锁、活锁、饥饿、竞态复现与定位</td>
+<td>死锁=互相持有并等待；活锁=不断重试无法推进；饥饿=长期拿不到资源；竞态=结果依赖时序</td>
+<td>死锁满足互斥、持有并等待、不可剥夺、循环等待四条件；嵌套锁+顺序不一致最常见</td>
+<td>统一加锁顺序、减少嵌套、<code>tryLock</code> 超时；用 jstack/ThreadMXBean 检测；活锁加随机退避；饥饿用公平锁/限流</td>
+</tr>
+<tr>
+<td>10 线程转储与状态分析</td>
+<td>Thread Dump 是某时刻所有线程的调用栈和状态</td>
+<td>不用改代码就能看到“谁在等谁”；死锁会自动提示</td>
+<td><code>jstack &lt;pid&gt;</code>、<code>jcmd &lt;pid&gt; Thread.print</code>；看线程名、状态、<code>waiting to lock</code>、<code>locked ownable synchronizers</code></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">ThreadMXBean mx = ManagementFactory.getThreadMXBean();
+long[] ids = mx.findDeadlockedThreads();
+if (ids != null) {
+    for (ThreadInfo info : mx.getThreadInfo(ids, true, true)) {
+        System.out.println(info.getThreadName() + " " + info.getLockOwnerName());
+    }
+}
+</code></pre>
+<p><strong>自测三问</strong></p>
+<ol>
+<li>ThreadLocal 的内存泄漏是怎么发生的？为什么 <code>remove()</code> 能根治？</li>
+<li>死锁的四个必要条件，代码里最常见的触发方式是什么？</li>
+<li>活锁和饥饿有什么区别？各自怎么缓解？</li>
+</ol>

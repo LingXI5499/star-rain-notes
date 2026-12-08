@@ -1,6 +1,89 @@
-<p><strong>核心：</strong> <code>Date</code> 保存时间；<code>Intl.DateTimeFormat</code> 按地区格式化显示日期。</p>
-<p><strong>最小示例：</strong></p>
-<pre><code class="language-js">const now = new Date();
-console.log(new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long' }).format(now));
+<h3>13.1 为什么需要模块</h3>
+<p>早期所有 JS 都写在全局，变量互相污染。模块化解决三件事：<strong>作用域隔离、依赖声明、按需加载</strong>。</p>
+<h3>13.2 ES Module</h3>
+<p><strong>导出</strong>：</p>
+<pre><code class="language-js">// math.js
+export const PI = 3.14
+
+export function add(a, b) {
+  return a + b
+}
+
+export default function multiply(a, b) {
+  return a * b
+}
 </code></pre>
-<p><strong>学完能做：</strong> 创建日期并进行地区化格式输出。</p>
+<p><strong>导入</strong>：</p>
+<pre><code class="language-js">// main.js
+import multiply, { PI, add } from './math.js'
+import * as math from './math.js'
+
+console.log(PI, add(1, 2), multiply(3, 4))
+</code></pre>
+<p>HTML 里必须声明类型：</p>
+<pre><code class="language-html">&lt;script type="module" src="./main.js"&gt;&lt;/script&gt;
+</code></pre>
+<p><strong>注意</strong>：</p>
+<ol>
+<li><code>type="module"</code> 自动开启严格模式。</li>
+<li>模块作用域独立，顶层变量不会挂到 window。</li>
+<li>模块只执行一次，多次 import 共享同一份。</li>
+<li>需要服务器环境（<code>file://</code> 会跨域报错），用 Live Server 或 <code>npx serve</code>。</li>
+</ol>
+<h3>13.3 严格模式</h3>
+<pre><code class="language-js">'use strict'
+
+// 全局开启，或放在函数第一行只对该函数生效
+</code></pre>
+<p>严格模式的变化：</p>
+<table>
+<thead>
+<tr>
+<th>行为</th>
+<th>非严格</th>
+<th>严格</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>未声明变量赋值</td>
+<td>隐式全局</td>
+<td>报错</td>
+</tr>
+<tr>
+<td>函数 this（无调用者）</td>
+<td>window</td>
+<td>undefined</td>
+</tr>
+<tr>
+<td>删除变量</td>
+<td>静默失败</td>
+<td>报错</td>
+</tr>
+<tr>
+<td>参数重名</td>
+<td>允许</td>
+<td>报错</td>
+</tr>
+<tr>
+<td><code>with</code></td>
+<td>允许</td>
+<td>禁止</td>
+</tr>
+</tbody>
+</table>
+<p>现代开发基本都在模块里，默认严格，不需要手动写。</p>
+<h3>13.4 var / let / const 最终对比</h3>
+<pre><code class="language-js">// var：函数作用域、可重复声明、有提升
+var a = 1
+var a = 2
+
+// let：块作用域、不可重复、暂时性死区
+let b = 1
+// let b = 2   // 报错
+
+// const：块作用域、不可重新赋值、必须初始化
+const c = 1
+// c = 2       // 报错
+</code></pre>
+<p><strong>工程结论</strong>：默认 <code>const</code>，要改才 <code>let</code>，永远不用 <code>var</code>。</p>

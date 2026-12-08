@@ -1,0 +1,99 @@
+{
+  "slug": "operating-system",
+  "title": "操作系统",
+  "description": "进程线程、调度、同步互斥、内存管理、文件与 IO。",
+  "category": "计算机基础知识",
+  "categorySlug": "724893225146",
+  "categoryId": "2",
+  "publishedAt": "2026-12-01",
+  "chapterCount": 10,
+  "wordCount": 2189,
+  "groups": [
+    {
+      "title": "操作系统",
+      "chapters": [
+        {
+          "slug": "chapter-1-1",
+          "title": "一、操作系统到底在管什么",
+          "description": "职责 具体内容 你能感知到什么 进程管理 创建、调度、通信、同步 卡顿、死锁、CPU 飙高 内存管理 分配、分页、回收、…",
+          "path": "/tutorials/operating-system/chapter-1-1/",
+          "wordCount": 167,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-2",
+          "title": "二、进程与线程",
+          "description": "2.1 区别 维度 进程 线程 资源 独立地址空间、文件描述符 共享进程资源 切换 切换页表，开销大 同一地址空间，开销…",
+          "path": "/tutorials/operating-system/chapter-1-2/",
+          "wordCount": 295,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-3",
+          "title": "三、调度",
+          "description": "算法 特点 问题 先来先服务 简单 长任务堵住短任务 短作业优先 平均等待最短 长任务饥饿 时间片轮转 公平、响应快 时…",
+          "path": "/tutorials/operating-system/chapter-1-3/",
+          "wordCount": 136,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-4",
+          "title": "四、同步与死锁",
+          "description": "4.1 三个必须记住的概念 互斥 ：同一时刻只允许一个执行者进入临界区。 同步 ：按约定的先后顺序执行（生产者要先生产）…",
+          "path": "/tutorials/operating-system/chapter-1-4/",
+          "wordCount": 354,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-5",
+          "title": "五、内存管理",
+          "description": "5.1 虚拟内存 每个进程都以为自己独占一整块地址空间，实际由页表映射到物理页。 好处：隔离、按需加载、可以比物理内存更…",
+          "path": "/tutorials/operating-system/chapter-1-5/",
+          "wordCount": 400,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-6",
+          "title": "六、文件系统",
+          "description": "6.1 一切皆文件 Linux 用统一的文件接口抽象设备： /dev/sda 、 /proc/cpuinfo 、sock…",
+          "path": "/tutorials/operating-system/chapter-1-6/",
+          "wordCount": 258,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-7",
+          "title": "七、IO 模型",
+          "description": "模型 特点 例子 阻塞 IO 调用后一直等 最简单的 read 非阻塞 IO 立即返回，需轮询 设置 O_NONBLOC…",
+          "path": "/tutorials/operating-system/chapter-1-7/",
+          "wordCount": 204,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-8",
+          "title": "八、一次 read 到底做了什么",
+          "description": "1. 用户态调用 read() → 触发软中断进入内核 2. 检查页缓存，命中则直接复制到用户缓冲区 3. 未命中 → …",
+          "path": "/tutorials/operating-system/chapter-1-8/",
+          "wordCount": 149,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-9",
+          "title": "九、常见误区",
+          "description": "以为线程越多并发越高 ：受 CPU 核数与 IO 能力限制，线程过多反而更慢。 用 sleep 做同步 ：时序不可靠，应…",
+          "path": "/tutorials/operating-system/chapter-1-9/",
+          "wordCount": 110,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-10",
+          "title": "十、验收标准",
+          "description": "画出进程状态机，说明阻塞与就绪的区别。 举一个真实的死锁场景，并给出两种修复方式。 解释虚拟内存、页表、TLB 三者的关…",
+          "path": "/tutorials/operating-system/chapter-1-10/",
+          "wordCount": 116,
+          "hasBody": true
+        }
+      ]
+    }
+  ],
+  "path": "/tutorials/operating-system/"
+}

@@ -1,0 +1,9 @@
+<ul>
+<li><strong>列表展示</strong>：<code>ArrayList</code> 适合查询多、尾部追加；<code>LinkedList</code> 只在频繁头尾插入时考虑。</li>
+<li><strong>去重与标签</strong>：<code>HashSet</code> 去重，<code>LinkedHashSet</code> 保留插入顺序，<code>TreeSet</code> 排序。</li>
+<li><strong>键值缓存</strong>：<code>HashMap</code> 存映射，<code>ConcurrentHashMap</code> 做并发缓存，<code>LinkedHashMap</code> 做 LRU。</li>
+<li><strong>队列与任务</strong>：<code>ArrayDeque</code> 做栈/队列，<code>PriorityQueue</code> 做任务调度，<code>BlockingQueue</code> 做生产者-消费者。</li>
+<li><strong>排行榜/范围查询</strong>：<code>TreeMap</code> 按 key 排序，<code>NavigableMap</code> 做范围检索。</li>
+<li><strong>面试</strong>：HashMap 扩容、红黑树、fail-fast、<code>equals/hashCode</code> 契约。</li>
+</ul>
+<p><strong>学习建议</strong>：不要只背「ArrayList 查快快、LinkedList 增删快」，用 JMH 或简单计时跑一次 10 万条数据，看真实差异。</p>

@@ -1,0 +1,76 @@
+<h3>2.1 两个注解</h3>
+<pre><code class="language-java">@RestController              // = @Controller + @ResponseBody
+@RequestMapping("/api/orders")
+public class OrderController {
+
+    @GetMapping("/{id}")
+    public OrderVO get(@PathVariable Long id) { ... }
+
+    @PostMapping
+    public Result&lt;Long&gt; create(@RequestBody @Valid OrderDTO dto) { ... }
+}
+</code></pre>
+<p><code>@Controller</code> 返回视图名（配合模板引擎）；<code>@RestController</code> 返回数据（写 JSON）。前后端分离项目基本只用后者。</p>
+<h3>2.2 参数来源对照</h3>
+<table>
+<thead>
+<tr>
+<th>来源</th>
+<th>注解</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>路径</td>
+<td><code>@PathVariable</code></td>
+<td><code>/orders/42</code></td>
+</tr>
+<tr>
+<td>查询串</td>
+<td><code>@RequestParam</code></td>
+<td><code>?page=1&amp;size=10</code></td>
+</tr>
+<tr>
+<td>表单</td>
+<td><code>@RequestParam</code> / 对象绑定</td>
+<td><code>application/x-www-form-urlencoded</code></td>
+</tr>
+<tr>
+<td>JSON 体</td>
+<td><code>@RequestBody</code></td>
+<td><code>{"skuId":1}</code></td>
+</tr>
+<tr>
+<td>请求头</td>
+<td><code>@RequestHeader</code></td>
+<td><code>Authorization: Bearer x</code></td>
+</tr>
+<tr>
+<td>Cookie</td>
+<td><code>@CookieValue</code></td>
+<td><code>SESSION=abc</code></td>
+</tr>
+<tr>
+<td>文件</td>
+<td><code>@RequestPart</code> / <code>MultipartFile</code></td>
+<td><code>multipart/form-data</code></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">@GetMapping
+public PageResult&lt;OrderVO&gt; page(
+        @RequestParam(defaultValue = "1") int page,
+        @RequestParam(defaultValue = "10") int size,
+        @RequestParam(required = false) String keyword) { ... }
+</code></pre>
+<h3>2.3 参数为 null 的常见原因</h3>
+<ol>
+<li>用了 <code>@RequestBody</code> 但请求是表单格式（Content-Type 不匹配）→ 415。</li>
+<li>参数名不一致且没写 <code>@RequestParam("name")</code>。</li>
+<li>前端把参数放在 body 里，后端却用 <code>@RequestParam</code> 取。</li>
+<li>JSON 字段名与 DTO 属性名不一致，且没配 <code>@JsonProperty</code>。</li>
+<li>GET 请求传了嵌套对象，Spring 无法自动展开。</li>
+</ol>
+<p>排查方法：打开浏览器 Network 看请求的 Content-Type 和 payload，再对照后端注解。</p>
+<hr />

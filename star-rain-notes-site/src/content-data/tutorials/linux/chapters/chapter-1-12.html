@@ -1,0 +1,131 @@
+<h3>11.1 查看 IP</h3>
+<pre><code class="language-bash">ip addr
+ip a
+hostname -I
+ifconfig              # 老命令，需装 net-tools
+</code></pre>
+<h3>11.2 端口与连接</h3>
+<pre><code class="language-bash">ss -lntp              # 监听中的 TCP 端口 + 进程
+ss -lunp              # UDP
+ss -anp | grep 8080
+netstat -anp | grep 8080    # 老命令
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-l</code></td>
+<td>只看监听</td>
+</tr>
+<tr>
+<td><code>-n</code></td>
+<td>不解析名字</td>
+</tr>
+<tr>
+<td><code>-t</code></td>
+<td>TCP</td>
+</tr>
+<tr>
+<td><code>-u</code></td>
+<td>UDP</td>
+</tr>
+<tr>
+<td><code>-p</code></td>
+<td>显示进程</td>
+</tr>
+</tbody>
+</table>
+<h3>11.3 连通性</h3>
+<pre><code class="language-bash">ping -c 3 baidu.com
+traceroute baidu.com
+tracepath baidu.com
+</code></pre>
+<p><strong>ping 不通的三种可能</strong>：网络不通、防火墙拦 ICMP、目标禁 ping。</p>
+<h3>11.4 HTTP 排查</h3>
+<pre><code class="language-bash">curl -I http://localhost:8080
+curl -v http://localhost:8080/api/user
+curl -X POST -H "Content-Type: application/json" -d '{"name":"x"}' http://localhost:8080/api
+curl -o file.zip http://example.com/file.zip
+wget http://example.com/file.zip
+</code></pre>
+<p><strong><code>curl -v</code> 能看到完整请求响应头</strong>，是接口排查第一工具。</p>
+<h3>11.5 端口测试</h3>
+<pre><code class="language-bash">nc -zv 192.168.1.10 8080
+telnet 192.168.1.10 8080
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>结果</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>succeeded</td>
+<td>通</td>
+</tr>
+<tr>
+<td>refused</td>
+<td>端口没监听或服务没起</td>
+</tr>
+<tr>
+<td>timeout</td>
+<td>防火墙/网络不通</td>
+</tr>
+</tbody>
+</table>
+<h3>11.6 DNS</h3>
+<pre><code class="language-bash">nslookup baidu.com
+dig baidu.com
+cat /etc/resolv.conf
+</code></pre>
+<h3>11.7 防火墙</h3>
+<pre><code class="language-bash"># firewalld（CentOS）
+systemctl status firewalld
+firewall-cmd --list-all
+firewall-cmd --add-port=8080/tcp --permanent
+firewall-cmd --reload
+
+# ufw（Ubuntu）
+ufw status
+ufw allow 8080
+</code></pre>
+<p><strong>云服务器还有一层安全组</strong>，防火墙开了但安全组没放行，外面照样连不上。</p>
+<h3>11.8 SSH</h3>
+<pre><code class="language-bash">ssh root@1.2.3.4
+ssh -i ~/.ssh/id_ed25519 root@1.2.3.4
+ssh -p 2222 root@1.2.3.4
+</code></pre>
+<p><strong>服务端配置</strong> <code>/etc/ssh/sshd_config</code>：</p>
+<pre><code class="language-text">Port 22
+PermitRootLogin no
+PasswordAuthentication no
+PubkeyAuthentication yes
+</code></pre>
+<pre><code class="language-bash">systemctl restart sshd
+</code></pre>
+<p><strong>改配置前先确认密钥能登录</strong>，否则会把自己锁在外面。</p>
+<h3>11.9 传文件</h3>
+<pre><code class="language-bash">scp app.jar root@1.2.3.4:/opt/app/
+scp -r dist root@1.2.3.4:/var/www/
+sftp root@1.2.3.4
+rsync -avz --delete dist/ root@1.2.3.4:/var/www/dist/
+</code></pre>
+<p><strong><code>rsync</code> 适合增量同步</strong>：只传变化的文件，比 scp 快。</p>
+<h3>11.10 网络故障定位链</h3>
+<pre><code class="language-text">1. ip addr          本机有没有 IP
+2. ping 网关         通不通
+3. ping 外网 IP       能不能出网
+4. ping 域名          DNS 对不对
+5. ss -lntp          服务有没有监听
+6. curl localhost    本机能不能访问
+7. curl 外网 IP       防火墙/安全组
+8. telnet 端口        端口通不通
+</code></pre>
+<p>按这个顺序走，90% 的网络问题能定位。</p>

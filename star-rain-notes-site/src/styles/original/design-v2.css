@@ -1,0 +1,133 @@
+/* hall-mark 设计层：纸张 / 墨色 / 细线 / 衬线标题
+   目标：把「柔光圆角卡片」收成「档案纸与墨线」，让内容而不是装饰成为主角 */
+
+html {
+  overflow-x: clip;
+  scrollbar-gutter: stable;
+}
+
+.public-shell {
+  --font-display-serif: var(--font-serif, 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', Georgia, serif);
+  --rule: 1px solid var(--border);
+  --rule-strong: 1px solid var(--border-strong);
+}
+
+/* 标题：衬线，负字距，中文不需要过大行高 */
+.public-shell :is(h1, h2) {
+  font-family: var(--font-display-serif);
+  letter-spacing: -0.012em;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.public-shell h3,
+.public-shell h4 {
+  letter-spacing: -0.004em;
+  text-wrap: balance;
+}
+
+/* 正文：限制行长，段距大于行距 */
+.public-shell :is(p, li) {
+  text-wrap: pretty;
+}
+
+.public-shell p + p {
+  margin-top: 0.85em;
+}
+
+/* 卡片：有边就不用影 */
+.public-shell :is(.home-card, .home-project, .work-card, .chapter-card, .course-card, .vocab-card) {
+  box-shadow: none;
+  border: var(--rule);
+  border-radius: var(--radius-card);
+}
+
+.public-shell :is(.home-card, .home-project, .work-card, .chapter-card, .course-card, .vocab-card):hover {
+  border-color: var(--primary);
+  box-shadow: none;
+  transform: translateY(-2px);
+}
+
+/* 链接：下划线留白，颜色不抢标题 */
+.public-shell a:not([class]) {
+  color: var(--primary);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+}
+
+.public-shell a:not([class]):hover {
+  text-decoration-color: currentColor;
+}
+
+/* 选中与焦点：唯一允许的高饱和色 */
+::selection {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: inherit;
+}
+
+.public-shell :focus-visible,
+.public-shell a:focus-visible,
+.public-shell button:focus-visible,
+.public-shell input:focus-visible,
+.public-shell select:focus-visible,
+.public-shell textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 1px;
+}
+
+/* 分隔线：只用细线 */
+.public-shell hr {
+  border: 0;
+  border-top: var(--rule);
+  margin: var(--space-7) 0;
+}
+
+/* 表格：去掉竖线的竖排感，强调表头 */
+.public-shell table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.public-shell :is(th, td) {
+  border-bottom: var(--rule);
+}
+
+.public-shell th {
+  font-weight: 600;
+  text-align: left;
+  color: var(--text-secondary);
+}
+
+/* 代码与数字：等宽，不倾斜 */
+.public-shell :is(code, kbd, samp) {
+  font-variant-ligatures: none;
+}
+
+.public-shell :is(td, th, time, .num) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 按钮：从胶囊收成方角，主按钮用墨色 */
+.public-shell :is(.btn, .button, button.primary) {
+  border-radius: 2px;
+  letter-spacing: 0.01em;
+}
+
+/* 图片：细边框，避免大圆角 */
+.public-shell :is(img, figure img) {
+  border-radius: 1px;
+}
+
+/* 减少动效偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .public-shell *,
+  .public-shell *::before,
+  .public-shell *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

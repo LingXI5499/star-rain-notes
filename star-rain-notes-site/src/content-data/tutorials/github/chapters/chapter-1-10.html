@@ -1,0 +1,27 @@
+<table>
+<thead>
+<tr>
+<th>风险</th>
+<th>防护</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>密钥误提交</td>
+<td>secret scanning、<code>.gitignore</code>、提交前钩子</td>
+</tr>
+<tr>
+<td>依赖漏洞</td>
+<td>Dependabot 自动升级 PR</td>
+</tr>
+<tr>
+<td>分支被误推</td>
+<td>分支保护 + 必需评审</td>
+</tr>
+<tr>
+<td>供应链投毒</td>
+<td>锁定依赖版本、审查新增依赖</td>
+</tr>
+</tbody>
+</table>
+<p>密钥泄漏后的正确顺序：<strong>先轮换密钥，再清理历史</strong>。只删文件不改密钥，等于没处理。</p>

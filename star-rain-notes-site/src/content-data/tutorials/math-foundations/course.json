@@ -1,0 +1,83 @@
+{
+  "slug": "math-foundations",
+  "title": "数学基础",
+  "description": "离散数学、线性代数、概率统计与 AI 所需的数学直觉。",
+  "category": "计算机基础知识",
+  "categorySlug": "724893225146",
+  "categoryId": "2",
+  "publishedAt": "2026-12-01",
+  "chapterCount": 8,
+  "wordCount": 2256,
+  "groups": [
+    {
+      "title": "数学基础",
+      "chapters": [
+        {
+          "slug": "chapter-1-1",
+          "title": "一、为什么程序员要补数学",
+          "description": "不是为了考试，而是为了三件事：判断复杂度、理解算法为什么成立、看懂 AI 论文里的公式。 场景 需要的数学 不懂会怎样 …",
+          "path": "/tutorials/math-foundations/chapter-1-1/",
+          "wordCount": 237,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-2",
+          "title": "二、离散数学：计算机的地基",
+          "description": "2.1 集合与关系 集合是「一堆东西」，关系是「元素之间的配对」。数据库的表就是关系：一行是一个元组，一列是一个属性域。…",
+          "path": "/tutorials/math-foundations/chapter-1-2/",
+          "wordCount": 694,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-3",
+          "title": "三、线性代数：数据的形状",
+          "description": "3.1 向量与矩阵 向量是有序数组，矩阵是二维数组。机器学习里一张 28×28 的灰度图就是一个 784 维向量，一批 …",
+          "path": "/tutorials/math-foundations/chapter-1-3/",
+          "wordCount": 392,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-4",
+          "title": "四、概率与统计：不确定性",
+          "description": "4.1 基本概念 条件概率： P(A|B) = P(A∩B) / P(B) 独立： P(A∩B) = P(A)P(B) …",
+          "path": "/tutorials/math-foundations/chapter-1-4/",
+          "wordCount": 417,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-5",
+          "title": "五、微积分与优化",
+          "description": "只需要三个概念： 导数：变化率，正值上升、负值下降 偏导：多元函数对某一个变量求导，其余视为常数 梯度：各偏导组成的向量…",
+          "path": "/tutorials/math-foundations/chapter-1-5/",
+          "wordCount": 148,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-6",
+          "title": "六、复杂度分析里的数学",
+          "description": "1 + 2 + ... + n = n(n+1)/2 = O(n²) 1 + 2 + 4 + ... + 2^k = 2…",
+          "path": "/tutorials/math-foundations/chapter-1-6/",
+          "wordCount": 154,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-7",
+          "title": "七、AI 方向的最小数学清单",
+          "description": "不必先学完高数再做项目，按用到的顺序补最快： 向量与矩阵乘法 —— 看懂张量形状 点积与余弦相似度 —— 懂检索与推荐 …",
+          "path": "/tutorials/math-foundations/chapter-1-7/",
+          "wordCount": 108,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-8",
+          "title": "八、验收标准",
+          "description": "用德摩根律把一个三层嵌套的 if 化简成两层。 解释为什么哈希冲突无法彻底避免。 说清 P99 与平均值的差别，并举例说…",
+          "path": "/tutorials/math-foundations/chapter-1-8/",
+          "wordCount": 106,
+          "hasBody": true
+        }
+      ]
+    }
+  ],
+  "path": "/tutorials/math-foundations/"
+}

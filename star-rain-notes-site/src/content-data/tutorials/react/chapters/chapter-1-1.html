@@ -1,0 +1,43 @@
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Vue</th>
+<th>React</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据</td>
+<td>响应式代理，改了就更新</td>
+<td>不可变，必须 <code>setState</code></td>
+</tr>
+<tr>
+<td>模板</td>
+<td>SFC 模板</td>
+<td>JSX（JS 里写标签）</td>
+</tr>
+<tr>
+<td>状态</td>
+<td><code>ref</code> 随便改</td>
+<td><code>setState</code> 触发重渲染</td>
+</tr>
+<tr>
+<td>更新粒度</td>
+<td>依赖追踪，精确更新</td>
+<td>默认整棵子树重渲染</td>
+</tr>
+<tr>
+<td>学习曲线</td>
+<td>平缓</td>
+<td>前期陡，后期稳</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一句话</strong>：Vue 是「数据变了，视图自动跟上」；React 是「你告诉我新状态，我重新算一遍 UI」。</p>
+<pre><code class="language-js">// Vue 思维
+count.value++
+
+// React 思维
+setCount(count + 1)   // 不能写 count++
+</code></pre>

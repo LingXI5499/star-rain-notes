@@ -1,0 +1,41 @@
+<p>同源指协议、域名、端口三者完全相同。跨源请求默认不能读响应，CORS 是服务端主动授权的机制：</p>
+<pre><code class="language-http">Access-Control-Allow-Origin: https://app.example.com
+Access-Control-Allow-Credentials: true
+Access-Control-Allow-Methods: GET,POST
+</code></pre>
+<p>两个容易踩的坑：</p>
+<ul>
+<li>带 Cookie 的跨域请求，<code>Allow-Origin</code> 不能写 <code>*</code>，必须写具体源。</li>
+<li>自定义头会触发预检 <code>OPTIONS</code>，服务端要正确响应，否则正式请求根本发不出去。</li>
+</ul>
+<p>登录态三种常见方案：</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>存储</th>
+<th>优点</th>
+<th>风险</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Session</td>
+<td>服务端 + Cookie 存 ID</td>
+<td>易失效、可控</td>
+<td>分布式需共享存储</td>
+</tr>
+<tr>
+<td>JWT</td>
+<td>客户端</td>
+<td>无状态、易扩展</td>
+<td>无法主动失效、需短过期</td>
+</tr>
+<tr>
+<td>Cookie + CSRF Token</td>
+<td>客户端</td>
+<td>抗 XSS 读取</td>
+<td>需防 CSRF</td>
+</tr>
+</tbody>
+</table>

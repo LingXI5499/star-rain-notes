@@ -1,0 +1,91 @@
+{
+  "slug": "computer-organization",
+  "title": "计算机组成原理",
+  "description": "数据表示、运算器、存储层次、指令系统、CPU 与总线。",
+  "category": "计算机基础知识",
+  "categorySlug": "724893225146",
+  "categoryId": "2",
+  "publishedAt": "2026-12-01",
+  "chapterCount": 9,
+  "wordCount": 1769,
+  "groups": [
+    {
+      "title": "计算机组成原理",
+      "chapters": [
+        {
+          "slug": "chapter-1-1",
+          "title": "一、五个部件与一条总线",
+          "description": "输入 → 运算器 + 控制器（合称 CPU） ↔ 存储器 → 输出 ↕ 总线 理解组成原理的价值：解释「为什么这段代码慢…",
+          "path": "/tutorials/computer-organization/chapter-1-1/",
+          "wordCount": 73,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-2",
+          "title": "二、数据怎么表示",
+          "description": "2.1 整数 表示 规则 范围（8 位） 原码 最高位符号 -127 ~ 127 反码 负数按位取反 同上 补码 负数取…",
+          "path": "/tutorials/computer-organization/chapter-1-2/",
+          "wordCount": 401,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-3",
+          "title": "三、CPU 怎么执行指令",
+          "description": "取指 → 译码 → 执行 → 访存 → 写回 这五步叫指令周期。现代 CPU 用流水线让多条指令重叠执行：理想情况下每周…",
+          "path": "/tutorials/computer-organization/chapter-1-3/",
+          "wordCount": 193,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-4",
+          "title": "四、存储层次",
+          "description": "寄存器 → L1/L2/L3 → 内存 → SSD → 磁盘 → 网络 更快、更小、更贵 ←──────────────…",
+          "path": "/tutorials/computer-organization/chapter-1-4/",
+          "wordCount": 413,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-5",
+          "title": "五、指令系统",
+          "description": "概念 含义 RISC 指令少而简单，定长，流水线友好（ARM、RISC-V） CISC 指令多而复杂，变长（x86） 寻…",
+          "path": "/tutorials/computer-organization/chapter-1-5/",
+          "wordCount": 126,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-6",
+          "title": "六、总线与 IO",
+          "description": "CPU ↔ 前端总线 ↔ 北桥（内存、显卡） ↔ 南桥 ↔ 磁盘、USB、网卡 现代平台把内存控制器集成进 CPU，北桥…",
+          "path": "/tutorials/computer-organization/chapter-1-6/",
+          "wordCount": 206,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-7",
+          "title": "七、性能公式",
+          "description": "程序时间 = 指令数 × CPI × 时钟周期 三个变量对应三种优化方向： 减少指令数：更好的算法、编译器优化。 降低 …",
+          "path": "/tutorials/computer-organization/chapter-1-7/",
+          "wordCount": 124,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-8",
+          "title": "八、常见误区",
+          "description": "以为 float 更快所以都用它 ：精度问题带来的 bug 成本远高于那点性能。 忽略缓存局部性 ：同样的算法，数据结构…",
+          "path": "/tutorials/computer-organization/chapter-1-8/",
+          "wordCount": 114,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-9",
+          "title": "九、验收标准",
+          "description": "用 8 位补码算出 -5 的表示，并解释为什么用补码。 解释 0.1 + 0.2 != 0.3 的原因，并给出正确的比较…",
+          "path": "/tutorials/computer-organization/chapter-1-9/",
+          "wordCount": 119,
+          "hasBody": true
+        }
+      ]
+    }
+  ],
+  "path": "/tutorials/computer-organization/"
+}

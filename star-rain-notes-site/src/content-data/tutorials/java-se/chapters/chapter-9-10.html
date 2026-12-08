@@ -1,10 +1,48 @@
-<h2>本章知识点</h2>
-<ul>
-<li>volatile 的可见性语义</li>
-<li>volatile 的有序性约束</li>
-<li>volatile 不保证复合操作原子性</li>
-<li>状态标志场景</li>
-<li>double-check 思想中的可见性背景</li>
-<li>volatile 与 synchronized 的区别</li>
-<li>何时不能只用 volatile</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>是什么</th>
+<th>为什么</th>
+<th>怎么做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–3 身份认证/授权、HTTPS/证书、TLS</td>
+<td>认证=你是谁，授权=你能做什么；HTTPS 用证书证明服务器身份；TLS 协商会话密钥</td>
+<td>明文传输会被窃听/篡改；没有证书校验会被中间人冒充</td>
+<td>全站 HTTPS；Token 放 Header；校验证书链；生产禁用自签证书/弱套件</td>
+</tr>
+<tr>
+<td>4–5 连接/读取超时、连接复用</td>
+<td>连接超时=TCP 握手；读取超时=等数据；连接复用=keep-alive/连接池</td>
+<td>超时太长会拖死线程；不复用会耗尽端口/TIME_WAIT</td>
+<td>连接池限制最大连接/每路由连接；超时分层设置；重试带退避</td>
+</tr>
+<tr>
+<td>6–7 吞吐/延迟、并发连接与线程资源</td>
+<td>吞吐=单位时间请求数；延迟=P50/P95/P99；并发连接受端口、内存、线程限制</td>
+<td>平均延迟会掩盖长尾；线程数不等于并发能力</td>
+<td>关注 P99；用异步/虚拟线程降低线程占用；压测找拐点</td>
+</tr>
+<tr>
+<td>8 限流与背压</td>
+<td>限流控制入口速率；背压让生产慢下来（队列满阻塞/拒绝）</td>
+<td>下游扛不住时继续打只会雪崩</td>
+<td>令牌桶/滑动窗口；队列有界；<code>CallerRuns</code>/阻塞式背压；熔断降级</td>
+</tr>
+<tr>
+<td>9 异常排查与日志</td>
+<td>记录 host/port/路径/耗时/状态码/异常类型；链路 TraceId</td>
+<td>没日志只能猜；有 TraceId 能串起网关/服务/下游</td>
+<td>结构化日志；采样；脱敏；告警看错误率/P99</td>
+</tr>
+<tr>
+<td>10 安全风险与防护</td>
+<td>明文、越权、SSRF、反序列化、注入、重放、DDoS</td>
+<td>网络层暴露面大，任何输入都不可信</td>
+<td>输入校验、参数化查询、URL 白名单、签名+时间戳防重放、限流、WAF</td>
+</tr>
+</tbody>
+</table>

@@ -1,0 +1,66 @@
+<pre><code class="language-text">enterprise-business-app
+│
+├── pom.xml
+│
+├── src/main/java/com/example/app
+│   │
+│   ├── EnterpriseApplication.java
+│   │
+│   ├── common
+│   │   ├── api
+│   │   │   ├── ApiResponse.java
+│   │   │   └── PageResponse.java
+│   │   ├── exception
+│   │   │   ├── BusinessException.java
+│   │   │   └── GlobalExceptionHandler.java
+│   │   ├── validation
+│   │   ├── context
+│   │   ├── enums
+│   │   └── util
+│   │
+│   ├── config
+│   │   ├── WebMvcConfig.java
+│   │   ├── JacksonConfig.java
+│   │   ├── MybatisConfig.java
+│   │   └── AsyncConfig.java
+│   │
+│   ├── security
+│   │   ├── config
+│   │   ├── authentication
+│   │   ├── authorization
+│   │   ├── user
+│   │   └── handler
+│   │
+│   ├── infrastructure
+│   │   ├── persistence
+│   │   ├── cache
+│   │   ├── messaging
+│   │   ├── storage
+│   │   ├── scheduler
+│   │   ├── client
+│   │   ├── observability
+│   │   └── lock
+│   │
+│   ├── modules
+│   │   ├── identity
+│   │   ├── organization
+│   │   ├── catalog
+│   │   ├── inventory
+│   │   ├── cart
+│   │   ├── order
+│   │   ├── payment
+│   │   ├── fulfillment
+│   │   ├── promotion
+│   │   ├── notification
+│   │   ├── aftersales
+│   │   ├── analytics
+│   │   └── system
+│   │
+│   └── ...
+│
+└── src/test/java/com/example/app
+    ├── modules
+    ├── security
+    ├── integration
+    └── support
+</code></pre>

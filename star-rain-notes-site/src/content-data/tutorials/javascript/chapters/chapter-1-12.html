@@ -1,6 +1,298 @@
-<p><strong>核心：</strong> toFixed 返回字符串用于展示；涉及固定小数位的简单金额，可先转为整数分计算。</p>
-<p><strong>最小示例：</strong></p>
-<pre><code class="language-js">const cents = 199 + 299;
-console.log((cents / 100).toFixed(2)); // '4.98'
+<h3>11.1 window</h3>
+<p><code>window</code> 是全局对象，<code>document</code>、<code>alert</code>、<code>console</code>、<code>location</code> 都是它的属性，调用时可以省略 <code>window.</code>。</p>
+<pre><code class="language-js">window.document === document     // true
+window.alert === alert           // true
 </code></pre>
-<p><strong>学完能做：</strong> 正确处理舍入展示与整数金额运算。</p>
+<p><code>var</code> 声明的全局变量、函数声明都会挂到 window 上：</p>
+<pre><code class="language-js">var a = 1
+function f() {}
+console.log(window.a)      // 1
+</code></pre>
+<p><code>let/const</code> 不会，这是它们更干净的原因之一。</p>
+<h3>11.2 定时器</h3>
+<p><strong>延时执行一次</strong>：</p>
+<pre><code class="language-js">const timerId = setTimeout(function () {
+  console.log('3 秒后执行')
+}, 3000)
+
+clearTimeout(timerId)     // 取消
+</code></pre>
+<p><strong>间隔重复执行</strong>：</p>
+<pre><code class="language-js">const intervalId = setInterval(function () {
+  console.log('每秒执行一次')
+}, 1000)
+
+clearInterval(intervalId) // 取消
+</code></pre>
+<p><strong>三条注意</strong>：</p>
+<ol>
+<li><code>setTimeout</code> 后面的代码先执行（异步）。</li>
+<li>返回值是正整数 ID，用来清除。</li>
+<li>延时时间单位是毫秒，<code>0</code> 也不是立即执行，是「尽快排到任务队列」。</li>
+</ol>
+<p><strong>倒计时案例</strong>：</p>
+<pre><code class="language-js">let seconds = 60
+const timer = setInterval(function () {
+  seconds--
+  btn.innerText = `${seconds} 秒后重新获取`
+  if (seconds &lt;= 0) {
+    clearInterval(timer)
+    btn.disabled = false
+    btn.innerText = '获取验证码'
+  }
+}, 1000)
+</code></pre>
+<p><strong>轮播图自动播放</strong>：</p>
+<pre><code class="language-js">let index = 0
+setInterval(function () {
+  index = (index + 1) % total
+  ul.style.transform = `translateX(-${index * 564}px)`
+}, 3000)
+</code></pre>
+<h3>11.3 location</h3>
+<table>
+<thead>
+<tr>
+<th>属性/方法</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>href</code></td>
+<td>完整 URL，赋值即跳转</td>
+</tr>
+<tr>
+<td><code>search</code></td>
+<td><code>?</code> 后面的查询串</td>
+</tr>
+<tr>
+<td><code>hash</code></td>
+<td><code>#</code> 后面的部分</td>
+</tr>
+<tr>
+<td><code>pathname</code></td>
+<td>路径</td>
+</tr>
+<tr>
+<td><code>reload()</code></td>
+<td>刷新，<code>true</code> 强制刷新</td>
+</tr>
+<tr>
+<td><code>assign(url)</code></td>
+<td>跳转（有历史记录）</td>
+</tr>
+<tr>
+<td><code>replace(url)</code></td>
+<td>跳转（不产生历史记录）</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-js">console.log(location.href)
+// location.href = 'https://www.itcast.cn'
+
+console.log(location.search)   // '?search=笔记本'
+console.log(location.hash)     // '#/music'
+location.reload()
+</code></pre>
+<p><strong>解析查询参数</strong>：</p>
+<pre><code class="language-js">function getQuery(key) {
+  const params = new URLSearchParams(location.search)
+  return params.get(key)
+}
+getQuery('search')
+</code></pre>
+<h3>11.4 navigator 与 history</h3>
+<pre><code class="language-js">navigator.userAgent      // 浏览器信息
+navigator.language       // 'zh-CN'
+</code></pre>
+<p><strong>移动端跳转</strong>（老做法）：</p>
+<pre><code class="language-js">(function () {
+  const ua = navigator.userAgent
+  const android = ua.match(/(Android);?[\s/]+([\d.]+)?/)
+  const iphone = ua.match(/(iPhone\sOS)\s([\d_]+)/)
+  if (android || iphone) {
+    location.href = 'http://m.example.com'
+  }
+})()
+</code></pre>
+<p>现代项目用响应式或独立移动站，不靠 UA 判断。</p>
+<pre><code class="language-js">history.back()      // 后退
+history.forward()   // 前进
+history.go(-1)      // 后退一步
+history.go(1)       // 前进一步
+history.length      // 历史记录数量
+</code></pre>
+<h3>11.5 本地存储</h3>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>localStorage</th>
+<th>sessionStorage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>生命周期</td>
+<td>永久，除非手动删</td>
+<td>关闭标签页即清</td>
+</tr>
+<tr>
+<td>容量</td>
+<td>约 5MB</td>
+<td>约 5MB</td>
+</tr>
+<tr>
+<td>作用域</td>
+<td>同源共享</td>
+<td>同源同标签页</td>
+</tr>
+<tr>
+<td>存储类型</td>
+<td><strong>只能是字符串</strong></td>
+<td>同上</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-js">localStorage.setItem('age', 18)
+localStorage.getItem('age')       // '18'，是字符串
+localStorage.removeItem('age')
+localStorage.clear()              // 清空全部
+
+sessionStorage.setItem('token', 'abc')
+</code></pre>
+<p><strong>存对象必须先转 JSON</strong>：</p>
+<pre><code class="language-js">const goods = { name: '小米', price: 1999 }
+
+localStorage.setItem('goods', JSON.stringify(goods))
+
+const data = JSON.parse(localStorage.getItem('goods'))
+console.log(data.name)
+</code></pre>
+<p><strong>封装成工具函数</strong>：</p>
+<pre><code class="language-js">const storage = {
+  set(key, value) {
+    localStorage.setItem(key, JSON.stringify(value))
+  },
+  get(key, defaultValue = null) {
+    try {
+      const raw = localStorage.getItem(key)
+      return raw ? JSON.parse(raw) : defaultValue
+    } catch {
+      return defaultValue
+    }
+  },
+  remove(key) {
+    localStorage.removeItem(key)
+  }
+}
+
+storage.set('cart', [{ id: 1, count: 2 }])
+console.log(storage.get('cart'))
+</code></pre>
+<p><strong>案例：学生就业表</strong>（Web APIs 第 5 天综合案例）</p>
+<pre><code class="language-js">const form = document.querySelector('form')
+const tbody = document.querySelector('tbody')
+
+// 1. 读取已有数据
+let list = JSON.parse(localStorage.getItem('jobs')) || []
+
+// 2. 渲染
+function render() {
+  tbody.innerHTML = list.map((item, index) =&gt; `
+    &lt;tr&gt;
+      &lt;td&gt;${index + 1}&lt;/td&gt;
+      &lt;td&gt;${item.name}&lt;/td&gt;
+      &lt;td&gt;${item.age}&lt;/td&gt;
+      &lt;td&gt;${item.salary}&lt;/td&gt;
+      &lt;td&gt;&lt;a href="javascript:;" data-index="${index}"&gt;删除&lt;/a&gt;&lt;/td&gt;
+    &lt;/tr&gt;
+  `).join('')
+}
+render()
+
+// 3. 新增
+form.addEventListener('submit', function (e) {
+  e.preventDefault()
+  const data = Object.fromEntries(new FormData(form))
+  list.push(data)
+  localStorage.setItem('jobs', JSON.stringify(list))
+  render()
+  form.reset()
+})
+
+// 4. 删除（事件委托）
+tbody.addEventListener('click', function (e) {
+  if (e.target.tagName === 'A') {
+    const index = e.target.dataset.index
+    list.splice(index, 1)
+    localStorage.setItem('jobs', JSON.stringify(list))
+    render()
+  }
+})
+</code></pre>
+<h3>11.6 元素尺寸与位置</h3>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>含义</th>
+<th>包含</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>offsetWidth/Height</code></td>
+<td>自身宽高</td>
+<td>内容 + padding + border</td>
+</tr>
+<tr>
+<td><code>clientWidth/Height</code></td>
+<td>可视宽高</td>
+<td>内容 + padding（不含 border、滚动条）</td>
+</tr>
+<tr>
+<td><code>scrollWidth/Height</code></td>
+<td>内容总宽高</td>
+<td>含被滚动隐藏的部分</td>
+</tr>
+<tr>
+<td><code>offsetTop/Left</code></td>
+<td>相对最近定位父级的位置</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>getBoundingClientRect()</code></td>
+<td>相对视口的位置和尺寸</td>
+<td>最精确</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-js">const box = document.querySelector('.box')
+console.log(box.offsetWidth)     // 200
+console.log(box.clientWidth)     // 190
+console.log(box.scrollHeight)    // 内容总高
+
+const rect = box.getBoundingClientRect()
+console.log(rect.top, rect.left, rect.width, rect.height)
+</code></pre>
+<p><strong>滚动相关</strong>：</p>
+<pre><code class="language-js">window.scrollY            // 垂直已滚动距离
+document.documentElement.scrollTop
+window.scrollTo(0, 0)     // 回到顶部
+box.scrollTop             // 某个容器的滚动位置
+
+window.scrollTo({ top: 0, behavior: 'smooth' })   // 平滑滚动
+</code></pre>
+<p><strong>吸顶导航判断</strong>：</p>
+<pre><code class="language-js">window.addEventListener('scroll', function () {
+  const top = document.documentElement.scrollTop
+  header.classList.toggle('fixed', top &gt; 100)
+})
+</code></pre>
+<p><strong>回到顶部按钮</strong>：</p>
+<pre><code class="language-js">backTop.addEventListener('click', function () {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+})
+</code></pre>

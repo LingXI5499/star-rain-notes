@@ -1,0 +1,16 @@
+<pre><code class="language-yaml">stages: [build, test, package, deploy]
+
+build:
+  script:
+    - mvn -B clean package
+  artifacts:
+    paths: [target/*.jar]
+
+deploy:
+  stage: deploy
+  script:
+    - scp target/app.jar deploy@host:/opt/app/
+    - ssh deploy@host 'sudo systemctl restart app'
+  only: [main]
+</code></pre>
+<p>关键点：CI 里跑测试、产物流转、部署脚本幂等、失败可回滚。</p>

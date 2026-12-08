@@ -1,0 +1,391 @@
+<p>这一节不追求完整业务，只追求<strong>一条请求链路能跑通</strong>。你把下面的代码敲一遍，再回头看前面的知识点，会清楚很多。</p>
+<h3>16.1 最小工程：pom 与启动类</h3>
+<pre><code class="language-xml">&lt;parent&gt;
+  &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+  &lt;artifactId&gt;spring-boot-starter-parent&lt;/artifactId&gt;
+  &lt;version&gt;3.3.5&lt;/version&gt;
+&lt;/parent&gt;
+
+&lt;dependencies&gt;
+  &lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-web&lt;/artifactId&gt;
+  &lt;/dependency&gt;
+  &lt;dependency&gt;
+    &lt;groupId&gt;com.mysql&lt;/groupId&gt;
+    &lt;artifactId&gt;mysql-connector-j&lt;/artifactId&gt;
+    &lt;scope&gt;runtime&lt;/scope&gt;
+  &lt;/dependency&gt;
+  &lt;dependency&gt;
+    &lt;groupId&gt;org.mybatis.spring.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;mybatis-spring-boot-starter&lt;/artifactId&gt;
+    &lt;version&gt;3.0.3&lt;/version&gt;
+  &lt;/dependency&gt;
+  &lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-validation&lt;/artifactId&gt;
+  &lt;/dependency&gt;
+&lt;/dependencies&gt;
+</code></pre>
+<pre><code class="language-java">@SpringBootApplication
+@MapperScan("com.example.demo.mapper")
+public class DemoApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(DemoApplication.class, args);
+    }
+}
+</code></pre>
+<p><strong>原理</strong>：<code>@SpringBootApplication</code> 是三个注解的组合——<code>@SpringBootConfiguration</code> 声明配置类，<code>@EnableAutoConfiguration</code> 触发自动配置，<code>@ComponentScan</code> 扫描当前包及子包。启动类放在根包下，Controller、Service、Mapper 才能被扫到。</p>
+<h3>16.2 统一响应与全局异常</h3>
+<pre><code class="language-java">public record Result&lt;T&gt;(int code, String message, T data) {
+    public static &lt;T&gt; Result&lt;T&gt; ok(T data) {
+        return new Result&lt;&gt;(1, "success", data);
+    }
+    public static Result&lt;Void&gt; fail(String message) {
+        return new Result&lt;&gt;(0, message, null);
+    }
+}
+</code></pre>
+<pre><code class="language-java">@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public Result&lt;Void&gt; handleValid(MethodArgumentNotValidException e) {
+        String msg = e.getBindingResult().getFieldErrors().stream()
+                .map(f -&gt; f.getField() + ": " + f.getDefaultMessage())
+                .collect(Collectors.joining("; "));
+        return Result.fail(msg);
+    }
+
+    @ExceptionHandler(BusinessException.class)
+    public Result&lt;Void&gt; handleBusiness(BusinessException e) {
+        return Result.fail(e.getMessage());
+    }
+
+    @ExceptionHandler(Exception.class)
+    public Result&lt;Void&gt; handleUnknown(Exception e) {
+        log.error("unexpected error", e);
+        return Result.fail("系统繁忙，请稍后重试");
+    }
+}
+</code></pre>
+<p><strong>应用场景</strong>：所有 Controller 都不再写 try-catch；参数校验失败、业务规则不满足、数据库异常，统一在这里转换成前端能识别的结构。注意 <code>Exception.class</code> 的兜底方法要记录完整堆栈，但不要把堆栈返回给前端。</p>
+<h3>16.3 Controller：三种参数来源</h3>
+<pre><code class="language-java">@RestController
+@RequestMapping("/users")
+@RequiredArgsConstructor
+public class UserController {
+
+    private final UserService userService;
+
+    // 查询参数：/users?page=1&amp;size=10
+    @GetMapping
+    public Result&lt;List&lt;User&gt;&gt; list(@RequestParam(defaultValue = "1") int page,
+                                   @RequestParam(defaultValue = "10") int size) {
+        return Result.ok(userService.list(page, size));
+    }
+
+    // 路径参数：/users/42
+    @GetMapping("/{id}")
+    public Result&lt;User&gt; detail(@PathVariable Long id) {
+        return Result.ok(userService.getById(id));
+    }
+
+    // JSON Body：{"name":"tom","age":18}
+    @PostMapping
+    public Result&lt;Void&gt; add(@RequestBody @Valid UserDTO dto) {
+        userService.add(dto);
+        return Result.ok(null);
+    }
+}
+</code></pre>
+<p><strong>语法解析</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>注解</th>
+<th>数据来源</th>
+<th>典型请求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@RequestParam</code></td>
+<td>URL 查询串或表单</td>
+<td><code>?page=1</code></td>
+</tr>
+<tr>
+<td><code>@PathVariable</code></td>
+<td>URL 路径占位符</td>
+<td><code>/users/42</code></td>
+</tr>
+<tr>
+<td><code>@RequestBody</code></td>
+<td>请求体 JSON</td>
+<td><code>POST</code> + JSON</td>
+</tr>
+<tr>
+<td><code>@RequestPart</code></td>
+<td>multipart 表单</td>
+<td>文件上传</td>
+</tr>
+<tr>
+<td><code>@RequestHeader</code></td>
+<td>请求头</td>
+<td><code>Authorization</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>@RequiredArgsConstructor</code> 是 Lombok 的构造器注入写法，<code>private final</code> 字段会被放进构造方法。Spring 4.3 以后，单构造器不需要再写 <code>@Autowired</code>。</p>
+<h3>16.4 Service：事务边界</h3>
+<pre><code class="language-java">@Service
+@RequiredArgsConstructor
+public class UserServiceImpl implements UserService {
+
+    private final UserMapper userMapper;
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void add(UserDTO dto) {
+        if (userMapper.existsByUsername(dto.username())) {
+            throw new BusinessException("用户名已存在");
+        }
+        User user = new User();
+        user.setUsername(dto.username());
+        user.setPassword(passwordEncoder.encode(dto.password()));
+        userMapper.insert(user);
+    }
+}
+</code></pre>
+<p><strong>原理</strong>：<code>@Transactional</code> 靠 AOP 代理生效。Controller 调用的是代理对象，代理在方法前后开启/提交事务；同类内部 <code>this.add()</code> 不走代理，事务会失效。常见失效原因还有：方法不是 public、异常被 catch 掉、抛出的是受检异常但没配 <code>rollbackFor</code>、在另一个线程里执行。</p>
+<h3>16.5 Mapper：MyBatis 的两种写法</h3>
+<pre><code class="language-java">@Mapper
+public interface UserMapper {
+
+    @Select("select id, username, age from user where id = #{id}")
+    User findById(Long id);
+
+    List&lt;User&gt; search(@Param("name") String name,
+                      @Param("offset") int offset,
+                      @Param("size") int size);
+}
+</code></pre>
+<pre><code class="language-xml">&lt;?xml version="1.0" encoding="UTF-8" ?&gt;
+&lt;!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd"&gt;
+&lt;mapper namespace="com.example.demo.mapper.UserMapper"&gt;
+
+  &lt;select id="search" resultType="com.example.demo.pojo.User"&gt;
+    select id, username, age
+    from user
+    &lt;where&gt;
+      &lt;if test="name != null and name != ''"&gt;
+        and username like concat('%', #{name}, '%')
+      &lt;/if&gt;
+    &lt;/where&gt;
+    order by id desc
+    limit #{offset}, #{size}
+  &lt;/select&gt;
+&lt;/mapper&gt;
+</code></pre>
+<p><strong><code>#{}</code> 与 <code>${}</code> 的区别</strong>：</p>
+<ul>
+<li><code>#{}</code> 生成 <code>?</code> 占位符，由 <code>PreparedStatement</code> 预编译，能防 SQL 注入。</li>
+<li><code>${}</code> 直接拼字符串，只适合动态表名、排序字段这类不能参数化的位置，而且必须做白名单校验。</li>
+</ul>
+<p><strong>动态 SQL 的 <code>&lt;where&gt;</code></strong>：它会自动去掉开头多余的 <code>and/or</code>，所以每个 <code>&lt;if&gt;</code> 里可以放心写 <code>and ...</code>。</p>
+<h3>16.6 登录：JWT + 拦截器</h3>
+<pre><code class="language-java">public class JwtUtils {
+    private static final String SECRET = System.getenv("JWT_SECRET");
+    private static final long EXPIRE = 2 * 60 * 60 * 1000L;
+
+    public static String create(Map&lt;String, Object&gt; claims) {
+        return Jwts.builder()
+                .claims(claims)
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + EXPIRE))
+                .signWith(Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8)))
+                .compact();
+    }
+
+    public static Claims parse(String token) {
+        return Jwts.parser()
+                .verifyWith(Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8)))
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+    }
+}
+</code></pre>
+<pre><code class="language-java">@Component
+@RequiredArgsConstructor
+public class LoginInterceptor implements HandlerInterceptor {
+
+    @Override
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response,
+                             Object handler) throws Exception {
+        if (!(handler instanceof HandlerMethod)) return true;
+
+        String token = request.getHeader("Authorization");
+        if (token != null &amp;&amp; token.startsWith("Bearer ")) {
+            token = token.substring(7);
+        }
+        try {
+            Claims claims = JwtUtils.parse(token);
+            UserContext.set(claims.get("id", Long.class));
+            return true;
+        } catch (Exception e) {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setContentType("application/json;charset=UTF-8");
+            response.getWriter().write("{\"code\":0,\"message\":\"请先登录\"}");
+            return false;
+        }
+    }
+
+    @Override
+    public void afterCompletion(HttpServletRequest request, HttpServletResponse response,
+                                Object handler, Exception ex) {
+        UserContext.remove();
+    }
+}
+</code></pre>
+<pre><code class="language-java">@Configuration
+@RequiredArgsConstructor
+public class WebConfig implements WebMvcConfigurer {
+
+    private final LoginInterceptor loginInterceptor;
+
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(loginInterceptor)
+                .addPathPatterns("/**")
+                .excludePathPatterns("/login", "/error", "/doc.html");
+    }
+}
+</code></pre>
+<p><strong>应用场景</strong>：前后端分离项目、多实例部署、移动端接口，优先用 JWT；传统服务端渲染后台可以用 Session。JWT 的 Payload 只是 Base64Url 编码，不是加密，绝对不能放密码、手机号等敏感信息。JWT 签发后无法主动失效，所以要做短过期 + 刷新 token，或者维护黑名单。</p>
+<h3>16.7 AOP：日志与耗时</h3>
+<pre><code class="language-java">@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface LogCost {
+}
+</code></pre>
+<pre><code class="language-java">@Aspect
+@Component
+@Slf4j
+public class CostAspect {
+
+    @Around("@annotation(com.example.demo.common.LogCost)")
+    public Object around(ProceedingJoinPoint pjp) throws Throwable {
+        long start = System.currentTimeMillis();
+        try {
+            return pjp.proceed();
+        } finally {
+            MethodSignature sig = (MethodSignature) pjp.getSignature();
+            log.info("{}.{} cost {} ms",
+                    sig.getDeclaringType().getSimpleName(),
+                    sig.getName(),
+                    System.currentTimeMillis() - start);
+        }
+    }
+}
+</code></pre>
+<p><strong>原理</strong>：Spring 发现 Bean 上有 <code>@Aspect</code>，会为它匹配的 Bean 创建代理。调用方拿到的是代理，代理先执行通知，再执行目标方法。JDK 代理要求目标类实现接口；CGLIB 通过继承生成子类，所以 <code>final</code> 类和 <code>final</code> 方法不能被代理。</p>
+<p><strong>五种通知的执行顺序</strong>（正常返回）：</p>
+<pre><code class="language-text">@Around 前半段 → @Before → 目标方法 → @AfterReturning → @After → @Around 后半段
+</code></pre>
+<p>异常时：<code>@AfterThrowing</code> 替代 <code>@AfterReturning</code>，<code>@After</code> 仍然执行。</p>
+<h3>16.8 Spring Boot 自动配置</h3>
+<pre><code class="language-java">@AutoConfiguration
+@ConditionalOnClass(DataSource.class)
+@EnableConfigurationProperties(MyProperties.class)
+public class MyAutoConfiguration {
+
+    @Bean
+    @ConditionalOnMissingBean
+    public MyService myService(MyProperties props) {
+        return new MyService(props.getPrefix());
+    }
+}
+</code></pre>
+<p>在 <code>src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports</code> 中写：</p>
+<pre><code class="language-text">com.example.starter.MyAutoConfiguration
+</code></pre>
+<p><strong>原理</strong>：Spring Boot 启动时读取所有 jar 里的 <code>AutoConfiguration.imports</code>，按 <code>@ConditionalOnClass</code>、<code>@ConditionalOnMissingBean</code>、<code>@ConditionalOnProperty</code> 等条件决定要不要注册 Bean。这就是「引入 starter 就有默认能力，但你可以用自定义 Bean 覆盖」的原因。</p>
+<h3>16.9 前端联调：Axios 与 Vite 代理</h3>
+<pre><code class="language-js">// src/utils/request.js
+import axios from 'axios'
+
+const request = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
+  timeout: 10000
+})
+
+request.interceptors.request.use(config =&gt; {
+  const token = localStorage.getItem('token')
+  if (token) config.headers.Authorization = `Bearer ${token}`
+  return config
+})
+
+request.interceptors.response.use(
+  response =&gt; {
+    const res = response.data
+    if (res.code !== 1) {
+      ElMessage.error(res.message || '请求失败')
+      return Promise.reject(new Error(res.message))
+    }
+    return res.data
+  },
+  error =&gt; {
+    if (error.response?.status === 401) router.push('/login')
+    return Promise.reject(error)
+  }
+)
+
+export default request
+</code></pre>
+<pre><code class="language-js">// vite.config.js
+export default defineConfig({
+  server: {
+    proxy: {
+      '/api': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+        rewrite: path =&gt; path.replace(/^\/api/, '')
+      }
+    }
+  }
+})
+</code></pre>
+<p><strong>应用场景</strong>：开发阶段用 Vite 代理解决跨域；生产环境用 Nginx 反向代理，把 <code>/api</code> 转发到后端，静态文件由 Nginx 直接返回。两者解决的是同一个问题，但一个只在开发服务器生效，一个在生产生效。</p>
+<h3>16.10 Docker 部署</h3>
+<pre><code class="language-dockerfile">FROM eclipse-temurin:21-jre
+WORKDIR /app
+COPY target/demo-0.0.1-SNAPSHOT.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+</code></pre>
+<pre><code class="language-yaml">services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_DATABASE: demo
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./sql:/docker-entrypoint-initdb.d
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/demo
+    depends_on:
+      - mysql
+volumes:
+  mysql-data:
+</code></pre>
+<p><strong>语法解析</strong>：容器之间用服务名互相访问，<code>mysql</code> 就是主机名；宿主机访问容器端口要靠 <code>ports</code> 映射；数据库数据必须挂 volume，否则容器删了数据也没了。</p>

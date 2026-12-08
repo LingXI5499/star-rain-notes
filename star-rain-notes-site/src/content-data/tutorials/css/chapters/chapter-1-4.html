@@ -1,7 +1,194 @@
-<p><strong>核心：</strong> 属性选择器可按属性是否存在、精确值或子串规则筛选元素。</p>
-<p><strong>最小示例：</strong></p>
-<pre><code class="language-css">[disabled] { opacity: .5; }
-[type="email"] { border-color: blue; }
-[href*="example"] { color: green; }
+<h3>3.1 颜色的四种写法</h3>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>示例</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>关键字</td>
+<td><code>red</code>、<code>skyblue</code></td>
+<td>数量有限</td>
+</tr>
+<tr>
+<td>十六进制</td>
+<td><code>#ff0000</code>、<code>#f60</code></td>
+<td>最常用，<code>#rrggbb</code></td>
+</tr>
+<tr>
+<td>RGB</td>
+<td><code>rgb(255, 0, 0)</code></td>
+<td>红绿蓝 0—255</td>
+</tr>
+<tr>
+<td>RGBA</td>
+<td><code>rgba(255, 0, 0, 0.5)</code></td>
+<td>带透明度 0—1</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-css">color: #333;
+color: #f06b1f;
+color: rgb(48, 100, 187);
+color: rgba(0, 0, 0, 0.3);
 </code></pre>
-<p><strong>学完能做：</strong> 按属性存在、属性值或包含关系定位元素。</p>
+<blockquote>
+<p>十六进制可以简写：<code>#ff6600</code> → <code>#f60</code>，但必须三组都是重复字符。</p>
+</blockquote>
+<h3>3.2 字体大小与样式</h3>
+<pre><code class="language-css">p {
+  font-size: 16px;      /* 字号 */
+  font-style: normal;   /* 正常，italic 倾斜 */
+  font-weight: 400;     /* 字重：100—900，400 正常，700 加粗 */
+  font-family: "Microsoft YaHei", sans-serif;
+}
+</code></pre>
+<ul>
+<li>浏览器默认字号 16px。</li>
+<li><code>font-weight</code> 用数字比 <code>normal/bold</code> 更细。</li>
+<li><code>font-family</code> 可以写多个，从左往右找，最后写一个通用族（<code>sans-serif</code> 无衬线 / <code>serif</code> 衬线）。</li>
+</ul>
+<pre><code class="language-css">font-family: "Microsoft YaHei", "Heiti SC", tahoma, arial, sans-serif;
+</code></pre>
+<h3>3.3 行高与单行垂直居中</h3>
+<pre><code class="language-css">p {
+  line-height: 1.5;      /* 字号的 1.5 倍 */
+  line-height: 30px;     /* 固定像素 */
+}
+</code></pre>
+<p><strong>单行文字垂直居中</strong>的经典技巧：行高 = 盒子高度。</p>
+<pre><code class="language-css">div {
+  height: 100px;
+  line-height: 100px;
+  text-align: center;
+}
+</code></pre>
+<p>只对单行有效。多行垂直居中用 Flex（第六章）。</p>
+<h3>3.4 font 复合属性</h3>
+<pre><code class="language-css">/* font: 是否倾斜 是否加粗 字号/行高 字体 */
+div {
+  font: italic 700 30px/2 "楷体";
+}
+</code></pre>
+<p><strong>字号和字体必须写</strong>，否则整条 font 失效。其他可省略。</p>
+<h3>3.5 文本缩进、对齐、修饰</h3>
+<pre><code class="language-css">p {
+  text-indent: 2em;          /* 首行缩进两个字符 */
+  text-align: center;        /* left / center / right / justify */
+  text-decoration: none;     /* underline / line-through / overline */
+}
+</code></pre>
+<ul>
+<li><code>em</code> 是相对单位：<code>1em</code> = 当前标签的字号。<code>2em</code> 就是两个字符宽。</li>
+<li><code>text-align</code> 是给<strong>父级</strong>设置的，控制里面内容的水平对齐。</li>
+<li><code>a</code> 标签默认有下划线，做导航要 <code>text-decoration: none</code>。</li>
+</ul>
+<h3>3.6 背景</h3>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>作用</th>
+<th>常用值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>background-color</code></td>
+<td>背景色</td>
+<td><code>#f3f3f4</code></td>
+</tr>
+<tr>
+<td><code>background-image</code></td>
+<td>背景图</td>
+<td><code>url(./images/bg.png)</code></td>
+</tr>
+<tr>
+<td><code>background-repeat</code></td>
+<td>平铺</td>
+<td><code>no-repeat</code>、<code>repeat-x</code>、<code>repeat-y</code></td>
+</tr>
+<tr>
+<td><code>background-position</code></td>
+<td>位置</td>
+<td><code>center bottom</code>、<code>50px -100px</code></td>
+</tr>
+<tr>
+<td><code>background-size</code></td>
+<td>缩放</td>
+<td><code>cover</code>、<code>contain</code>、<code>100% 100%</code></td>
+</tr>
+<tr>
+<td><code>background-attachment</code></td>
+<td>固定</td>
+<td><code>fixed</code>（背景不随滚动）</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-css">.banner {
+  height: 500px;
+  background-color: #f3f3f4;
+  background-image: url(./images/bk.png);
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: cover;
+}
+</code></pre>
+<p><strong>cover 与 contain</strong>：</p>
+<ul>
+<li><code>cover</code>：等比缩放，<strong>填满</strong>盒子，可能裁掉一部分。</li>
+<li><code>contain</code>：等比缩放，<strong>完整装进</strong>盒子，可能留空白。</li>
+</ul>
+<p><strong>复合写法</strong>：</p>
+<pre><code class="language-css">background: pink url(./images/1.png) no-repeat right center/cover;
+</code></pre>
+<p>顺序不限，但位置和大小之间要写 <code>/</code>。</p>
+<h3>3.7 渐变（补充）</h3>
+<pre><code class="language-css">/* 线性渐变 */
+background-image: linear-gradient(to right, #ff9a9e, #fad0c4);
+background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+/* 径向渐变 */
+background-image: radial-gradient(circle, #fff, #000);
+</code></pre>
+<p>渐变是「背景图」，不是背景色，所以用 <code>background-image</code>。</p>
+<h3>3.8 圆角、阴影、透明度</h3>
+<p><strong>圆角</strong>：</p>
+<pre><code class="language-css">div {
+  border-radius: 10px;
+}
+img {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;      /* 正圆 */
+}
+</code></pre>
+<p>多值顺序：从左上角开始顺时针（左上、右上、右下、左下）。只写一个就是四个角一样。</p>
+<p><strong>胶囊形状</strong>：高度的一半。</p>
+<pre><code class="language-css">.btn {
+  height: 40px;
+  border-radius: 20px;
+}
+</code></pre>
+<p><strong>盒子阴影</strong>：</p>
+<pre><code class="language-css">box-shadow: 2px 5px 10px 0 rgba(0, 0, 0, 0.5);
+/* 水平偏移 垂直偏移 模糊 扩散 颜色 内外阴影 */
+</code></pre>
+<p>前两个偏移必须写；默认外阴影，<code>inset</code> 是内阴影。</p>
+<p><strong>透明度</strong>：</p>
+<pre><code class="language-css">opacity: 0.5;              /* 整个元素（含内容）半透明 */
+background-color: rgba(0, 0, 0, 0.3);   /* 只有背景半透明 */
+</code></pre>
+<p>区别：<code>opacity</code> 连文字和子元素一起透明；<code>rgba</code> 只影响当前颜色。</p>
+<h3>3.9 vertical-align：图片底部空隙</h3>
+<p>行内图片默认按基线对齐，底部会留一条几像素的缝：</p>
+<pre><code class="language-css">img {
+  vertical-align: middle;   /* 常用 */
+  /* vertical-align: top; */
+  /* vertical-align: baseline; 默认 */
+}
+</code></pre>
+<p>或者把图片 <code>display: block</code>。这是新手最常见的「图片下面为什么有空隙」问题。</p>

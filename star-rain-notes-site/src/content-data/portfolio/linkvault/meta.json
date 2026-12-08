@@ -1,0 +1,29 @@
+{
+  "slug": "linkvault",
+  "title": "LinkVault · 业务链故障感知模板库",
+  "description": "把每条业务拆成 11 个固定模块的纯前端模板库，重点不在流程图好看，而在幂等键、事务边界、失败路径与补偿，并且每条链都能在故障实验室里被故意跑挂。",
+  "category": "工具",
+  "format": "前端模板库",
+  "techStack": [
+    "原生 HTML",
+    "CSS",
+    "JavaScript",
+    "localStorage",
+    "无构建"
+  ],
+  "status": "COMPLETED",
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-01",
+  "startedOn": null,
+  "endedOn": null,
+  "featured": false,
+  "screenshots": [],
+  "links": [
+    {
+      "label": "项目说明",
+      "url": "https://github.com/LingXI5499",
+      "type": "GITHUB"
+    }
+  ],
+  "path": "/portfolio/linkvault/"
+}

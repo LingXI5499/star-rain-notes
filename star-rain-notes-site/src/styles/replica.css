@@ -41,10 +41,13 @@
 @import "./original/TutorialChapterPage.css";
 @import "./original/TutorialDetailPage.css";
 @import "./original/VocabularyCard.css";
+@import "./original/VocabularyBooks.css";
 @import "./original/VocabularyPage.css";
 @import "./original/VocabularyThemePage.css";
 @import "./original/WorkCard.css";
 @import "./original/WorkDetailPage.css";
 @import "./original/WorkLibrary.css";
 @import "./original/WorkSectionRenderer.css";
+@import "./original/design-v2.css";
+@import "./original/ui-polish.css";
 @import "katex/dist/katex.min.css";

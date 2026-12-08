@@ -1,0 +1,37 @@
+<h3>6.1 三层评测</h3>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>看什么</th>
+<th>指标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>结果</td>
+<td>任务成不成</td>
+<td>成功率、业务达成率</td>
+</tr>
+<tr>
+<td>过程</td>
+<td>走得对不对</td>
+<td>工具选择准确率、步数、轨迹</td>
+</tr>
+<tr>
+<td>成本</td>
+<td>值不值</td>
+<td>token、时延、单任务成本</td>
+</tr>
+</tbody>
+</table>
+<h3>6.2 Golden Dataset</h3>
+<p>准备 30–100 条真实任务，标注期望结果与关键中间步骤。每次改动都跑一遍，防止「修好一个坏掉三个」。</p>
+<h3>6.3 Trace</h3>
+<pre><code class="language-text">Trace: 一次任务
+├─ Span: 模型调用（prompt tokens / completion tokens / 时延）
+├─ Span: 工具调用（名称 / 参数 / 结果 / 耗时）
+├─ Span: 检索（query / top-k / 命中）
+└─ Span: 错误（类型 / 堆栈 / 重试次数）
+</code></pre>
+<p>用 Langfuse、LangSmith 或 OpenTelemetry 都行，关键是<strong>能按任务回放</strong>。</p>

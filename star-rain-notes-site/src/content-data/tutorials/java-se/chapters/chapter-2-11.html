@@ -1,11 +1,8 @@
-<h2>本章知识点</h2>
 <ul>
-<li>算术运算符与整数除法</li>
-<li>赋值与复合赋值运算符</li>
-<li>自增、自减运算符</li>
-<li>关系运算符</li>
-<li>逻辑运算符与短路求值</li>
-<li>三元条件运算符</li>
-<li>位与、位或、异或、取反与移位运算</li>
-<li>运算符优先级、结合性与括号</li>
+<li><strong>领域建模</strong>：订单、用户、商品、支付单，都是「类 + 属性 + 行为」；把业务规则放进对象，而不是散落在 Service 的 <code>if</code> 里。</li>
+<li><strong>框架扩展</strong>：Spring 的 Bean、MyBatis 的 Mapper、策略模式的多实现，都依赖接口、继承、多态。</li>
+<li><strong>解耦与测试</strong>：面向接口编程让 Service 可以替换实现，单元测试可以注入 Mock。</li>
+<li><strong>代码评审</strong>：封装边界、单一职责、组合优于继承，是判断代码好坏的基本尺子。</li>
+<li><strong>面试</strong>：重载与重写、抽象类与接口、<code>equals/hashCode</code>、内部类、枚举、record，都是高频题。</li>
 </ul>
+<p><strong>学习建议</strong>：每学一个概念，找一个 JDK 或 Spring 里的真实例子（如 <code>List</code> 接口、<code>AbstractList</code>、<code>ArrayList</code>），比只看猫狗例子更有用。</p>

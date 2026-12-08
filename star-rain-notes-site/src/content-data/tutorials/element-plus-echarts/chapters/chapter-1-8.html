@@ -1,0 +1,101 @@
+<h3>7.1 指标卡</h3>
+<pre><code class="language-vue">&lt;el-row :gutter="16"&gt;
+  &lt;el-col :span="6" v-for="card in cards" :key="card.title"&gt;
+    &lt;el-card shadow="hover"&gt;
+      &lt;div class="card-title"&gt;{{ card.title }}&lt;/div&gt;
+      &lt;div class="card-value"&gt;{{ card.value }}&lt;/div&gt;
+      &lt;div class="card-trend" :class="card.trend &gt; 0 ? 'up' : 'down'"&gt;
+        {{ card.trend &gt; 0 ? '↑' : '↓' }} {{ Math.abs(card.trend) }}%
+      &lt;/div&gt;
+    &lt;/el-card&gt;
+  &lt;/el-col&gt;
+&lt;/el-row&gt;
+</code></pre>
+<p><strong>指标卡三要素</strong>：名称、数值、同比/环比。没有对比的数值没有意义。</p>
+<h3>7.2 Dashboard 布局</h3>
+<pre><code class="language-text">┌─────────┬─────────┬─────────┬─────────┐
+│ 营业额   │ 订单量   │ 用户数   │ 完成率   │
+├─────────┴─────────┴─────────┴─────────┤
+│         营业额 / 订单量趋势（折线）      │
+├───────────────────┬───────────────────┤
+│   销量 TopN（柱）   │   占比（饼/环）     │
+└───────────────────┴───────────────────┘
+</code></pre>
+<h3>7.3 并发请求与错误恢复</h3>
+<pre><code class="language-js">async function loadDashboard() {
+  loading.value = true
+  error.value = null
+
+  try {
+    const [summary, trend, top] = await Promise.all([
+      getSummary(),
+      getTrend(),
+      getTopProducts()
+    ])
+
+    summaryData.value = summary
+    trendData.value = trend
+    topData.value = top
+  } catch (e) {
+    error.value = e.message
+  } finally {
+    loading.value = false
+  }
+}
+</code></pre>
+<p><strong>用 <code>Promise.all</code> 并发</strong>，不要一个接一个 <code>await</code>，那是串行，慢一倍。</p>
+<p><strong>部分失败怎么办</strong>：用 <code>Promise.allSettled</code>，哪块失败哪块显示错误，其他照常展示。</p>
+<h3>7.4 性能注意</h3>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>图表多、卡</td>
+<td>按需引入、<code>canvas</code> 渲染、懒加载</td>
+</tr>
+<tr>
+<td>数据频繁刷新</td>
+<td>节流，别每秒 <code>setOption</code></td>
+</tr>
+<tr>
+<td>大列表</td>
+<td>分页或虚拟滚动</td>
+</tr>
+<tr>
+<td>内存泄漏</td>
+<td><code>dispose</code>、<code>ResizeObserver.disconnect</code></td>
+</tr>
+</tbody>
+</table>
+<h3>7.5 高频面试题</h3>
+<ol>
+<li>Element Plus 按需引入怎么做？为什么包会变小？</li>
+<li><code>el-form</code> 的 <code>prop</code> 有什么用？不写会怎样？</li>
+<li><code>resetFields</code> 和手动清空有什么区别？</li>
+<li>表格操作列为什么要 <code>fixed="right"</code>？</li>
+<li><code>sortable="custom"</code> 是什么意思？</li>
+<li>弹窗表单复用要注意什么？</li>
+<li>ECharts 容器没高度会怎样？</li>
+<li>为什么必须 <code>dispose</code>？</li>
+<li><code>setOption</code> 的 <code>notMerge</code> 有什么用？</li>
+<li>图表怎么自适应容器？</li>
+<li>多个接口怎么并发？部分失败怎么处理？</li>
+<li>Dashboard 的数据多久刷新一次合适？</li>
+</ol>
+<h3>7.6 本篇验收</h3>
+<p><strong>做一个数据看板</strong>：</p>
+<ol>
+<li>顶部 4 个指标卡（营业额、订单量、用户数、完成率）。</li>
+<li>折线图：近 7 天营业额与订单量双系列。</li>
+<li>柱状图：销量 Top5，横向，第一名在最上。</li>
+<li>饼图/环形图：品类占比。</li>
+<li>顶部有日期范围选择器，切换后所有图表刷新。</li>
+<li>loading、空数据、错误重试齐全。</li>
+<li>窗口缩放图表自适应，切走页面不报错。</li>
+</ol>
+<p>能做到「一套 Element Plus 表单 + 表格 + 分页跑通 CRUD，一个 ECharts 看板能自适应、能容错」，这一篇就过了。下一篇 <a href="/tutorials/wechat-mini-program/">微信小程序</a> 换一个运行环境。</p>

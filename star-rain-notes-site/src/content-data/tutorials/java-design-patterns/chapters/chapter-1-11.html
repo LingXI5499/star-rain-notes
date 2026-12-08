@@ -1,0 +1,41 @@
+<table>
+<thead>
+<tr>
+<th>原则</th>
+<th>一句话</th>
+<th>反例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单一职责</td>
+<td>一个类只改一个原因</td>
+<td>万能 <code>Utils</code></td>
+</tr>
+<tr>
+<td>开闭</td>
+<td>对扩展开放、对修改关闭</td>
+<td>每加类型改 <code>if</code></td>
+</tr>
+<tr>
+<td>里氏替换</td>
+<td>子类能替换父类</td>
+<td>子类抛父类没有的异常</td>
+</tr>
+<tr>
+<td>接口隔离</td>
+<td>接口要小而专</td>
+<td>一个接口十几个方法</td>
+</tr>
+<tr>
+<td>依赖倒置</td>
+<td>依赖抽象不依赖实现</td>
+<td>Service 直接 <code>new</code> Mapper</td>
+</tr>
+<tr>
+<td>迪米特</td>
+<td>少知道别人的细节</td>
+<td>链式 <code>a.getB().getC().do()</code></td>
+</tr>
+</tbody>
+</table>

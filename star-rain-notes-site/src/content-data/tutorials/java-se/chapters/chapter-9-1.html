@@ -1,10 +1,41 @@
-<h2>本章知识点</h2>
-<ul>
-<li>进程与线程</li>
-<li>线程作为执行单元</li>
-<li>并发与并行</li>
-<li>同步与异步</li>
-<li>阻塞与非阻塞的初步区别</li>
-<li>共享资源与并发问题来源</li>
-<li>多线程适合解决的问题与成本</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>层级</th>
+<th>典型协议</th>
+<th>Java 对应 API</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>应用层</td>
+<td>HTTP、HTTPS、WebSocket、SSE、DNS、FTP</td>
+<td><code>HttpClient</code>、<code>WebSocket</code>、<code>URL</code></td>
+</tr>
+<tr>
+<td>传输层</td>
+<td>TCP、UDP、QUIC</td>
+<td><code>Socket</code>、<code>DatagramSocket</code>、NIO Channel</td>
+</tr>
+<tr>
+<td>网络层</td>
+<td>IP、ICMP、ARP</td>
+<td><code>InetAddress</code></td>
+</tr>
+<tr>
+<td>链路层</td>
+<td>以太网、Wi-Fi</td>
+<td>操作系统负责</td>
+</tr>
+</tbody>
+</table>
+<p>一次网页请求的完整链路：</p>
+<pre><code class="language-text">浏览器输入 URL
+  → DNS 解析域名得到 IP
+  → TCP 三次握手建立连接
+  → TLS 握手（HTTPS）
+  → 发送 HTTP 请求
+  → 服务端处理并返回响应
+  → 浏览器解析渲染
+</code></pre>
+<p>学习顺序：先会写 TCP echo，再理解粘包，再学 NIO/Reactor，最后学 HTTP/HTTPS/WebSocket。<strong>不要一上来背三次握手状态机</strong>，先抓住“字节流没有消息边界”和“HTTP 是文本协议”这两个关键点。</p>

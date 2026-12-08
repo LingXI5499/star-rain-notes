@@ -1,0 +1,99 @@
+{
+  "slug": "database-principles",
+  "title": "数据库原理",
+  "description": "关系模型、SQL、范式、索引、事务与并发控制。",
+  "category": "计算机基础知识",
+  "categorySlug": "724893225146",
+  "categoryId": "2",
+  "publishedAt": "2026-12-01",
+  "chapterCount": 10,
+  "wordCount": 1863,
+  "groups": [
+    {
+      "title": "数据库原理",
+      "chapters": [
+        {
+          "slug": "chapter-1-1",
+          "title": "一、关系模型",
+          "description": "表是关系的实现：行是元组，列是属性，每个属性有定义域。 学生(id, name, dept_id) 课程(id, tit…",
+          "path": "/tutorials/database-principles/chapter-1-1/",
+          "wordCount": 171,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-2",
+          "title": "二、范式：为了少改一处",
+          "description": "范式 要求 消除的问题 1NF 字段不可再分 逗号拼多值 2NF 非主属性完全依赖主键 部分依赖 3NF 非主属性不依赖…",
+          "path": "/tutorials/database-principles/chapter-1-2/",
+          "wordCount": 195,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-3",
+          "title": "三、SQL 的执行顺序",
+          "description": "FROM → ON → JOIN → WHERE → GROUP BY → HAVING → SELECT → DIST…",
+          "path": "/tutorials/database-principles/chapter-1-3/",
+          "wordCount": 105,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-4",
+          "title": "四、索引原理",
+          "description": "4.1 为什么是 B+ 树 结构 查找 范围查询 磁盘友好 哈希 O(1) 不支持 一般 二叉搜索树 O(log n) …",
+          "path": "/tutorials/database-principles/chapter-1-4/",
+          "wordCount": 392,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-5",
+          "title": "五、事务与并发",
+          "description": "5.1 ACID 靠什么实现 特性 实现 原子性 undo log 持久性 redo log（WAL） 隔离性 锁 + …",
+          "path": "/tutorials/database-principles/chapter-1-5/",
+          "wordCount": 353,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-6",
+          "title": "六、日志与恢复",
+          "description": "redo log：物理日志，循环写，保证崩溃后可重放（持久性） undo log：逻辑日志，回滚用（原子性 + MVCC…",
+          "path": "/tutorials/database-principles/chapter-1-6/",
+          "wordCount": 145,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-7",
+          "title": "七、复制与分片",
+          "description": "7.1 主从复制 主库写 binlog → 从库 IO 线程拉取写 relay log → SQL 线程重放 延迟来自「…",
+          "path": "/tutorials/database-principles/chapter-1-7/",
+          "wordCount": 162,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-8",
+          "title": "八、CAP 与 BASE",
+          "description": "CAP 三者只能同时满足两个；分布式数据库通常选 AP，用最终一致换可用性。 BASE 是对 CAP 的工程化落地：基本…",
+          "path": "/tutorials/database-principles/chapter-1-8/",
+          "wordCount": 87,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-9",
+          "title": "九、设计检查单",
+          "description": "[ ] 每张表有主键，且与业务无关 [ ] 金额用 DECIMAL ，时间统一时区 [ ] 常用查询都有对应索引，且符合…",
+          "path": "/tutorials/database-principles/chapter-1-9/",
+          "wordCount": 135,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-10",
+          "title": "十、验收标准",
+          "description": "用 3NF 改造一张有明显冗余的表，并说明改了什么。 解释最左前缀原理，给出三个能命中与三个不能命中的查询。 说清 MV…",
+          "path": "/tutorials/database-principles/chapter-1-10/",
+          "wordCount": 118,
+          "hasBody": true
+        }
+      ]
+    }
+  ],
+  "path": "/tutorials/database-principles/"
+}

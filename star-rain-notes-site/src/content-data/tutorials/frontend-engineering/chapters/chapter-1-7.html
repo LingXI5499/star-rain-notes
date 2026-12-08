@@ -1,0 +1,110 @@
+<h3>6.1 构建产物怎么看</h3>
+<pre><code class="language-bash">npm run build
+npm run preview
+</code></pre>
+<p>看三件事：</p>
+<ul>
+<li><code>dist</code> 体积多大。</li>
+<li>有没有超大 chunk。</li>
+<li>静态资源路径对不对（部署到子目录要配 <code>base</code>）。</li>
+</ul>
+<pre><code class="language-js">export default defineConfig({
+  base: '/app/'     // 部署到 https://example.com/app/
+})
+</code></pre>
+<h3>6.2 部署方式</h3>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>适合</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>静态托管（OSS/COS）</td>
+<td>纯前端</td>
+<td>便宜、快</td>
+</tr>
+<tr>
+<td>Nginx</td>
+<td>自建服务器</td>
+<td>可控、能配代理</td>
+</tr>
+<tr>
+<td>云平台（Vercel/Netlify）</td>
+<td>快速上线</td>
+<td>自动构建、预览环境</td>
+</tr>
+<tr>
+<td>容器 + CDN</td>
+<td>企业</td>
+<td>标准化</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Nginx 最小配置</strong>：</p>
+<pre><code class="language-nginx">server {
+    listen 80;
+    server_name example.com;
+    root /usr/share/nginx/html;
+
+    location / {
+        try_files $uri $uri/ /index.html;   # SPA 路由回退
+    }
+
+    location /api/ {
+        proxy_pass http://backend:8080/;
+    }
+}
+</code></pre>
+<p><code>try_files ... /index.html</code> 是 SPA 必须的：不然刷新 <code>/user/1</code> 会 404。</p>
+<h3>6.3 CI/CD</h3>
+<pre><code class="language-yaml"># .github/workflows/deploy.yml
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+</code></pre>
+<p><strong>流水线顺序</strong>：装依赖 → 检查 → 测试 → 构建 → 部署。任何一步失败就停。</p>
+<h3>6.4 上线检查清单</h3>
+<ul>
+<li>[ ] <code>npm run build</code> 无报错</li>
+<li>[ ] 环境变量指向生产地址</li>
+<li>[ ] 接口能通（不是 localhost）</li>
+<li>[ ] 图片、字体路径正确</li>
+<li>[ ] SPA 路由刷新不 404</li>
+<li>[ ] 有 404 页面</li>
+<li>[ ] 移动端能打开</li>
+<li>[ ] 控制台无报错</li>
+</ul>
+<h3>6.5 本篇自测</h3>
+<ol>
+<li><code>dependencies</code> 和 <code>devDependencies</code> 的区别？</li>
+<li>lock 文件为什么必须提交？</li>
+<li><code>^</code> 和 <code>~</code> 的区别？</li>
+<li>ESM 和 CommonJS 的核心区别？</li>
+<li>Vite 开发时为什么不打包也能跑？</li>
+<li>生产构建用的是什么？产物里的 hash 有什么用？</li>
+<li><code>server.proxy</code> 解决什么问题？</li>
+<li><code>VITE_</code> 前缀的环境变量为什么特殊？</li>
+<li>ESLint 和 Prettier 分工是什么？冲突怎么办？</li>
+<li>SPA 部署为什么要 <code>try_files</code> 回退？</li>
+</ol>
+<p>能独立把一个项目从「clone 下来」跑到「部署上线」，并且解释每一步在干什么，工程化这关就过了。下一篇 <a href="/tutorials/vue3/"><code>08-Vue3.md</code></a> 进入框架。</p>

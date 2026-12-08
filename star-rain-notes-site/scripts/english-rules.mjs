@@ -84,11 +84,11 @@ export function validateEnglish(){
     errors.push(...validateArticles(index.articles,module,worldTopics,p=>fs.existsSync(path.join(dataRoot,p)),p=>fs.readFileSync(path.join(dataRoot,p),'utf8')));
   }
   if(!errors.length){
-    const routes=englishRoutes(vocabulary,world,reading.articles,essays.articles);if(new Set(routes.map(r=>r.route)).size!==routes.length)errors.push('Duplicate English route');
+    const routes=englishRoutes(world,reading.articles,essays.articles);if(new Set(routes.map(r=>r.route)).size!==routes.length)errors.push('Duplicate English route');
     const check=spawnSync(process.execPath,['scripts/migrate-english.mjs','--check'],{cwd:root,encoding:'utf8'});
     if(check.status!==0)errors.push(`Migration output is stale: ${check.stderr||check.stdout}`);
   }
-  const report={status:errors.length?'FAIL':'PASS',vocabulary:{primary:vocabulary.categories.length,expectedFromImage:168,enumerated:topicCodes.size,status:'needs-confirmation'},world:{primary:world.categories.length,secondary:worldTopics.size,articles:reading.articles.length,published:reading.articles.filter(a=>a.status==='published').length},essays:{articles:essays.articles.length,published:essays.articles.filter(a=>a.status==='published').length},emptyPaths:emptyEnglishPaths(vocabulary,entries,world,reading.articles,essays.articles),warnings:['词汇参考图声明 168 个二级主题，实际可辨识 167 个；needs-confirmation。','自动分类存在待复核和未分类词条；详见 english-review-queue.json。'],errors};
+  const report={status:errors.length?'FAIL':'PASS',vocabulary:{primary:vocabulary.categories.length,expectedFromImage:168,enumerated:topicCodes.size,status:'needs-confirmation'},world:{primary:world.categories.length,secondary:worldTopics.size,articles:reading.articles.length,published:reading.articles.filter(a=>a.status==='published').length},essays:{articles:essays.articles.length,published:essays.articles.filter(a=>a.status==='published').length},emptyPaths:emptyEnglishPaths(world,reading.articles,essays.articles),warnings:['词汇参考图声明 168 个二级主题，实际可辨识 167 个；needs-confirmation。','自动分类存在待复核和未分类词条；详见 english-review-queue.json。'],errors};
   fs.writeFileSync(path.join(root,'docs/english-validation.json'),JSON.stringify(report,null,2)+'\n');
   return report;
 }

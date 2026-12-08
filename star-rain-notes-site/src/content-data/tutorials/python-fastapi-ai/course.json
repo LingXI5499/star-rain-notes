@@ -1,0 +1,117 @@
+{
+  "slug": "python-fastapi-ai",
+  "title": "FastAPI 与 AI 应用开发",
+  "description": "从可测试的 HTTP 接口开始，学习模型调用、流式输出、检索增强与会话管理。",
+  "category": "Python全栈知识体系",
+  "categorySlug": "869229878202",
+  "categoryId": "6",
+  "publishedAt": "2026-12-01",
+  "chapterCount": 11,
+  "wordCount": 5931,
+  "groups": [
+    {
+      "title": "HTTP 接口与数据校验",
+      "chapters": [
+        {
+          "slug": "chapter-1-1",
+          "title": "FastAPI 学习路线",
+          "description": "理解接口框架的组成，确认需要的 Python 和 HTTP 基础。",
+          "path": "/tutorials/python-fastapi-ai/chapter-1-1/",
+          "wordCount": 237,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-2",
+          "title": "搭建可验证的 FastAPI 服务",
+          "description": "在独立虚拟环境运行一个本地问答接口，检查请求校验、返回字段和 OpenAPI 文档。",
+          "path": "/tutorials/python-fastapi-ai/chapter-1-2/",
+          "wordCount": 1522,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-3",
+          "title": "路由与参数",
+          "description": "@app.get(\"/items/{item_id}\") async def get_item(item_id: int…",
+          "path": "/tutorials/python-fastapi-ai/chapter-1-3/",
+          "wordCount": 183,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-4",
+          "title": "依赖注入",
+          "description": "依赖注入解决三件事：复用、测试替换、按需鉴权。 from fastapi import Depends, Header,…",
+          "path": "/tutorials/python-fastapi-ai/chapter-1-4/",
+          "wordCount": 385,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-5",
+          "title": "统一响应与异常",
+          "description": "from fastapi.responses import JSONResponse from fastapi impo…",
+          "path": "/tutorials/python-fastapi-ai/chapter-1-5/",
+          "wordCount": 305,
+          "hasBody": true
+        }
+      ]
+    },
+    {
+      "title": "模型调用与问答流程",
+      "chapters": [
+        {
+          "slug": "chapter-1-6",
+          "title": "异步调用大模型",
+          "description": "6.1 基本调用与超时 import httpx, os LLM_URL = os.environ[\"LLM_URL\"]…",
+          "path": "/tutorials/python-fastapi-ai/chapter-1-6/",
+          "wordCount": 1026,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-7",
+          "title": "工具调用与结构化输出",
+          "description": "from pydantic import BaseModel, ValidationError class Weathe…",
+          "path": "/tutorials/python-fastapi-ai/chapter-1-7/",
+          "wordCount": 359,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-8",
+          "title": "RAG 接口怎么设计",
+          "description": "用户问题 → 改写（可选） → 向量检索 top_k 片段 → 拼装上下文（控制 token） → 调用模型 → 返回答…",
+          "path": "/tutorials/python-fastapi-ai/chapter-1-8/",
+          "wordCount": 118,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-9",
+          "title": "会话管理",
+          "description": "多轮对话不要把整段历史无限拼接：token 会爆，成本会涨。 策略 做法 代价 截断 只保留最近 N 轮 早期信息丢失 …",
+          "path": "/tutorials/python-fastapi-ai/chapter-1-9/",
+          "wordCount": 102,
+          "hasBody": true
+        }
+      ]
+    },
+    {
+      "title": "测试与验收",
+      "chapters": [
+        {
+          "slug": "chapter-1-10",
+          "title": "FastAPI 接口测试与部署检查",
+          "description": "用 TestClient 验证问答接口的成功响应和失败边界，区分开发运行与部署检查。",
+          "path": "/tutorials/python-fastapi-ai/chapter-1-10/",
+          "wordCount": 1566,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-11",
+          "title": "验收标准",
+          "description": "能在 10 分钟内起一个带 /docs 的服务，并写清请求与响应模型。 说清依赖注入在鉴权和测试替换中的作用。 实现一个…",
+          "path": "/tutorials/python-fastapi-ai/chapter-1-11/",
+          "wordCount": 128,
+          "hasBody": true
+        }
+      ]
+    }
+  ],
+  "path": "/tutorials/python-fastapi-ai/"
+}

@@ -1,0 +1,126 @@
+<h3>3.1 B-tree</h3>
+<pre><code class="language-sql">CREATE INDEX idx_user_name ON app.user(name);
+CREATE INDEX idx_user_name_age ON app.user(name, age);
+</code></pre>
+<p>和 MySQL 的 B+ 树类似，但 PG 的 B-tree 叶子存的是 <strong>ctid（行位置）</strong>，不是整行。</p>
+<h3>3.2 索引类型对比</h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>适合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B-tree</td>
+<td>等值、范围、排序（默认）</td>
+</tr>
+<tr>
+<td>Hash</td>
+<td>只等值（很少用）</td>
+</tr>
+<tr>
+<td>GIN</td>
+<td>数组、JSONB、全文搜索、多值</td>
+</tr>
+<tr>
+<td>GiST</td>
+<td>几何、范围、模糊匹配</td>
+</tr>
+<tr>
+<td>SP-GiST</td>
+<td>空间分区数据（电话、IP）</td>
+</tr>
+<tr>
+<td>BRIN</td>
+<td>超大表的范围查询（块级索引，极小）</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql">CREATE INDEX idx_attrs ON product USING GIN (attrs);
+CREATE INDEX idx_tags ON article USING GIN (tags);
+CREATE INDEX idx_geo ON places USING GIST (location);
+CREATE INDEX idx_time ON logs USING BRIN (created_at);
+</code></pre>
+<p><strong>GIN 的价值</strong>：让 <code>@&gt;</code> 查询走索引。没 GIN，JSONB 查询就是全表扫。</p>
+<h3>3.3 部分索引</h3>
+<pre><code class="language-sql">CREATE INDEX idx_active_user ON app.user(name) WHERE status = 'active';
+</code></pre>
+<p><strong>只索引需要的数据</strong>，省空间、更新快。</p>
+<pre><code class="language-sql">-- 只查未支付订单，索引也只建在未支付上
+CREATE INDEX idx_unpaid ON orders(created_at) WHERE status = 'pending';
+</code></pre>
+<h3>3.4 表达式索引</h3>
+<pre><code class="language-sql">CREATE INDEX idx_lower_email ON app.user(lower(email));
+
+SELECT * FROM app.user WHERE lower(email) = 'a@b.com';
+</code></pre>
+<p><strong>解决「列上做函数导致索引失效」</strong>：把函数写进索引。</p>
+<h3>3.5 覆盖索引与 Index-Only Scan</h3>
+<pre><code class="language-sql">CREATE INDEX idx_name_age ON app.user(name) INCLUDE (age);
+
+SELECT name, age FROM app.user WHERE name = 'tom';
+</code></pre>
+<p><code>INCLUDE</code> 把非索引列也存进索引，查询不用回表。需要 <code>VACUUM</code> 维护 visibility map 才生效。</p>
+<h3>3.6 EXPLAIN ANALYZE</h3>
+<pre><code class="language-sql">EXPLAIN ANALYZE SELECT * FROM app.user WHERE name = 'tom';
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>节点</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Seq Scan</code></td>
+<td>全表扫</td>
+</tr>
+<tr>
+<td><code>Index Scan</code></td>
+<td>走索引回表</td>
+</tr>
+<tr>
+<td><code>Index Only Scan</code></td>
+<td>覆盖索引</td>
+</tr>
+<tr>
+<td><code>Bitmap Index Scan</code></td>
+<td>位图索引扫</td>
+</tr>
+<tr>
+<td><code>Nested Loop</code></td>
+<td>嵌套循环连接</td>
+</tr>
+<tr>
+<td><code>Hash Join</code></td>
+<td>哈希连接</td>
+</tr>
+<tr>
+<td><code>Merge Join</code></td>
+<td>归并连接</td>
+</tr>
+</tbody>
+</table>
+<p><strong>看三个数</strong>：<code>cost</code>（估算成本）、<code>rows</code>（估算行数）、<code>actual time</code>（真实耗时）。</p>
+<p><strong>估算和实际差很多</strong> → 统计信息过期：</p>
+<pre><code class="language-sql">ANALYZE app.user;
+</code></pre>
+<h3>3.7 VACUUM 与表膨胀</h3>
+<p><strong>PG 的 MVCC 是「写新元组」</strong>：更新一行 = 旧元组标记删除 + 新元组插入。旧元组不清理就占空间。</p>
+<pre><code class="language-sql">VACUUM app.user;              -- 清理死元组
+VACUUM FULL app.user;         -- 重写整表（锁表，慎用）
+VACUUM ANALYZE app.user;      -- 清理 + 更新统计
+</code></pre>
+<pre><code class="language-sql">-- 看膨胀
+SELECT relname, n_dead_tup, n_live_tup
+FROM pg_stat_user_tables
+ORDER BY n_dead_tup DESC;
+</code></pre>
+<p><strong>autovacuum 默认开着</strong>，但大表高并发下可能跟不上，要调参数：</p>
+<pre><code class="language-ini">autovacuum_vacuum_scale_factor = 0.1
+autovacuum_vacuum_cost_delay = 10
+</code></pre>
+<p><strong>这是 PG 和 MySQL 最大的运维差异</strong>：MySQL 不用管，PG 必须管。</p>

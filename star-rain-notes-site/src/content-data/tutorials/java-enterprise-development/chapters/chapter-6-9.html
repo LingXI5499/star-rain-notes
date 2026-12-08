@@ -1,0 +1,9 @@
+<ul>
+<li><strong>REST API</strong>：<code>@RestController</code> + <code>@GetMapping/@PostMapping</code>，前后端分离项目的标准写法。</li>
+<li><strong>参数绑定</strong>：查询参数、路径参数、JSON Body、文件、请求头。</li>
+<li><strong>参数校验</strong>：<code>@Valid</code> + Bean Validation，失败统一返回 400。</li>
+<li><strong>统一响应/异常</strong>：<code>Result&lt;T&gt;</code> + <code>@RestControllerAdvice</code>，前端只处理一种结构。</li>
+<li><strong>文件上传下载</strong>：<code>MultipartFile</code>、<code>ResponseEntity&lt;Resource&gt;</code>。</li>
+<li><strong>拦截器</strong>：登录校验、权限校验、日志、TraceId。</li>
+</ul>
+<p><strong>学习建议</strong>：画一张「Filter → DispatcherServlet → Interceptor → Controller → Service」的图，遇到 404/400/500 就按图定位。</p>

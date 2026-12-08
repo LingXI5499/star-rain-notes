@@ -1,0 +1,165 @@
+<h3>6.1 四种存储对比</h3>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>容量</th>
+<th>生命周期</th>
+<th>是否随请求发送</th>
+<th>同步/异步</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cookie</td>
+<td>约 4KB</td>
+<td>可设置过期</td>
+<td><strong>是</strong>，自动带</td>
+<td>同步</td>
+</tr>
+<tr>
+<td>localStorage</td>
+<td>约 5MB</td>
+<td>永久</td>
+<td>否</td>
+<td>同步</td>
+</tr>
+<tr>
+<td>sessionStorage</td>
+<td>约 5MB</td>
+<td>标签页关闭即清</td>
+<td>否</td>
+<td>同步</td>
+</tr>
+<tr>
+<td>IndexedDB</td>
+<td>很大（数百 MB）</td>
+<td>永久</td>
+<td>否</td>
+<td><strong>异步</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>选择直觉</strong>：</p>
+<ul>
+<li>登录态、需要后端读取：<strong>Cookie</strong>（HttpOnly）。</li>
+<li>少量配置、主题：<strong>localStorage</strong>。</li>
+<li>临时表单、单次会话：<strong>sessionStorage</strong>。</li>
+<li>大量结构化数据、离线缓存：<strong>IndexedDB</strong>。</li>
+</ul>
+<h3>6.2 Cookie 的四个属性</h3>
+<pre><code class="language-http">Set-Cookie: sessionid=abc; Path=/; Domain=.example.com; Max-Age=604800; Secure; HttpOnly; SameSite=Lax
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Path</code></td>
+<td>哪些路径会带上</td>
+</tr>
+<tr>
+<td><code>Domain</code></td>
+<td>哪些域名会带上</td>
+</tr>
+<tr>
+<td><code>Max-Age</code> / <code>Expires</code></td>
+<td>过期时间</td>
+</tr>
+<tr>
+<td><code>Secure</code></td>
+<td>只在 HTTPS 发送</td>
+</tr>
+<tr>
+<td><code>HttpOnly</code></td>
+<td>JS 读不到，防 XSS 窃取</td>
+</tr>
+<tr>
+<td><code>SameSite</code></td>
+<td>跨站请求是否携带，防 CSRF</td>
+</tr>
+</tbody>
+</table>
+<h3>6.3 IndexedDB 基本用法</h3>
+<pre><code class="language-js">const req = indexedDB.open('shop', 1)
+
+req.onupgradeneeded = e =&gt; {
+  const db = e.target.result
+  if (!db.objectStoreNames.contains('orders')) {
+    db.createObjectStore('orders', { keyPath: 'id' })
+  }
+}
+
+req.onsuccess = e =&gt; {
+  const db = e.target.result
+  const tx = db.transaction('orders', 'readwrite')
+  tx.objectStore('orders').put({ id: 1, total: 99 })
+}
+</code></pre>
+<p>IndexedDB 是异步的，API 偏底层。实际项目常用封装库（如 <code>idb</code>、<code>dexie</code>）。</p>
+<h3>6.4 HTTP 缓存</h3>
+<p><strong>强缓存</strong>：</p>
+<pre><code class="language-http">Cache-Control: max-age=31536000, immutable
+</code></pre>
+<p>浏览器在有效期内直接用本地副本，不发请求。</p>
+<p><strong>协商缓存</strong>：</p>
+<pre><code class="language-http">ETag: "abc123"
+Last-Modified: Tue, 01 Dec 2026 00:00:00 GMT
+</code></pre>
+<p>下次请求带上 <code>If-None-Match</code> / <code>If-Modified-Since</code>，服务器返回 304 表示没变。</p>
+<p><strong>策略组合</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>资源</th>
+<th>策略</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HTML</td>
+<td><code>no-cache</code>（每次协商）</td>
+</tr>
+<tr>
+<td>JS/CSS（带 hash）</td>
+<td><code>max-age=1年, immutable</code></td>
+</tr>
+<tr>
+<td>图片</td>
+<td>长缓存 + 改名</td>
+</tr>
+<tr>
+<td>接口</td>
+<td><code>no-store</code> 或短缓存</td>
+</tr>
+</tbody>
+</table>
+<h3>6.5 Service Worker 与 PWA</h3>
+<p>Service Worker 是浏览器后台的代理层，可以拦截请求、做离线缓存：</p>
+<pre><code class="language-js">// sw.js
+self.addEventListener('install', e =&gt; {
+  e.waitUntil(
+    caches.open('v1').then(cache =&gt; cache.addAll(['/index.html', '/app.js']))
+  )
+})
+
+self.addEventListener('fetch', e =&gt; {
+  e.respondWith(
+    caches.match(e.request).then(res =&gt; res || fetch(e.request))
+  )
+})
+</code></pre>
+<pre><code class="language-js">// 主线程注册
+navigator.serviceWorker.register('/sw.js')
+</code></pre>
+<p><strong>PWA 三件套</strong>：</p>
+<ol>
+<li><code>manifest.json</code>：名称、图标、主题色，支持「添加到桌面」。</li>
+<li>Service Worker：离线缓存。</li>
+<li>HTTPS：必需。</li>
+</ol>
+<p>PWA 不是「新框架」，是「让网站更像 App」的一组能力。</p>

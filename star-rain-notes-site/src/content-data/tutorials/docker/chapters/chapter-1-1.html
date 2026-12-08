@@ -1,0 +1,40 @@
+<p>同一份 Java 代码，在你电脑上跑得好好的，丢到测试服务器就报错——JDK 版本不一样、时区不一样、少装了一个字体库、MySQL 字符集不一样。这类问题有个名字叫「环境漂移」，Docker 就是拿来消灭它的。</p>
+<p>一句话：<strong>Docker 把「应用 + 它依赖的运行环境」打包成一个标准件，到哪台机器上都能原样跑起来。</strong></p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>一句话解释</th>
+<th>类比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>镜像 Image</td>
+<td>只读的模板，包含文件系统 + 启动命令</td>
+<td>装机用的 Ghost 镜像</td>
+</tr>
+<tr>
+<td>容器 Container</td>
+<td>镜像跑起来的一个实例，有自己的进程和网络</td>
+<td>用 Ghost 装出来的一台机器</td>
+</tr>
+<tr>
+<td>仓库 Registry</td>
+<td>存镜像的地方</td>
+<td>应用商店</td>
+</tr>
+<tr>
+<td>Dockerfile</td>
+<td>描述怎么造镜像的脚本</td>
+<td>装机配方</td>
+</tr>
+<tr>
+<td>Compose</td>
+<td>一条命令拉起一组容器</td>
+<td>一键启动全家桶</td>
+</tr>
+</tbody>
+</table>
+<p>学完这一篇要能做到：把一个 Spring Boot 项目打成镜像，用 Compose 连上 MySQL 和 Redis，一条命令在任意机器上跑起来。</p>
+<hr />

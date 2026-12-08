@@ -1,0 +1,30 @@
+<pre><code class="language-text">取指 → 译码 → 执行 → 访存 → 写回
+</code></pre>
+<p>这五步叫指令周期。现代 CPU 用流水线让多条指令重叠执行：理想情况下每周期完成一条，实际受<strong>冒险</strong>影响。</p>
+<table>
+<thead>
+<tr>
+<th>冒险</th>
+<th>原因</th>
+<th>解决</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>结构冒险</td>
+<td>争用同一部件</td>
+<td>分离指令/数据缓存</td>
+</tr>
+<tr>
+<td>数据冒险</td>
+<td>后一条依赖前一条结果</td>
+<td>转发（forwarding）、停顿</td>
+</tr>
+<tr>
+<td>控制冒险</td>
+<td>分支跳转</td>
+<td>分支预测、推测执行</td>
+</tr>
+</tbody>
+</table>
+<p>分支预测失败要清空流水线，代价十几到几十个周期。这就是「有序数组比无序数组遍历快」的经典解释——分支预测成功率高。</p>

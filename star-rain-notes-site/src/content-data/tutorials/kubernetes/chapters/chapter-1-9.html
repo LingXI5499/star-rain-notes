@@ -1,0 +1,76 @@
+<h3>8.1 网络模型</h3>
+<p>K8s 要求：<strong>每个 Pod 有独立 IP，Pod 之间可直接通信，不需 NAT</strong>。实现靠 CNI 插件（Calico、Flannel、Cilium）。</p>
+<table>
+<thead>
+<tr>
+<th>插件</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flannel</td>
+<td>简单，只做 overlay 网络</td>
+</tr>
+<tr>
+<td>Calico</td>
+<td>支持 NetworkPolicy（网络策略），企业常用</td>
+</tr>
+<tr>
+<td>Cilium</td>
+<td>基于 eBPF，性能好，支持 L7 策略</td>
+</tr>
+</tbody>
+</table>
+<p>流量路径：外部 → Ingress Controller → Service（iptables/IPVS 规则）→ Pod。</p>
+<p><code>Service</code> 的 ClusterIP 是虚拟的，没有真实网卡，靠 kube-proxy 在节点上写转发规则实现。所以 <code>ping ClusterIP</code> 不通是正常的（ICMP 不走这套规则），别拿 ping 判断服务是否可用，用 <code>curl</code>。</p>
+<h3>8.2 调度与资源</h3>
+<p>调度器按「requests」找节点：节点剩余可分配资源 ≥ Pod 的 requests 才能调度。所以：</p>
+<ul>
+<li><strong>requests 写太大</strong>：Pod 调不上，一直 <code>Pending</code>。</li>
+<li><strong>requests 写太小</strong>：节点超卖，实际跑起来互相抢 CPU，性能抖动。</li>
+</ul>
+<p>经验值（Java 服务）：<code>requests.cpu 250m—500m</code>、<code>requests.memory 512Mi—1Gi</code>、<code>limits.memory = requests × 1.5—2</code>，CPU limit 可以不给（避免限流），靠 requests 保证。</p>
+<h3>8.3 污点、容忍、亲和</h3>
+<table>
+<thead>
+<tr>
+<th>机制</th>
+<th>作用</th>
+<th>写法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>污点 taint</td>
+<td>节点「拒绝」Pod</td>
+<td><code>kubectl taint nodes node1 gpu=true:NoSchedule</code></td>
+</tr>
+<tr>
+<td>容忍 toleration</td>
+<td>Pod「忍受」污点</td>
+<td>Pod spec 里 <code>tolerations</code></td>
+</tr>
+<tr>
+<td>节点亲和</td>
+<td>Pod 想去哪些节点</td>
+<td><code>nodeAffinity</code>（如只要 SSD 机器）</td>
+</tr>
+<tr>
+<td>Pod 亲和/反亲和</td>
+<td>Pod 想和谁在一起/分开</td>
+<td><code>podAntiAffinity</code>（同一服务副本分散到不同节点）</td>
+</tr>
+</tbody>
+</table>
+<p>生产标配一条反亲和，避免三个副本全落在同一台机器上、机器一挂全挂：</p>
+<pre><code class="language-yaml">affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchLabels: { app: blog-app }
+          topologyKey: kubernetes.io/hostname
+</code></pre>
+<hr />

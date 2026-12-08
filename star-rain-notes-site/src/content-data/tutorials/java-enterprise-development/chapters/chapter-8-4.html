@@ -1,0 +1,69 @@
+<h3>3.1 表结构</h3>
+<pre><code>user           用户
+role           角色
+permission     权限（菜单/按钮/接口）
+user_role      用户-角色
+role_permission 角色-权限
+</code></pre>
+<h3>3.2 授权判断放哪</h3>
+<p>三种位置，推荐第二种：</p>
+<pre><code class="language-java">// 1. 注解（简单场景）
+@PreAuthorize("hasRole('ADMIN')")
+public void delete(Long id) { ... }
+
+// 2. Service 内显式校验（复杂业务，推荐）
+public void delete(Long id) {
+    Order order = orderDao.getById(id);
+    if (!order.getUserId().equals(currentUser().getId())) {
+        throw new BizException(403, "无权操作他人订单");
+    }
+    ...
+}
+
+// 3. 只在网关/拦截器按 URL 判断（粒度太粗，容易漏）
+</code></pre>
+<p>数据级权限（能不能看这条记录）必须在 Service 里判断，URL 级权限管不了。</p>
+<h3>3.3 登录限流与防爆破</h3>
+<pre><code class="language-java">// Redis 记录失败次数，5 次锁定 15 分钟
+String key = "login:fail:" + username;
+Long fails = redis.opsForValue().increment(key);
+if (fails == 1) redis.expire(key, Duration.ofMinutes(15));
+if (fails &gt; 5) throw new BizException(429, "尝试过多，请稍后再试");
+</code></pre>
+<p>配套措施：验证码、登录日志、异常 IP 告警。注意<strong>错误提示要统一</strong>：「用户名或密码错误」，不要区分「用户不存在」，否则等于给攻击者送用户名单。</p>
+<h3>3.4 账号全流程要覆盖的状态</h3>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>注册</td>
+<td>唯一性校验、密码强度、邮箱/手机验证</td>
+</tr>
+<tr>
+<td>登录</td>
+<td>限流、验证码、失败锁定</td>
+</tr>
+<tr>
+<td>找回密码</td>
+<td>一次性 token、短有效期、用后失效</td>
+</tr>
+<tr>
+<td>修改密码</td>
+<td>校验原密码、强制下线其他会话</td>
+</tr>
+<tr>
+<td>注销</td>
+<td>token 加入黑名单或删除 session</td>
+</tr>
+<tr>
+<td>禁用</td>
+<td>立即生效，不能等 token 过期</td>
+</tr>
+</tbody>
+</table>
+<hr />

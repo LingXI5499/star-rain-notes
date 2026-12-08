@@ -1,0 +1,94 @@
+<table>
+<thead>
+<tr>
+<th>练习</th>
+<th>覆盖知识</th>
+<th>验收标准</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>健康计算器（BMI/BMR）</td>
+<td>变量、类型转换、运算符、Scanner</td>
+<td>输入身高体重，输出 BMI 并判断区间</td>
+</tr>
+<tr>
+<td>学生成绩管理</td>
+<td>数组、方法、循环、菜单</td>
+<td>录入、查询、统计、排序，菜单可循环</td>
+</tr>
+<tr>
+<td>简单计算器</td>
+<td><code>switch</code>、除零、<code>Scanner</code></td>
+<td>支持加减乘除，除零有提示</td>
+</tr>
+<tr>
+<td>猜数字</td>
+<td><code>Random</code>、<code>while</code>、分支</td>
+<td>猜大猜小提示，猜中退出</td>
+</tr>
+<tr>
+<td>验证码</td>
+<td>随机、字符、<code>StringBuilder</code></td>
+<td>支持指定位数，数字/大小写混合</td>
+</tr>
+<tr>
+<td>找素数</td>
+<td>循环、标记、<code>Math.sqrt</code></td>
+<td>输出指定范围内的全部素数</td>
+</tr>
+</tbody>
+</table>
+<p><strong>学生成绩管理的最小骨架</strong></p>
+<pre><code class="language-java">import java.util.Scanner;
+
+public class ScoreManager {
+    private static final int MAX = 100;
+    private static int[] scores = new int[MAX];
+    private static int count = 0;
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        while (true) {
+            System.out.println("1.录入 2.查询 3.统计 4.退出");
+            int op = sc.nextInt();
+            switch (op) {
+                case 1 -&gt; addScore(sc);
+                case 2 -&gt; printAll();
+                case 3 -&gt; printStat();
+                case 4 -&gt; { return; }
+                default -&gt; System.out.println("输入有误");
+            }
+        }
+    }
+
+    private static void addScore(Scanner sc) {
+        if (count == MAX) {
+            System.out.println("已满");
+            return;
+        }
+        System.out.print("请输入成绩：");
+        scores[count++] = sc.nextInt();
+    }
+
+    private static void printAll() {
+        for (int i = 0; i &lt; count; i++) {
+            System.out.println((i + 1) + "：" + scores[i]);
+        }
+    }
+
+    private static void printStat() {
+        if (count == 0) {
+            System.out.println("暂无数据");
+            return;
+        }
+        int max = scores[0], min = scores[0], sum = 0;
+        for (int i = 0; i &lt; count; i++) {
+            max = Math.max(max, scores[i]);
+            min = Math.min(min, scores[i]);
+            sum += scores[i];
+        }
+        System.out.printf("最高 %d，最低 %d，平均 %.2f%n", max, min, (double) sum / count);
+    }
+}
+</code></pre>

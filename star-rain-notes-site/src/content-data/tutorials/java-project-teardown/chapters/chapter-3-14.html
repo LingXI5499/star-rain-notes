@@ -1,0 +1,24 @@
+<p><strong>要能讲清</strong></p>
+<ul>
+<li>项目为什么用 RuoYi？多模块怎么分？依赖方向是什么？</li>
+<li>代码生成器怎么把表变成代码？生成后要审查什么？</li>
+<li>MyBatis 嵌套查询怎么做？什么时候会 N+1？怎么避免？</li>
+<li>外键 <code>CASCADE</code> 和 <code>RESTRICT</code> 的区别？为什么选 <code>RESTRICT</code>？</li>
+<li><code>DataIntegrityViolationException</code> 怎么处理？为什么要翻译？</li>
+<li>Redis 自增生成编号有什么并发问题？怎么改原子？</li>
+<li>本地存储、OSS、x-file-storage 的区别？AK/SK 怎么保护？</li>
+<li>EasyExcel 为什么省内存？大文件怎么读？导入怎么防重？</li>
+<li>Knife4j 和 Swagger 的区别？<code>AjaxResult</code> 为什么不兼容？</li>
+<li>支付回调怎么验签、怎么幂等、怎么对账？</li>
+<li>三端接口怎么统一鉴权？前端权限指令能否替代后端校验？</li>
+</ul>
+<p><strong>安全自检</strong></p>
+<ul>
+<li>数据库密码、Redis 密码、OSS AK/SK 是否进了 Git？</li>
+<li>上传是否校验类型/大小/路径？bucket 是否公开？</li>
+<li>导出是否可能拖垮内存？导入是否可能重复？</li>
+<li>支付回调是否验签、幂等、HTTPS？</li>
+<li>Knife4j/Swagger 生产是否关闭？</li>
+<li>前端 <code>v-hasPermi</code> 是否被误当成后端权限？</li>
+<li>外键报错是否暴露表名/SQL？</li>
+</ul>

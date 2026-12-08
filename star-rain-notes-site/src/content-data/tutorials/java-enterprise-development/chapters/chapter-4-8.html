@@ -1,0 +1,47 @@
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>推荐</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单表增删改查</td>
+<td>MyBatis-Plus <code>BaseMapper/IService</code></td>
+<td>少写重复 SQL</td>
+</tr>
+<tr>
+<td>多表 JOIN、报表</td>
+<td>MyBatis XML</td>
+<td>SQL 可控，方便优化</td>
+</tr>
+<tr>
+<td>复杂动态条件</td>
+<td>MyBatis <code>&lt;if&gt;/&lt;where&gt;</code> 或 LambdaWrapper</td>
+<td>按可读性选</td>
+</tr>
+<tr>
+<td>批量导入</td>
+<td><code>saveBatch</code> + <code>rewriteBatchedStatements=true</code></td>
+<td>减少网络往返</td>
+</tr>
+<tr>
+<td>高并发写入</td>
+<td>手写批量 SQL / 分批提交</td>
+<td>控制事务长度</td>
+</tr>
+<tr>
+<td>领域模型复杂、以对象为中心</td>
+<td>JPA/Hibernate</td>
+<td>对象关系映射强</td>
+</tr>
+<tr>
+<td>已有 SQL、需要精细优化</td>
+<td>MyBatis</td>
+<td>SQL 完全可控</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一句话选型</strong>：业务 CRUD 用 MyBatis-Plus，复杂查询写 XML，别用 Wrapper 硬拼多表。</p>

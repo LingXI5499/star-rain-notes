@@ -1,0 +1,35 @@
+<table>
+<thead>
+<tr>
+<th>Java</th>
+<th>Node.js</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JVM</td>
+<td>V8 引擎</td>
+</tr>
+<tr>
+<td>一个请求一个线程</td>
+<td>单线程 + 事件循环</td>
+</tr>
+<tr>
+<td>Spring Boot</td>
+<td>Express / NestJS</td>
+</tr>
+<tr>
+<td>Maven</td>
+<td>npm / pnpm</td>
+</tr>
+<tr>
+<td><code>@Autowired</code></td>
+<td>手动注入 / NestJS DI</td>
+</tr>
+<tr>
+<td>阻塞 IO</td>
+<td>非阻塞 IO</td>
+</tr>
+</tbody>
+</table>
+<p><strong>核心差异</strong>：Node 用「单线程 + 异步 IO」处理并发。适合 IO 密集型（接口、网关、实时服务），不适合 CPU 密集型（大计算、视频转码）。</p>

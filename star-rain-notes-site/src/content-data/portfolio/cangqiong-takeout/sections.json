@@ -1,0 +1,84 @@
+[
+  {
+    "id": "900",
+    "title": "核心功能",
+    "type": "FEATURE_LIST",
+    "html": "",
+    "data": {
+      "items": [
+        {
+          "title": "商家管理",
+          "description": "员工账号、菜品分类、菜品与套餐维护、起售停售、图片上传。"
+        },
+        {
+          "title": "订单流转",
+          "description": "待付款、待接单、已接单、派送中、已完成、已取消的完整状态机与超时处理。"
+        },
+        {
+          "title": "用户点餐",
+          "description": "菜单浏览、购物车、地址管理、下单与订单跟踪。"
+        },
+        {
+          "title": "小程序端",
+          "description": "uni-app 打包的微信小程序点餐入口，与后端共用一套接口。"
+        }
+      ]
+    },
+    "media": []
+  },
+  {
+    "id": "901",
+    "title": "技术要点",
+    "type": "MARKDOWN",
+    "html": "<p>Spring Boot 分层结构：Controller / Service / Mapper；JWT 登录与拦截器鉴权；Redis 缓存菜品与店铺状态；MySQL 事务保证下单与库存扣减一致；文件上传走对象存储或本地目录。</p>",
+    "data": {},
+    "media": []
+  },
+  {
+    "id": "902",
+    "title": "技术栈",
+    "type": "TECH_STACK",
+    "html": "",
+    "data": {
+      "items": [
+        {
+          "name": "Java 17",
+          "group": ""
+        },
+        {
+          "name": "Spring Boot",
+          "group": ""
+        },
+        {
+          "name": "MyBatis",
+          "group": ""
+        },
+        {
+          "name": "MySQL",
+          "group": ""
+        },
+        {
+          "name": "Redis",
+          "group": ""
+        },
+        {
+          "name": "Vue 3",
+          "group": ""
+        },
+        {
+          "name": "uni-app",
+          "group": ""
+        }
+      ]
+    },
+    "media": []
+  },
+  {
+    "id": "903",
+    "title": "边界说明",
+    "type": "MARKDOWN",
+    "html": "<p>教学实践项目：支付为模拟流程，配送为状态演示，不包含真实商户数据与线上运维体系。</p>",
+    "data": {},
+    "media": []
+  }
+]

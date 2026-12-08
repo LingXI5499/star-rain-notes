@@ -1,10 +1,83 @@
-<h2>本章知识点</h2>
-<ul>
-<li>自动类型转换</li>
-<li>强制类型转换</li>
-<li>窄化转换的数据丢失风险</li>
-<li>整数表达式中的数值提升</li>
-<li>byte、short、char 参与运算时的提升规则</li>
-<li>浮点与整数混合运算的类型结果</li>
-<li>复合赋值与普通赋值在隐式转换上的差异</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>案例</th>
+<th>用到的 OOP 特性</th>
+<th>关键点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>电影信息展示系统</td>
+<td>类/对象、封装、JavaBean、数组、接口回调</td>
+<td><code>Movie</code> 存数据，<code>MovieOperator</code> 负责展示与按 id 查询</td>
+</tr>
+<tr>
+<td>加油站支付模块</td>
+<td>继承、方法重写、多态</td>
+<td><code>Card</code> 父类，<code>GoldCard</code>/<code>SilverCard</code> 重写 <code>consume</code></td>
+</tr>
+<tr>
+<td>智能家居控制</td>
+<td>接口、多态、数组</td>
+<td><code>Switch</code> 接口，各类家电实现 <code>press()</code>，控制类统一调用</td>
+</tr>
+<tr>
+<td>学生成绩管理</td>
+<td>封装、构造器、方法</td>
+<td><code>Student</code> 实体 + <code>StudentOperator</code> 业务</td>
+</tr>
+</tbody>
+</table>
+<p><strong>加油站支付核心</strong></p>
+<pre><code class="language-java">public class Card {
+    private String carId;
+    private String name;
+    private double money;
+
+    public Card(String carId, String name, double money) {
+        this.carId = carId;
+        this.name = name;
+        this.money = money;
+    }
+
+    public void consume(double amount) { money -= amount; }
+    public double getMoney() { return money; }
+}
+
+public class GoldCard extends Card {
+    public GoldCard(String carId, String name, double money) {
+        super(carId, name, money);
+    }
+
+    @Override
+    public void consume(double amount) {
+        double actual = amount * 0.8;
+        if (getMoney() &lt; actual) {
+            System.out.println("余额不足");
+            return;
+        }
+        super.consume(actual);
+        if (actual &gt;= 200) {
+            System.out.println("赠送洗车票");
+        }
+    }
+}
+</code></pre>
+<p><strong>智能家居核心</strong></p>
+<pre><code class="language-java">public interface Switch {
+    void press();
+}
+
+public class Lamp implements Switch {
+    private boolean on;
+    public void press() { on = !on; }
+    public boolean isOn() { return on; }
+}
+
+public class SmartHomeControl {
+    public void control(Switch device) {
+        device.press();     // 不关心是灯、电视还是洗衣机
+    }
+}
+</code></pre>

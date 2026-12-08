@@ -1,0 +1,50 @@
+<h3>6.1 新建业务模块</h3>
+<p><strong>是什么</strong>：在父工程下新建子模块，接入若依的公共能力。</p>
+<p><strong>为什么</strong>：业务代码不要全塞进 <code>ruoyi-system</code>；独立模块便于拆分、复用、裁剪。</p>
+<p><strong>怎么做</strong>：</p>
+<ol>
+<li>父工程下新建 <code>xxx-merchant</code> 子模块。</li>
+<li>子模块 <code>pom.xml</code> 引入 <code>ruoyi-common</code>、<code>ruoyi-framework</code>、<code>ruoyi-system</code> 等核心依赖。</li>
+<li>父 <code>pom.xml</code> 的 <code>dependencyManagement</code> 锁定版本。</li>
+<li><code>ruoyi-admin</code> 的 <code>pom.xml</code> 加该模块依赖。</li>
+<li>保证启动类扫描到新包；必要时加 <code>@ComponentScan</code>、<code>@MapperScan</code>。</li>
+</ol>
+<p><strong>边界</strong>：模块依赖不要反向；不要把 <code>admin</code> 依赖塞进 <code>common</code>。</p>
+<h3>6.2 代码生成后的二次改造</h3>
+<p><strong>是什么</strong>：生成的是骨架，真实页面还要改组件、字典、上传、权限、校验。</p>
+<p><strong>为什么</strong>：生成器只能按表结构猜，猜不出交互和业务规则。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li>页面组件：输入框换下拉/日期/上传，表格加 <code>dict-tag</code>。</li>
+<li>图片上传：接文件上传组件，后端存 URL，不存二进制。</li>
+<li>权限：补 <code>v-hasPermi</code> 与 <code>@PreAuthorize</code>。</li>
+<li>校验：必填、长度、格式、唯一性。</li>
+<li>菜单：组件路径、路由地址、权限字符串对齐。</li>
+</ul>
+<p><strong>边界</strong>：生成代码先提交一次基线，再改；不然 diff 看不清。</p>
+<h3>6.3 页面品牌化</h3>
+<p><strong>是什么</strong>：替换 favicon、标题、logo、主题、登录背景，去掉源码/文档入口。</p>
+<p><strong>为什么</strong>：脚手架直接上线会带着若依标识，不像自己的项目。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li>浏览器 icon：替换 <code>public/favicon.ico</code>。</li>
+<li>浏览器标题：改 <code>index.html</code> 的 <code>title</code>。</li>
+<li>系统标题：改 <code>.env</code> 的 <code>VITE_APP_TITLE</code>。</li>
+<li>系统 logo：替换 <code>src/assets/logo/logo.png</code>。</li>
+<li>主题：<code>src/settings.js</code>、<code>src/store/modules/settings.js</code>。</li>
+<li>菜单图标：图标放 <code>src/assets/icons/svg</code>，菜单里选图标。</li>
+<li>登录页：<code>src/views/login.vue</code> 改标题、背景图。</li>
+<li>去掉源码/文档入口：布局或设置里删链接。</li>
+</ul>
+<p><strong>边界</strong>：改主题/布局后要回归菜单、表格、弹窗样式；不要只改一处。</p>
+<h3>6.4 模块裁剪</h3>
+<p><strong>是什么</strong>：不用代码生成/定时任务时，移除 <code>ruoyi-generator</code>、<code>ruoyi-quartz</code>。</p>
+<p><strong>为什么</strong>：减少依赖、启动时间与攻击面。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li>删 <code>ruoyi-admin</code> 里的模块依赖。</li>
+<li>删对应菜单、权限、表。</li>
+<li>删定时任务配置与 Job 类。</li>
+<li>全量编译、启动、回归。</li>
+</ul>
+<p><strong>边界</strong>：先确认没有隐藏依赖；删了模块但代码还在，会编译失败。</p>

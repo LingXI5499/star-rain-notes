@@ -1,1 +1,177 @@
-<h2></h2>
+<h3>3.1 ref</h3>
+<pre><code class="language-js">import { ref } from 'vue'
+
+const count = ref(0)
+count.value++          // 脚本里要 .value
+</code></pre>
+<pre><code class="language-vue">&lt;template&gt;
+  &lt;p&gt;{{ count }}&lt;/p&gt;   &lt;!-- 模板里自动解包，不用 .value --&gt;
+&lt;/template&gt;
+</code></pre>
+<p><strong>为什么模板不用 <code>.value</code></strong>：模板编译时会自动解包顶层 ref。</p>
+<h3>3.2 reactive</h3>
+<pre><code class="language-js">import { reactive } from 'vue'
+
+const state = reactive({
+  count: 0,
+  user: { name: '小明' }
+})
+
+state.count++
+state.user.name = '小红'
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>ref</th>
+<th>reactive</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>支持类型</td>
+<td>任意（含基本类型）</td>
+<td>只能对象/数组</td>
+</tr>
+<tr>
+<td>访问</td>
+<td><code>.value</code></td>
+<td>直接访问</td>
+</tr>
+<tr>
+<td>解构</td>
+<td>可以</td>
+<td><strong>解构会丢响应式</strong></td>
+</tr>
+<tr>
+<td>整体替换</td>
+<td><code>ref.value = {}</code></td>
+<td>不能直接赋新对象</td>
+</tr>
+</tbody>
+</table>
+<p><strong>reactive 的三个坑</strong>：</p>
+<pre><code class="language-js">// 坑 1：解构丢响应式
+const { count } = reactive({ count: 0 })   // count 不再是响应式
+
+// 修复
+const state = reactive({ count: 0 })
+const { count } = toRefs(state)
+
+// 坑 2：整体替换丢响应式
+let state = reactive({ a: 1 })
+state = { a: 2 }        // 视图不会更新
+
+// 坑 3：基本类型不能用
+const n = reactive(0)   // 无效
+</code></pre>
+<p><strong>工程建议</strong>：<strong>统一用 <code>ref</code></strong>，对象也包在 <code>ref</code> 里。少踩坑，类型也好写。</p>
+<h3>3.3 computed</h3>
+<pre><code class="language-js">import { computed } from 'vue'
+
+const list = ref([1, 2, 3, 4])
+const keyword = ref('')
+
+const filtered = computed(() =&gt; {
+  return list.value.filter(n =&gt; String(n).includes(keyword.value))
+})
+
+const total = computed(() =&gt; list.value.reduce((a, b) =&gt; a + b, 0))
+</code></pre>
+<p><strong>computed 有缓存</strong>：依赖不变就不重算。适合「派生数据」。</p>
+<pre><code class="language-js">// 可写 computed
+const fullName = computed({
+  get: () =&gt; `${firstName.value} ${lastName.value}`,
+  set: val =&gt; {
+    const [f, l] = val.split(' ')
+    firstName.value = f
+    lastName.value = l
+  }
+})
+</code></pre>
+<h3>3.4 watch 与 watchEffect</h3>
+<pre><code class="language-js">// 监听单个
+watch(count, (newVal, oldVal) =&gt; {
+  console.log(newVal, oldVal)
+})
+
+// 监听多个
+watch([page, size], ([newPage, newSize]) =&gt; {
+  fetchList()
+})
+
+// 深度监听对象
+watch(form, () =&gt; console.log('表单变了'), { deep: true })
+
+// 立即执行一次
+watch(keyword, () =&gt; search(), { immediate: true })
+</code></pre>
+<pre><code class="language-js">// watchEffect：自动收集依赖
+watchEffect(() =&gt; {
+  console.log(count.value)   // 用到谁就监听谁
+})
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>watch</th>
+<th>watchEffect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>依赖</td>
+<td>显式指定</td>
+<td>自动收集</td>
+</tr>
+<tr>
+<td>旧值</td>
+<td>有</td>
+<td>无</td>
+</tr>
+<tr>
+<td>首次执行</td>
+<td>可选</td>
+<td>默认执行</td>
+</tr>
+<tr>
+<td>适合</td>
+<td>明确依赖</td>
+<td>逻辑复杂难列举</td>
+</tr>
+</tbody>
+</table>
+<p><strong>watch 的清理</strong>：</p>
+<pre><code class="language-js">watch(id, async (newId, oldId, onCleanup) =&gt; {
+  const controller = new AbortController()
+  onCleanup(() =&gt; controller.abort())
+
+  const data = await fetch(`/api/user/${newId}`, { signal: controller.signal })
+})
+</code></pre>
+<h3>3.5 toRef、toRefs 与 shallowRef</h3>
+<pre><code class="language-js">const state = reactive({ a: 1, b: 2 })
+
+// 保持响应式的解构
+const { a, b } = toRefs(state)
+a.value++
+
+// 单个属性
+const aRef = toRef(state, 'a')
+</code></pre>
+<pre><code class="language-js">import { shallowRef, triggerRef } from 'vue'
+
+const bigList = shallowRef([])   // 只有 .value 整体替换才触发
+bigList.value = newList
+</code></pre>
+<p><strong><code>shallowRef</code> 适合大数据</strong>：比如几千条列表、ECharts 实例。不需要深层响应，性能更好。</p>
+<h3>3.6 nextTick</h3>
+<pre><code class="language-js">import { nextTick } from 'vue'
+
+count.value++
+await nextTick()
+console.log(document.querySelector('.count').textContent)   // 已更新
+</code></pre>
+<p><strong>为什么需要</strong>：Vue 的更新是<strong>异步批量</strong>的。改数据后 DOM 不会立刻变，<code>nextTick</code> 等这一轮更新完成。</p>

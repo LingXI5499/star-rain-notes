@@ -41,6 +41,18 @@ const jsonld = [ { '@context':'https://schema.org', '@type':'WebSite', name:site
       const top=document.querySelector<HTMLButtonElement>('#back-to-top');window.addEventListener('scroll',()=>{if(top)top.hidden=scrollY<600;document.querySelector('.site-header')?.classList.toggle('site-header--scrolled',scrollY>16)},{passive:true});top?.addEventListener('click',()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));
       document.querySelectorAll<HTMLButtonElement>('[data-copy-code]').forEach(button=>button.addEventListener('click',async()=>{const en=!!button.closest('[lang="en"]');const code=button.closest('.code-block')?.querySelector('code')?.textContent||'';try{await navigator.clipboard.writeText(code);button.textContent=en?'Copied':'已复制';setTimeout(()=>button.textContent=en?'Copy':'复制',1800)}catch{button.textContent=en?'Select the code to copy':'请选中代码复制'}}));
       import '../utils/filter';
+      // 宽表格：加可横向滑动的容器与提示，避免窄屏被裁切
+      document.querySelectorAll<HTMLTableElement>('.markdown-body table').forEach(table=>{
+        if(table.closest('.table-block'))return;
+        const block=document.createElement('div');block.className='table-block';
+        const scroller=document.createElement('div');scroller.className='table-scroll';
+        table.parentNode?.insertBefore(block,table);
+        block.appendChild(scroller);scroller.appendChild(table);
+        const hint=document.createElement('p');hint.className='table-block__hint';hint.textContent='横向滑动查看完整表格 →';
+        block.appendChild(hint);
+        const sync=()=>{hint.hidden=scroller.scrollWidth<=scroller.clientWidth+4};
+        sync();window.addEventListener('resize',sync,{passive:true});
+      });
     </script>
   </body>
 </html>

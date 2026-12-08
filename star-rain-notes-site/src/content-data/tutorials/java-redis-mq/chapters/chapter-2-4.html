@@ -1,0 +1,47 @@
+<pre><code class="language-json">PUT /articles/_mapping
+{
+  "properties": {
+    "title":   { "type": "text", "analyzer": "ik_max_word", "search_analyzer": "ik_smart" },
+    "tags":    { "type": "keyword" },
+    "content": { "type": "text", "analyzer": "ik_max_word" },
+    "views":   { "type": "integer" },
+    "createdAt": { "type": "date", "format": "yyyy-MM-dd HH:mm:ss" }
+  }
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>text</code></td>
+<td>分词、全文检索</td>
+</tr>
+<tr>
+<td><code>keyword</code></td>
+<td>不分词，精确匹配、聚合、排序</td>
+</tr>
+<tr>
+<td><code>integer</code> / <code>long</code> / <code>double</code></td>
+<td>数值</td>
+</tr>
+<tr>
+<td><code>date</code></td>
+<td>时间，支持范围查询</td>
+</tr>
+<tr>
+<td><code>nested</code></td>
+<td>对象数组，需独立查询</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>text</code> 不能直接聚合或排序</strong>，需要额外加一个 <code>keyword</code> 子字段：</p>
+<pre><code class="language-json">"title": {
+  "type": "text",
+  "fields": { "raw": { "type": "keyword" } }
+}
+</code></pre>

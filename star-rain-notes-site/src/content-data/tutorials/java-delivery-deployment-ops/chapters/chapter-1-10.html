@@ -1,0 +1,41 @@
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>常见原因</th>
+<th>第一时间看</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>502</td>
+<td>后端进程挂了 / 端口不通</td>
+<td><code>systemctl status</code>、日志</td>
+</tr>
+<tr>
+<td>504</td>
+<td>后端处理超时</td>
+<td>慢 SQL、下游超时</td>
+</tr>
+<tr>
+<td>CPU 100%</td>
+<td>死循环、GC、正则回溯</td>
+<td><code>top -Hp</code>、<code>jstack</code></td>
+</tr>
+<tr>
+<td>内存持续涨</td>
+<td>泄漏、缓存无上限</td>
+<td>堆 dump、<code>jmap</code></td>
+</tr>
+<tr>
+<td>连接池耗尽</td>
+<td>慢查询、未释放连接</td>
+<td>连接池监控、<code>show processlist</code></td>
+</tr>
+<tr>
+<td>磁盘满</td>
+<td>日志未轮转</td>
+<td><code>df -h</code>、<code>du</code></td>
+</tr>
+</tbody>
+</table>

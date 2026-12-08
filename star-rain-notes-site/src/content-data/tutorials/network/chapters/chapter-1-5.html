@@ -1,0 +1,62 @@
+<h3>5.1 DNS 解析顺序</h3>
+<pre><code class="language-text">浏览器缓存 → 系统 hosts → 本地 DNS 服务器 → 根 → 顶级域 → 权威服务器
+</code></pre>
+<p>排查「域名打不开但 IP 能打开」，先看 <code>nslookup</code> / <code>dig</code>，再看 hosts 有没有被改，最后看本地 DNS 是否被污染或超时。</p>
+<h3>5.2 HTTP 报文与方法</h3>
+<pre><code class="language-http">GET /api/users?page=2 HTTP/1.1
+Host: example.com
+Accept: application/json
+Authorization: Bearer xxx
+
+</code></pre>
+<p>响应：</p>
+<pre><code class="language-http">HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Cache-Control: max-age=60
+
+{"items":[]}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>语义</th>
+<th>幂等</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td>读取</td>
+<td>是</td>
+</tr>
+<tr>
+<td>POST</td>
+<td>创建 / 提交</td>
+<td>否</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td>整体替换</td>
+<td>是</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td>局部更新</td>
+<td>通常否</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td>删除</td>
+<td>是</td>
+</tr>
+</tbody>
+</table>
+<h3>5.3 状态码要看懂分组</h3>
+<ul>
+<li><code>2xx</code> 成功：200、201、204</li>
+<li><code>3xx</code> 重定向：301 永久、302 临时、304 未修改</li>
+<li><code>4xx</code> 客户端问题：400 参数错、401 未认证、403 无权限、404 不存在、429 太频繁</li>
+<li><code>5xx</code> 服务端问题：500 未捕获异常、502 上游不可用、503 过载、504 上游超时</li>
+</ul>
+<p>502 和 504 是网关（Nginx）报的，说明请求已经到了网关但后端没答好，排查方向在后端和网络，不在前端。</p>

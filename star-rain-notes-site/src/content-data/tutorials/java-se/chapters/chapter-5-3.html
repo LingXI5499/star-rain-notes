@@ -1,10 +1,115 @@
-<h2>本章知识点</h2>
+<h3>2.1 核心 API（提纲 1—3）</h3>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>add(E e)</code></td>
+<td>添加</td>
+<td><code>Set</code> 重复元素返回 false</td>
+</tr>
+<tr>
+<td><code>remove(Object o)</code></td>
+<td>删除第一个匹配元素</td>
+<td>重写 <code>equals</code> 才能按内容删</td>
+</tr>
+<tr>
+<td><code>contains(Object o)</code></td>
+<td>是否包含</td>
+<td>依赖 <code>equals</code></td>
+</tr>
+<tr>
+<td><code>size()</code></td>
+<td>元素个数</td>
+<td>不是容量</td>
+</tr>
+<tr>
+<td><code>isEmpty()</code></td>
+<td>是否为空</td>
+<td>判空优先用它</td>
+</tr>
+<tr>
+<td><code>clear()</code></td>
+<td>清空</td>
+<td>引用关系断开，可被 GC</td>
+</tr>
+<tr>
+<td><code>toArray()</code></td>
+<td>转数组</td>
+<td>返回 <code>Object[]</code></td>
+</tr>
+<tr>
+<td><code>addAll/removeAll/retainAll</code></td>
+<td>批量并/差/交</td>
+<td><code>retainAll</code> 求交集</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">Collection&lt;String&gt; c = new ArrayList&lt;&gt;();
+c.add("Java");
+c.add("C");
+System.out.println(c.contains("Java")); // true
+System.out.println(c.size());           // 2
+</code></pre>
+<h3>2.2 迭代器与遍历（提纲 3—5）</h3>
+<pre><code class="language-java">Iterator&lt;String&gt; it = c.iterator();
+while (it.hasNext()) {
+    String s = it.next();
+    if (s.equals("C")) {
+        it.remove();          // 唯一安全的遍历删除方式
+    }
+}
+</code></pre>
+<p>三种遍历：</p>
+<pre><code class="language-java">for (String s : c) { }              // 增强 for，本质是迭代器
+c.forEach(System.out::println);     // Lambda
+for (int i = 0; i &lt; list.size(); i++) { list.get(i); }  // List 独有
+</code></pre>
 <ul>
-<li>throw 主动抛出异常</li>
-<li>throws 声明异常</li>
-<li>调用栈与异常向上传播</li>
-<li>受检异常的声明与处理</li>
-<li>运行时异常的传播</li>
-<li>方法边界上的异常契约</li>
-<li>捕获、转换、继续抛出的选择</li>
+<li><code>Iterator.remove()</code> 会同步更新 <code>modCount</code>，不会抛并发修改异常；</li>
+<li>增强 for / <code>forEach</code> 里直接 <code>list.remove()</code> 会抛 <code>ConcurrentModificationException</code>；</li>
+<li>遍历中删除用迭代器，或倒序 for（<code>i--</code>）。</li>
 </ul>
+<h3>2.3 fail-fast 与并发修改（提纲 6）</h3>
+<p><code>ArrayList</code>、<code>HashMap</code> 等非并发集合维护一个 <code>modCount</code>，迭代器创建时记住 <code>expectedModCount</code>；每次 <code>next()</code> 检查是否被结构性修改，不一致立即抛 <code>ConcurrentModificationException</code>。</p>
+<pre><code class="language-java">List&lt;String&gt; list = new ArrayList&lt;&gt;(List.of("a", "b", "c"));
+for (String s : list) {
+    if (s.equals("b")) {
+        list.remove(s);      // 抛 ConcurrentModificationException
+    }
+}
+</code></pre>
+<p>正确写法：</p>
+<pre><code class="language-java">Iterator&lt;String&gt; it = list.iterator();
+while (it.hasNext()) {
+    if (it.next().equals("b")) {
+        it.remove();
+    }
+}
+</code></pre>
+<blockquote>
+<p>fail-fast 是“尽力检测”，不是线程安全保证；多线程场景用 <code>CopyOnWriteArrayList</code> 或 <code>ConcurrentHashMap</code>。</p>
+</blockquote>
+<h3>2.4 比较、转换与浅拷贝（提纲 7—8）</h3>
+<ul>
+<li><code>contains</code>、<code>remove</code> 依赖元素的 <code>equals</code>；自定义对象必须正确重写；</li>
+<li><code>List.of(...)</code> 不可变，<code>new ArrayList&lt;&gt;(List.of(...))</code> 得到可变副本；</li>
+<li><code>new ArrayList&lt;&gt;(other)</code> 是浅拷贝：元素引用共享，元素对象本身不复制。</li>
+</ul>
+<pre><code class="language-java">List&lt;StringBuilder&gt; a = new ArrayList&lt;&gt;();
+a.add(new StringBuilder("x"));
+List&lt;StringBuilder&gt; b = new ArrayList&lt;&gt;(a);
+b.get(0).append("y");
+System.out.println(a.get(0));   // xy，浅拷贝共享元素
+</code></pre>
+<p><strong>自测三问</strong></p>
+<ol>
+<li>为什么增强 for 里删除元素会抛异常？迭代器 <code>remove</code> 为什么不会？</li>
+<li><code>size()</code> 和容量有什么区别？</li>
+<li>浅拷贝和深拷贝在集合里分别怎么实现？</li>
+</ol>

@@ -1,0 +1,92 @@
+[
+  {
+    "id": "1200",
+    "title": "核心功能",
+    "type": "FEATURE_LIST",
+    "html": "",
+    "data": {
+      "items": [
+        {
+          "title": "内容工作台",
+          "description": "教程与章节、博客、作品、英语词汇、语法结构、世界文章、随笔的统一增删改查。"
+        },
+        {
+          "title": "Markdown 编辑",
+          "description": "CodeMirror 编辑器、实时预览、自动保存、分栏切换与图片媒体库。"
+        },
+        {
+          "title": "知识卡片",
+          "description": "按章节编写卡片与问题，前台可展开答案自测。"
+        },
+        {
+          "title": "离线优先",
+          "description": "无账号无服务端，桌面 JSON、移动端 IndexedDB，断网可用。"
+        },
+        {
+          "title": "多端交付",
+          "description": "Electron 桌面壳与 Capacitor Android，同一套前端代码。"
+        }
+      ]
+    },
+    "media": []
+  },
+  {
+    "id": "1201",
+    "title": "技术要点",
+    "type": "MARKDOWN",
+    "html": "<p>Vue 3 + Pinia 维护统一内容状态，Vue Router 分离前台与 /studio；Electron 主进程负责文件读写与打包，Capacitor 把同一份构建产物装进 Android；导入旧站数据由 scripts/import-legacy.mjs 生成种子。</p>",
+    "data": {},
+    "media": []
+  },
+  {
+    "id": "1202",
+    "title": "技术栈",
+    "type": "TECH_STACK",
+    "html": "",
+    "data": {
+      "items": [
+        {
+          "name": "Vue 3",
+          "group": ""
+        },
+        {
+          "name": "Pinia",
+          "group": ""
+        },
+        {
+          "name": "Vue Router",
+          "group": ""
+        },
+        {
+          "name": "Vite",
+          "group": ""
+        },
+        {
+          "name": "Electron",
+          "group": ""
+        },
+        {
+          "name": "Capacitor",
+          "group": ""
+        },
+        {
+          "name": "CodeMirror",
+          "group": ""
+        },
+        {
+          "name": "KaTeX",
+          "group": ""
+        }
+      ]
+    },
+    "media": []
+  },
+  {
+    "id": "1203",
+    "title": "边界说明",
+    "type": "MARKDOWN",
+    "html": "<p>面向个人使用的本地工具：没有多用户与权限体系，不做云同步；Android 包使用调试签名，长期分发需要自备 release keystore。</p>",
+    "data": {},
+    "media": []
+  }
+]

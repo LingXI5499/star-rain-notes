@@ -1,0 +1,9 @@
+<pre><code class="language-python">@app.get("/items/{item_id}")
+async def get_item(item_id: int, q: str | None = None, limit: int = 10):
+    ...
+</code></pre>
+<ul>
+<li>路径参数写在 <code>{}</code> 里，类型由函数签名决定，<code>int</code> 会自动转换并校验。</li>
+<li>查询参数就是没有默认值之外的普通参数，带默认值即可选。</li>
+<li>请求体用 Pydantic 模型，不要用裸 <code>dict</code>，否则失去校验与文档。</li>
+</ul>

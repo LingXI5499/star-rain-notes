@@ -1,0 +1,81 @@
+<h3>4.1 RMAN</h3>
+<pre><code class="language-bash">rman target /
+
+BACKUP DATABASE PLUS ARCHIVELOG;
+BACKUP INCREMENTAL LEVEL 1 DATABASE;
+RESTORE DATABASE;
+RECOVER DATABASE;
+</code></pre>
+<p><strong>RMAN 是官方备份工具</strong>：支持全量、增量、压缩、加密、块级恢复。</p>
+<h3>4.2 Data Guard</h3>
+<pre><code class="language-text">主库（Primary）── 传 redo ──→ 备库（Standby）
+                               ├── 物理备库（块级一致，可切换）
+                               └── 逻辑备库（SQL 级，可读可写部分）
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>保护级别</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Maximum Protection</td>
+<td>主库等备库确认，不丢数据，可能不可用</td>
+</tr>
+<tr>
+<td>Maximum Availability</td>
+<td>尽量等，备库挂了主库继续</td>
+</tr>
+<tr>
+<td>Maximum Performance</td>
+<td>异步，最快，可能丢</td>
+</tr>
+</tbody>
+</table>
+<p><strong>切换</strong>：<code>ALTER DATABASE FAILOVER TO standby;</code>（灾难切换）、<code>SWITCHOVER</code>（计划内切换）。</p>
+<h3>4.3 RAC</h3>
+<pre><code class="language-text">多个实例（节点）→ 共享同一份存储
+  ↓
+一个数据库，多个实例同时读写
+</code></pre>
+<p><strong>特点</strong>：高可用 + 负载均衡。<strong>代价</strong>：架构复杂、Cache Fusion 网络要求高、运维难。</p>
+<h3>4.4 闪回</h3>
+<pre><code class="language-sql">-- 闪回查询（查过去某一时刻的数据）
+SELECT * FROM user_t AS OF TIMESTAMP (SYSTIMESTAMP - INTERVAL '10' MINUTE);
+
+-- 闪回表
+FLASHBACK TABLE user_t TO TIMESTAMP (SYSTIMESTAMP - INTERVAL '10' MINUTE);
+
+-- 闪回删除（回收站）
+FLASHBACK TABLE user_t TO BEFORE DROP;
+</code></pre>
+<p><strong>闪回是 Oracle 的杀手锏</strong>：误删能救，不用恢复备份。前提是 undo 还在。</p>
+<h3>4.5 升级与迁移</h3>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>expdp/impdp</td>
+<td>逻辑迁移，跨版本</td>
+</tr>
+<tr>
+<td>RMAN</td>
+<td>物理迁移，同版本</td>
+</tr>
+<tr>
+<td>Data Guard</td>
+<td>在线迁移，停机短</td>
+</tr>
+<tr>
+<td>OGG（GoldenGate）</td>
+<td>异构实时同步</td>
+</tr>
+</tbody>
+</table>

@@ -1,0 +1,49 @@
+<pre><code class="language-yaml">spring:
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: false
+      routes:
+        - id: order
+          uri: lb://order-service
+          predicates:
+            - Path=/api/order/**
+            - Method=GET,POST
+          filters:
+            - StripPrefix=2
+            - AddRequestHeader=X-Gateway, star-rain
+</code></pre>
+<p><strong>语法解析</strong>：</p>
+<ul>
+<li><code>uri: lb://order-service</code> 表示按服务名负载均衡，不是写死 IP。</li>
+<li><code> predicates</code> 决定哪些请求匹配；<code>filters</code> 在转发前后加工请求。</li>
+<li><code>StripPrefix=2</code> 去掉前两段路径，例如 <code>/api/order/list</code> → <code>/list</code>。</li>
+<li>网关只做路由、鉴权、限流、日志，不要写业务逻辑。</li>
+</ul>
+<p><strong>全局鉴权过滤器</strong>：</p>
+<pre><code class="language-java">@Component
+@RequiredArgsConstructor
+public class AuthGlobalFilter implements GlobalFilter, Ordered {
+
+    private final JwtUtils jwtUtils;
+
+    @Override
+    public Mono&lt;Void&gt; filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+        String path = exchange.getRequest().getURI().getPath();
+        if (path.startsWith("/auth/login")) return chain.filter(exchange);
+
+        String token = exchange.getRequest().getHeaders().getFirst("Authorization");
+        if (token == null || !jwtUtils.valid(token)) {
+            exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
+            return exchange.getResponse().setComplete();
+        }
+        return chain.filter(exchange);
+    }
+
+    @Override
+    public int getOrder() {
+        return -100;
+    }
+}
+</code></pre>

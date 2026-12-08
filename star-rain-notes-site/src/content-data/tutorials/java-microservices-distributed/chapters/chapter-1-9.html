@@ -1,0 +1,4 @@
+<pre><code class="language-text">traceId：一次请求的全局唯一标识
+spanId：单个操作的标识，组成父子关系
+</code></pre>
+<p>网关生成 <code>traceId</code> 放进 MDC，通过 HTTP 头传给下游，日志格式带上 <code>%X{traceId}</code>，就能在 Kibana 里串起整条链路。</p>

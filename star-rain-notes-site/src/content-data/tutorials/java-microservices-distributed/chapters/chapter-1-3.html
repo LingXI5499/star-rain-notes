@@ -1,0 +1,15 @@
+<pre><code class="language-yaml">spring:
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
+      config:
+        server-addr: 127.0.0.1:8848
+        file-extension: yaml
+</code></pre>
+<pre><code class="language-java">@SpringBootApplication
+@EnableDiscoveryClient
+public class OrderApplication { }
+</code></pre>
+<p>服务启动时注册自身地址，调用方按服务名拉取实例列表。注册中心要能感知下线：心跳超时剔除，优雅停机时主动注销。</p>
+<p><strong>配置中心的红线</strong>：不要把数据库密码明文放上去；改动要有审计与回滚；客户端要能降级到本地缓存。</p>

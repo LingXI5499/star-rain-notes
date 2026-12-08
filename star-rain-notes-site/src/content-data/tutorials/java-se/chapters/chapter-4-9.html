@@ -1,11 +1,71 @@
-<h2>本章知识点</h2>
-<ul>
-<li>现代日期时间 API 的设计目标</li>
-<li>LocalDate</li>
-<li>LocalTime</li>
-<li>LocalDateTime</li>
-<li>now、of、parse</li>
-<li>plus / minus 与 with</li>
-<li>日期时间字段读取</li>
-<li>不可变性与线程安全</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>需求</th>
+<th>首选</th>
+<th>不要用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>少量字符串拼接</td>
+<td><code>+</code> / <code>String.join</code></td>
+<td>循环 <code>+=</code></td>
+</tr>
+<tr>
+<td>循环拼接</td>
+<td><code>StringBuilder</code></td>
+<td><code>String</code> 拼接</td>
+</tr>
+<tr>
+<td>多线程共享缓冲区</td>
+<td><code>StringBuffer</code></td>
+<td><code>StringBuilder</code></td>
+</tr>
+<tr>
+<td>金额/精确小数</td>
+<td><code>BigDecimal</code>（或 long 分）</td>
+<td><code>double/float</code></td>
+</tr>
+<tr>
+<td>日期时间</td>
+<td><code>java.time</code></td>
+<td><code>Date/Calendar</code></td>
+</tr>
+<tr>
+<td>格式化日期</td>
+<td><code>DateTimeFormatter</code></td>
+<td>共享 <code>SimpleDateFormat</code></td>
+</tr>
+<tr>
+<td>数组排序/查找</td>
+<td><code>Arrays.sort/binarySearch</code></td>
+<td>手写冒泡</td>
+</tr>
+<tr>
+<td>只读集合</td>
+<td><code>List.of/copyOf</code></td>
+<td><code>Collections.unmodifiableList</code> 视图（原集合仍可变）</td>
+</tr>
+<tr>
+<td>多线程随机</td>
+<td><code>ThreadLocalRandom</code></td>
+<td>共享 <code>Random</code></td>
+</tr>
+<tr>
+<td>安全随机</td>
+<td><code>SecureRandom</code></td>
+<td><code>Math.random()</code></td>
+</tr>
+<tr>
+<td>正则频繁使用</td>
+<td>预编译 <code>Pattern</code></td>
+<td>每次 <code>String.matches</code></td>
+</tr>
+<tr>
+<td>唯一 ID</td>
+<td><code>UUID.randomUUID()</code></td>
+<td>时间戳+随机数（易撞）</td>
+</tr>
+</tbody>
+</table>

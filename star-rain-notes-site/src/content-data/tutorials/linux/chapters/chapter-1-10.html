@@ -1,0 +1,79 @@
+<h3>9.1 yum / dnf（CentOS、Rocky）</h3>
+<pre><code class="language-bash">yum install -y nginx
+yum remove nginx
+yum search nginx
+yum update
+yum list installed | grep java
+</code></pre>
+<h3>9.2 apt（Ubuntu、Debian）</h3>
+<pre><code class="language-bash">apt update
+apt install -y nginx
+apt remove nginx
+apt search nginx
+apt list --installed | grep java
+</code></pre>
+<p><strong><code>yum</code> 和 <code>apt</code> 都要 root</strong>。</p>
+<h3>9.3 换镜像源</h3>
+<pre><code class="language-bash"># CentOS 7 换阿里云
+curl -o /etc/yum.repos.d/CentOS-Base.repo https://mirrors.aliyun.com/repo/Centos-7.repo
+yum clean all
+yum makecache
+</code></pre>
+<pre><code class="language-bash"># Ubuntu 22.04
+sed -i 's/archive.ubuntu.com/mirrors.aliyun.com/g' /etc/apt/sources.list
+apt update
+</code></pre>
+<p><strong>换源解决什么</strong>：官方源在国外，装包慢、超时。</p>
+<h3>9.4 rpm 与 dpkg</h3>
+<pre><code class="language-bash">rpm -ivh package.rpm        # 安装
+rpm -qa | grep nginx        # 已装列表
+rpm -ql nginx               # 装了哪些文件
+
+dpkg -i package.deb
+dpkg -l | grep nginx
+</code></pre>
+<h3>9.5 源码编译</h3>
+<pre><code class="language-bash">yum install -y gcc make
+wget https://nginx.org/download/nginx-1.24.0.tar.gz
+tar -zxvf nginx-1.24.0.tar.gz
+cd nginx-1.24.0
+./configure --prefix=/usr/local/nginx
+make
+make install
+</code></pre>
+<p><strong>什么时候编译</strong>：需要特定模块、特定版本、官方源没有。</p>
+<h3>9.6 systemctl</h3>
+<pre><code class="language-bash">systemctl start nginx
+systemctl stop nginx
+systemctl restart nginx
+systemctl status nginx
+systemctl enable nginx        # 开机自启
+systemctl disable nginx
+systemctl is-active nginx
+</code></pre>
+<h3>9.7 自定义服务</h3>
+<pre><code class="language-bash">vi /etc/systemd/system/app.service
+</code></pre>
+<pre><code class="language-ini">[Unit]
+Description=My Spring Boot App
+After=network.target
+
+[Service]
+Type=simple
+User=app
+WorkingDirectory=/opt/app
+ExecStart=/usr/local/jdk/bin/java -jar /opt/app/app.jar
+Restart=on-failure
+RestartSec=5
+StandardOutput=append:/var/log/app/app.log
+StandardError=append:/var/log/app/app.err.log
+
+[Install]
+WantedBy=multi-user.target
+</code></pre>
+<pre><code class="language-bash">systemctl daemon-reload
+systemctl enable --now app
+systemctl status app
+journalctl -u app -f
+</code></pre>
+<p><strong>这是 Java 部署的标准做法</strong>，比 <code>nohup</code> 可靠：能开机自启、能自动重启、日志统一。</p>

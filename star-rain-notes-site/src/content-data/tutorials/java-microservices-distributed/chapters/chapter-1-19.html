@@ -1,0 +1,40 @@
+<pre><code class="language-java">@GlobalTransactional(name = "create-order", rollbackFor = Exception.class)
+public void createOrder(OrderDTO dto) {
+    orderService.save(dto);          // 订单库
+    stockClient.decrease(dto);       // 库存服务
+    accountClient.debit(dto);        // 账户服务
+}
+</code></pre>
+<p><strong>四种模式</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>原理</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AT</td>
+<td>自动生成 undo log，两阶段提交</td>
+<td>大多数业务，侵入低</td>
+</tr>
+<tr>
+<td>TCC</td>
+<td>Try-Confirm-Cancel 三个方法</td>
+<td>资金、库存，强控制</td>
+</tr>
+<tr>
+<td>Saga</td>
+<td>长流程 + 补偿</td>
+<td>跨多服务的长事务</td>
+</tr>
+<tr>
+<td>XA</td>
+<td>数据库 XA 协议</td>
+<td>强一致、少量</td>
+</tr>
+</tbody>
+</table>
+<p><strong>AT 的坑</strong>：全局锁、回滚日志、脏写；高并发下性能不如本地事务。能用「本地消息表 + 最终一致」就不要上 Seata。</p>

@@ -1,12 +1,14 @@
-<h2>本章知识点</h2>
+<h3>4.1 生命周期</h3>
+<pre><code class="language-text">加载 → 验证 → 准备 → 解析 → 初始化 → 使用 → 卸载
+</code></pre>
+<p>准备阶段给静态变量赋零值，初始化阶段才执行 <code>static {}</code> 与静态赋值。所以「静态变量在准备阶段是 0」是常见面试点。</p>
+<h3>4.2 双亲委派</h3>
+<pre><code class="language-text">AppClassLoader → ExtClassLoader（新版本为 Platform）→ BootstrapClassLoader
+</code></pre>
+<p>收到加载请求先交给父加载器，父加载器加载不了才自己加载。好处是安全（核心类不会被自定义类覆盖）与唯一（同一个类只加载一次）。</p>
+<p>打破它的三个经典场景：</p>
 <ul>
-<li>对象创建的高层步骤</li>
-<li>对象内存分配</li>
-<li>对象头、实例数据、对齐填充的 HotSpot 基础概念</li>
-<li>引用变量与对象本体</li>
-<li>对象身份与地址的区别</li>
-<li>逃逸、栈上分配等高级实现细节的边界</li>
-<li>规范事实与 HotSpot 实现细节的区分</li>
-<li>TLAB 与对象分配的高层认识</li>
-<li>Mark Word、类型指针等对象头内容只按 HotSpot/JDK 21 实现层理解</li>
+<li><strong>SPI</strong>：<code>ServiceLoader</code> 用线程上下文类加载器加载实现类（JDBC 驱动）。</li>
+<li><strong>Tomcat</strong>：每个 Web 应用一个类加载器，实现应用间隔离。</li>
+<li><strong>热部署 / OSGi</strong>：需要重新加载同名类。</li>
 </ul>

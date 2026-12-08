@@ -1,0 +1,71 @@
+<h3>4.1 作用域</h3>
+<table>
+<thead>
+<tr>
+<th>scope</th>
+<th>编译</th>
+<th>测试</th>
+<th>运行</th>
+<th>打包</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>compile（默认）</td>
+<td>是</td>
+<td>是</td>
+<td>是</td>
+<td>是</td>
+<td>业务依赖</td>
+</tr>
+<tr>
+<td>test</td>
+<td>否</td>
+<td>是</td>
+<td>否</td>
+<td>否</td>
+<td>JUnit、Mockito</td>
+</tr>
+<tr>
+<td>provided</td>
+<td>是</td>
+<td>是</td>
+<td>否</td>
+<td>否</td>
+<td>Servlet API、Lombok</td>
+</tr>
+<tr>
+<td>runtime</td>
+<td>否</td>
+<td>是</td>
+<td>是</td>
+<td>是</td>
+<td>JDBC 驱动</td>
+</tr>
+</tbody>
+</table>
+<h3>4.2 传递依赖与冲突</h3>
+<p>A 依赖 B，B 依赖 C，C 就是传递依赖。冲突时的调解规则：</p>
+<ol>
+<li><strong>最短路径优先</strong>：直接声明 &gt; 传递两层。</li>
+<li><strong>先声明优先</strong>：路径长度相同时，POM 里排前面的赢。</li>
+</ol>
+<p>排查命令：</p>
+<pre><code class="language-bash">mvn dependency:tree -Dincludes=org.slf4j
+mvn dependency:tree -Dverbose -Dincludes=com.fasterxml.jackson.core
+</code></pre>
+<p>排除写法：</p>
+<pre><code class="language-xml">&lt;dependency&gt;
+  &lt;groupId&gt;com.example&lt;/groupId&gt;
+  &lt;artifactId&gt;lib-a&lt;/artifactId&gt;
+  &lt;version&gt;1.0.0&lt;/version&gt;
+  &lt;exclusions&gt;
+    &lt;exclusion&gt;
+      &lt;groupId&gt;commons-logging&lt;/groupId&gt;
+      &lt;artifactId&gt;commons-logging&lt;/artifactId&gt;
+    &lt;/exclusion&gt;
+  &lt;/exclusions&gt;
+&lt;/dependency&gt;
+</code></pre>
+<p>升级依赖的原则：先看官方变更说明（有没有破坏性变更），再在小范围验证，不要一次升十个。</p>

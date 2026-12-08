@@ -1,0 +1,155 @@
+<h3>一、把表建对</h3>
+<pre><code class="language-sql">CREATE DATABASE tlias DEFAULT CHARSET utf8mb4 COLLATE utf8mb4_general_ci;
+
+CREATE TABLE emp (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键',
+  username VARCHAR(20) NOT NULL UNIQUE COMMENT '登录名',
+  password VARCHAR(64) NOT NULL COMMENT '密码',
+  name VARCHAR(20) NOT NULL COMMENT '姓名',
+  gender TINYINT NOT NULL COMMENT '1 男 2 女',
+  dept_id BIGINT COMMENT '部门ID',
+  entry_date DATE COMMENT '入职日期',
+  image VARCHAR(255) COMMENT '头像',
+  create_time DATETIME NOT NULL,
+  update_time DATETIME NOT NULL,
+  KEY idx_dept (dept_id),
+  KEY idx_name (name)
+) COMMENT '员工表';
+</code></pre>
+<p>设计要点：</p>
+<ul>
+<li>主键用 <code>BIGINT AUTO_INCREMENT</code>，不用业务字段做主键。</li>
+<li>性别、状态这类枚举用 <code>TINYINT</code> 加注释，不用中文存。</li>
+<li>时间字段统一 <code>DATETIME</code>，创建与更新时间由程序或默认值维护。</li>
+<li>外键在业务库中常省略，靠应用层保证，避免级联删除带来的连锁风险。</li>
+</ul>
+<h3>二、JDBC：最原始的那条路</h3>
+<pre><code class="language-java">String sql = "SELECT id, name FROM dept WHERE name LIKE ?";
+try (Connection conn = dataSource.getConnection();
+     PreparedStatement ps = conn.prepareStatement(sql)) {
+    ps.setString(1, "%" + keyword + "%");
+    try (ResultSet rs = ps.executeQuery()) {
+        while (rs.next()) {
+            System.out.println(rs.getLong("id") + " " + rs.getString("name"));
+        }
+    }
+}
+</code></pre>
+<p>必须用 <code>PreparedStatement</code> 加参数占位，字符串拼接就是 SQL 注入的入口。</p>
+<p>JDBC 的麻烦在于：每个方法都要开连接、设参、映射、关资源。MyBatis 把这套模板抽掉了。</p>
+<h3>三、MyBatis 的三种写法</h3>
+<h4>3.1 注解</h4>
+<pre><code class="language-java">@Mapper
+public interface DeptMapper {
+    @Select("SELECT id, name, create_time, update_time FROM dept ORDER BY update_time DESC")
+    List&lt;Dept&gt; findAll();
+
+    @Insert("INSERT INTO dept(name, create_time, update_time) VALUES(#{name}, NOW(), NOW())")
+    void insert(String name);
+}
+</code></pre>
+<p>简单语句用注解，复杂动态 SQL 用 XML。</p>
+<h4>3.2 XML</h4>
+<pre><code class="language-xml">&lt;select id="page" resultType="com.tlias.vo.EmpVO"&gt;
+  SELECT e.id, e.username, e.name, e.gender, e.entry_date AS entryDate,
+         d.name AS deptName
+  FROM emp e LEFT JOIN dept d ON d.id = e.dept_id
+  &lt;where&gt;
+    &lt;if test="name != null and name != ''"&gt;
+      AND e.name LIKE CONCAT('%', #{name}, '%')
+    &lt;/if&gt;
+    &lt;if test="gender != null"&gt;
+      AND e.gender = #{gender}
+    &lt;/if&gt;
+    &lt;if test="begin != null and end != null"&gt;
+      AND e.entry_date BETWEEN #{begin} AND #{end}
+    &lt;/if&gt;
+  &lt;/where&gt;
+  ORDER BY e.update_time DESC
+  LIMIT #{offset}, #{size}
+&lt;/select&gt;
+</code></pre>
+<p><code>#{}</code> 是预编译占位，<code>${}</code> 是字符串拼接——只有排序字段这类无法预编译的地方才用 <code>${}</code>，且必须做白名单校验。</p>
+<h4>3.3 结果映射</h4>
+<p>字段名与属性名不一致时，用别名或 <code>resultMap</code>：</p>
+<pre><code class="language-xml">&lt;resultMap id="empMap" type="com.tlias.vo.EmpVO"&gt;
+  &lt;id column="id" property="id" /&gt;
+  &lt;result column="dept_name" property="deptName" /&gt;
+&lt;/resultMap&gt;
+</code></pre>
+<p>开启驼峰映射只需一行配置：</p>
+<pre><code class="language-yaml">mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+</code></pre>
+<h3>四、分页：手写还是插件</h3>
+<p>手写分页要两条 SQL：一条查总数、一条查当页。用 PageHelper 一条就够：</p>
+<pre><code class="language-java">PageHelper.startPage(page, size);
+List&lt;EmpVO&gt; rows = mapper.page(query);
+PageInfo&lt;EmpVO&gt; info = new PageInfo&lt;&gt;(rows);
+return new PageResult&lt;&gt;(info.getTotal(), info.getList());
+</code></pre>
+<p>注意 <code>startPage</code> 只对紧跟着的第一条查询生效，中间不要插别的查询。</p>
+<h3>五、事务</h3>
+<pre><code class="language-java">@Transactional(rollbackFor = Exception.class)
+public void saveWithDept(EmpForm form) {
+    Long deptId = deptService.ensureDept(form.deptName());
+    empMapper.insert(form, deptId);
+}
+</code></pre>
+<p>三个细节：</p>
+<ul>
+<li>默认只回滚 <code>RuntimeException</code>，检查型异常要写 <code>rollbackFor</code>。</li>
+<li>同类内部调用不走代理，事务会失效。</li>
+<li>事务里不要做远程调用和长耗时操作，会把连接占住。</li>
+</ul>
+<h3>六、动态 SQL 的常见错误</h3>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WHERE</code> 后多一个 <code>AND</code></td>
+<td>忘了用 <code>&lt;where&gt;</code> 标签</td>
+</tr>
+<tr>
+<td>更新时把字段置空</td>
+<td><code>&lt;if&gt;</code> 判断漏了 <code>null</code> 与空串的区别</td>
+</tr>
+<tr>
+<td>批量插入报语法错</td>
+<td>拼接后 SQL 过长，需分批</td>
+</tr>
+<tr>
+<td>查询慢</td>
+<td>条件字段没索引，或 <code>LIKE '%x%'</code> 前导模糊</td>
+</tr>
+</tbody>
+</table>
+<h3>七、MyBatis-Plus 省掉什么</h3>
+<pre><code class="language-java">@TableName("emp")
+public class Emp {
+    @TableId(type = IdType.AUTO)
+    private Long id;
+    private String name;
+    private Long deptId;
+}
+
+// 单表条件查询不用写 SQL
+Page&lt;Emp&gt; page = empMapper.selectPage(new Page&lt;&gt;(1, 10),
+    new LambdaQueryWrapper&lt;Emp&gt;().like(Emp::getName, "张").orderByDesc(Emp::getUpdateTime));
+</code></pre>
+<p>单表 CRUD 用 MP，多表关联与复杂统计仍写 XML。两者可以共存。</p>
+<h3>八、本篇验收</h3>
+<ul>
+<li>[ ] 建好 <code>dept</code> 与 <code>emp</code> 表，字段类型与索引合理</li>
+<li>[ ] 用 JDBC 写一次查询，说明为什么必须用 <code>PreparedStatement</code></li>
+<li>[ ] 用 XML 写出「姓名 + 性别 + 入职日期区间」的动态查询</li>
+<li>[ ] 用 PageHelper 返回分页结果，前端能拿到 total 与 rows</li>
+<li>[ ] 说清 <code>@Transactional</code> 失效的两种常见原因</li>
+</ul>
+<hr />

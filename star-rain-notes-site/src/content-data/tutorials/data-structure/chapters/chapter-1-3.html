@@ -1,0 +1,34 @@
+<pre><code class="language-java">class Node&lt;E&gt; {
+    E value;
+    Node&lt;E&gt; next;
+    Node(E value) { this.value = value; }
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单链表</td>
+<td>结构简单</td>
+<td>只能单向走</td>
+</tr>
+<tr>
+<td>双链表</td>
+<td>可双向、可 O(1) 删已知节点</td>
+<td>多一个指针</td>
+</tr>
+<tr>
+<td>循环链表</td>
+<td>首尾相接，适合轮询</td>
+<td>容易死循环</td>
+</tr>
+</tbody>
+</table>
+<p>链表是「用指针换搬移」：插入删除 O(1)（前提是已定位），查询 O(n)。</p>
+<p>经典题型：反转链表、快慢指针找中点、判断环、合并两个有序链表。这四道练熟，链表基本过关。</p>

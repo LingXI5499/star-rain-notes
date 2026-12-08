@@ -1,0 +1,84 @@
+<h3>4.1 RDB</h3>
+<pre><code class="language-ini">save 900 1        # 900 秒内有 1 次修改就存
+save 300 10
+save 60 10000
+</code></pre>
+<p><strong>优点</strong>：文件小、恢复快、适合备份。<strong>缺点</strong>：两次快照之间宕机会丢数据。</p>
+<h3>4.2 AOF</h3>
+<pre><code class="language-ini">appendonly yes
+appendfsync everysec     # 每秒刷盘（推荐）
+# appendfsync always     # 每条都刷，最安全最慢
+# appendfsync no         # 交给操作系统
+</code></pre>
+<p><strong>优点</strong>：丢数据少（最多 1 秒）。<strong>缺点</strong>：文件大、恢复慢。</p>
+<h3>4.3 混合持久化</h3>
+<pre><code class="language-ini">aof-use-rdb-preamble yes
+</code></pre>
+<p>AOF 文件前半是 RDB 格式，后半是增量命令。<strong>兼顾恢复速度和数据安全</strong>，4.0 后的推荐方案。</p>
+<h3>4.4 过期删除</h3>
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>惰性删除</td>
+<td>访问时才检查是否过期</td>
+</tr>
+<tr>
+<td>定期删除</td>
+<td>每秒抽样检查一批</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么不用定时器</strong>：几百万键每个都挂定时器，CPU 扛不住。</p>
+<h3>4.5 内存淘汰</h3>
+<pre><code class="language-ini">maxmemory 4gb
+maxmemory-policy allkeys-lru
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>noeviction</code></td>
+<td>不淘汰，写满报错（默认）</td>
+</tr>
+<tr>
+<td><code>allkeys-lru</code></td>
+<td>所有键里淘汰最久未用（<strong>缓存推荐</strong>）</td>
+</tr>
+<tr>
+<td><code>volatile-lru</code></td>
+<td>只淘汰设了过期时间的</td>
+</tr>
+<tr>
+<td><code>allkeys-lfu</code></td>
+<td>淘汰访问频率最低</td>
+</tr>
+<tr>
+<td><code>volatile-ttl</code></td>
+<td>淘汰快过期的</td>
+</tr>
+<tr>
+<td><code>allkeys-random</code></td>
+<td>随机淘汰</td>
+</tr>
+</tbody>
+</table>
+<p><strong>LRU 的问题</strong>：偶发一次全表扫描，会把热数据挤掉。<strong>LFU 更适合缓存</strong>（按访问频率）。</p>
+<h3>4.6 内存优化</h3>
+<ol>
+<li>用 Hash 存对象，别用一堆独立 String。</li>
+<li>控制 key 长度（<code>user:1:name</code> 比 <code>user_profile_name_1</code> 省）。</li>
+<li>大 key 拆分。</li>
+<li>设合理过期时间，别让冷数据常驻。</li>
+<li>开启压缩编码（默认已开）。</li>
+</ol>

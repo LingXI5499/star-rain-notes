@@ -1,0 +1,13 @@
+<p><strong>要学什么</strong></p>
+<ul>
+<li>能说出 <code>AsyncManager</code> 是单例，内部用 <code>ScheduledExecutorService</code>；<code>AsyncFactory</code> 生产 <code>TimerTask</code>。</li>
+<li>能讲清调用链：<code>AsyncManager.me().execute(task)</code> → 延迟 10ms 调度 → 线程执行。</li>
+<li>会用异步管理器记录登录日志、操作日志。</li>
+</ul>
+<p><strong>要知道什么</strong></p>
+<ul>
+<li>异步的目的是“请求线程不等”，不是“任务一定成功”。</li>
+<li>内存队列在宕机时会丢任务；关键任务要落库/MQ + 重试。</li>
+<li>线程池要有界、可关闭；否则关机时任务丢失或阻塞。</li>
+<li>异步任务里不要再拿请求上下文（RequestContextHolder 可能失效）。</li>
+</ul>

@@ -1,0 +1,22 @@
+<pre><code class="language-text">正排：文档 → 词列表
+倒排：词 → 文档列表（含位置、词频）
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>词</th>
+<th>文档</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>java</td>
+<td>1, 3, 7</td>
+</tr>
+<tr>
+<td>教程</td>
+<td>1, 2</td>
+</tr>
+</tbody>
+</table>
+<p>查询「java 教程」时，取两个词的文章列表求交，再按相关度打分。这就是它比 <code>LIKE</code> 快几个数量级的根本原因。</p>

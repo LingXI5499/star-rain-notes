@@ -6,6 +6,7 @@
 .grammar-page__hero h2:not(.__static_scope){margin:0 0 15px;color:var(--text-secondary);font-size:20px;font-weight:500}
 .grammar-page__hero div>p:not(.__static_scope):last-of-type{max-width:650px;color:var(--text-secondary);line-height:1.8}
 .grammar-page__hero a:not(.__static_scope){display:inline-block;margin-top:23px;padding:12px 18px;border-radius:10px;color:var(--on-primary);background:var(--primary);font-weight:650}
+.grammar-page__hero a.grammar-page__cta:not(.__static_scope):hover{background:var(--primary-hover);color:var(--on-primary)}
 .grammar-page__count:not(.__static_scope){display:grid;width:170px;height:170px;place-content:center;border:1px solid var(--border-strong);border-radius:50%;text-align:center}
 .grammar-page__count strong:not(.__static_scope){color:var(--primary);font-size:54px}
 .grammar-page__count small:not(.__static_scope){margin-top:6px;color:var(--text-muted);font-size:10px;letter-spacing:.12em}

@@ -1,0 +1,59 @@
+<table>
+<thead>
+<tr>
+<th>接口</th>
+<th>常用实现</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>List</code></td>
+<td><code>ArrayList</code> / <code>LinkedList</code></td>
+<td>有序、可重复、索引访问</td>
+</tr>
+<tr>
+<td><code>Set</code></td>
+<td><code>HashSet</code> / <code>LinkedHashSet</code> / <code>TreeSet</code></td>
+<td>去重；Linked 保序；Tree 排序</td>
+</tr>
+<tr>
+<td><code>Queue</code></td>
+<td><code>ArrayDeque</code> / <code>PriorityQueue</code></td>
+<td>队列/堆</td>
+</tr>
+<tr>
+<td><code>Map</code></td>
+<td><code>HashMap</code> / <code>LinkedHashMap</code> / <code>TreeMap</code></td>
+<td>键值映射；Linked 保序；Tree 排序</td>
+</tr>
+<tr>
+<td><code>ConcurrentMap</code></td>
+<td><code>ConcurrentHashMap</code></td>
+<td>并发安全，不允许 null 键值</td>
+</tr>
+<tr>
+<td><code>BlockingQueue</code></td>
+<td><code>ArrayBlockingQueue</code> / <code>LinkedBlockingQueue</code></td>
+<td>生产者-消费者</td>
+</tr>
+</tbody>
+</table>
+<p><strong>语法解析</strong>：</p>
+<ul>
+<li><code>ArrayList</code> 默认容量 10，扩容 1.5 倍；<code>HashMap</code> 默认 16，负载因子 0.75。</li>
+<li><code>HashMap</code> 的 key 必须正确实现 <code>equals/hashCode</code>。</li>
+<li><code>TreeMap/TreeSet</code> 要求元素可比较，或传 <code>Comparator</code>。</li>
+<li>遍历时删除元素用 <code>Iterator.remove()</code>，不要用 <code>for-each</code> 直接 <code>remove</code>。</li>
+<li><code>Collections.unmodifiableList</code> 是视图，原列表变了它也会变；<code>List.of</code> 才是不可变副本。</li>
+</ul>
+<p><strong>代码示例</strong>：</p>
+<pre><code class="language-java">Map&lt;String, Integer&gt; count = new HashMap&lt;&gt;();
+for (String word : words) {
+    count.merge(word, 1, Integer::sum);
+}
+
+List&lt;User&gt; sorted = users.stream()
+    .sorted(Comparator.comparing(User::getAge).reversed())
+    .toList();
+</code></pre>

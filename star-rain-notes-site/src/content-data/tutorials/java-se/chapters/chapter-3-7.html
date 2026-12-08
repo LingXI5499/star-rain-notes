@@ -1,10 +1,90 @@
-<h2>本章知识点</h2>
+<h3>6.1 类型擦除（提纲 1—2）</h3>
+<p>Java 泛型是<strong>编译期特性</strong>，编译后类型参数被擦除：</p>
 <ul>
-<li>包的作用与包名结构</li>
-<li>package 声明</li>
-<li>import 与全限定类名</li>
-<li>同名类型与导入冲突</li>
-<li>public、protected、包访问、private</li>
-<li>同类、同包、子类、不同包下的访问范围</li>
-<li>包结构与项目代码组织</li>
+<li>无界类型参数擦成 <code>Object</code>；</li>
+<li>有界类型参数擦成上界（如 <code>T extends Number</code> 擦成 <code>Number</code>）；</li>
+<li>运行时 <code>List&lt;String&gt;</code> 和 <code>List&lt;Integer&gt;</code> 都是 <code>ArrayList</code>，没有泛型信息。</li>
 </ul>
+<pre><code class="language-java">List&lt;String&gt; a = new ArrayList&lt;&gt;();
+List&lt;Integer&gt; b = new ArrayList&lt;&gt;();
+System.out.println(a.getClass() == b.getClass());  // true
+</code></pre>
+<h3>6.2 原始类型与类型安全（提纲 3—4）</h3>
+<p>使用原始类型（Raw Type）会绕过编译检查：</p>
+<pre><code class="language-java">List raw = new ArrayList();
+raw.add("Java");
+raw.add(123);          // 编译不报错
+String s = (String) raw.get(1);  // 运行时 ClassCastException
+</code></pre>
+<ul>
+<li>新代码不要用原始类型；</li>
+<li>泛型边界（<code>T extends Number</code>）会在擦除后保留上界，编译器插入强转。</li>
+</ul>
+<h3>6.3 泛型数组、instanceof、静态成员（提纲 5—7）</h3>
+<table>
+<thead>
+<tr>
+<th>限制</th>
+<th>原因</th>
+<th>替代</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不能 <code>new T[]</code></td>
+<td>擦除后不知道具体类型</td>
+<td><code>Object[]</code> + 强转，或 <code>Array.newInstance</code></td>
+</tr>
+<tr>
+<td>不能 <code>instanceof List&lt;String&gt;</code></td>
+<td>运行时没有泛型信息</td>
+<td>判断 <code>instanceof List</code>，再逐个检查元素</td>
+</tr>
+<tr>
+<td>静态成员不能用类泛型参数</td>
+<td>静态属于类，泛型参数属于实例</td>
+<td>静态方法自己声明 <code>&lt;T&gt;</code></td>
+</tr>
+<tr>
+<td>不能 <code>new T()</code></td>
+<td>擦除后无构造器信息</td>
+<td>传 <code>Class&lt;T&gt;</code> 或工厂</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">public class GenericArray&lt;T&gt; {
+    private final Object[] data;
+
+    public GenericArray(int size) {
+        this.data = new Object[size];
+    }
+
+    @SuppressWarnings("unchecked")
+    public T get(int i) {
+        return (T) data[i];
+    }
+}
+</code></pre>
+<h3>6.4 泛型重载与桥接方法（提纲 8—10）</h3>
+<p>擦除会导致“看起来不同、擦除后相同”的方法签名冲突：</p>
+<pre><code class="language-java">// 编译报错：两个方法擦除后都是 print(List)
+// public void print(List&lt;String&gt; list) { }
+// public void print(List&lt;Integer&gt; list) { }
+</code></pre>
+<p><strong>桥接方法</strong>：子类重写泛型父类方法时，编译器生成一个桥接方法转发调用，保证多态。</p>
+<pre><code class="language-java">class Parent&lt;T&gt; {
+    public void set(T t) { }
+}
+
+class Child extends Parent&lt;String&gt; {
+    @Override
+    public void set(String s) { }
+}
+</code></pre>
+<p><code>Child</code> 编译后实际有两个 <code>set</code>：<code>set(String)</code> 和编译器生成的 <code>set(Object)</code> 桥接方法（内部强转后调用 <code>set(String)</code>）。反射看到 <code>isBridge()</code> 为 true 的方法就是它。</p>
+<p><strong>自测三问</strong></p>
+<ol>
+<li>类型擦除后，<code>List&lt;String&gt;</code> 和 <code>List&lt;Integer&gt;</code> 有什么区别？</li>
+<li>为什么不能创建泛型数组？工程上怎么替代？</li>
+<li>桥接方法为什么存在？没有它会怎样？</li>
+</ol>

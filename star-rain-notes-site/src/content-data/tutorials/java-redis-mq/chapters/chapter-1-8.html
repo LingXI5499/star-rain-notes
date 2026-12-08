@@ -1,0 +1,142 @@
+<h3>7.1 大 key</h3>
+<p><strong>定义</strong>：String &gt; 10KB、Hash/List/Set/ZSet 元素 &gt; 5000。</p>
+<p><strong>危害</strong>：</p>
+<ul>
+<li>删除时阻塞（<code>DEL</code> 大 key 要几秒）。</li>
+<li>网络传输大，拖慢其他请求。</li>
+<li>集群下数据倾斜。</li>
+</ul>
+<pre><code class="language-bash">redis-cli --bigkeys
+redis-cli --memkeys
+</code></pre>
+<p><strong>处理</strong>：</p>
+<ol>
+<li>拆分：<code>user:1</code> 拆成 <code>user:1:base</code>、<code>user:1:ext</code>。</li>
+<li>用 <code>UNLINK</code> 异步删除。</li>
+<li>用 <code>HSCAN</code> 分批处理，别 <code>HGETALL</code>。</li>
+</ol>
+<h3>7.2 热 key</h3>
+<p><strong>现象</strong>：某个 key 访问量极高，单节点 CPU 打满。</p>
+<pre><code class="language-bash">redis-cli --hotkeys
+</code></pre>
+<p><strong>处理</strong>：</p>
+<ol>
+<li>本地缓存（JVM 内 Caffeine）。</li>
+<li>复制多份：<code>key:1</code>、<code>key:2</code>，随机读。</li>
+<li>读写分离。</li>
+</ol>
+<h3>7.3 慢查询</h3>
+<pre><code class="language-ini">slowlog-log-slower-than 10000   # 10ms
+slowlog-max-len 128
+</code></pre>
+<pre><code class="language-bash">SLOWLOG GET 10
+SLOWLOG LEN
+SLOWLOG RESET
+</code></pre>
+<h3>7.4 安全</h3>
+<pre><code class="language-ini">requirepass 强密码
+bind 127.0.0.1
+protected-mode yes
+rename-command FLUSHALL ""
+rename-command CONFIG ""
+</code></pre>
+<p><strong>Redis 未授权访问是常见入侵入口</strong>：默认无密码 + 开公网 = 被挖矿。</p>
+<h3>7.5 监控指标</h3>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>看什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>used_memory</code></td>
+<td>内存使用</td>
+</tr>
+<tr>
+<td><code>keyspace_hits/misses</code></td>
+<td>命中率</td>
+</tr>
+<tr>
+<td><code>connected_clients</code></td>
+<td>连接数</td>
+</tr>
+<tr>
+<td><code>instantaneous_ops_per_sec</code></td>
+<td>QPS</td>
+</tr>
+<tr>
+<td><code>evicted_keys</code></td>
+<td>淘汰数量</td>
+</tr>
+<tr>
+<td><code>blocked_clients</code></td>
+<td>阻塞客户端</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-bash">redis-cli INFO stats
+redis-cli INFO memory
+</code></pre>
+<h3>7.6 线上问题清单</h3>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>可能原因</th>
+<th>排查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>变慢</td>
+<td>大 key、慢命令、内存满</td>
+<td><code>SLOWLOG</code>、<code>--bigkeys</code>、<code>INFO memory</code></td>
+</tr>
+<tr>
+<td>内存涨</td>
+<td>没设过期、大 key、连接泄漏</td>
+<td><code>INFO memory</code>、<code>--bigkeys</code></td>
+</tr>
+<tr>
+<td>连接打满</td>
+<td>客户端没释放、池配置小</td>
+<td><code>INFO clients</code>、<code>CLIENT LIST</code></td>
+</tr>
+<tr>
+<td>主从延迟</td>
+<td>大 key 同步、网络</td>
+<td><code>INFO replication</code></td>
+</tr>
+<tr>
+<td>集群报错</td>
+<td>槽迁移、key 跨槽</td>
+<td><code>CLUSTER INFO</code></td>
+</tr>
+</tbody>
+</table>
+<h3>7.7 本篇自测</h3>
+<ol>
+<li>Redis 为什么快？单线程的代价是什么？</li>
+<li>五种基础类型各适合什么场景？</li>
+<li><code>SETNX</code> 和 <code>SET NX EX</code> 的区别？</li>
+<li>分布式锁为什么要用 Lua 解锁？</li>
+<li>RDB 和 AOF 的区别？混合持久化是什么？</li>
+<li>缓存穿透、击穿、雪崩的区别和解法？</li>
+<li>为什么是「删缓存」而不是「更新缓存」？</li>
+<li>大 key 和热 key 怎么发现、怎么处理？</li>
+<li>Cluster 的槽位是多少？多 key 操作有什么限制？</li>
+<li><code>KEYS *</code> 为什么不能在生产用？</li>
+</ol>
+<h3>7.8 本篇验收</h3>
+<p><strong>做一个带缓存的商品详情接口</strong>：</p>
+<ol>
+<li>查商品先查 Redis，未命中查 MySQL 并回写。</li>
+<li>缓存空值防穿透，过期时间加随机值防雪崩。</li>
+<li>更新商品时删缓存。</li>
+<li>用 <code>SET NX EX</code> 实现「下单防重复提交」的锁。</li>
+<li>用 ZSet 做一个「销量 Top10」。</li>
+<li>用 <code>INFO</code> + <code>SLOWLOG</code> 观察一次压测结果。</li>
+</ol>
+<p>能做到「缓存有策略、锁有兜底、问题能定位」，Redis 这关就过了。下一篇 <a href="/tutorials/nosql/">NoSQL 数据库</a> 看非关系型的其他选择。</p>

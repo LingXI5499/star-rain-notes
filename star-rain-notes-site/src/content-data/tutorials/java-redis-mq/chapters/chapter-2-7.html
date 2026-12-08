@@ -1,0 +1,18 @@
+<pre><code class="language-java">@Configuration
+public class EsConfig {
+    @Bean
+    public ElasticsearchClient client() {
+        HttpHost host = new HttpHost("http://localhost:9200");
+        RestClient rest = RestClient.builder(host).build();
+        return new ElasticsearchClient(new RestClientTransport(rest, new JacksonJsonpMapper()));
+    }
+}
+</code></pre>
+<pre><code class="language-java">SearchResponse&lt;Article&gt; resp = client.search(s -&gt; s
+    .index("articles")
+    .query(q -&gt; q.bool(b -&gt; b
+        .must(m -&gt; m.match(t -&gt; t.field("title").query(keyword)))
+        .filter(f -&gt; f.term(t -&gt; t.field("tags").value("后端")))))
+    .from(0).size(10),
+    Article.class);
+</code></pre>

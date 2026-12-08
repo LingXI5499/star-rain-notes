@@ -1,0 +1,5 @@
+<pre><code class="language-text">POST /tasks          提交任务，返回 task_id
+GET  /tasks/{id}     查询状态与进度（SSE 或轮询）
+POST /tasks/{id}/cancel  取消
+</code></pre>
+<p>长任务不要用同步 HTTP 等：要么 SSE 推流，要么任务队列 + 状态查询。状态存 Redis 或数据库，进程重启不丢。</p>

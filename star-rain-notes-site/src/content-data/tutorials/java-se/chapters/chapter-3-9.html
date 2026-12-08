@@ -1,10 +1,8 @@
-<h2>本章知识点</h2>
 <ul>
-<li>方法重写的定义</li>
-<li>重写方法的签名规则</li>
-<li>返回类型与协变返回</li>
-<li>访问权限与异常约束的基本边界</li>
-<li>@Override 的作用</li>
-<li>super 访问父类成员</li>
-<li>重写与重载的区别</li>
+<li><strong>接口错误处理</strong>：业务异常、参数异常、系统异常分层；全局异常处理器把异常翻译成统一响应。</li>
+<li><strong>框架与容器</strong>：<code>List&lt;T&gt;</code>、<code>Map&lt;K,V&gt;</code>、<code>Result&lt;T&gt;</code>、<code>Repository&lt;T,ID&gt;</code> 都是泛型；没有泛型，容器只能存 <code>Object</code>，到处强转。</li>
+<li><strong>SDK/工具类</strong>：泛型方法让 <code>Collections.emptyList()</code>、<code>Optional&lt;T&gt;</code>、<code>Comparator&lt;T&gt;</code> 既能复用又类型安全。</li>
+<li><strong>并发与异步</strong>：<code>CompletableFuture&lt;T&gt;</code>、<code>Future&lt;T&gt;</code> 用泛型表达返回值类型。</li>
+<li><strong>面试</strong>：泛型擦除、通配符 PECS、异常链、<code>finally</code> 与 <code>return</code> 的执行顺序。</li>
 </ul>
+<p><strong>学习建议</strong>：先写一个没有泛型的容器，再改成泛型，体会「编译期类型检查」和「避免强转」的价值；异常部分重点练「自定义业务异常 + 全局处理」。</p>

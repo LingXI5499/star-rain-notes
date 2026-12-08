@@ -1,0 +1,68 @@
+<h3>12.1 实战：把 Docker 篇的博客搬到 K8s</h3>
+<p>前提：镜像已推到仓库，minikube 已启动。</p>
+<p><strong>步骤 1：命名空间与配置</strong></p>
+<pre><code class="language-bash">kubectl create ns blog
+kubectl -n blog create secret generic db-secret --from-literal=password=root123
+kubectl -n blog create configmap app-config --from-literal=SPRING_PROFILES_ACTIVE=prod
+</code></pre>
+<p><strong>步骤 2：MySQL（StatefulSet + PVC + Headless Service）</strong></p>
+<pre><code class="language-yaml">apiVersion: v1
+kind: Service
+metadata: { name: mysql, namespace: blog }
+spec:
+  clusterIP: None          # Headless，供 StatefulSet 用
+  selector: { app: mysql }
+  ports: [{ port: 3306 }]
+</code></pre>
+<p>StatefulSet 用第七章的模板，<code>serviceName: mysql</code>。</p>
+<p><strong>步骤 3：应用（Deployment + Service + Ingress）</strong></p>
+<p>Deployment 环境变量指 <code>jdbc:mysql://mysql:3306/blog</code>，Service 类型 ClusterIP，Ingress 指向它。</p>
+<p><strong>步骤 4：应用与验证</strong></p>
+<pre><code class="language-bash">kubectl apply -f k8s/
+kubectl -n blog get pods -w
+kubectl -n blog get endpoints
+minikube service blog-app -n blog --url
+</code></pre>
+<p><strong>步骤 5：模拟故障</strong></p>
+<pre><code class="language-bash"># 删一个 Pod，看是否自动补
+kubectl -n blog delete pod &lt;pod-name&gt;
+kubectl -n blog get pods -w
+
+# 滚动更新到 1.1，观察零停机
+kubectl -n blog set image deploy/blog-app app=blog-app:1.1
+kubectl -n blog rollout status deploy/blog-app
+
+# 回滚
+kubectl -n blog rollout undo deploy/blog-app
+</code></pre>
+<h3>12.2 能力验收</h3>
+<p>做到下面几件事，这一篇算过关：</p>
+<ol>
+<li>能从零用 minikube 起集群，部署一个 Deployment + Service，浏览器访问到。</li>
+<li>Pod 起不来时，5 分钟内用 <code>describe</code> + <code>logs</code> 说出原因。</li>
+<li>说得清 Service 是怎么找到 Pod 的（label selector + endpoints）。</li>
+<li>能配 PVC 让 MySQL 数据在 Pod 重建后不丢。</li>
+<li>能配 readiness/liveness/startup 三个探针，并解释各自失败后果。</li>
+<li>能解释滚动更新为什么能不停机，以及优雅停机为什么必须做。</li>
+<li>能写一条反亲和让副本分散。</li>
+</ol>
+<h3>12.3 自测题</h3>
+<ol>
+<li>K8s 里「期望状态」是什么意思？谁在负责让它成立？</li>
+<li>etcd 挂了会怎样？为什么必须备份？</li>
+<li>Pod 的 IP 为什么会变？那服务之间靠什么找到对方？</li>
+<li>Deployment 的 <code>selector</code> 和 <code>template.labels</code> 不一致会怎样？</li>
+<li><code>requests</code> 和 <code>limits</code> 分别影响什么？</li>
+<li>readinessProbe 失败和 livenessProbe 失败的后果有什么不同？</li>
+<li>Java 应用为什么建议加 startupProbe？</li>
+<li>ClusterIP 为什么 ping 不通但 curl 能通？</li>
+<li>ConfigMap 挂成文件和注入成环境变量，更新后的行为差别是什么？</li>
+<li>Secret 是加密的吗？生产怎么保护？</li>
+<li>StatefulSet 相比 Deployment 多了哪些保证？</li>
+<li>滚动更新时用户看到 502，最可能是哪一环没配好？</li>
+<li>HPA 不生效，先检查什么？</li>
+<li><code>kubectl get endpoints</code> 返回空，说明什么？</li>
+<li>「GitOps」和「kubectl apply」的区别在哪，为什么生产更推荐前者？</li>
+</ol>
+<hr />
+<p><strong>全系列收尾</strong>：开发工具 5 篇到这里结束。Git 管代码，Linux 管机器，Docker 管交付，K8s 管编排——这四件事构成了「代码怎么安全地上线」的完整链路。下一步回到 <a href="/tutorials/"><code>../Java/</code></a> 用 <code>23</code> 篇把这些串成一条 CI/CD 流水线。</p>

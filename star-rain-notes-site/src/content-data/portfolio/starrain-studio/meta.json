@@ -1,0 +1,32 @@
+{
+  "slug": "starrain-studio",
+  "title": "StarRain Studio · 星雨工坊",
+  "description": "单用户、完全离线的个人知识工作台：前台是教程、博客、作品集与英语的成品视图，后台是写教程、编文章、整理词汇的编辑器，桌面与 Android 共用同一份本机数据。",
+  "category": "软件项目",
+  "format": "桌面与移动应用",
+  "techStack": [
+    "Vue 3",
+    "Pinia",
+    "Vue Router",
+    "Vite",
+    "Electron",
+    "Capacitor",
+    "CodeMirror",
+    "KaTeX"
+  ],
+  "status": "COMPLETED",
+  "publishedAt": "2026-12-01",
+  "updatedAt": "2026-12-01",
+  "startedOn": null,
+  "endedOn": null,
+  "featured": true,
+  "screenshots": [],
+  "links": [
+    {
+      "label": "项目说明",
+      "url": "https://github.com/LingXI5499",
+      "type": "GITHUB"
+    }
+  ],
+  "path": "/portfolio/starrain-studio/"
+}

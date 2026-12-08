@@ -1,0 +1,25 @@
+<h3>7.1 为什么不用 POI</h3>
+<p><strong>是什么</strong>：EasyExcel 基于 POI 重写 07 版 Excel 解析，流式读写，内存占用低。</p>
+<p><strong>为什么</strong>：POI 把解压、DOM 都放内存，大文件容易 OOM；EasyExcel 边读边处理。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li>读：<code>EasyExcel.read(inputStream).head(Entity.class).sheet().doReadSync()</code>。</li>
+<li>写：<code>EasyExcel.write(outputStream, Entity.class).sheet("名称").doWrite(list)</code>。</li>
+<li>大文件用 <code>ReadListener</code>，分批入库，不要一次性 <code>doReadSync</code>。</li>
+</ul>
+<p><strong>边界</strong>：</p>
+<ul>
+<li>批量插入要控制批次大小。</li>
+<li>导入要校验必填、类型、重复；失败行要能回传。</li>
+<li>导入接口要防重复提交，最好有幂等键。</li>
+</ul>
+<h3>7.2 导入导出的接口设计</h3>
+<p><strong>是什么</strong>：导入 <code>MultipartFile</code>，导出 <code>HttpServletResponse</code>。</p>
+<p><strong>为什么</strong>：文件是流，不是 JSON；导入导出要单独设计超时、大小、权限。</p>
+<p><strong>怎么做</strong>：</p>
+<ul>
+<li>导入：<code>@PostMapping("/import")</code>，<code>MultipartFile file</code>，解析后批量插入。</li>
+<li>导出：<code>@PostMapping("/export")</code>，查询后写响应流，设置文件名和 Content-Type。</li>
+<li>加 <code>@PreAuthorize</code> 和 <code>@Log</code>。</li>
+</ul>
+<p><strong>边界</strong>：导出不要一次查全表；分页/流式写，避免内存爆。</p>

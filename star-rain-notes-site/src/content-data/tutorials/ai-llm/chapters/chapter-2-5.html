@@ -1,0 +1,11 @@
+<h3>5.1 RLHF 三步</h3>
+<pre><code class="language-text">1. SFT：学会基本回答
+2. 奖励模型：用人类偏好数据训练打分器
+3. PPO：用奖励模型优化策略，同时限制偏离原模型
+</code></pre>
+<p>工程复杂、不稳定，多数团队不自己跑。</p>
+<h3>5.2 DPO：更简单的替代</h3>
+<p>直接用「偏好对」（chosen / rejected）优化，不需要奖励模型与强化学习循环。</p>
+<pre><code class="language-text">loss = -log σ( β·log π(y_w|x)/π_ref(y_w|x) − β·log π(y_l|x)/π_ref(y_l|x) )
+</code></pre>
+<p>实践要点：偏好对质量比数量重要；β 控制偏离参考模型的程度。</p>

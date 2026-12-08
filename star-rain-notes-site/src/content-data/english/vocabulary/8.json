@@ -264,7 +264,7 @@
       "phoneticUk": "reɪn",
       "translation": "雨，雨水；下雨",
       "sceneMeaning": "下雨",
-      "examples": "[]"
+      "examples": "[{\"en\":\"The rain stopped just before noon.\",\"zh\":\"雨在中午前停了。\"}]"
     },
     {
       "word": "stroke",
@@ -417,7 +417,7 @@
       "phoneticUk": "wɪnd; (for v.) waɪnd",
       "translation": "绕，缠绕；卷曲",
       "sceneMeaning": "风",
-      "examples": "[]"
+      "examples": "[{\"en\":\"The wind blew the door open.\",\"zh\":\"风把门吹开了。\"}]"
     },
     {
       "word": "atmospheric",

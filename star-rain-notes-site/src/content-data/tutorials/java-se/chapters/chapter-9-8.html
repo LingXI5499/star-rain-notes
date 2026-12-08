@@ -1,14 +1,130 @@
-<h2>本章知识点</h2>
-<ul>
-<li>Lock 接口</li>
-<li>ReentrantLock</li>
-<li>lock / unlock</li>
-<li>tryLock</li>
-<li>可中断获取锁</li>
-<li>公平锁概念</li>
-<li>Condition</li>
-<li>await / signal / signalAll</li>
-<li>ReentrantLock 与 synchronized 的能力差异与选型</li>
-<li>ReentrantReadWriteLock 与读写锁模型</li>
-<li>读多写少场景与读写锁的适用边界</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>是什么</th>
+<th>为什么</th>
+<th>怎么做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–3 HttpClient 概念、设计目标、三个核心对象</td>
+<td>JDK 11 提供的现代 HTTP 客户端；<code>HttpClient</code> 管连接/线程/配置，<code>HttpRequest</code> 描述请求，<code>HttpResponse</code> 描述响应</td>
+<td>替代老旧的 <code>HttpURLConnection</code>，支持 HTTP/2、异步、WebSocket、连接池</td>
+<td><code>HttpClient.newBuilder()</code> 创建；<code>HttpRequest.newBuilder(uri)</code> 构建请求；<code>client.send/sendAsync</code> 发送</td>
+</tr>
+<tr>
+<td>4–6 GET、POST、PUT、DELETE、请求体构建</td>
+<td><code>BodyPublishers.ofString/ofFile/ofInputStream/noBody</code>；<code>BodyHandlers.ofString/ofBytes/ofInputStream/ofLines</code></td>
+<td>不同 body 类型对应不同发布/处理方式；JSON 是最常用</td>
+<td>GET 用 <code>GET()</code>；POST 用 <code>POST(BodyPublishers.ofString(json))</code>；PUT/DELETE 同理；设置 <code>Content-Type</code></td>
+</tr>
+<tr>
+<td>7 Header、Cookie、认证</td>
+<td><code>header(name, value)</code> 可多次；Cookie 通过 <code>CookieHandler</code> 或手动 Header；认证用 <code>Authorization: Bearer token</code></td>
+<td>无状态协议靠 Header 传身份和格式；手动拼 Cookie 容易错</td>
+<td>用 <code>HttpClient.Builder().cookieHandler(new CookieManager())</code> 自动管理；Token 放 Header，不放 URL</td>
+</tr>
+<tr>
+<td>8–11 超时、同步/异步、send/sendAsync、CompletableFuture</td>
+<td><code>connectTimeout</code> 是建连时间；<code>HttpRequest.timeout</code> 是整个请求时间；<code>send</code> 阻塞，<code>sendAsync</code> 返回 <code>CompletableFuture</code></td>
+<td>不设超时会挂死线程；异步能提升吞吐，但回调里不要阻塞</td>
+<td>两个超时都设；<code>sendAsync(...).thenApply(...).exceptionally(...)</code>；异步结果要 join/get 或返回给上层</td>
+</tr>
+<tr>
+<td>12 代理与重定向</td>
+<td><code>proxy(ProxySelector)</code>；<code>followRedirects(NORMAL/ALWAYS/NEVER)</code></td>
+<td>企业网络需要代理；重定向可能丢 Authorization/body</td>
+<td>代理用 <code>ProxySelector.of(new InetSocketAddress(host, port))</code>；跨域重定向时检查 Header 策略</td>
+</tr>
+<tr>
+<td>13 WebSocket API</td>
+<td><code>newWebSocketBuilder().buildAsync(uri, listener)</code></td>
+<td>连接建立后全双工，适合聊天/推送</td>
+<td>见 6.4.6；<code>request(n)</code> 控制背压；<code>sendClose</code> 优雅关闭</td>
+</tr>
+<tr>
+<td>14 异常、重试与失败处理</td>
+<td>可能抛 <code>IOException</code>、<code>InterruptedException</code>、<code>HttpTimeoutException</code>、<code>ExecutionException</code></td>
+<td>网络失败是常态；重试不当会放大故障</td>
+<td>只重试幂等请求（GET/PUT/DELETE）；指数退避 + 抖动；记录 host/port/耗时/状态码</td>
+</tr>
+<tr>
+<td>15 JSON 请求与响应</td>
+<td>用 Jackson/Gson 序列化对象；设置 <code>Content-Type: application/json</code></td>
+<td>Java 没有内置 JSON 绑定，需要库</td>
+<td><code>ObjectMapper.writeValueAsString(obj)</code>；<code>readValue(body, Type.class)</code>；注意泛型用 <code>TypeReference</code></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">HttpClient client = HttpClient.newBuilder()
+        .connectTimeout(Duration.ofSeconds(2))
+        .followRedirects(HttpClient.Redirect.NORMAL)
+        .version(HttpClient.Version.HTTP_2)
+        .build();
+
+HttpRequest request = HttpRequest.newBuilder()
+        .uri(URI.create("https://api.example.com/users/1"))
+        .timeout(Duration.ofSeconds(5))
+        .header("Accept", "application/json")
+        .header("Authorization", "Bearer " + token)
+        .GET()
+        .build();
+
+HttpResponse&lt;String&gt; response = client.send(request, HttpResponse.BodyHandlers.ofString());
+System.out.println(response.statusCode() + " " + response.body());
+
+// 异步
+client.sendAsync(request, HttpResponse.BodyHandlers.ofString())
+        .thenApply(HttpResponse::body)
+        .exceptionally(ex -&gt; "fallback")
+        .thenAccept(System.out::println);
+</code></pre>
+<p><strong>重试模板（只对幂等请求）</strong></p>
+<pre><code class="language-java">for (int attempt = 1; attempt &lt;= 3; attempt++) {
+    try {
+        return client.send(request, HttpResponse.BodyHandlers.ofString());
+    } catch (IOException | InterruptedException e) {
+        if (attempt == 3) throw e;
+        Thread.sleep((long) (Math.pow(2, attempt) * 500 + Math.random() * 500));
+    }
+}
+</code></pre>
+<p><strong>选型对比</strong></p>
+<table>
+<thead>
+<tr>
+<th>客户端</th>
+<th>优点</th>
+<th>缺点</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JDK HttpClient</td>
+<td>无依赖、HTTP/2、异步、WebSocket</td>
+<td>API 偏底层、生态少</td>
+<td>工具/中小项目</td>
+</tr>
+<tr>
+<td>OkHttp</td>
+<td>生态好、拦截器、连接池成熟</td>
+<td>第三方依赖</td>
+<td>Android/复杂 HTTP</td>
+</tr>
+<tr>
+<td>RestTemplate</td>
+<td>Spring 封装、模板化</td>
+<td>同步、逐步淘汰</td>
+<td>老 Spring 项目</td>
+</tr>
+<tr>
+<td>WebClient</td>
+<td>响应式、非阻塞</td>
+<td>学习成本</td>
+<td>WebFlux</td>
+</tr>
+</tbody>
+</table>

@@ -1,0 +1,27 @@
+<h3>8.1 能力验收</h3>
+<ul>
+<li>能说清自动配置的三个条件注解，并能用 <code>--debug</code> 查看生效报告。</li>
+<li>能写一个自定义 starter 并在另一个项目引用。</li>
+<li>能完成 dev/test/prod 三套配置，密钥全部外置。</li>
+<li>能搭一个分层清晰的单体后台：controller/service/mapper/dto/vo。</li>
+<li>能写一个订单状态机，阻止非法状态迁移。</li>
+</ul>
+<h3>8.2 自测题</h3>
+<ol>
+<li><code>@SpringBootApplication</code> 由哪三个注解组成？</li>
+<li>启动类为什么必须放最外层包？</li>
+<li>Starter 的本质是什么？为什么不要手动指定 starter 内依赖的版本？</li>
+<li><code>@ConditionalOnMissingBean</code> 有什么用？举一个实际例子。</li>
+<li>怎么查看哪些自动配置生效了？</li>
+<li>自定义配置的三种覆盖方式，优先级怎么排？</li>
+<li><code>@ConfigurationProperties</code> 比 <code>@Value</code> 好在哪？</li>
+<li>密码已经提交到 Git 了，删掉文件就安全了吗？</li>
+<li>可执行 JAR 能不能丢进外部 Tomcat 跑？为什么？</li>
+<li>Controller 里出现业务 if 判断，说明什么？</li>
+<li>为什么不能直接把 Entity 返回给前端？</li>
+<li>多实例部署时 <code>@Scheduled</code> 会有什么问题？</li>
+<li>接口 404 的四个排查点？</li>
+<li><code>@Async</code> 用默认线程池有什么风险？</li>
+</ol>
+<hr />
+<p><strong>下一篇</strong>：<a href="/tutorials/java-enterprise-development/chapter-8-1/">认证授权与安全</a> 讲登录之后，怎么让每个接口知道「你是谁、你能做什么」。</p>

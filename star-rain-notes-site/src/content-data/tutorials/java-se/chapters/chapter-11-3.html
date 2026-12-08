@@ -1,10 +1,128 @@
-<h2>本章知识点</h2>
+<h3>2.1 生命周期与测试独立性（提纲 2）</h3>
+<p>JUnit 5 默认每个测试方法创建一个<strong>新的测试类实例</strong>：</p>
+<pre><code class="language-text">@BeforeAll → 实例1: @BeforeEach → @Test1 → @AfterEach
+           → 实例2: @BeforeEach → @Test2 → @AfterEach
+           → @AfterAll
+</code></pre>
 <ul>
-<li>反射的定义与用途</li>
-<li>Class 对象表示运行时类型</li>
-<li>获取 Class 的几种方式</li>
-<li>类名、包名、修饰符等类型信息</li>
-<li>isInterface、isEnum、isRecord 等类型判断</li>
-<li>反射与普通静态调用的区别</li>
-<li>反射的性能、安全与封装边界</li>
+<li>测试之间不能共享可变状态，否则顺序一变就失败；</li>
+<li>需要共享昂贵资源（数据库连接）才用 <code>@BeforeAll</code> 静态字段；</li>
+<li><code>@TestInstance(PER_CLASS)</code> 可以让整个类共用一个实例，但慎用。</li>
 </ul>
+<h3>2.2 参数化测试（提纲 2）</h3>
+<pre><code class="language-java">@ParameterizedTest
+@ValueSource(ints = {1, 2, 3, 100})
+void positive_numbers_should_pass(int n) {
+    assertTrue(n &gt; 0);
+}
+
+@ParameterizedTest
+@CsvSource({"2,3,5", "0,0,0", "-1,1,0"})
+void add_should_return_sum(int a, int b, int expected) {
+    assertEquals(expected, new Calculator().add(a, b));
+}
+
+@ParameterizedTest
+@MethodSource("provideUsers")
+void user_should_be_valid(User user) {
+    assertNotNull(user.getName());
+}
+
+static Stream&lt;User&gt; provideUsers() {
+    return Stream.of(new User("tom", 18), new User("amy", 20));
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>来源</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@ValueSource</code></td>
+<td>单参数：int/string/double/boolean</td>
+</tr>
+<tr>
+<td><code>@CsvSource</code></td>
+<td>多参数，逗号分隔</td>
+</tr>
+<tr>
+<td><code>@MethodSource</code></td>
+<td>复杂对象/流</td>
+</tr>
+<tr>
+<td><code>@EnumSource</code></td>
+<td>枚举值</td>
+</tr>
+<tr>
+<td><code>@NullSource</code> / <code>@EmptySource</code></td>
+<td>null/空值边界</td>
+</tr>
+</tbody>
+</table>
+<h3>2.3 边界值与异常测试（提纲 2）</h3>
+<p>好测试要覆盖：</p>
+<ul>
+<li>正常值；</li>
+<li>边界值（0、1、最大值、最小值、空集合、null）；</li>
+<li>异常路径（非法参数、越界、重复）；</li>
+<li>状态变化（前后对比）。</li>
+</ul>
+<pre><code class="language-java">@Test
+void split_empty_string_should_return_empty_array() {
+    assertArrayEquals(new String[0], "".split(","));
+}
+
+@Test
+void withdraw_more_than_balance_should_throw() {
+    Account account = new Account(100);
+    assertThrows(IllegalStateException.class, () -&gt; account.withdraw(200));
+}
+</code></pre>
+<h3>2.4 测试替身与 Mock（提纲 2）</h3>
+<p>单元测试要隔离外部依赖（数据库、HTTP、时间）。简单场景用接口 + 手写假实现；复杂场景用 Mockito：</p>
+<pre><code class="language-java">// 手写假实现，理解“依赖注入”为什么重要
+class FakeUserDao implements UserDao {
+    private final Map&lt;Integer, User&gt; data = new HashMap&lt;&gt;();
+    public User findById(int id) { return data.get(id); }
+    public void save(User user) { data.put(user.getId(), user); }
+}
+</code></pre>
+<p>Mockito 的 <code>@Mock</code>、<code>@InjectMocks</code>、<code>when(...).thenReturn(...)</code>、<code>verify(...)</code> 放到 <code>23-交付部署与运维.md</code> 的测试体系章节。</p>
+<h3>2.5 测试规范（提纲 2）</h3>
+<table>
+<thead>
+<tr>
+<th>原则</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>快</td>
+<td>单元测试毫秒级，不连真实数据库/网络</td>
+</tr>
+<tr>
+<td>独立</td>
+<td>不依赖执行顺序、不共享可变状态</td>
+</tr>
+<tr>
+<td>可重复</td>
+<td>任何环境跑结果一致（时间、随机数要注入）</td>
+</tr>
+<tr>
+<td>单一</td>
+<td>一个测试只验证一个行为</td>
+</tr>
+<tr>
+<td>可读</td>
+<td>方法名写清“场景 + 期望”，失败信息有用</td>
+</tr>
+<tr>
+<td>覆盖</td>
+<td>正常 + 边界 + 异常，不追求 100% 数字</td>
+</tr>
+</tbody>
+</table>

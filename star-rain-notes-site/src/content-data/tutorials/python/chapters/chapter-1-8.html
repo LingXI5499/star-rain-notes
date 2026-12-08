@@ -1,0 +1,337 @@
+<h3>7.1 异常是什么</h3>
+<p><strong>异常是程序运行过程中出现的错误</strong>。一旦发生且没人处理，程序当场终止，后面的代码全部不执行。</p>
+<pre><code class="language-python">f = open("linux.txt", "r")
+</code></pre>
+<p>文件不存在时：</p>
+<pre><code class="language-text">Traceback (most recent call last):
+  File "demo.py", line 1, in &lt;module&gt;
+FileNotFoundError: [Errno 2] No such file or directory: 'linux.txt'
+</code></pre>
+<p>Traceback 要这样读：<strong>最后一行是错误类型和原因，往上找最近一行自己的代码</strong>，那就是出错位置。</p>
+<blockquote>
+<p>历史冷知识：Bug 一词来自 1945 年马克二型计算机，一只飞蛾飞进继电器导致故障，操作员把蛾子贴在记录本上写着「第一个发现虫子的实例」。</p>
+</blockquote>
+<p><strong>常见异常类型</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>异常</th>
+<th>触发场景</th>
+<th>典型原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SyntaxError</code></td>
+<td>语法错</td>
+<td>少括号、中文符号</td>
+</tr>
+<tr>
+<td><code>IndentationError</code></td>
+<td>缩进错</td>
+<td>Tab 与空格混用</td>
+</tr>
+<tr>
+<td><code>NameError</code></td>
+<td>名字未定义</td>
+<td>变量拼错、作用域不对</td>
+</tr>
+<tr>
+<td><code>TypeError</code></td>
+<td>类型不匹配</td>
+<td><code>"1" + 1</code>、参数个数不对</td>
+</tr>
+<tr>
+<td><code>ValueError</code></td>
+<td>值不合法</td>
+<td><code>int("abc")</code></td>
+</tr>
+<tr>
+<td><code>IndexError</code></td>
+<td>下标越界</td>
+<td><code>lst[10]</code></td>
+</tr>
+<tr>
+<td><code>KeyError</code></td>
+<td>字典键不存在</td>
+<td><code>d["不存在的key"]</code></td>
+</tr>
+<tr>
+<td><code>AttributeError</code></td>
+<td>对象没有该属性</td>
+<td><code>None.xxx</code></td>
+</tr>
+<tr>
+<td><code>ZeroDivisionError</code></td>
+<td>除以 0</td>
+<td><code>1 / 0</code></td>
+</tr>
+<tr>
+<td><code>FileNotFoundError</code></td>
+<td>文件不存在</td>
+<td>路径错</td>
+</tr>
+<tr>
+<td><code>ImportError</code></td>
+<td>导入失败</td>
+<td>包没装、路径不对</td>
+</tr>
+</tbody>
+</table>
+<h3>7.2 捕获异常：try / except / else / finally</h3>
+<pre><code class="language-python">try:
+    f = open("linux.txt", "r")
+except FileNotFoundError as e:
+    print(f"文件不存在：{e}")
+    f = open("linux.txt", "w")
+</code></pre>
+<p><strong>完整结构</strong>：</p>
+<pre><code class="language-python">try:
+    num = int(input("请输入数字："))
+except ValueError as e:
+    print(f"输入不合法：{e}")
+except ZeroDivisionError as e:
+    print(f"不能除以 0：{e}")
+except Exception as e:              # 兜底，捕获所有异常
+    print(f"未知错误：{e}")
+else:
+    print(f"没有异常，结果是 {num}")   # 只在 try 全部成功时执行
+finally:
+    print("无论成功失败都执行")        # 收尾，如关文件
+</code></pre>
+<p><strong>四条规则</strong>：</p>
+<ol>
+<li><code>except</code> 的类型必须和实际异常匹配，不匹配捕获不到。</li>
+<li><code>try</code> 里只放可能出错的最小代码段，不要包一大坨。</li>
+<li>从上到下匹配 <code>except</code>，子类异常写前面，<code>Exception</code> 放最后。</li>
+<li><code>finally</code> 常用于释放资源，即使 <code>return</code> 也会执行。</li>
+</ol>
+<p><strong>捕获所有异常的两种写法</strong>：<code>except:</code>（裸捕获，不推荐）和 <code>except Exception as e:</code>（推荐，能拿到异常对象）。</p>
+<blockquote>
+<p>反模式：<code>try: ... except: pass</code>。它会把所有错误吞掉，程序带着错误继续跑，排查时生不如死。至少要打日志或给出可读提示。</p>
+</blockquote>
+<h3>7.3 异常的传递、抛出与自定义</h3>
+<p><strong>传递性</strong>：函数 A 调用 B，B 里异常没捕获，会传给 A；A 也没捕获，继续往上传，直到 <code>main</code> 或解释器。</p>
+<pre><code class="language-python">def func01():
+    print("func01 开始")
+    num = 1 / 0        # 异常
+
+def func02():
+    print("func02 开始")
+    func01()
+
+def main():
+    try:
+        func02()
+    except Exception as e:
+        print(f"main 捕获到：{e}")
+
+main()
+</code></pre>
+<p><strong>利用传递性做统一兜底</strong>：在程序入口（main）捕获一次，任何地方的异常都能被记录并转成友好提示。Web 框架的全局异常处理器就是这个思路。</p>
+<p><strong>主动抛出</strong>：</p>
+<pre><code class="language-python">def withdraw(money):
+    if money &lt; 0:
+        raise ValueError("取款金额不能为负")
+    if money &gt; 1000:
+        raise ValueError("单次取款不能超过 1000")
+</code></pre>
+<p><strong>自定义异常</strong>：</p>
+<pre><code class="language-python">class InsufficientBalanceError(Exception):
+    """余额不足"""
+    pass
+
+def pay(balance, amount):
+    if amount &gt; balance:
+        raise InsufficientBalanceError(f"余额 {balance} 不足以支付 {amount}")
+
+try:
+    pay(100, 200)
+except InsufficientBalanceError as e:
+    print(e)
+</code></pre>
+<p>自定义异常的价值：调用方能精确捕获业务错误，而不是靠字符串匹配。</p>
+<h3>7.4 文件读取</h3>
+<p><strong>编码</strong>：文本在硬盘上是 0 和 1，靠编码规则翻译。UTF-8 是通用标准，读写一律指定 <code>encoding="utf-8"</code>，避免 Windows 默认 GBK 导致乱码。</p>
+<p><strong>三步走</strong>：打开 → 读写 → 关闭。</p>
+<pre><code class="language-python">f = open("python.txt", "r", encoding="utf-8")
+content = f.read()
+print(content)
+f.close()
+</code></pre>
+<p><strong>三种模式</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>含义</th>
+<th>文件不存在</th>
+<th>文件存在</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>r</code></td>
+<td>只读（默认）</td>
+<td>报 <code>FileNotFoundError</code></td>
+<td>从头读</td>
+</tr>
+<tr>
+<td><code>w</code></td>
+<td>只写</td>
+<td>创建</td>
+<td><strong>清空原内容</strong></td>
+</tr>
+<tr>
+<td><code>a</code></td>
+<td>追加</td>
+<td>创建</td>
+<td>在末尾追加</td>
+</tr>
+</tbody>
+</table>
+<p><strong>四种读法</strong>：</p>
+<pre><code class="language-python">f.read()          # 读全部，返回一个字符串
+f.readline()      # 读一行
+f.readlines()     # 读全部行，返回列表
+for line in f:    # 逐行迭代，内存友好
+    print(line.strip())
+</code></pre>
+<p><strong>关闭的重要性</strong>：不关文件，文件句柄一直被占用，Windows 下别的程序可能无法写入；程序崩了还可能丢缓冲区数据。</p>
+<h3>7.5 文件写入与追加</h3>
+<pre><code class="language-python"># 覆盖写
+f = open("python.txt", "w", encoding="utf-8")
+f.write("hello world\n")
+f.flush()          # 把缓冲区刷到硬盘
+f.close()
+
+# 追加
+f = open("python.txt", "a", encoding="utf-8")
+f.write("第二行\n")
+f.close()
+</code></pre>
+<p><strong>缓冲区</strong>：<code>write()</code> 不是立刻写硬盘，而是先攒在内存，<code>flush()</code> 或 <code>close()</code> 才真正落盘。这样避免频繁磁盘 IO。<code>close()</code> 自带 flush。</p>
+<p><strong>换行</strong>：写多行要自己加 <code>\n</code>，<code>write()</code> 不会自动换行。</p>
+<h3>7.6 with：自动关闭</h3>
+<pre><code class="language-python">with open("python.txt", "r", encoding="utf-8") as f:
+    content = f.read()
+</code></pre>
+<p><code>with</code> 块结束时自动调用 <code>close()</code>，即使中途异常也会关。这是 Python 读写文件的标准写法，<strong>不要再用裸 open</strong>。</p>
+<h3>7.7 pathlib、os、shutil</h3>
+<pre><code class="language-python">from pathlib import Path
+
+p = Path("data/report.txt")
+print(p.name)        # report.txt
+print(p.suffix)      # .txt
+print(p.parent)      # data
+print(p.exists())    # 是否存在
+p.parent.mkdir(parents=True, exist_ok=True)   # 建目录
+</code></pre>
+<pre><code class="language-python">import os
+os.listdir(".")                  # 当前目录文件列表
+os.path.join("data", "a.txt")    # 拼路径，跨平台
+os.remove("a.txt")               # 删文件
+os.rmdir("empty_dir")            # 删空目录
+</code></pre>
+<pre><code class="language-python">import shutil
+shutil.copy("a.txt", "b.txt")           # 复制文件
+shutil.copytree("src", "dst")           # 复制目录
+shutil.rmtree("dir")                    # 删整个目录（慎用）
+shutil.move("a.txt", "dir/a.txt")       # 移动
+</code></pre>
+<blockquote>
+<p>路径拼接不要用字符串 <code>+</code>，Windows 是 <code>\</code>，Linux 是 <code>/</code>，用 <code>Path</code> 或 <code>os.path.join</code> 才能跨平台。</p>
+</blockquote>
+<h3>7.8 JSON 与 CSV</h3>
+<p><strong>JSON</strong> 是跨语言的数据交换格式，本质是「有固定格式的字符串」。Python 的 dict/list 和 JSON 几乎无缝对应。</p>
+<pre><code class="language-python">import json
+
+data = [{"name": "老王", "age": 16}, {"name": "张三", "age": 20}]
+
+# Python → JSON 字符串
+json_str = json.dumps(data, ensure_ascii=False, indent=2)
+print(json_str)
+
+# JSON 字符串 → Python 对象
+obj = json.loads(json_str)
+print(obj[0]["name"])
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>方向</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>json.dumps(obj)</code></td>
+<td>Python → str</td>
+<td>转成 JSON 文本</td>
+</tr>
+<tr>
+<td><code>json.loads(s)</code></td>
+<td>str → Python</td>
+<td>解析 JSON</td>
+</tr>
+<tr>
+<td><code>json.dump(obj, f)</code></td>
+<td>Python → 文件</td>
+<td>写入文件</td>
+</tr>
+<tr>
+<td><code>json.load(f)</code></td>
+<td>文件 → Python</td>
+<td>从文件读</td>
+</tr>
+</tbody>
+</table>
+<p><code>ensure_ascii=False</code> 让中文正常显示，否则会变成 <code>\u4e2d\u6587</code> 转义。</p>
+<p><strong>CSV</strong>：</p>
+<pre><code class="language-python">import csv
+
+with open("bill.csv", "r", encoding="utf-8") as f:
+    reader = csv.reader(f)
+    for row in reader:
+        print(row)
+
+with open("out.csv", "w", encoding="utf-8", newline="") as f:
+    writer = csv.writer(f)
+    writer.writerow(["name", "score"])
+    writer.writerow(["张三", 90])
+</code></pre>
+<p>小数据用 <code>csv</code> 模块，大数据用 <code>pandas.read_csv</code>。</p>
+<h3>7.9 综合案例：账单文件备份</h3>
+<p>课程 08 的收尾案例：读取 <code>bill.txt</code>，把「测试」数据丢掉，其余写到 <code>bill.txt.bak</code>。</p>
+<p>原始数据：</p>
+<pre><code class="language-text">name,date,money,type,remarks
+周杰轮,2022-01-01,100000,消费,正式
+周杰轮,2022-01-02,300000,收入,正式
+周杰轮,2022-01-03,100000,消费,测试
+林俊节,2022-01-01,300000,收入,正式
+</code></pre>
+<p>实现：</p>
+<pre><code class="language-python">with open("bill.txt", "r", encoding="utf-8") as src, \
+        open("bill.txt.bak", "w", encoding="utf-8") as dst:
+    for line in src:
+        if line.strip().endswith("测试"):
+            continue
+        dst.write(line)
+</code></pre>
+<p><strong>要点</strong>：</p>
+<ol>
+<li>两个文件都用 <code>with</code>，同时打开、自动关闭。</li>
+<li>逐行读，不是一次读进内存，文件大也不怕。</li>
+<li><code>strip()</code> 去掉行尾换行再判断，避免 <code>"测试\n"</code> 匹配不上。</li>
+<li><code>continue</code> 跳过，其余原样写出。</li>
+</ol>
+<h3>7.10 本章验收</h3>
+<ol>
+<li>读一个文本文件，统计每个单词出现次数，输出 Top 10。</li>
+<li>把一个 CSV 转成 JSON，再转回来，验证数据一致。</li>
+<li>写一个函数 <code>safe_div(a, b)</code>，除数为 0 时返回 <code>None</code> 并打印提示。</li>
+<li>用 <code>with</code> 实现日志追加器：每次调用写一行「时间 + 内容」。</li>
+<li>复现账单备份案例，要求保留表头、过滤「测试」、输出到 <code>.bak</code>。</li>
+<li>用 <code>pathlib</code> 遍历某个目录下所有 <code>.txt</code> 文件并打印大小。</li>
+</ol>

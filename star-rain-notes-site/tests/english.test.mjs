@@ -40,11 +40,11 @@ test('drafts never produce routes or search entries; real publication controls e
   const reading=[fixture('older'),fixture('newer','published',{publishedAt:'2026-10-21',relatedTopicCodes:['R01-02']}),fixture('private-draft','draft')];
   const essays=[fixture('own-essay','published',{bodyPath:'english/essays/own-essay/body.html'})];delete essays[0].topicCode;
   assert.deepEqual(publishedArticles(reading).map(a=>a.slug),['newer','older']);
-  const routes=englishRoutes(vocabulary,world,reading,essays),search=englishSearchEntries(vocabulary,world,reading,essays,[],entries);
+  const routes=englishRoutes(world,reading,essays),search=englishSearchEntries(world,reading,essays);
   assert.ok(!routes.some(r=>r.route.includes('private-draft')));assert.ok(!search.some(e=>e.path.includes('private-draft')));
   assert.ok(routes.some(r=>r.route==='english/world/articles/newer'));assert.ok(search.some(e=>e.type==='英语随笔'));
   assert.equal(articlesForTopic(reading,'R01-02').length,1);assert.equal(articlesForCategory(reading,world.categories[0]).length,2);
-  const empty=emptyEnglishPaths(vocabulary,entries,world,reading,essays);
+  const empty=emptyEnglishPaths(world,reading,essays);
   assert.ok(!empty.includes('/english/world/r01/'));assert.ok(!empty.includes('/english/world/r01/r01-01/'));assert.ok(empty.includes('/english/world/r02/'));
   assert.equal(new Set(routes.map(r=>r.route)).size,routes.length);
 });

@@ -1,0 +1,39 @@
+<p>中文默认分词器按单字切，效果差。生产常用 IK：</p>
+<pre><code class="language-json">PUT /articles
+{
+  "settings": {
+    "analysis": {
+      "analyzer": {
+        "ik_smart_analyzer": { "type": "custom", "tokenizer": "ik_smart" }
+      }
+    }
+  }
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>分词器</th>
+<th>粒度</th>
+<th>场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>standard</code></td>
+<td>单字/英文单词</td>
+<td>通用，中文差</td>
+</tr>
+<tr>
+<td><code>ik_smart</code></td>
+<td>粗粒度</td>
+<td>搜索（召回高）</td>
+</tr>
+<tr>
+<td><code>ik_max_word</code></td>
+<td>细粒度</td>
+<td>索引（覆盖全）</td>
+</tr>
+</tbody>
+</table>
+<p>常见做法：<strong>索引用 <code>ik_max_word</code>，搜索用 <code>ik_smart</code></strong>。</p>

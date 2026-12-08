@@ -129,7 +129,7 @@
       "phoneticUk": "'ɜːlɪ",
       "translation": "早；早的，早期的",
       "sceneMeaning": "早的；早期的",
-      "examples": "[]"
+      "examples": "[{\"en\":\"She arrived early and cleaned the classroom.\",\"zh\":\"她到得很早，还打扫了教室。\"}]"
     },
     {
       "word": "end",
@@ -156,7 +156,7 @@
       "phoneticUk": "'iːv(ə)nɪŋ",
       "translation": "傍晚，黄昏，晚上",
       "sceneMeaning": "傍晚；晚上",
-      "examples": "[]"
+      "examples": "[{\"en\":\"In the evening the street becomes quiet.\",\"zh\":\"到了晚上，街上就安静下来。\"}]"
     },
     {
       "word": "ever",
@@ -381,7 +381,7 @@
       "phoneticUk": "bɪ'gɪn",
       "translation": "开始",
       "sceneMeaning": "开始",
-      "examples": "[]"
+      "examples": "[{\"en\":\"The class begins with ten minutes of reading.\",\"zh\":\"这节课从十分钟阅读开始。\"}]"
     },
     {
       "word": "birthday",
@@ -435,7 +435,7 @@
       "phoneticUk": "leɪt",
       "translation": "迟的；迟，晚",
       "sceneMeaning": "晚的；迟到的",
-      "examples": "[]"
+      "examples": "[{\"en\":\"Sorry, I am late because the bus broke down.\",\"zh\":\"抱歉我迟到了，公交车坏了。\"}]"
     },
     {
       "word": "rarely",
@@ -480,7 +480,7 @@
       "phoneticUk": "'fɪnɪʃ",
       "translation": "完成，结束；结束",
       "sceneMeaning": "完成；结束",
-      "examples": "[]"
+      "examples": "[{\"en\":\"She finished the work and went home.\",\"zh\":\"她完成工作就回家了。\"}]"
     },
     {
       "word": "month",
@@ -579,7 +579,7 @@
       "phoneticUk": "'mɔːnɪŋ",
       "translation": "早晨，上午",
       "sceneMeaning": "早晨；上午",
-      "examples": "[]"
+      "examples": "[{\"en\":\"I read English for twenty minutes every morning.\",\"zh\":\"我每天早上读二十分钟英语。\"}]"
     },
     {
       "word": "period",

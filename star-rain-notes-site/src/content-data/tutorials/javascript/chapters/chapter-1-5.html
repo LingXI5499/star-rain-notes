@@ -1,7 +1,243 @@
-<p><strong>核心：</strong> <code>Number()</code>、<code>String()</code>、<code>Boolean()</code> 显式转换；<code>NaN</code> 表示无法得到有效数字。</p>
-<p><strong>最小示例：</strong></p>
-<pre><code class="language-js">const age = Number('18');
-const bad = Number('abc');
-console.log(age, Number.isNaN(bad)); // 18 true
+<h3>4.1 定义与访问</h3>
+<pre><code class="language-js">let classes = ['小明', '小刚', '小红', '小丽', '小米']
+
+console.log(classes[0])    // 小明
+console.log(classes[4])    // 小米
+console.log(classes.length) // 5
+console.log(classes[99])   // undefined，越界不报错
+
+classes[3] = '小小丽'      // 修改
 </code></pre>
-<p><strong>学完能做：</strong> 显式处理输入类型并识别 NaN。</p>
+<p>索引从 <strong>0</strong> 开始。数组可以放任意类型：</p>
+<pre><code class="language-js">let mix = [true, 1, false, 'hello', { name: 'x' }, [1, 2]]
+</code></pre>
+<h3>4.2 增删改：改变原数组的方法</h3>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+<th>返回值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>push(...items)</code></td>
+<td>末尾添加</td>
+<td>新长度</td>
+</tr>
+<tr>
+<td><code>unshift(...items)</code></td>
+<td>开头添加</td>
+<td>新长度</td>
+</tr>
+<tr>
+<td><code>pop()</code></td>
+<td>删除末尾</td>
+<td>被删的元素</td>
+</tr>
+<tr>
+<td><code>shift()</code></td>
+<td>删除开头</td>
+<td>被删的元素</td>
+</tr>
+<tr>
+<td><code>splice(start, delCount, ...items)</code></td>
+<td>任意位置删除/插入</td>
+<td>被删除元素组成的数组</td>
+</tr>
+<tr>
+<td><code>sort(fn)</code></td>
+<td>排序</td>
+<td>原数组</td>
+</tr>
+<tr>
+<td><code>reverse()</code></td>
+<td>反转</td>
+<td>原数组</td>
+</tr>
+<tr>
+<td><code>fill(value)</code></td>
+<td>填充</td>
+<td>原数组</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-js">let arr = ['html', 'css', 'javascript']
+
+arr.push('Nodejs')      // ['html','css','javascript','Nodejs']
+arr.unshift('VS Code')  // 开头加
+arr.splice(2, 1)        // 从索引 2 删 1 个
+arr.splice(1, 0, 'pink', 'hotpink')  // 索引 1 处插入两个
+arr.pop()
+arr.shift()
+</code></pre>
+<p><strong>splice 三种用法</strong>：</p>
+<pre><code class="language-js">arr.splice(1, 1)          // 删除
+arr.splice(1, 0, 'x')     // 插入
+arr.splice(1, 1, 'y')     // 替换
+</code></pre>
+<h3>4.3 不改变原数组的方法</h3>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+<th>返回</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>slice(start, end)</code></td>
+<td>截取</td>
+<td>新数组</td>
+</tr>
+<tr>
+<td><code>concat(...arrs)</code></td>
+<td>合并</td>
+<td>新数组</td>
+</tr>
+<tr>
+<td><code>join(sep)</code></td>
+<td>转字符串</td>
+<td>字符串</td>
+</tr>
+<tr>
+<td><code>indexOf(item)</code></td>
+<td>找索引</td>
+<td>数字，找不到 -1</td>
+</tr>
+<tr>
+<td><code>includes(item)</code></td>
+<td>是否包含</td>
+<td>boolean</td>
+</tr>
+<tr>
+<td><code>map(fn)</code></td>
+<td>映射</td>
+<td>新数组</td>
+</tr>
+<tr>
+<td><code>filter(fn)</code></td>
+<td>筛选</td>
+<td>新数组</td>
+</tr>
+<tr>
+<td><code>find(fn)</code></td>
+<td>找第一个满足的</td>
+<td>元素或 undefined</td>
+</tr>
+<tr>
+<td><code>findIndex(fn)</code></td>
+<td>找第一个满足的索引</td>
+<td>数字或 -1</td>
+</tr>
+<tr>
+<td><code>every(fn)</code></td>
+<td>是否全部满足</td>
+<td>boolean</td>
+</tr>
+<tr>
+<td><code>some(fn)</code></td>
+<td>是否有满足的</td>
+<td>boolean</td>
+</tr>
+<tr>
+<td><code>flat(depth)</code></td>
+<td>拍平</td>
+<td>新数组</td>
+</tr>
+<tr>
+<td><code>at(index)</code></td>
+<td>支持负数索引</td>
+<td>元素</td>
+</tr>
+</tbody>
+</table>
+<h3>4.4 遍历三兄弟</h3>
+<p><strong>forEach：只遍历，无返回值</strong></p>
+<pre><code class="language-js">const arr = ['red', 'green', 'pink']
+arr.forEach(function (item, index) {
+  console.log(item, index)
+})
+</code></pre>
+<p><strong>map：遍历并返回新数组</strong></p>
+<pre><code class="language-js">const newArr = arr.map(function (ele, index) {
+  return ele + '颜色'
+})
+console.log(newArr)   // ['red颜色','green颜色','pink颜色']
+</code></pre>
+<p><strong>filter：筛选出符合条件的</strong></p>
+<pre><code class="language-js">const nums = [10, 20, 30]
+const big = nums.filter(item =&gt; item &gt;= 20)
+console.log(big)      // [20, 30]
+</code></pre>
+<p>三者区别：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>返回值</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>forEach</code></td>
+<td>undefined</td>
+<td>只想做点什么（渲染、累加）</td>
+</tr>
+<tr>
+<td><code>map</code></td>
+<td>新数组（等长）</td>
+<td>数据变形</td>
+</tr>
+<tr>
+<td><code>filter</code></td>
+<td>新数组（可能变短）</td>
+<td>筛选</td>
+</tr>
+</tbody>
+</table>
+<p><strong>不要用 map 做「只遍历」的事</strong>，会白白创建一个新数组。</p>
+<h3>4.5 查找与判断</h3>
+<pre><code class="language-js">const users = [
+  { id: 1, name: '小明', age: 18 },
+  { id: 2, name: '小红', age: 20 }
+]
+
+users.find(u =&gt; u.id === 2)        // {id:2,...}
+users.findIndex(u =&gt; u.id === 2)   // 1
+users.some(u =&gt; u.age &gt; 18)        // true
+users.every(u =&gt; u.age &gt; 18)       // false
+</code></pre>
+<p><code>some</code> 和 <code>every</code> 都会<strong>短路</strong>：<code>some</code> 找到一个就停，<code>every</code> 找到一个不满足就停。</p>
+<h3>4.6 排序</h3>
+<pre><code class="language-js">const nums = [10, 21, 7, 24, 13]
+nums.sort((a, b) =&gt; a - b)   // 升序
+nums.sort((a, b) =&gt; b - a)   // 降序
+</code></pre>
+<p><strong>坑</strong>：不传比较函数时，<code>sort</code> 按字符串排序：</p>
+<pre><code class="language-js">[10, 9, 100].sort()   // [10, 100, 9]，不是想要的
+</code></pre>
+<h3>4.7 数组解构</h3>
+<pre><code class="language-js">const arr = [1, 2, 3]
+const [a, b, c] = arr
+console.log(a, b, c)    // 1 2 3
+
+// 跳过某一项
+const [, second] = arr
+
+// 剩余
+const [first, ...rest] = arr
+
+// 默认值
+const [x = 0, y = 0] = []
+</code></pre>
+<h3>4.8 引用类型：赋值是共享地址</h3>
+<pre><code class="language-js">const a = [1, 2, 3]
+const b = a
+b.push(4)
+console.log(a)   // [1,2,3,4]，a 也变了
+</code></pre>
+<p>数组和对象都是引用类型，<code>=</code> 复制的是地址。想真正复制一份，见第七章「深浅拷贝」。</p>

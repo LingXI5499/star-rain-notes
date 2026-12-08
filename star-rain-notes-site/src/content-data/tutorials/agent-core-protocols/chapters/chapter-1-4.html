@@ -1,0 +1,60 @@
+<h3>4.1 它解决什么</h3>
+<p>没有 MCP 时，每个模型客户端要为每个工具写一套适配。MCP 定义统一协议：工具提供方写一次 Server，任何支持 MCP 的 Host 都能用。</p>
+<h3>4.2 三个角色</h3>
+<pre><code class="language-text">Host（宿主，如 IDE / 桌面应用）
+ └─ Client（每个 Server 一个连接）
+      └─ Server（暴露 Tools / Resources / Prompts）
+</code></pre>
+<h3>4.3 三种能力</h3>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>语义</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tools</td>
+<td>可执行的动作</td>
+<td>查天气、发消息</td>
+</tr>
+<tr>
+<td>Resources</td>
+<td>可读取的数据</td>
+<td>文件、数据库表</td>
+</tr>
+<tr>
+<td>Prompts</td>
+<td>预置提示模板</td>
+<td>代码评审模板</td>
+</tr>
+</tbody>
+</table>
+<h3>4.4 传输方式</h3>
+<ul>
+<li><strong>stdio</strong>：本地进程，简单、无网络暴露，适合桌面工具。</li>
+<li><strong>Streamable HTTP</strong>：远程服务，需认证与限流，适合团队共享。</li>
+</ul>
+<h3>4.5 一个最小 Server</h3>
+<pre><code class="language-python">from mcp.server.fastmcp import FastMCP
+
+mcp = FastMCP("demo")
+
+@mcp.tool()
+def add(a: int, b: int) -&gt; int:
+    """两数相加"""
+    return a + b
+
+if __name__ == "__main__":
+    mcp.run()
+</code></pre>
+<p>工具描述就是模型看到的说明书，写清楚「做什么、参数含义、返回什么」，比写代码更重要。</p>
+<h3>4.6 安全边界</h3>
+<ul>
+<li>工具要白名单，不要暴露 <code>exec</code>、任意文件写入。</li>
+<li>外部内容不可信：网页、邮件、文档里的文字不能当指令执行。</li>
+<li>高风险动作要人工确认（删除、支付、发消息）。</li>
+<li>每次调用留审计日志：谁、什么时候、用什么参数、结果如何。</li>
+</ul>

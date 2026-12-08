@@ -1,10 +1,218 @@
-<h2>本章知识点</h2>
+<h3>7.1 static（提纲 62）</h3>
 <ul>
-<li>Java 数据类型的基本分类</li>
-<li>byte、short、int、long</li>
-<li>float、double</li>
-<li>char、boolean</li>
-<li>基本类型的取值范围与字面量后缀</li>
-<li>引用类型的最初认识：变量保存引用而不是对象本体</li>
-<li>基本类型与引用类型在赋值语义上的初步区别</li>
+<li><code>static</code> 成员属于类，不属于对象；类名访问优先；</li>
+<li>静态方法不能直接访问实例成员，不能使用 <code>this</code>；</li>
+<li>实例方法可以访问静态和实例成员；</li>
+<li>工具类方法用 <code>static</code>，构造器私有化，避免创建无意义对象。</li>
 </ul>
+<pre><code class="language-java">public final class VerifyCodeUtil {
+    private VerifyCodeUtil() { }
+
+    public static String code(int n) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i &lt; n; i++) {
+            sb.append((char) ('A' + (int) (Math.random() * 26)));
+        }
+        return sb.toString();
+    }
+}
+</code></pre>
+<h3>7.2 final（提纲 63）</h3>
+<table>
+<thead>
+<tr>
+<th>修饰</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>变量</td>
+<td>只能赋值一次；引用类型地址不变，内容可改</td>
+</tr>
+<tr>
+<td>方法</td>
+<td>不能被子类重写</td>
+</tr>
+<tr>
+<td>类</td>
+<td>不能被继承</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">final int[] arr = {1, 2, 3};
+// arr = new int[]{4};  // 报错，地址不能改
+arr[0] = 100;           // 可以，内容能改
+
+public static final String SCHOOL = "黑马";  // 常量
+</code></pre>
+<h3>7.3 代码块（提纲 64）</h3>
+<table>
+<thead>
+<tr>
+<th>代码块</th>
+<th>写法</th>
+<th>执行时机</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>静态代码块</td>
+<td><code>static { }</code></td>
+<td>类加载时一次</td>
+<td>初始化静态资源</td>
+</tr>
+<tr>
+<td>实例代码块</td>
+<td><code>{ }</code></td>
+<td>每次创建对象，构造器前</td>
+<td>初始化实例资源</td>
+</tr>
+<tr>
+<td>局部代码块</td>
+<td>方法内 <code>{ }</code></td>
+<td>执行到时</td>
+<td>缩小变量作用域</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">public class Config {
+    static String name;
+    static {
+        name = "系统";
+        System.out.println("静态块");
+    }
+    {
+        System.out.println("实例块");
+    }
+    public Config() { System.out.println("构造器"); }
+}
+</code></pre>
+<h3>7.4 内部类（提纲 65）</h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>定义位置</th>
+<th>创建方式</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>成员内部类</td>
+<td>类中</td>
+<td><code>new Outer().new Inner()</code></td>
+<td>可访问外部实例/静态成员，<code>Outer.this</code></td>
+</tr>
+<tr>
+<td>静态内部类</td>
+<td>类中，<code>static</code></td>
+<td><code>new Outer.Inner()</code></td>
+<td>只能直接访问外部静态成员</td>
+</tr>
+<tr>
+<td>局部内部类</td>
+<td>方法/代码块内</td>
+<td>方法内 <code>new</code></td>
+<td>作用域仅方法内</td>
+</tr>
+<tr>
+<td>匿名内部类</td>
+<td>表达式位置</td>
+<td><code>new 接口/类() { ... }</code></td>
+<td>本质是子类对象，立即创建</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">Button btn = new Button();
+btn.addActionListener(new ActionListener() {
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        System.out.println("点击");
+    }
+});
+</code></pre>
+<p>匿名内部类最适合“只用一次”的回调；有名字、要复用就提成正式类。</p>
+<h3>7.5 枚举（提纲 66）</h3>
+<p>枚举是特殊类：第一行只能写常量名，构造器私有，不能被继承，默认继承 <code>Enum</code>。</p>
+<pre><code class="language-java">public enum Direction {
+    UP, DOWN, LEFT, RIGHT;
+
+    public Direction opposite() {
+        return switch (this) {
+            case UP -&gt; DOWN;
+            case DOWN -&gt; UP;
+            case LEFT -&gt; RIGHT;
+            case RIGHT -&gt; LEFT;
+        };
+    }
+}
+</code></pre>
+<p>常用方法：<code>values()</code>、<code>valueOf(String)</code>、<code>name()</code>、<code>ordinal()</code>。枚举适合状态、类型、方向、配置项；比 <code>static final int</code> 更安全（类型受限、可遍历）。</p>
+<h3>7.6 record 记录类（JDK 16+）</h3>
+<p><code>record</code> 是“不可变数据载体”的语法糖，编译器自动生成构造器、访问器、<code>equals</code>、<code>hashCode</code>、<code>toString</code>。</p>
+<pre><code class="language-java">public record Point(int x, int y) { }
+
+Point p = new Point(3, 4);
+System.out.println(p.x());     // 3，访问器没有 get 前缀
+System.out.println(p);         // Point[x=3, y=4]
+</code></pre>
+<ul>
+<li>隐式 <code>final</code>，不能继承，但可以实现接口；</li>
+<li>字段全部 <code>private final</code>，没有 setter，天然不可变（如果字段是可变对象，仍需防御性拷贝）；</li>
+<li>适合 DTO、值对象、方法多返回值；不适合需要逐步修改的 JavaBean；</li>
+<li>可以在 record 内写 compact 构造器做校验：</li>
+</ul>
+<pre><code class="language-java">public record Range(int min, int max) {
+    public Range {
+        if (min &gt; max) {
+            throw new IllegalArgumentException("min 不能大于 max");
+        }
+    }
+}
+</code></pre>
+<h3>7.7 Object 常用方法与包装类（提纲 67—68）</h3>
+<p><strong>equals 与 hashCode 契约</strong>：</p>
+<ul>
+<li><code>equals</code> 返回 true，<code>hashCode</code> 必须相等；</li>
+<li>重写 <code>equals</code> 必须重写 <code>hashCode</code>；</li>
+<li>否则 <code>HashMap</code>/<code>HashSet</code> 会找不到对象。</li>
+</ul>
+<pre><code class="language-java">@Override
+public boolean equals(Object o) {
+    if (this == o) return true;
+    if (o == null || getClass() != o.getClass()) return false;
+    Student that = (Student) o;
+    return age == that.age &amp;&amp; Objects.equals(name, that.name);
+}
+
+@Override
+public int hashCode() {
+    return Objects.hash(name, age);
+}
+</code></pre>
+<p><strong>包装类</strong>：8 种基本类型对应 8 种包装类（<code>int → Integer</code>，<code>char → Character</code>）。</p>
+<ul>
+<li>自动装箱/拆箱：<code>Integer i = 100; int j = i;</code></li>
+<li>缓存：<code>Integer.valueOf(-128~127)</code> 复用对象，超出范围新建；所以 <code>Integer a = 127, b = 127; a == b</code> 为 true，128 为 false，比较一律用 <code>equals</code>。</li>
+<li>字符串转数值：<code>Integer.parseInt("98")</code>；数值转字符串：<code>Integer.toString(98)</code>。</li>
+</ul>
+<h3>7.8 可变参数（提纲 68）</h3>
+<pre><code class="language-java">public static int sum(int... nums) {
+    int total = 0;
+    for (int n : nums) total += n;
+    return total;
+}
+</code></pre>
+<ul>
+<li>本质是数组；必须放参数列表最后；一个方法只能有一个；</li>
+<li>调用可以传散列值，也可以传数组；传 <code>null</code> 要小心 NPE。</li>
+</ul>
+<p><strong>自测三问</strong></p>
+<ol>
+<li>静态方法为什么不能访问实例变量和 <code>this</code>？</li>
+<li><code>final</code> 修饰引用类型，为什么内容还能改？</li>
+<li>枚举为什么比一堆 <code>static final int</code> 更适合做状态？</li>
+</ol>

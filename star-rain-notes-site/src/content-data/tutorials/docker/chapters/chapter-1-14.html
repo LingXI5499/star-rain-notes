@@ -1,0 +1,30 @@
+<h3>13.1 能力验收</h3>
+<p>能做到下面几件事，这一篇就过关：</p>
+<ol>
+<li>给一个 Spring Boot 项目写多阶段 Dockerfile，镜像控制在 250MB 以内。</li>
+<li>用 Compose 一次拉起 app + MySQL + Redis + Nginx，应用通过服务名互联。</li>
+<li>容器启动失败时，能在 5 分钟内用 <code>logs</code>、<code>inspect</code>、<code>exec</code> 定位到原因。</li>
+<li>数据库数据挂在命名卷上，<code>down</code> 后重新 <code>up</code> 数据还在。</li>
+<li>说得清「为什么容器里的 localhost 连不上宿主机的 MySQL」。</li>
+</ol>
+<h3>13.2 自测题</h3>
+<ol>
+<li>容器和虚拟机的本质区别是什么？靠 Linux 的哪两个机制实现？</li>
+<li><code>docker run -p 8080:80</code> 中两个端口分别指谁？</li>
+<li>为什么生产环境不能用 <code>latest</code> 标签？</li>
+<li><code>COPY . .</code> 之前为什么要先 <code>COPY pom.xml</code> 再 <code>RUN mvn dependency:go-offline</code>？</li>
+<li>多阶段构建解决了什么问题？</li>
+<li><code>ENTRYPOINT</code> 用 shell 形式会带来什么后果？</li>
+<li><code>depends_on</code> 能保证 MySQL 已经可以接受连接吗？要怎么补？</li>
+<li>容器里连另一个容器的 MySQL，主机名写什么？</li>
+<li><code>Exited (137)</code> 通常意味着什么？</li>
+<li>为什么要在 <code>daemon.json</code> 里配 <code>log-opts max-size</code>？</li>
+<li><code>.dockerignore</code> 不写会有什么问题？</li>
+<li>镜像里 <code>ENV PASSWORD=xxx</code> 安全吗？为什么？</li>
+<li><code>docker compose down</code> 和 <code>down -v</code> 的区别？</li>
+<li>容器内存限制 1G，JVM 该怎么配堆？</li>
+<li>一台机器上 <code>docker system df</code> 显示镜像占了 30G，怎么安全清理？</li>
+</ol>
+<p>答案要点散落在各章，做完再回头对一遍，比重读一遍有效。</p>
+<hr />
+<p><strong>下一篇</strong>：<a href="/tutorials/kubernetes/">Kubernetes 与云原生</a> 讲容器多了以后怎么编排——单机 Compose 管十来个容器就到头了，上百个得上 K8s。</p>

@@ -1,10 +1,155 @@
-<h2>本章知识点</h2>
+<h3>5.1 为什么废弃 Date/Calendar</h3>
+<p><strong>是什么</strong>：<code>java.util.Date</code> 可变、月份从 0 开始、<code>SimpleDateFormat</code> 线程不安全；<code>Calendar</code> API 繁琐。</p>
+<p><strong>为什么</strong>：日期时间是不可变值对象更合理；旧 API 时区/格式化容易出错。</p>
+<p><strong>怎么做</strong>：新项目一律用 <code>java.time</code>（JSR-310）。</p>
+<h3>5.2 核心类型</h3>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>表示</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LocalDate</code></td>
+<td>日期（年月日）</td>
+<td><code>2026-11-27</code></td>
+</tr>
+<tr>
+<td><code>LocalTime</code></td>
+<td>时间（时分秒）</td>
+<td><code>09:30:00</code></td>
+</tr>
+<tr>
+<td><code>LocalDateTime</code></td>
+<td>日期 + 时间（无时区）</td>
+<td><code>2026-11-27T09:30</code></td>
+</tr>
+<tr>
+<td><code>ZonedDateTime</code></td>
+<td>带时区的日期时间</td>
+<td><code>2026-11-27T09:30+08:00[Asia/Shanghai]</code></td>
+</tr>
+<tr>
+<td><code>OffsetDateTime</code></td>
+<td>带偏移量的日期时间</td>
+<td><code>2026-11-27T09:30+08:00</code></td>
+</tr>
+<tr>
+<td><code>Instant</code></td>
+<td>时间戳（UTC）</td>
+<td><code>2026-11-27T01:30:00Z</code></td>
+</tr>
+<tr>
+<td><code>Duration</code></td>
+<td>时间间隔（秒/纳秒）</td>
+<td>任务耗时</td>
+</tr>
+<tr>
+<td><code>Period</code></td>
+<td>日期间隔（年月日）</td>
+<td>年龄</td>
+</tr>
+<tr>
+<td><code>DateTimeFormatter</code></td>
+<td>格式化/解析（线程安全）</td>
+<td><code>yyyy-MM-dd</code></td>
+</tr>
+<tr>
+<td><code>ZoneId</code></td>
+<td>时区</td>
+<td><code>Asia/Shanghai</code></td>
+</tr>
+</tbody>
+</table>
+<h3>5.3 常用操作</h3>
+<pre><code class="language-java">LocalDate today = LocalDate.now();
+LocalDate birthday = LocalDate.of(2005, 3, 1);
+Period age = Period.between(birthday, today);
+System.out.println(age.getYears());
+
+LocalDateTime now = LocalDateTime.now();
+LocalDateTime nextWeek = now.plusWeeks(1);
+LocalDateTime monthStart = now.withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0);
+
+Instant start = Instant.now();
+// 业务
+Duration cost = Duration.between(start, Instant.now());
+System.out.println(cost.toMillis() + "ms");
+
+Instant instant = now.atZone(ZoneId.systemDefault()).toInstant();
+LocalDateTime back = instant.atZone(ZoneId.systemDefault()).toLocalDateTime();
+
+long days = ChronoUnit.DAYS.between(today, LocalDate.of(2027, 1, 1));
+</code></pre>
+<h3>5.4 格式化与解析</h3>
+<pre><code class="language-java">DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+String text = LocalDateTime.now().format(fmt);
+LocalDateTime parsed = LocalDateTime.parse("2026-11-27 09:30:00", fmt);
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>字母</th>
+<th>含义</th>
+<th>易混点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>yyyy</code></td>
+<td>年</td>
+<td><code>YYYY</code> 是周基准年，跨年周会错</td>
+</tr>
+<tr>
+<td><code>MM</code></td>
+<td>月</td>
+<td><code>mm</code> 是分钟</td>
+</tr>
+<tr>
+<td><code>dd</code></td>
+<td>日</td>
+<td><code>DD</code> 是年内第几天</td>
+</tr>
+<tr>
+<td><code>HH</code></td>
+<td>24 小时</td>
+<td><code>hh</code> 是 12 小时</td>
+</tr>
+<tr>
+<td><code>mm</code></td>
+<td>分</td>
+<td><code>MM</code> 是月</td>
+</tr>
+<tr>
+<td><code>ss</code></td>
+<td>秒</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>SSS</code></td>
+<td>毫秒</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>E</code></td>
+<td>星期</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>n</code></td>
+<td>纳秒</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>坑</strong>：<code>DateTimeFormatter</code> 是线程安全的，可以静态复用；<code>SimpleDateFormat</code> 不是，别放成员变量共享。</p>
+<h3>5.5 时区与时间戳</h3>
 <ul>
-<li>Arrays.toString 与 deepToString</li>
-<li>Arrays.sort</li>
-<li>Arrays.binarySearch</li>
-<li>Arrays.copyOf 与 copyOfRange</li>
-<li>Arrays.fill</li>
-<li>Arrays.equals 与 deepEquals</li>
-<li>数组工具方法与手写循环的选择</li>
+<li>存数据库用 <code>TIMESTAMP</code>/<code>DATETIME</code> 要明确时区；跨时区系统统一存 UTC。</li>
+<li>前后端传输用 ISO-8601 字符串或时间戳（毫秒）。</li>
+<li><code>Instant</code> 适合记录“发生时刻”；<code>LocalDateTime</code> 适合“业务本地时间”（如营业时间）。</li>
+<li>夏令时切换时，<code>ZonedDateTime</code> 能正确处理，<code>LocalDateTime</code> 不能。</li>
 </ul>

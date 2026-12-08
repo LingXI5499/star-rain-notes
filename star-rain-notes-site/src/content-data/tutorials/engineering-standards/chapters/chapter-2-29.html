@@ -1,0 +1,23 @@
+<p>Spring Framework 提供：</p>
+<ul>
+<li><code>RestClient</code>：同步、流畅 API。</li>
+<li><code>WebClient</code>：非阻塞响应式客户端。</li>
+<li>HTTP Service Clients：基于接口代理的客户端。</li>
+<li><code>RestTemplate</code>：传统同步客户端，当前官方文档已建议新代码优先考虑
+<code>RestClient</code>。</li>
+</ul>
+<p>每个第三方客户端至少应设计：</p>
+<ul>
+<li>Base URL。</li>
+<li>连接超时。</li>
+<li>响应超时。</li>
+<li>请求头。</li>
+<li>身份认证。</li>
+<li>参数序列化。</li>
+<li>响应映射。</li>
+<li>错误码映射。</li>
+<li>日志脱敏。</li>
+<li>重试边界。</li>
+</ul>
+<p>官方资料：<a href="https://docs.spring.io/spring-framework/reference/integration/rest-clients.html">Spring REST
+Clients</a></p>

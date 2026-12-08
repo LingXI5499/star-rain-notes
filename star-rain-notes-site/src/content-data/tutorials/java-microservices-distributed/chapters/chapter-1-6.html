@@ -1,0 +1,40 @@
+<table>
+<thead>
+<tr>
+<th>手段</th>
+<th>目的</th>
+<th>实现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>限流</td>
+<td>保护自己</td>
+<td>令牌桶、漏桶、滑动窗口</td>
+</tr>
+<tr>
+<td>熔断</td>
+<td>保护调用方</td>
+<td>失败率超阈值直接短路</td>
+</tr>
+<tr>
+<td>降级</td>
+<td>保住主链路</td>
+<td>返回兜底数据</td>
+</tr>
+<tr>
+<td>隔离</td>
+<td>防止互相拖垮</td>
+<td>线程池隔离、信号量</td>
+</tr>
+</tbody>
+</table>
+<h3>6.1 Sentinel</h3>
+<pre><code class="language-java">@SentinelResource(value = "createOrder", blockHandler = "onBlocked", fallback = "onFallback")
+public Result&lt;Void&gt; createOrder(OrderForm form) { ... }
+
+public Result&lt;Void&gt; onBlocked(OrderForm form, BlockException e) {
+    return Result.fail("请求过于频繁，请稍后再试");
+}
+</code></pre>
+<p>规则不要写死在代码里，放配置中心，能动态调整。</p>

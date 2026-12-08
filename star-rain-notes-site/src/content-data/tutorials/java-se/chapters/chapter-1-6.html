@@ -1,0 +1,154 @@
+<h3>5.1 数组是什么、在内存里长什么样（提纲 1、5—6）</h3>
+<p>数组是<strong>同类型、定长、连续</strong>的数据容器。<code>int[] arr = new int[3];</code> 时：</p>
+<pre><code class="language-text">栈（main 方法栈帧）          堆
+┌─────────────┐        ┌──────────────────┐
+│ arr = 0x100 │ ─────→ │ 0x100: [0, 0, 0] │
+└─────────────┘        └──────────────────┘
+</code></pre>
+<ul>
+<li>数组变量存的是<strong>地址</strong>，不是数组本身；</li>
+<li>赋值 <code>int[] b = a;</code> 只是复制地址，<code>a</code>、<code>b</code> 指向同一块内存（别名）；</li>
+<li>数组作为方法参数，传的也是地址，方法内改元素会影响外部。</li>
+</ul>
+<pre><code class="language-java">int[] a = {1, 2, 3};
+int[] b = a;
+b[0] = 100;
+System.out.println(a[0]); // 100，别名共享
+</code></pre>
+<h3>5.2 声明、初始化与默认值（提纲 2—4）</h3>
+<pre><code class="language-java">// 静态初始化：创建时就给值
+int[] scores = {90, 85, 77};
+int[] ids = new int[]{1, 2, 3};
+
+// 动态初始化：只给长度，元素取默认值
+int[] arr = new int[5];      // 全 0
+String[] names = new String[5]; // 全 null
+</code></pre>
+<p>默认值规则与成员变量一致：整数 0、小数 0.0、<code>char '\u0000'</code>、<code>boolean false</code>、引用 <code>null</code>。数组长度用 <code>arr.length</code>（属性，不是方法），下标从 0 到 <code>length - 1</code>。</p>
+<h3>5.3 遍历、最值、交换（提纲 3—4、6—7）</h3>
+<pre><code class="language-java">int[] scores = {90, 85, 77, 60};
+int max = scores[0];
+int min = scores[0];
+int sum = 0;
+for (int score : scores) {
+    max = Math.max(max, score);
+    min = Math.min(min, score);
+    sum += score;
+}
+double avg = (double) sum / scores.length; // 注意先转 double
+</code></pre>
+<p><strong>交换</strong>：</p>
+<pre><code class="language-java">int temp = a[i];
+a[i] = a[j];
+a[j] = temp;
+</code></pre>
+<p>数组作为参数/返回值：</p>
+<pre><code class="language-java">public static int[] copyOf(int[] src) {
+    int[] dest = new int[src.length];
+    for (int i = 0; i &lt; src.length; i++) {
+        dest[i] = src[i];
+    }
+    return dest;
+}
+</code></pre>
+<h3>5.4 二维数组（提纲 8—9）</h3>
+<p>二维数组本质是“数组的数组”：</p>
+<pre><code class="language-java">int[][] matrix = {
+    {1, 2, 3},
+    {4, 5, 6}
+};
+System.out.println(matrix.length);    // 2，行数
+System.out.println(matrix[0].length); // 3，第一行列数
+</code></pre>
+<p>不规则二维数组：</p>
+<pre><code class="language-java">int[][] irregular = new int[3][];
+irregular[0] = new int[]{1};
+irregular[1] = new int[]{2, 3};
+irregular[2] = new int[]{4, 5, 6};
+</code></pre>
+<p>遍历用嵌套循环，<code>matrix[i][j]</code>。二维数组在内存里不是严格连续的一整块，而是“行数组 + 每行一个数组对象”。</p>
+<h3>5.5 数组工具与复制（提纲 10—12）</h3>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Arrays.toString(arr)</code></td>
+<td>打印数组内容</td>
+<td>直接 <code>println(arr)</code> 打印的是地址</td>
+</tr>
+<tr>
+<td><code>Arrays.sort(arr)</code></td>
+<td>升序排序</td>
+<td>对象数组需要 <code>Comparator</code></td>
+</tr>
+<tr>
+<td><code>Arrays.binarySearch(arr, key)</code></td>
+<td>二分查找</td>
+<td>必须先排序，找不到返回负数</td>
+</tr>
+<tr>
+<td><code>Arrays.equals(a, b)</code></td>
+<td>比较内容</td>
+<td><code>==</code> 比较地址</td>
+</tr>
+<tr>
+<td><code>Arrays.copyOf(arr, newLen)</code></td>
+<td>复制/扩容</td>
+<td>新长度大于原长度会补默认值</td>
+</tr>
+<tr>
+<td><code>System.arraycopy(src, sp, dest, dp, len)</code></td>
+<td>底层复制</td>
+<td>参数多，性能好</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">int[] a = {3, 1, 2};
+Arrays.sort(a);                       // [1, 2, 3]
+int idx = Arrays.binarySearch(a, 2);   // 1
+int[] b = Arrays.copyOf(a, 5);        // [1, 2, 3, 0, 0]
+</code></pre>
+<h3>5.6 常见异常（提纲 13—14）</h3>
+<table>
+<thead>
+<tr>
+<th>异常</th>
+<th>触发场景</th>
+<th>排查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ArrayIndexOutOfBoundsException</code></td>
+<td>下标 <code>&lt; 0</code> 或 <code>&gt;= length</code></td>
+<td>检查循环边界，<code>i &lt; arr.length</code></td>
+</tr>
+<tr>
+<td><code>NullPointerException</code></td>
+<td>数组变量为 <code>null</code> 还访问 <code>length</code>/元素</td>
+<td>先判 <code>arr != null</code></td>
+</tr>
+<tr>
+<td><code>NegativeArraySizeException</code></td>
+<td><code>new int[-1]</code></td>
+<td>长度必须非负</td>
+</tr>
+<tr>
+<td><code>ArrayStoreException</code></td>
+<td>向 <code>Object[]</code> 存错类型</td>
+<td>泛型集合替代</td>
+</tr>
+</tbody>
+</table>
+<p><strong>自测三问</strong></p>
+<ol>
+<li><code>int[] b = a;</code> 之后修改 <code>b[0]</code>，为什么 <code>a[0]</code> 也变了？</li>
+<li>为什么 <code>System.out.println(arr)</code> 打印的是 <code>[I@1b6d3586</code>？</li>
+<li><code>Arrays.binarySearch</code> 为什么必须先排序？</li>
+</ol>

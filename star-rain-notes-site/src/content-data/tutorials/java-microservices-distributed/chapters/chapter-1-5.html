@@ -1,0 +1,29 @@
+<pre><code class="language-yaml">spring:
+  cloud:
+    gateway:
+      routes:
+        - id: order
+          uri: lb://order-service
+          predicates:
+            - Path=/api/order/**
+          filters:
+            - StripPrefix=1
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 100
+                redis-rate-limiter.burstCapacity: 200
+</code></pre>
+<p>网关的职责：路由、鉴权、限流、日志、灰度。不要让它做业务。</p>
+<pre><code class="language-java">@Component
+public class AuthFilter implements GlobalFilter, Ordered {
+    public Mono&lt;Void&gt; filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+        String token = exchange.getRequest().getHeaders().getFirst("Authorization");
+        if (token == null) {
+            exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
+            return exchange.getResponse().setComplete();
+        }
+        return chain.filter(exchange);
+    }
+    public int getOrder() { return -100; }
+}
+</code></pre>

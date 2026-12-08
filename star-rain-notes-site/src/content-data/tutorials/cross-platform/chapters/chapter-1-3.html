@@ -1,0 +1,126 @@
+<h3>2.1 环境与项目</h3>
+<pre><code class="language-bash">npx @react-native-community/cli init MyApp
+cd MyApp
+npm run android
+npm run ios
+</code></pre>
+<p><strong>环境要求</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>平台</th>
+<th>需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Android</td>
+<td>JDK 17、Android Studio、SDK</td>
+</tr>
+<tr>
+<td>iOS</td>
+<td>macOS、Xcode</td>
+</tr>
+</tbody>
+</table>
+<h3>2.2 核心组件</h3>
+<p>RN 没有 HTML 标签，用原生组件：</p>
+<table>
+<thead>
+<tr>
+<th>Web</th>
+<th>React Native</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;div&gt;</code></td>
+<td><code>&lt;View&gt;</code></td>
+</tr>
+<tr>
+<td><code>&lt;p&gt;</code> / <code>&lt;span&gt;</code></td>
+<td><code>&lt;Text&gt;</code></td>
+</tr>
+<tr>
+<td><code>&lt;img&gt;</code></td>
+<td><code>&lt;Image&gt;</code></td>
+</tr>
+<tr>
+<td><code>&lt;input&gt;</code></td>
+<td><code>&lt;TextInput&gt;</code></td>
+</tr>
+<tr>
+<td><code>&lt;button&gt;</code></td>
+<td><code>&lt;Pressable&gt;</code> / <code>&lt;TouchableOpacity&gt;</code></td>
+</tr>
+<tr>
+<td><code>&lt;ul&gt;</code></td>
+<td><code>&lt;FlatList&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-jsx">import { View, Text, Image, Pressable, StyleSheet } from 'react-native'
+
+export default function UserCard({ user }) {
+  return (
+    &lt;View style={styles.card}&gt;
+      &lt;Image source={{ uri: user.avatar }} style={styles.avatar} /&gt;
+      &lt;Text style={styles.name}&gt;{user.name}&lt;/Text&gt;
+      &lt;Pressable style={styles.btn} onPress={() =&gt; console.log('点')}&gt;
+        &lt;Text&gt;查看&lt;/Text&gt;
+      &lt;/Pressable&gt;
+    &lt;/View&gt;
+  )
+}
+
+const styles = StyleSheet.create({
+  card: { padding: 16, backgroundColor: '#fff', borderRadius: 8 },
+  avatar: { width: 48, height: 48, borderRadius: 24 },
+  name: { fontSize: 16, fontWeight: 'bold', marginTop: 8 },
+  btn: { marginTop: 12, padding: 8, backgroundColor: '#409eff', borderRadius: 4 }
+})
+</code></pre>
+<p><strong>样式差异</strong>：</p>
+<ul>
+<li>没有 CSS 类，用 <code>StyleSheet</code> 对象。</li>
+<li>默认 <strong>flex 布局</strong>，<code>flexDirection</code> 默认 <code>column</code>（Web 是 <code>row</code>）。</li>
+<li>没有单位，数字就是 dp。</li>
+<li>不支持 <code>margin: auto</code>，用 <code>alignSelf</code>。</li>
+</ul>
+<h3>2.3 导航</h3>
+<pre><code class="language-bash">npm i @react-navigation/native @react-navigation/native-stack
+</code></pre>
+<pre><code class="language-jsx">import { NavigationContainer } from '@react-navigation/native'
+import { createNativeStackNavigator } from '@react-navigation/native-stack'
+
+const Stack = createNativeStackNavigator()
+
+&lt;NavigationContainer&gt;
+  &lt;Stack.Navigator&gt;
+    &lt;Stack.Screen name="Home" component={Home} /&gt;
+    &lt;Stack.Screen name="Detail" component={Detail} /&gt;
+  &lt;/Stack.Navigator&gt;
+&lt;/NavigationContainer&gt;
+</code></pre>
+<h3>2.4 列表性能</h3>
+<pre><code class="language-jsx">&lt;FlatList
+  data={list}
+  keyExtractor={item =&gt; item.id}
+  renderItem={({ item }) =&gt; &lt;UserCard user={item} /&gt;}
+  initialNumToRender={10}
+  maxToRenderPerBatch={10}
+  windowSize={5}
+  removeClippedSubviews
+/&gt;
+</code></pre>
+<p><strong><code>FlatList</code> 就是虚拟列表</strong>，不要用 <code>ScrollView</code> 包几千个 <code>View</code>。</p>
+<h3>2.5 桥接原理</h3>
+<pre><code class="language-text">JS 线程  ──消息──→  原生线程
+         ←──回调──
+</code></pre>
+<p><strong>问题</strong>：消息序列化有开销，频繁通信会卡。新版架构（Fabric + TurboModules）用 JSI 做了优化，但原理仍是「JS 和原生在两边」。</p>
+<h3>2.6 打包</h3>
+<pre><code class="language-bash">cd android &amp;&amp; ./gradlew assembleRelease
+cd ios &amp;&amp; xcodebuild -workspace MyApp.xcworkspace -scheme MyApp archive
+</code></pre>
+<p><strong>上架</strong>：Google Play 要 AAB，App Store 要 Archive + 审核。</p>

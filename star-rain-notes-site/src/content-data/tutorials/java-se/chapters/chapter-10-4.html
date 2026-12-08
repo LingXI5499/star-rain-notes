@@ -1,11 +1,103 @@
-<h2>本章知识点</h2>
+<h3>3.1 为什么需要代理（提纲 1）</h3>
+<p>代理模式：给目标对象找一个“经纪人”，调用方不直接找目标，而是先经过代理；代理可以在调用前后加逻辑（日志、耗时、权限、事务）。</p>
+<pre><code class="language-text">调用方 → 代理对象（加逻辑） → 目标对象（真实业务）
+</code></pre>
+<p>静态代理：手写一个实现类，目标和代理都实现同一接口。缺点是每个目标都要写一个代理类。</p>
+<p>动态代理：运行时生成代理类，<strong>一个处理器</strong>可以代理多个目标。</p>
+<h3>3.2 JDK 动态代理（提纲 1）</h3>
+<pre><code class="language-java">Proxy.newProxyInstance(
+    ClassLoader loader,          // 用哪个类加载器加载代理类
+    Class&lt;?&gt;[] interfaces,       // 代理类要实现哪些接口
+    InvocationHandler h          // 代理对象调用方法时执行什么
+);
+</code></pre>
+<pre><code class="language-java">public interface StarService {
+    void sing(String song);
+    String dance();
+}
+
+public class Star implements StarService {
+    private final String name;
+    public Star(String name) { this.name = name; }
+    public void sing(String song) { System.out.println(name + "唱：" + song); }
+    public String dance() { System.out.println(name + "跳舞"); return "完美"; }
+}
+</code></pre>
+<p><strong>明星代理案例</strong>：</p>
+<pre><code class="language-java">public class ProxyUtil {
+    public static StarService createProxy(Star star) {
+        return (StarService) Proxy.newProxyInstance(
+                ProxyUtil.class.getClassLoader(),
+                star.getClass().getInterfaces(),
+                (proxy, method, args) -&gt; {
+                    String methodName = method.getName();
+                    if ("sing".equals(methodName)) {
+                        System.out.println("准备话筒，收钱 20 万");
+                    } else if ("dance".equals(methodName)) {
+                        System.out.println("准备场地，收钱 100 万");
+                    }
+                    return method.invoke(star, args);
+                });
+    }
+}
+</code></pre>
+<p><strong>通用耗时统计代理</strong>：</p>
+<pre><code class="language-java">public static &lt;T&gt; T createProxy(T target) {
+    return (T) Proxy.newProxyInstance(
+            target.getClass().getClassLoader(),
+            target.getClass().getInterfaces(),
+            (proxy, method, args) -&gt; {
+                long start = System.nanoTime();
+                try {
+                    return method.invoke(target, args);
+                } finally {
+                    long cost = System.nanoTime() - start;
+                    System.out.println(method.getName() + " 耗时 " + cost / 1_000_000.0 + " ms");
+                }
+            });
+}
+</code></pre>
+<h3>3.3 为什么必须面向接口（提纲 1）</h3>
+<p>JDK 动态代理只能代理<strong>实现了接口</strong>的对象：</p>
 <ul>
-<li>TCP 的连接模型</li>
-<li>客户端 Socket</li>
-<li>服务端 ServerSocket</li>
-<li>accept 建立连接</li>
-<li>Socket 输入输出流</li>
-<li>连接关闭</li>
-<li>半关闭基础</li>
-<li>TCP 可靠字节流的核心性质</li>
+<li>代理类是在运行时生成的，必须实现目标的所有接口；</li>
+<li>没有接口，JDK Proxy 无法生成代理类；</li>
+<li>需要代理类（无接口）时用 CGLIB/ByteBuddy（Spring AOP 两种都支持）。</li>
 </ul>
+<p><strong>限制与坑</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>坑</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目标必须是接口实现</td>
+<td>否则 <code>Proxy</code> 生成失败</td>
+</tr>
+<tr>
+<td><code>final</code> 类/方法</td>
+<td>不能被代理/重写</td>
+</tr>
+<tr>
+<td>自调用</td>
+<td>目标内部 <code>this.method()</code> 不会经过代理</td>
+</tr>
+<tr>
+<td>异常</td>
+<td><code>InvocationHandler</code> 抛的异常会包装成 <code>UndeclaredThrowableException</code>（受检异常时）</td>
+</tr>
+<tr>
+<td>性能</td>
+<td>比直接调用略慢，但远小于反射查找的成本</td>
+</tr>
+</tbody>
+</table>
+<p><strong>自测三问</strong></p>
+<ol>
+<li>静态代理和动态代理的区别？</li>
+<li><code>InvocationHandler.invoke</code> 的三个参数分别是什么？</li>
+<li>为什么 JDK 动态代理要求目标实现接口？</li>
+</ol>

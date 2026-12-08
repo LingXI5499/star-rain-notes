@@ -1,0 +1,97 @@
+<h3>15.1 建一个订单库</h3>
+<pre><code class="language-sql">CREATE DATABASE shop DEFAULT CHARSET utf8mb4;
+
+USE shop;
+
+CREATE TABLE user (
+    id         BIGINT PRIMARY KEY AUTO_INCREMENT,
+    name       VARCHAR(50) NOT NULL,
+    phone      VARCHAR(20) UNIQUE,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE product (
+    id         BIGINT PRIMARY KEY AUTO_INCREMENT,
+    name       VARCHAR(100) NOT NULL,
+    price      DECIMAL(10,2) NOT NULL,
+    stock      INT NOT NULL DEFAULT 0,
+    INDEX idx_name (name)
+);
+
+CREATE TABLE orders (
+    id         BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id    BIGINT NOT NULL,
+    total      DECIMAL(10,2) NOT NULL,
+    status     TINYINT NOT NULL DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_user_time (user_id, created_at)
+);
+
+CREATE TABLE order_item (
+    id         BIGINT PRIMARY KEY AUTO_INCREMENT,
+    order_id   BIGINT NOT NULL,
+    product_id BIGINT NOT NULL,
+    price      DECIMAL(10,2) NOT NULL,
+    count      INT NOT NULL,
+    INDEX idx_order (order_id)
+);
+</code></pre>
+<h3>15.2 常用查询</h3>
+<pre><code class="language-sql">-- 某用户最近 3 笔订单
+SELECT id, total, created_at
+FROM orders
+WHERE user_id = 1001
+ORDER BY created_at DESC
+LIMIT 3;
+
+-- 每月销售额
+SELECT DATE_FORMAT(created_at, '%Y-%m') AS month, SUM(total) AS amount
+FROM orders
+WHERE status = 1
+GROUP BY month
+ORDER BY month;
+
+-- 销量 Top5 商品
+SELECT p.name, SUM(oi.count) AS sold
+FROM order_item oi
+JOIN product p ON oi.product_id = p.id
+GROUP BY p.id, p.name
+ORDER BY sold DESC
+LIMIT 5;
+
+-- 每个用户的下单次数（含 0 单用户）
+SELECT u.name, COUNT(o.id) AS order_count
+FROM user u
+LEFT JOIN orders o ON o.user_id = u.id
+GROUP BY u.id, u.name;
+</code></pre>
+<h3>15.3 本篇验收</h3>
+<p><strong>必须完成</strong>：</p>
+<ol>
+<li>安装 MySQL 8.0（Windows 或 Docker），用 DBeaver 连上。</li>
+<li>建 <code>py_sql</code> 库和 <code>orders</code> 表，完成课程综合案例（CSV + JSON 入湖）。</li>
+<li>写 5 条查询：条件过滤、分组聚合、排序分页、多表连接、子查询。</li>
+<li>建 3 个索引，用 <code>EXPLAIN</code> 对比加索引前后。</li>
+<li>制造一次死锁，用 <code>SHOW ENGINE INNODB STATUS</code> 看到它。</li>
+<li>用 <code>mysqldump</code> 备份并恢复一次。</li>
+</ol>
+<p><strong>自测题</strong>：</p>
+<ol>
+<li>库、表、数据三层关系？</li>
+<li><code>utf8</code> 和 <code>utf8mb4</code> 的区别？</li>
+<li>金额为什么用 <code>DECIMAL</code>？</li>
+<li><code>DELETE</code>、<code>TRUNCATE</code>、<code>DROP</code> 的区别？</li>
+<li><code>WHERE</code> 和 <code>HAVING</code> 的区别？</li>
+<li>SQL 的执行顺序？</li>
+<li>聚簇索引和二级索引的区别？</li>
+<li>什么是回表？怎么避免？</li>
+<li>最左前缀原则？</li>
+<li>索引失效的五个场景？</li>
+<li><code>EXPLAIN</code> 里 <code>type</code> 和 <code>Extra</code> 怎么看？</li>
+<li>事务的四个特性分别靠什么实现？</li>
+<li>MVCC 解决什么问题？</li>
+<li>redo log、undo log、binlog 各管什么？</li>
+<li>深分页怎么优化？</li>
+<li><code>#{}</code> 和 <code>${}</code> 的区别？</li>
+</ol>
+<p>能做到「看到一条慢 SQL，能 explain 出原因并给出改法」，MySQL 这关就过了。下一篇 <a href="/tutorials/postgresql/"><code>02-PostgreSQL.md</code></a> 看另一个主流关系库。</p>

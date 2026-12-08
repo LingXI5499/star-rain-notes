@@ -1,0 +1,64 @@
+[
+  {
+    "id": "900",
+    "title": "核心功能",
+    "type": "FEATURE_LIST",
+    "html": "",
+    "data": {
+      "items": [
+        {
+          "title": "主题词库",
+          "description": "按场景主题组织词条，含音标、词性、释义与例句。"
+        },
+        {
+          "title": "间隔重复",
+          "description": "根据熟悉度计算下次复习时间，到期词条进入今日队列。"
+        },
+        {
+          "title": "阅读语境",
+          "description": "文章与主题关联，读完可回到词条巩固。"
+        },
+        {
+          "title": "学习统计",
+          "description": "连续天数、到期量、掌握度分布。"
+        }
+      ]
+    },
+    "media": []
+  },
+  {
+    "id": "901",
+    "title": "技术栈",
+    "type": "TECH_STACK",
+    "html": "",
+    "data": {
+      "items": [
+        {
+          "name": "Vue 3",
+          "group": ""
+        },
+        {
+          "name": "TypeScript",
+          "group": ""
+        },
+        {
+          "name": "IndexedDB",
+          "group": ""
+        },
+        {
+          "name": "Vite",
+          "group": ""
+        }
+      ]
+    },
+    "media": []
+  },
+  {
+    "id": "902",
+    "title": "边界说明",
+    "type": "MARKDOWN",
+    "html": "<p>本地优先的学习工具：无账号、无云端同步，换浏览器需要手动导出数据。</p>",
+    "data": {},
+    "media": []
+  }
+]

@@ -1,0 +1,47 @@
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>典型字节</th>
+<th>范围提示</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>char</code></td>
+<td>1</td>
+<td>-128~127（有符号时）</td>
+</tr>
+<tr>
+<td><code>short</code></td>
+<td>2</td>
+<td>±3 万</td>
+</tr>
+<tr>
+<td><code>int</code></td>
+<td>4</td>
+<td>±21 亿</td>
+</tr>
+<tr>
+<td><code>long long</code></td>
+<td>8</td>
+<td>±9.2×10¹⁸</td>
+</tr>
+<tr>
+<td><code>float</code></td>
+<td>4</td>
+<td>约 7 位有效数字</td>
+</tr>
+<tr>
+<td><code>double</code></td>
+<td>8</td>
+<td>约 15 位有效数字</td>
+</tr>
+<tr>
+<td>指针</td>
+<td>8（64 位）</td>
+<td>地址</td>
+</tr>
+</tbody>
+</table>
+<p><code>sizeof</code> 是编译期运算符，不是函数。<code>sizeof(arr)/sizeof(arr[0])</code> 只在数组未退化为指针时有效。</p>

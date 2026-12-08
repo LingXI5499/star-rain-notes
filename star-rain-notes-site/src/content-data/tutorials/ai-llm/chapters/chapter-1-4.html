@@ -1,0 +1,40 @@
+<pre><code class="language-text">Prefill：一次性处理整段 prompt，算 KV
+Decode：每次生成一个 token，复用 KV Cache
+</code></pre>
+<p>两种阶段瓶颈不同：Prefill 是算力密集（矩阵乘），Decode 是显存带宽密集（读 KV）。这决定了优化手段：</p>
+<table>
+<thead>
+<tr>
+<th>手段</th>
+<th>作用</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>KV Cache</td>
+<td>避免重复计算</td>
+<td>显存占用随长度增长</td>
+</tr>
+<tr>
+<td>量化（INT8/INT4）</td>
+<td>降显存、提吞吐</td>
+<td>精度略降</td>
+</tr>
+<tr>
+<td>批处理</td>
+<td>提高 GPU 利用率</td>
+<td>首字延迟上升</td>
+</tr>
+<tr>
+<td>投机解码</td>
+<td>小模型猜、大模型验</td>
+<td>实现复杂</td>
+</tr>
+<tr>
+<td>PagedAttention</td>
+<td>KV 分页管理</td>
+<td>需要专门推理框架</td>
+</tr>
+</tbody>
+</table>

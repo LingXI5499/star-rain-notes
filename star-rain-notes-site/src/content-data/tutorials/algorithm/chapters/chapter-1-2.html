@@ -1,0 +1,49 @@
+<h3>2.1 双指针的三种形态</h3>
+<table>
+<thead>
+<tr>
+<th>形态</th>
+<th>用途</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>相向</td>
+<td>有序数组两数之和</td>
+<td>左右夹逼</td>
+</tr>
+<tr>
+<td>同向（快慢）</td>
+<td>去重、判环、找中点</td>
+<td>快指针探路</td>
+</tr>
+<tr>
+<td>分离（双序列）</td>
+<td>合并、匹配</td>
+<td>归并两数组</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">int left = 0, right = nums.length - 1;
+while (left &lt; right) {
+    int sum = nums[left] + nums[right];
+    if (sum == target) return new int[]{left, right};
+    if (sum &lt; target) left++;
+    else right--;
+}
+</code></pre>
+<p>前提是数组有序；无序先排序，代价 O(n log n)。</p>
+<h3>2.2 滑动窗口的模板</h3>
+<pre><code class="language-java">int left = 0, ans = 0;
+Map&lt;Character, Integer&gt; window = new HashMap&lt;&gt;();
+for (int right = 0; right &lt; s.length(); right++) {
+    window.merge(s.charAt(right), 1, Integer::sum);
+    while (窗口不合法) {
+        window.merge(s.charAt(left), -1, Integer::sum);
+        left++;
+    }
+    ans = Math.max(ans, right - left + 1);
+}
+</code></pre>
+<p>要点：右指针扩张，左指针收缩，收缩条件决定题型（最长无重复子串、最小覆盖子串、和 ≥ target 的最短子数组）。</p>

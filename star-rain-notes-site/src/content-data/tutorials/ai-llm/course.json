@@ -1,0 +1,152 @@
+{
+  "slug": "ai-llm",
+  "title": "大模型原理与微调",
+  "description": "Transformer、预训练、微调与对齐的原理与工程要点。",
+  "category": "智能体开发知识体系",
+  "categorySlug": "484381842269",
+  "categoryId": "4",
+  "publishedAt": "2026-12-01",
+  "chapterCount": 16,
+  "wordCount": 3236,
+  "groups": [
+    {
+      "title": "大模型基础与原理",
+      "chapters": [
+        {
+          "slug": "chapter-1-1",
+          "title": "一、先建立一张全景图",
+          "description": "数据 → 预训练（next token prediction）→ 基座模型 → 监督微调 SFT → 指令模型 → 偏好…",
+          "path": "/tutorials/ai-llm/chapter-1-1/",
+          "wordCount": 129,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-2",
+          "title": "二、Transformer 的最小直觉",
+          "description": "2.1 一句话版本 模型在做的事：给定前文，预测下一个 token 的概率分布；训练就是不断调整参数让正确答案的概率更高…",
+          "path": "/tutorials/ai-llm/chapter-1-2/",
+          "wordCount": 330,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-3",
+          "title": "三、训练的三个阶段",
+          "description": "阶段 数据 目标 产出 预训练 万亿级 token 文本 预测下一个词 基座模型 SFT 数万到百万条指令问答 学会按指…",
+          "path": "/tutorials/ai-llm/chapter-1-3/",
+          "wordCount": 229,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-4",
+          "title": "四、推理是怎么跑的",
+          "description": "Prefill：一次性处理整段 prompt，算 KV Decode：每次生成一个 token，复用 KV Cache …",
+          "path": "/tutorials/ai-llm/chapter-1-4/",
+          "wordCount": 222,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-5",
+          "title": "五、几个必须搞清的概念",
+          "description": "概念 含义 实践影响 上下文窗口 一次能看多少 token 决定能否放整篇文档 Token 子词单位，中文约 1 字≈1…",
+          "path": "/tutorials/ai-llm/chapter-1-5/",
+          "wordCount": 172,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-6",
+          "title": "六、能力边界",
+          "description": "模型擅长：改写、摘要、分类、抽取、代码片段、结构化输出。 模型不擅长：精确计算、实时事实、长链严格推理、需要私有数据的判…",
+          "path": "/tutorials/ai-llm/chapter-1-6/",
+          "wordCount": 127,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-7",
+          "title": "七、怎么选模型",
+          "description": "维度 问题 任务难度 需要多步推理还是简单抽取 上下文 要放多长的材料 时延 用户能等多久 成本 每次调用可接受多少 合…",
+          "path": "/tutorials/ai-llm/chapter-1-7/",
+          "wordCount": 104,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-1-8",
+          "title": "八、验收标准",
+          "description": "用一句话说清自注意力在算什么。 画出预训练 → SFT → 对齐三阶段，并说明各阶段数据形态。 解释 Prefill 与…",
+          "path": "/tutorials/ai-llm/chapter-1-8/",
+          "wordCount": 121,
+          "hasBody": true
+        }
+      ]
+    },
+    {
+      "title": "微调与对齐",
+      "chapters": [
+        {
+          "slug": "chapter-2-1",
+          "title": "一、先问：真的需要微调吗",
+          "description": "顺序应该是：提示词 → 检索（RAG）→ 工具调用 → 微调。 需求 首选手段 为什么 回答要基于私有文档 RAG 数据…",
+          "path": "/tutorials/ai-llm/chapter-2-1/",
+          "wordCount": 183,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-2",
+          "title": "二、微调的三种粒度",
+          "description": "方式 训练什么 显存 适用 全参微调 全部权重 极高 有大规模数据与算力 LoRA 低秩旁路矩阵 低 绝大多数场景 QL…",
+          "path": "/tutorials/ai-llm/chapter-2-2/",
+          "wordCount": 369,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-3",
+          "title": "三、数据：决定成败的 80%",
+          "description": "3.1 数据形态 {\"messages\":[ {\"role\":\"system\",\"content\":\"你是严谨的技术编辑…",
+          "path": "/tutorials/ai-llm/chapter-2-3/",
+          "wordCount": 360,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-4",
+          "title": "四、训练流程",
+          "description": "1. 划分训练 / 验证（9:1） 2. 选择基座与模板（对话模板必须匹配） 3. 设超参：lr 1e-4 ~ 2e-4…",
+          "path": "/tutorials/ai-llm/chapter-2-4/",
+          "wordCount": 290,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-5",
+          "title": "五、对齐：让输出符合偏好",
+          "description": "5.1 RLHF 三步 1. SFT：学会基本回答 2. 奖励模型：用人类偏好数据训练打分器 3. PPO：用奖励模型优…",
+          "path": "/tutorials/ai-llm/chapter-2-5/",
+          "wordCount": 233,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-6",
+          "title": "六、评测：不要只看 loss",
+          "description": "维度 方法 任务准确率 标注测试集，算 exact match / F1 格式合规 结构化输出解析成功率 拒答正确性 该…",
+          "path": "/tutorials/ai-llm/chapter-2-6/",
+          "wordCount": 135,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-7",
+          "title": "七、部署",
+          "description": "合并 LoRA → 量化（AWQ / GPTQ / GGUF）→ 推理服务（vLLM / TGI / Ollama） 追…",
+          "path": "/tutorials/ai-llm/chapter-2-7/",
+          "wordCount": 127,
+          "hasBody": true
+        },
+        {
+          "slug": "chapter-2-8",
+          "title": "八、验收标准（微调与对齐）",
+          "description": "判断三个需求分别该用 RAG、提示词还是微调。 解释 LoRA 为什么能把可训练参数降到千分之一。 写一份 50 条数据…",
+          "path": "/tutorials/ai-llm/chapter-2-8/",
+          "wordCount": 105,
+          "hasBody": true
+        }
+      ]
+    }
+  ],
+  "path": "/tutorials/ai-llm/"
+}

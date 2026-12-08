@@ -1,0 +1,17 @@
+<pre><code class="language-java">@Bean
+RateLimiter llmRateLimiter() {
+    return RateLimiter.of("llm", RateLimiterConfig.custom()
+        .limitForPeriod(20)
+        .limitRefreshPeriod(Duration.ofSeconds(1))
+        .timeoutDuration(Duration.ZERO)
+        .build());
+}
+</code></pre>
+<p><strong>降级顺序</strong>：</p>
+<ol>
+<li>缓存命中直接返回。</li>
+<li>小模型分流（分类、摘要用便宜模型）。</li>
+<li>限流排队，返回「正在思考」。</li>
+<li>模型不可用，返回兜底文案 + 人工入口。</li>
+</ol>
+<p><strong>监控指标</strong>：请求量、token 用量、首 token 延迟、完整响应延迟、错误率、限流次数、缓存命中率。</p>

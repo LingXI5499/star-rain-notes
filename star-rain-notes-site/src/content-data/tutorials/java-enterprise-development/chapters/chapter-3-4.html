@@ -1,0 +1,43 @@
+<pre><code class="language-sql">START TRANSACTION;
+UPDATE account SET balance = balance - 100 WHERE id = 1;
+UPDATE account SET balance = balance + 100 WHERE id = 2;
+COMMIT;
+</code></pre>
+<p>ACID：原子性、一致性、隔离性、持久性。InnoDB 用 undo log 保证原子性，redo log 保证持久性，MVCC + 锁保证隔离性。</p>
+<table>
+<thead>
+<tr>
+<th>隔离级别</th>
+<th>脏读</th>
+<th>不可重复读</th>
+<th>幻读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>读未提交</td>
+<td>会</td>
+<td>会</td>
+<td>会</td>
+</tr>
+<tr>
+<td>读已提交</td>
+<td>不会</td>
+<td>会</td>
+<td>会</td>
+</tr>
+<tr>
+<td>可重复读（默认）</td>
+<td>不会</td>
+<td>不会</td>
+<td>快照读下不会</td>
+</tr>
+<tr>
+<td>串行化</td>
+<td>不会</td>
+<td>不会</td>
+<td>不会</td>
+</tr>
+</tbody>
+</table>
+<p>MySQL 默认是可重复读，靠 MVCC 让同一事务内的快照读保持一致；当前读（<code>FOR UPDATE</code>）靠间隙锁防幻读。</p>

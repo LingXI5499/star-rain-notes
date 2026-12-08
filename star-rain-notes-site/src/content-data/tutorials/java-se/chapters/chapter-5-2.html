@@ -1,10 +1,98 @@
-<h2>本章知识点</h2>
-<ul>
-<li>try-catch 基本结构</li>
-<li>多个 catch 的匹配顺序</li>
-<li>multi-catch</li>
-<li>finally 的执行语义</li>
-<li>return 与 finally 的关键边界</li>
-<li>异常对象与堆栈信息</li>
-<li>局部恢复与无法恢复异常的区别</li>
-</ul>
+<h3>1.1 集合与数组（提纲 1—2）</h3>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>数组</th>
+<th>集合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>长度</td>
+<td>固定</td>
+<td>可变</td>
+</tr>
+<tr>
+<td>类型</td>
+<td>同类型，可存基本类型</td>
+<td>泛型，只能存引用类型（基本类型靠装箱）</td>
+</tr>
+<tr>
+<td>功能</td>
+<td>下标访问，工具类辅助</td>
+<td>增删改查、遍历、排序、去重、映射</td>
+</tr>
+<tr>
+<td>适用</td>
+<td>长度固定、性能敏感</td>
+<td>业务数据容器</td>
+</tr>
+</tbody>
+</table>
+<h3>1.2 Collection 与 Map 两大体系（提纲 3—6）</h3>
+<pre><code class="language-text">Collection（单列，一个元素一个值）
+├── List（有序、可重复、有索引）
+│   ├── ArrayList        数组
+│   ├── LinkedList       双向链表
+│   └── Vector           古老、线程安全、已淘汰
+├── Set（不重复、无索引）
+│   ├── HashSet          哈希表
+│   ├── LinkedHashSet    哈希表 + 双向链表（保插入顺序）
+│   ├── TreeSet          红黑树（排序）
+│   └── EnumSet          枚举专用位向量
+└── Queue / Deque（队列）
+    ├── ArrayDeque       循环数组
+    ├── PriorityQueue    二叉堆
+    └── LinkedList       也可当双端队列
+
+Map（双列，键值对，键唯一）
+├── HashMap              数组 + 链表 + 红黑树
+├── LinkedHashMap        哈希表 + 双向链表（插入/访问顺序）
+├── TreeMap              红黑树（按键排序）
+├── EnumMap              枚举键专用数组
+└── ConcurrentHashMap    分段 CAS + 桶锁（并发）
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>接口</th>
+<th>特点</th>
+<th>典型实现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>List</code></td>
+<td>有序、可重复、有索引</td>
+<td><code>ArrayList</code>、<code>LinkedList</code></td>
+</tr>
+<tr>
+<td><code>Set</code></td>
+<td>不重复、无索引</td>
+<td><code>HashSet</code>、<code>LinkedHashSet</code>、<code>TreeSet</code></td>
+</tr>
+<tr>
+<td><code>Queue</code></td>
+<td>FIFO 或优先级</td>
+<td><code>ArrayDeque</code>、<code>PriorityQueue</code></td>
+</tr>
+<tr>
+<td><code>Deque</code></td>
+<td>双端队列/栈</td>
+<td><code>ArrayDeque</code>、<code>LinkedList</code></td>
+</tr>
+<tr>
+<td><code>Map</code></td>
+<td>键唯一、键值映射</td>
+<td><code>HashMap</code>、<code>LinkedHashMap</code>、<code>TreeMap</code></td>
+</tr>
+</tbody>
+</table>
+<p>所有集合都支持泛型，编译期约束元素类型；实现类都重写了 <code>toString()</code>，可直接打印内容。</p>
+<p><strong>自测三问</strong></p>
+<ol>
+<li><code>Collection</code> 和 <code>Map</code> 的根本区别是什么？</li>
+<li>为什么集合不能存 <code>int</code>，却可以 <code>list.add(1)</code>？</li>
+<li><code>ArrayList</code>、<code>HashSet</code>、<code>HashMap</code> 底层分别是什么结构？</li>
+</ol>

@@ -1,0 +1,27 @@
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>子串查找</td>
+<td>KMP（next 数组）、Rabin-Karp</td>
+</tr>
+<tr>
+<td>最长回文</td>
+<td>中心扩展 O(n²)、Manacher O(n)</td>
+</tr>
+<tr>
+<td>公共前缀</td>
+<td>纵向扫描、分治、二分</td>
+</tr>
+<tr>
+<td>词频统计</td>
+<td>哈希表 / 数组计数</td>
+</tr>
+</tbody>
+</table>
+<p>KMP 的核心是 <code>next[i]</code>：失配时模式串该回退到哪一位，避免主串回退。</p>

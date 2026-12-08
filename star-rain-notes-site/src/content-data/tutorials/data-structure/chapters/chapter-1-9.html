@@ -1,0 +1,7 @@
+<ol>
+<li><strong>以为哈希表永远 O(1)</strong>：冲突严重或哈希函数差时会退化。</li>
+<li><strong>用 <code>LinkedList</code> 当队列</strong>：<code>ArrayDeque</code> 更快，缓存更友好。</li>
+<li><strong>在循环里做 <code>list.contains</code></strong>：O(n²)，应换 <code>HashSet</code>。</li>
+<li><strong>递归不设终止条件</strong>：栈溢出。</li>
+<li><strong>只背复杂度，不看常数</strong>：n 很小时 O(n²) 可能比 O(n log n) 快。</li>
+</ol>

@@ -1,10 +1,38 @@
-<h2>本章知识点</h2>
-<ul>
-<li>可变字符串的需求</li>
-<li>StringBuilder 的核心 API</li>
-<li>append、insert、delete、replace、reverse</li>
-<li>容量、长度与扩容的基础认识</li>
-<li>StringBuilder 与 String 拼接的选择</li>
-<li>StringBuffer 的同步特性</li>
-<li>StringJoiner 与分隔符拼接</li>
-</ul>
+<p><strong>是什么</strong>：可变的字符序列。<code>StringBuilder</code> 非线程安全，<code>StringBuffer</code> 方法加了 <code>synchronized</code>。</p>
+<p><strong>为什么</strong>：拼接不产生新对象，循环里性能差距是数量级的；<code>StringBuffer</code> 只在多线程共享同一个缓冲区时才需要，实际极少。</p>
+<p><strong>怎么做</strong></p>
+<pre><code class="language-java">StringBuilder sb = new StringBuilder(1024);   // 预估容量，减少扩容
+sb.append("select * from user where id = ").append(id);
+sb.append(" and name = '").append(name).append("'");
+System.out.println(sb);
+
+sb.setLength(0);        // 复用缓冲区
+sb.reverse();           // 反转
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>StringBuilder</th>
+<th>StringBuffer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>线程安全</td>
+<td>否</td>
+<td>是（synchronized）</td>
+</tr>
+<tr>
+<td>性能</td>
+<td>高</td>
+<td>低</td>
+</tr>
+<tr>
+<td>适用</td>
+<td>单线程拼接（默认选它）</td>
+<td>多线程共享缓冲区</td>
+</tr>
+</tbody>
+</table>
+<p><strong>坑</strong>：不要用 StringBuilder 拼 SQL 直接执行（SQL 注入）；用参数化查询。扩容约为原来的 2 倍，容量预估能减少数组复制。</p>

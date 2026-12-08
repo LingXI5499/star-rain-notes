@@ -1,0 +1,80 @@
+<h3>8.1 SVG</h3>
+<p>矢量图，用标签描述图形，任意缩放不糊。</p>
+<pre><code class="language-html">&lt;svg width="100" height="100" viewBox="0 0 100 100"&gt;
+  &lt;circle cx="50" cy="50" r="40" fill="#f60" /&gt;
+  &lt;rect x="10" y="10" width="30" height="30" fill="#09f" /&gt;
+&lt;/svg&gt;
+</code></pre>
+<p>适合图标、图表、地图。可以直接用 CSS 改颜色，也能被 JS 操作。</p>
+<h3>8.2 Canvas 2D</h3>
+<p>像素级绘制，适合大量图形、游戏、图像处理。</p>
+<pre><code class="language-js">const ctx = canvas.getContext('2d')
+ctx.fillStyle = '#f60'
+ctx.fillRect(10, 10, 100, 50)
+ctx.beginPath()
+ctx.arc(200, 100, 40, 0, Math.PI * 2)
+ctx.fill()
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>SVG</th>
+<th>Canvas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本质</td>
+<td>矢量、DOM</td>
+<td>像素、位图</td>
+</tr>
+<tr>
+<td>缩放</td>
+<td>不糊</td>
+<td>会糊</td>
+</tr>
+<tr>
+<td>元素操作</td>
+<td>每个图形是节点</td>
+<td>整体一张画</td>
+</tr>
+<tr>
+<td>大量图形</td>
+<td>慢</td>
+<td>快</td>
+</tr>
+</tbody>
+</table>
+<h3>8.3 音视频</h3>
+<pre><code class="language-html">&lt;video controls poster="./cover.jpg"&gt;
+  &lt;source src="./movie.mp4" type="video/mp4"&gt;
+  &lt;track src="./subs.vtt" kind="subtitles" srclang="zh" label="中文"&gt;
+&lt;/video&gt;
+</code></pre>
+<p><code>&lt;track&gt;</code> 加载字幕。视频自动播放必须 <code>muted</code>，这是浏览器策略。</p>
+<h3>8.4 Web Worker</h3>
+<p>把耗时计算移出主线程：</p>
+<pre><code class="language-js">// main.js
+const worker = new Worker('./worker.js')
+worker.postMessage({ data: bigArray })
+worker.onmessage = e =&gt; console.log(e.data)
+
+// worker.js
+self.onmessage = e =&gt; {
+  const result = heavyCalc(e.data.data)
+  self.postMessage(result)
+}
+</code></pre>
+<p>Worker 里<strong>不能直接操作 DOM</strong>，只能算数据、发消息。适合大数据处理、图片压缩、加密。</p>
+<h3>8.5 Web Components</h3>
+<pre><code class="language-js">class MyCard extends HTMLElement {
+  connectedCallback() {
+    this.innerHTML = `&lt;div class="card"&gt;&lt;slot&gt;&lt;/slot&gt;&lt;/div&gt;`
+  }
+}
+customElements.define('my-card', MyCard)
+</code></pre>
+<pre><code class="language-html">&lt;my-card&gt;内容&lt;/my-card&gt;
+</code></pre>
+<p>核心是三件事：Custom Elements、Shadow DOM、HTML Templates。它让浏览器原生支持「组件」，不依赖框架。</p>

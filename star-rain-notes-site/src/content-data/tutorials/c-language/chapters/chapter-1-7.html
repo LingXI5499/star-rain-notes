@@ -1,0 +1,13 @@
+<pre><code class="language-c">#define MAX(a, b) ((a) &gt; (b) ? (a) : (b))   // 参数和整体都要加括号
+#define ARRAY_LEN(a) (sizeof(a) / sizeof((a)[0]))
+
+#include "local.h"    // 先找当前目录
+#include &lt;stdio.h&gt;    // 先找系统目录
+
+#ifdef DEBUG
+  #define LOG(fmt, ...) fprintf(stderr, fmt "\n", ##__VA_ARGS__)
+#else
+  #define LOG(fmt, ...) ((void)0)
+#endif
+</code></pre>
+<p>宏是文本替换，不是函数：没有类型检查，<code>MAX(i++, j++)</code> 会自增两次。能写 <code>static inline</code> 就别用宏。</p>

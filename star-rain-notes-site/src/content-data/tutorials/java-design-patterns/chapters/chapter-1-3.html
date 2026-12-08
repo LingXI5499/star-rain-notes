@@ -1,0 +1,53 @@
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>解决什么</th>
+<th>典型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>适配器</td>
+<td>接口不兼容</td>
+<td>老支付接口对接新系统</td>
+</tr>
+<tr>
+<td>桥接</td>
+<td>两个维度独立变化</td>
+<td>消息类型 × 发送渠道</td>
+</tr>
+<tr>
+<td>组合</td>
+<td>树形结构统一处理</td>
+<td>菜单、组织架构</td>
+</tr>
+<tr>
+<td>装饰器</td>
+<td>动态加功能</td>
+<td>Java IO 流、缓存装饰</td>
+</tr>
+<tr>
+<td>外观</td>
+<td>简化子系统调用</td>
+<td>一个 Service 封装三个下游</td>
+</tr>
+<tr>
+<td>享元</td>
+<td>共享细粒度对象</td>
+<td>池化、常量缓存</td>
+</tr>
+<tr>
+<td>代理</td>
+<td>控制访问</td>
+<td>Spring AOP、RPC 桩</td>
+</tr>
+</tbody>
+</table>
+<h3>3.1 代理是 Spring 的核心</h3>
+<pre><code class="language-java">@Transactional
+public void createOrder() { ... }
+</code></pre>
+<p><code>@Transactional</code> 能生效，是因为 Spring 用代理包了一层：先开事务，再调目标方法，最后提交或回滚。这也解释了两个经典坑：同类内部调用不走代理、<code>private</code> 方法加注解无效。</p>
+<h3>3.2 装饰器与代理的区别</h3>
+<p>装饰器是「增强功能」，调用方知道自己在装饰；代理是「控制访问」，调用方以为在调原对象。前者常层层包裹，后者常由框架生成。</p>

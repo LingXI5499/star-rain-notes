@@ -1,0 +1,25 @@
+<p><strong>要能讲清</strong></p>
+<ul>
+<li>RuoYi 官方有哪几个版本？RuoYi-Vue 与 RuoYi-Vue3 的区别？</li>
+<li>后端启动顺序？<code>application.yml</code> 与 <code>application-druid.yml</code> 各管什么？</li>
+<li>代码生成器怎么把表变成后端/前端/菜单 SQL？</li>
+<li>代码生成的字段配置里，“列表/查询/查询方式/显示类型/字典类型”各有什么用？</li>
+<li>RBAC 的表关系？菜单三级怎么分？</li>
+<li>数据字典为什么用值+标签？<code>useDict</code>/<code>dict-tag</code> 怎么用？</li>
+<li><code>BaseController</code>、<code>TableDataInfo</code>、<code>AjaxResult</code>、<code>BaseEntity</code> 各自职责？</li>
+<li>一个标准 Controller 的列表/详情/新增/修改/删除/导出怎么写？</li>
+<li>前端页面标准套路？<code>v-hasPermi</code> 与后端 <code>@PreAuthorize</code> 的关系？</li>
+<li>新模块怎么建？版本锁定和依赖加在哪？</li>
+<li>页面品牌化要改哪些文件？</li>
+<li>Vite 项目跨域为什么不能用 <code>vue.config.js</code>？</li>
+</ul>
+<p><strong>常见坑</strong></p>
+<ul>
+<li><code>ry-vue</code> 库名要反引号。</li>
+<li>MySQL 8 驱动类与依赖版本要匹配。</li>
+<li>Redis <code>database: 0</code> 与密码要正确。</li>
+<li>Vue3 代码生成模板要选对，否则生成 Vue2 页面。</li>
+<li>字典变量漏声明会导致页面空白。</li>
+<li>菜单组件路径配错会 404/空白。</li>
+<li><code>AjaxResult</code> 继承 <code>HashMap</code> 可能让 Swagger 解析异常。</li>
+</ul>

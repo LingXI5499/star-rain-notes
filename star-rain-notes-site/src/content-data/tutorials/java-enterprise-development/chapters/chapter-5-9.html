@@ -1,0 +1,25 @@
+<h3>6.1 能力验收</h3>
+<ul>
+<li>能说清 IoC 与 DI 的关系，并解释为什么推荐构造器注入。</li>
+<li>能写一个自定义注解 + 切面，实现方法耗时统计。</li>
+<li>能解释 <code>@Transactional</code> 在什么情况下失效，至少说出四种。</li>
+<li>遇到 <code>NoUniqueBeanDefinitionException</code> 能给出三种解法。</li>
+<li>能画出 bean 从实例化到销毁的关键节点。</li>
+</ul>
+<h3>6.2 自测题</h3>
+<ol>
+<li>IoC 和 DI 分别指什么？谁是原则谁是手段？</li>
+<li>构造器注入相比字段注入的三个优势？</li>
+<li><code>@Component</code> 与 <code>@Bean</code> 分别用在什么场景？</li>
+<li>单例 bean 为什么不能存请求级数据？</li>
+<li><code>@PostConstruct</code> 和 <code>ApplicationRunner</code> 的执行时机差别？</li>
+<li>AOP 的切点表达式 <code>execution(* com.example.service..*.*(..))</code> 每一段什么意思？</li>
+<li>为什么同类内部调用会让 <code>@Transactional</code> 失效？</li>
+<li><code>rollbackFor</code> 不写时，抛 <code>IOException</code> 会回滚吗？</li>
+<li>REQUIRED 和 REQUIRES_NEW 的区别，各举一个场景。</li>
+<li>三级缓存解决的是哪种循环依赖？哪种解决不了？</li>
+<li>扣库存为什么要用 <code>UPDATE ... WHERE count &gt;= n</code> 而不是先查再改？</li>
+<li>一个 Service 依赖了六个 Dao，说明什么问题，怎么改？</li>
+</ol>
+<hr />
+<p><strong>下一篇</strong>：<a href="/tutorials/java-enterprise-development/"><code>17-SpringMVC.md</code></a> 讲请求怎么从 URL 走到 Controller，再到 JSON 响应。</p>

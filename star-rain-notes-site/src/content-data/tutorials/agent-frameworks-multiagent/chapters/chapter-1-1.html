@@ -1,0 +1,108 @@
+<p>一个重要判断：能用固定流程解决的，不要交给模型自由发挥。</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>选择</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>步骤固定、结果要稳定</td>
+<td>Workflow</td>
+<td>可测试、成本低</td>
+</tr>
+<tr>
+<td>步骤不定、需要判断</td>
+<td>Agent</td>
+<td>灵活</td>
+</tr>
+<tr>
+<td>大部分固定、局部要判断</td>
+<td>Workflow 内嵌 Agent 节点</td>
+<td>兼顾</td>
+</tr>
+</tbody>
+</table>
+<h3>1.1 图的四要素</h3>
+<pre><code class="language-text">节点（Node）：一次动作，调用模型 / 调工具 / 纯计算
+边（Edge）：流向
+状态（State）：在节点间传递的数据
+条件路由：根据状态选下一条边
+</code></pre>
+<h3>1.2 常见控制结构</h3>
+<table>
+<thead>
+<tr>
+<th>结构</th>
+<th>用途</th>
+<th>风险</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>顺序</td>
+<td>流水线</td>
+<td>单点失败断链</td>
+</tr>
+<tr>
+<td>并行</td>
+<td>提速</td>
+<td>结果合并冲突</td>
+</tr>
+<tr>
+<td>分支</td>
+<td>分类处理</td>
+<td>条件写错走错路</td>
+</tr>
+<tr>
+<td>循环</td>
+<td>反复优化</td>
+<td>死循环、成本失控</td>
+</tr>
+<tr>
+<td>聚合</td>
+<td>多路汇总</td>
+<td>部分失败怎么算</td>
+</tr>
+</tbody>
+</table>
+<p><strong>循环必须有终止条件</strong>：最大轮数 + 质量阈值 + 超时，三者取先到。</p>
+<h3>1.3 角色分工</h3>
+<pre><code class="language-text">Router：判断任务类型，分发给对应流程
+Planner：拆解步骤，产出计划
+Executor：执行单步，调用工具
+Validator：检查结果是否达标
+Finalizer：汇总输出
+</code></pre>
+<p>不是每个流程都要五个角色。小任务用 Router + Executor 就够，硬套角色只会增加延迟。</p>
+<h3>1.4 失败处理</h3>
+<table>
+<thead>
+<tr>
+<th>失败</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>工具超时</td>
+<td>重试 1~2 次，指数退避</td>
+</tr>
+<tr>
+<td>工具报错</td>
+<td>把错误文本回传模型，让它换方案</td>
+</tr>
+<tr>
+<td>结果不合格</td>
+<td>回退到上一节点重做</td>
+</tr>
+<tr>
+<td>长时间无进展</td>
+<td>中断并上报人工</td>
+</tr>
+</tbody>
+</table>
+<h3>1.5 Checkpoint 与人工介入</h3>
+<p>长任务要能暂停和恢复：每个节点执行完写一次状态快照。人工审批点用 interrupt 挂起，等外部输入后从断点继续。</p>

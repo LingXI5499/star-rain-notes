@@ -1,0 +1,6 @@
+<ol>
+<li><strong>以为 <code>float</code> 更快所以都用它</strong>：精度问题带来的 bug 成本远高于那点性能。</li>
+<li><strong>忽略缓存局部性</strong>：同样的算法，数据结构布局不同可能差几倍。</li>
+<li><strong>认为多线程一定更快</strong>：线程切换、锁竞争、伪共享都会吃掉收益。</li>
+<li><strong>把「主频高」等同于「更快」</strong>：IPC 同样重要。</li>
+</ol>

@@ -1,0 +1,181 @@
+<h3>5.1 消息丢失的三个环节</h3>
+<table>
+<thead>
+<tr>
+<th>环节</th>
+<th>怎么丢</th>
+<th>对策</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>生产</td>
+<td>发出去没到 Broker</td>
+<td>同步发送 + 重试 + 本地消息表</td>
+</tr>
+<tr>
+<td>存储</td>
+<td>Broker 宕机没落盘</td>
+<td>同步刷盘 + 主从 + <code>acks=all</code></td>
+</tr>
+<tr>
+<td>消费</td>
+<td>没处理完就 ack</td>
+<td>手动 ack + 处理成功再确认</td>
+</tr>
+</tbody>
+</table>
+<p><strong>三段都要做，缺一段就会丢</strong>。</p>
+<h3>5.2 重复消费与幂等</h3>
+<p><strong>为什么会重复</strong>：网络超时重发、消费者重启、ack 丢失。</p>
+<p><strong>幂等的四种做法</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>做法</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>唯一索引</td>
+<td>数据库层兜底（最可靠）</td>
+</tr>
+<tr>
+<td>去重表</td>
+<td>记录已处理的消息 id</td>
+</tr>
+<tr>
+<td>Redis setnx</td>
+<td>处理前占位</td>
+</tr>
+<tr>
+<td>状态机</td>
+<td>只允许特定状态流转</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">// 唯一索引兜底
+try {
+    orderMapper.insert(order);   // order_no 唯一索引
+} catch (DuplicateKeyException e) {
+    log.warn("重复消息，忽略");
+}
+</code></pre>
+<pre><code class="language-java">// Redis 去重
+String key = "msg:" + msgId;
+if (!redis.setIfAbsent(key, "1", 24, TimeUnit.HOURS)) {
+    return;   // 已处理
+}
+</code></pre>
+<p><strong>幂等要设计在「业务唯一键」上</strong>，不是消息 id（消息 id 可能变）。</p>
+<h3>5.3 消息积压</h3>
+<table>
+<thead>
+<tr>
+<th>原因</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>消费者太少</td>
+<td>加消费者（不超过分区数）</td>
+</tr>
+<tr>
+<td>消费太慢</td>
+<td>优化逻辑、批量处理、异步化</td>
+</tr>
+<tr>
+<td>生产突增</td>
+<td>限流、削峰</td>
+</tr>
+<tr>
+<td>死循环重试</td>
+<td>先修 bug，再重置 offset</td>
+</tr>
+</tbody>
+</table>
+<p><strong>应急手段</strong>：</p>
+<ol>
+<li>临时扩容消费者（Kafka 加分区 + 加消费者）。</li>
+<li>把消息转存到临时 Topic，慢慢处理。</li>
+<li>丢弃非核心消息（谨慎）。</li>
+</ol>
+<h3>5.4 顺序消费</h3>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单队列单消费者</td>
+<td>最简单，吞吐低</td>
+</tr>
+<tr>
+<td>按 key 哈希到固定分区</td>
+<td>主流</td>
+</tr>
+<tr>
+<td>业务层排序</td>
+<td>消费后按版本号排序</td>
+</tr>
+</tbody>
+</table>
+<p><strong>注意</strong>：重试会打乱顺序。顺序消息失败一般「阻塞重试」，不能直接丢到重试队列。</p>
+<h3>5.5 本地消息表</h3>
+<pre><code class="language-text">1. 本地事务：业务表 + 消息表（同一事务）
+2. 定时任务扫描消息表，发送到 MQ
+3. 发送成功标记「已发送」
+4. 下游消费，幂等处理
+</code></pre>
+<pre><code class="language-sql">CREATE TABLE local_message (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    biz_id VARCHAR(64) NOT NULL,
+    topic VARCHAR(64) NOT NULL,
+    payload TEXT NOT NULL,
+    status TINYINT DEFAULT 0,   -- 0 待发 1 已发
+    retry_count INT DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+</code></pre>
+<p><strong>优点</strong>：不依赖 MQ 的事务消息，通用。<strong>缺点</strong>：多一张表、要写定时任务。</p>
+<h3>5.6 Outbox 与最终一致</h3>
+<p><strong>Outbox 模式</strong> = 本地消息表的升级版：业务表 + outbox 表同事务，CDC（如 Debezium）读 binlog 投递。</p>
+<pre><code class="language-text">业务写库（含 outbox）
+  → Debezium 订阅 binlog
+  → 投递到 Kafka
+  → 下游消费
+</code></pre>
+<p><strong>好处</strong>：业务代码不用管发消息，不会漏。</p>
+<h3>5.7 面试高频</h3>
+<ol>
+<li>为什么用 MQ？三个作用说清楚。</li>
+<li>RocketMQ 和 Kafka 的区别？怎么选？</li>
+<li>消息为什么会丢？三个环节怎么防？</li>
+<li>怎么保证不重复消费？</li>
+<li>消息积压怎么处理？</li>
+<li>顺序消息怎么实现？</li>
+<li>事务消息的原理？半消息是什么？</li>
+<li>Kafka 为什么快？</li>
+<li><code>acks</code> 的三个值分别什么含义？</li>
+<li>什么是 ISR？<code>min.insync.replicas</code> 作用？</li>
+<li>RabbitMQ 的 Exchange 有几种？</li>
+<li>本地消息表和事务消息怎么选？</li>
+</ol>
+<h3>5.8 本篇验收</h3>
+<p><strong>做一个「下单 → 发通知」的异步链路</strong>：</p>
+<ol>
+<li>下单接口只写库 + 发消息，立即返回。</li>
+<li>消费者收消息，发站内信（模拟）。</li>
+<li>消费者手动 ack，失败重试 3 次后进死信。</li>
+<li>用唯一索引保证「同一订单只发一次通知」。</li>
+<li>人为制造重复消息，验证幂等生效。</li>
+<li>人为停掉消费者 1 分钟，观察积压和恢复。</li>
+<li>写一个本地消息表 + 定时补偿任务。</li>
+</ol>
+<p>能做到「消息不丢、重复不慌、积压能查」，MQ 这关就过了。</p>
+<p><strong>全系列收尾</strong>：数据库 6 篇到这里结束。MySQL 是主战场，Redis 是必备，PG/Oracle 是加分项，NoSQL 和 MQ 是「知道什么时候该用」。下一步回到 <a href="/tutorials/"><code>../Java/</code></a> 把后端串起来。</p>

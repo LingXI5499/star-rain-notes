@@ -1,0 +1,12 @@
+<h3>6.1 一切皆文件</h3>
+<p>Linux 用统一的文件接口抽象设备：<code>/dev/sda</code>、<code>/proc/cpuinfo</code>、socket 都能 <code>read</code> / <code>write</code>。</p>
+<h3>6.2 inode 与目录</h3>
+<pre><code class="language-text">文件名 → 目录项 → inode → 数据块
+</code></pre>
+<p>inode 存元信息（权限、大小、时间、块指针），不存文件名。这解释了两件事：</p>
+<ul>
+<li>硬链接是多个文件名指向同一 inode，删除一个不影响数据。</li>
+<li>软链接是另一个文件，存的是路径，原文件删了就断链。</li>
+</ul>
+<h3>6.3 日志与崩溃一致性</h3>
+<p>写文件不是原子操作：可能写了数据没写元信息。日志式文件系统（ext4、NTFS）先写日志再改结构，崩溃后可以重放恢复。</p>

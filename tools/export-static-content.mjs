@@ -17,12 +17,16 @@ const source = path.join(site, '.cache/source');
 const data = path.join(site, 'src/content-data');
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const useImportCache = !process.argv.includes('--no-import-cache');
+const tutorialsOnly = process.argv.includes('--tutorials-only');
 const assetFile = path.join(source, 'asset-map.json');
 const assetMap = useImportCache && fs.existsSync(assetFile) ? read(assetFile) : {};
 const bundleFile = path.join(root, 'backend/content/static-site-content.json');
 const preservedBodies = new Map();
-if (fs.existsSync(bundleFile)) {
-  const previous = read(bundleFile);
+const previous = fs.existsSync(bundleFile) ? read(bundleFile) : null;
+if (tutorialsOnly && !previous) {
+  throw new Error('A content bundle is required to preserve existing blog entries');
+}
+if (previous) {
   for (const blog of previous.blogs || []) preservedBodies.set(`blogs/${blog.slug}/body.html`, blog);
   for (const course of previous.courses || []) for (const group of course.groups)
     for (const chapter of group.chapters) preservedBodies.set(`tutorials/${course.slug}/chapters/${chapter.slug}.html`, chapter);
@@ -131,13 +135,17 @@ function body(file, cachedFile) {
   if (plain(html) === '待编写') stats.placeholders++;
   return { bodyMarkdown: markdown, sourceSha256: hash };
 }
-const courses = fs.readdirSync(path.join(data, 'tutorials')).sort().map(slug => {
+const courseOrder = new Map(read(path.join(data, 'catalog.json')).courses.map((course, index) => [course.slug, index]));
+const slugs = fs.readdirSync(path.join(data, 'tutorials')).sort((left, right) =>
+  (courseOrder.get(left) ?? Number.MAX_SAFE_INTEGER) - (courseOrder.get(right) ?? Number.MAX_SAFE_INTEGER)
+  || left.localeCompare(right));
+const courses = slugs.map(slug => {
   const course = read(path.join(data, 'tutorials', slug, 'course.json'));
   return { ...course, groups: course.groups.map(group => ({ ...group, chapters: group.chapters.map(chapter => ({
     ...chapter, ...body(path.join(data, 'tutorials', slug, 'chapters', `${chapter.slug}.html`), path.join(source, 'chapters', slug, `${chapter.slug}.json`)),
   })) })) };
 });
-const blogs = fs.readdirSync(path.join(data, 'blogs')).sort().map(slug => ({
+const blogs = tutorialsOnly ? previous.blogs : fs.readdirSync(path.join(data, 'blogs')).sort().map(slug => ({
   ...read(path.join(data, 'blogs', slug, 'meta.json')),
   ...body(path.join(data, 'blogs', slug, 'body.html'), path.join(source, 'blogs', `${slug}.json`)),
 }));

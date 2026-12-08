@@ -1,6 +1,79 @@
-<p><strong>核心：</strong> 伪类 <code>:hover</code> 选择状态，伪元素 <code>::before</code>/<code>::after</code> 选择生成的装饰内容。</p>
-<p><strong>最小示例：</strong></p>
-<pre><code class="language-css">button:hover { background: orange; }
-h2::before { content: "★ "; }
+<h3>5.1 标准流</h3>
+<p>标签默认的排布规则：</p>
+<ul>
+<li>块元素独占一行，从上往下。</li>
+<li>行内元素一行多个，从左往右。</li>
+<li>遇到父级宽度不够，自动换行。</li>
+</ul>
+<p>标准流是「默认排队方式」，浮动和定位是「插队方式」。</p>
+<h3>5.2 三种显示模式</h3>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>代表标签</th>
+<th>独占一行</th>
+<th>宽高生效</th>
+<th>宽高由内容撑开</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>块级 block</td>
+<td><code>div</code>、<code>p</code>、<code>h1</code>、<code>ul</code>、<code>li</code></td>
+<td>是</td>
+<td>是</td>
+<td>否（宽度默认 100%）</td>
+</tr>
+<tr>
+<td>行内 inline</td>
+<td><code>span</code>、<code>a</code>、<code>strong</code></td>
+<td>否</td>
+<td><strong>否</strong></td>
+<td>是</td>
+</tr>
+<tr>
+<td>行内块 inline-block</td>
+<td><code>img</code>、<code>input</code>、<code>button</code></td>
+<td>否</td>
+<td>是</td>
+<td>是</td>
+</tr>
+</tbody>
+</table>
+<p><strong>行内元素的坑</strong>：给 <code>span</code> 设置 width/height 不生效；垂直方向的 margin/padding 也不生效（不影响布局）。</p>
+<pre><code class="language-css">span {
+  display: inline-block;   /* 转成行内块，宽高生效 */
+}
 </code></pre>
-<p><strong>学完能做：</strong> 识别交互状态伪类和内容伪元素。</p>
+<h3>5.3 display 转换</h3>
+<pre><code class="language-css">display: block;          /* 转块级：独占一行 */
+display: inline;         /* 转行内 */
+display: inline-block;   /* 转行内块 */
+display: flex;           /* 变成弹性容器 */
+display: none;           /* 隐藏，不占位 */
+</code></pre>
+<p><code>display: none</code> 与 <code>visibility: hidden</code> 的区别：</p>
+<ul>
+<li><code>display: none</code>：元素从布局中消失，不占位。</li>
+<li><code>visibility: hidden</code>：元素不可见，但仍占位。</li>
+</ul>
+<h3>5.4 案例：热词标签</h3>
+<p>课程 day04 的综合案例。</p>
+<pre><code class="language-css">a {
+  display: block;
+  width: 200px;
+  height: 80px;
+  background-color: #3064bb;
+  color: #fff;
+  text-decoration: none;
+  text-align: center;
+  line-height: 80px;
+  font-size: 18px;
+}
+
+a:hover {
+  background-color: #608dd9;
+}
+</code></pre>
+<p><code>a</code> 是行内元素，宽高不生效，所以先 <code>display: block</code>，再用 <code>line-height: 80px</code> 垂直居中。</p>

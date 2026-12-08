@@ -1,0 +1,186 @@
+<h3>6.1 模块是什么</h3>
+<p><strong>模块就是一个 <code>.py</code> 文件</strong>。文件名就是模块名，里面可以有函数、类、变量。</p>
+<pre><code class="language-text">my_module1.py   → 模块名 my_module1
+</code></pre>
+<p>模块的价值：把代码按职责拆分，避免一个文件几千行。</p>
+<h3>6.2 五种导入方式</h3>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>用法</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>import 模块名</code></td>
+<td><code>模块名.功能()</code></td>
+<td>最推荐，来源清晰</td>
+</tr>
+<tr>
+<td><code>import 模块1, 模块2</code></td>
+<td>同上</td>
+<td>一次导多个</td>
+</tr>
+<tr>
+<td><code>from 模块名 import 功能</code></td>
+<td>直接用 <code>功能()</code></td>
+<td>常用功能</td>
+</tr>
+<tr>
+<td><code>from 模块名 import *</code></td>
+<td>全部导入</td>
+<td>不推荐，容易命名冲突</td>
+</tr>
+<tr>
+<td><code>import 模块名 as 别名</code></td>
+<td><code>别名.功能()</code></td>
+<td>名字长时</td>
+</tr>
+<tr>
+<td><code>from 模块名 import 功能 as 别名</code></td>
+<td><code>别名()</code></td>
+<td>功能名冲突时</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-python">import time
+time.sleep(1)
+
+from time import sleep
+sleep(1)
+
+from time import *
+sleep(1)
+
+import time as t
+t.sleep(1)
+</code></pre>
+<blockquote>
+<p>规范：import 写在文件开头，按「标准库 → 第三方库 → 本项目模块」分组。</p>
+</blockquote>
+<h3>6.3 自定义模块与 <code>__main__</code></h3>
+<pre><code class="language-python"># my_module1.py
+def test(a, b):
+    print(a + b)
+
+if __name__ == "__main__":
+    test(1, 1)      # 只有直接运行本文件时才执行
+</code></pre>
+<p><strong>原理</strong>：每个模块都有一个 <code>__name__</code> 变量。</p>
+<ul>
+<li>直接运行该文件：<code>__name__ == "__main__"</code>。</li>
+<li>被其他文件 import：<code>__name__ == 模块名</code>。</li>
+</ul>
+<p>这句话的作用：<strong>测试代码只在直接运行时跑，被导入时不跑</strong>。这是 Python 项目的标准写法。</p>
+<p><strong>同名覆盖的坑</strong>：<code>from a import *</code> 后又 <code>from b import *</code>，同名函数以后导入的为准。所以生产代码禁用 <code>import *</code>。</p>
+<p><strong><code>__all__</code></strong>：控制 <code>from 模块 import *</code> 时到底导出哪些名字。</p>
+<pre><code class="language-python"># my_module1.py
+__all__ = ["test"]
+
+def test(a, b):
+    print(a + b)
+
+def _helper():
+    pass
+</code></pre>
+<h3>6.4 包：把模块装进文件夹</h3>
+<p><strong>包就是带 <code>__init__.py</code> 的文件夹</strong>，用来管理一组相关模块。</p>
+<pre><code class="language-text">my_package/
+├── __init__.py
+├── my_module1.py
+└── my_module2.py
+</code></pre>
+<p><strong>导入包的三种方式</strong>：</p>
+<pre><code class="language-python">import my_package.my_module1
+my_package.my_module1.info_print1()
+
+from my_package import my_module1
+my_module1.info_print1()
+
+from my_package.my_module1 import info_print1
+info_print1()
+</code></pre>
+<p><strong><code>from 包 import *</code></strong> 需要在 <code>__init__.py</code> 里写 <code>__all__ = ["my_module1", "my_module2"]</code>，否则不会导入子模块。</p>
+<p><strong><code>__init__.py</code> 的作用</strong>：</p>
+<ol>
+<li>标识这个文件夹是 Python 包（Python 3.3+ 有命名空间包，但常规项目仍写）。</li>
+<li>可以在里面做初始化、批量导入、定义 <code>__all__</code>。</li>
+</ol>
+<h3>6.5 pip、venv 与依赖管理</h3>
+<p><strong>pip 安装</strong>：</p>
+<pre><code class="language-bash">pip install pyecharts
+pip install pyecharts==1.9.1          # 指定版本
+pip install -i https://pypi.tuna.tsinghua.edu.cn/simple pyecharts   # 清华源
+pip uninstall pyecharts
+pip list                               # 已安装列表
+pip show pyecharts                     # 包详情
+</code></pre>
+<p><strong>虚拟环境</strong>：每个项目一套独立依赖，避免版本冲突。</p>
+<pre><code class="language-bash">python -m venv venv          # 在项目下创建 venv 文件夹
+venv\Scripts\activate        # Windows 激活
+deactivate                   # 退出
+
+pip freeze &gt; requirements.txt    # 导出依赖
+pip install -r requirements.txt  # 按清单安装
+</code></pre>
+<p><strong>PyCharm 里装包</strong>：<code>Settings → Project → Python Interpreter → +</code>，搜索包名安装。注意选中的解释器要和运行配置一致，否则「装了但导入不了」。</p>
+<h3>6.6 项目结构建议</h3>
+<pre><code class="language-text">project/
+├── venv/                  # 虚拟环境，不进 Git
+├── src/                   # 源码
+│   ├── __init__.py
+│   ├── main.py            # 入口
+│   ├── utils/             # 工具包
+│   │   ├── __init__.py
+│   │   └── file_util.py
+│   └── config.py
+├── tests/                 # 测试
+├── requirements.txt
+└── README.md
+</code></pre>
+<p>小项目不必这么重，但「入口、工具、配置、测试」四块分开，是从脚本走向工程的第一步。</p>
+<h3>6.7 案例：自定义工具包 my_utils</h3>
+<p>课程 09 的收尾案例，源码在 <code>09_异常_模块_包/my_utils/</code>。</p>
+<pre><code class="language-text">my_utils/
+├── __init__.py
+├── str_util.py
+└── file_util.py
+</code></pre>
+<pre><code class="language-python"># str_util.py
+def str_reverse(s):
+    return s[::-1]
+
+def substr(s, x, y):
+    return s[x:y]
+</code></pre>
+<pre><code class="language-python"># file_util.py
+def print_file_info(file_name):
+    f = None
+    try:
+        f = open(file_name, "r", encoding="utf-8")
+        print(f.read())
+    except FileNotFoundError:
+        print(f"文件 {file_name} 不存在")
+    finally:
+        if f:
+            f.close()
+
+def append_to_file(file_name, data):
+    with open(file_name, "a", encoding="utf-8") as f:
+        f.write(data)
+</code></pre>
+<p>使用：</p>
+<pre><code class="language-python">from my_utils import str_util, file_util
+
+print(str_util.str_reverse("hello"))       # olleh
+file_util.append_to_file("log.txt", "新日志\n")
+</code></pre>
+<h3>6.8 本章验收</h3>
+<ol>
+<li>写一个 <code>math_utils.py</code>，提供 <code>add</code>、<code>sub</code>、<code>mul</code>、<code>div</code>，并加 <code>if __name__ == "__main__"</code> 自测。</li>
+<li>建一个包 <code>tools</code>，内含 <code>str_tools.py</code> 和 <code>file_tools.py</code>，用三种方式导入验证。</li>
+<li>用 venv 建环境，装 <code>pyecharts</code>，导出 <code>requirements.txt</code>。</li>
+<li>解释：为什么 <code>from module import *</code> 不推荐？<code>__all__</code> 解决什么问题？</li>
+</ol>

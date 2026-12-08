@@ -1,0 +1,27 @@
+---
+import { vocabCategories, vocabCategoryHref, vocabTopicHref } from '../../utils/vocabulary-books';
+interface Props { categoryCode?: string; topicCode?: string; counts: Record<string, number>; total: number; }
+const { categoryCode, topicCode, counts, total } = Astro.props;
+const category = vocabCategories.find((item) => item.code === categoryCode);
+---
+
+<section class="english-taxonomy-filters" data-english-filters aria-label="两级分类筛选">
+  <div class="english-filter-selects">
+    <label>一级分类<select data-english-primary aria-label="一级分类">
+      <option value="/english/vocabulary/" selected={!category}>全部分类（{total}）</option>
+      {vocabCategories.map((item) => <option value={vocabCategoryHref(item)} selected={item.code === categoryCode}>{item.title}（{counts[item.code] || 0}）</option>)}
+    </select></label>
+    <label>二级主题<select data-english-secondary aria-label="二级主题" disabled={!category}>
+      <option value={category ? vocabCategoryHref(category) : '/english/vocabulary/'} selected={!topicCode}>全部主题</option>
+      {category?.topics.map((topic) => <option value={vocabTopicHref(topic)} selected={topic.code === topicCode}>{topic.title}（{counts[topic.code] || 0}）</option>)}
+    </select></label>
+  </div>
+  <div class="english-filter-row"><span class="english-filter-label">一级分类</span><nav class="english-filter-options" aria-label="一级分类">
+    <a data-english-filter href="/english/vocabulary/" aria-current={!category ? 'true' : undefined}>全部<span>{total}</span></a>
+    {vocabCategories.map((item) => <a data-english-filter href={vocabCategoryHref(item)} aria-current={item.code === categoryCode ? 'true' : undefined}>{item.title}<span>{counts[item.code] || 0}</span></a>)}
+  </nav></div>
+  <div class="english-filter-row"><span class="english-filter-label">二级主题</span><nav class="english-filter-options" aria-label="二级主题">
+    <a data-english-filter href={category ? vocabCategoryHref(category) : '/english/vocabulary/'} aria-current={!topicCode ? 'true' : undefined}>全部主题</a>
+    {category ? category.topics.map((topic) => <a data-english-filter href={vocabTopicHref(topic)} aria-current={topic.code === topicCode ? 'true' : undefined}>{topic.title}<span>{counts[topic.code] || 0}</span></a>) : <span class="english-filter-hint">选择一级分类后，可继续筛选主题</span>}
+  </nav></div>
+</section>

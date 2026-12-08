@@ -1,0 +1,103 @@
+<h3>11.1 按钮</h3>
+<pre><code class="language-css">.btn {
+  display: inline-block;
+  padding: 0 20px;
+  height: 40px;
+  line-height: 40px;
+  border-radius: 20px;
+  background-color: #f60;
+  color: #fff;
+  font-size: 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.btn:hover {
+  background-color: #e05500;
+}
+</code></pre>
+<p>变体：主按钮、次按钮（描边）、危险按钮（红色）、禁用按钮（灰 + <code>not-allowed</code>）。</p>
+<h3>11.2 卡片</h3>
+<pre><code class="language-css">.card {
+  width: 270px;
+  padding: 30px 20px;
+  background-color: #fff;
+  border-radius: 10px;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+</code></pre>
+<p>卡片三件套：白底、圆角、阴影。悬停上浮是电商/课程列表的标配。</p>
+<h3>11.3 新闻列表</h3>
+<pre><code class="language-css">.news li {
+  display: flex;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.news li img {
+  width: 80px;
+  height: 60px;
+  object-fit: cover;
+  margin-right: 12px;
+  border-radius: 4px;
+}
+
+.news li .text {
+  flex: 1;
+}
+
+.news li .time {
+  color: #999;
+  font-size: 12px;
+}
+</code></pre>
+<p><code>object-fit: cover</code> 让图片裁切填满且不变形，比 <code>background-size: cover</code> 更适合 <code>&lt;img&gt;</code>。</p>
+<h3>11.4 页脚</h3>
+<pre><code class="language-css">.footer {
+  background-color: #333;
+  color: #ccc;
+  padding: 40px 0;
+}
+
+.footer .wrapper {
+  display: flex;
+  justify-content: space-between;
+}
+
+.footer dl dt {
+  font-size: 16px;
+  color: #fff;
+  margin-bottom: 12px;
+}
+
+.footer dl dd {
+  line-height: 28px;
+  font-size: 12px;
+}
+</code></pre>
+<p>页脚链接用 <code>dl &gt; dt/dd</code> 语义更清楚，也可以用多列 <code>ul</code>。</p>
+<h3>11.5 空状态与徽章</h3>
+<pre><code class="language-css">.empty {
+  padding: 60px 0;
+  text-align: center;
+  color: #999;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  background-color: #f60;
+  color: #fff;
+  border-radius: 10px;
+  font-size: 12px;
+}
+</code></pre>

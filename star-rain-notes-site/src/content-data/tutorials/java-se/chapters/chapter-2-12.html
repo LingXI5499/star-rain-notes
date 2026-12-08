@@ -1,10 +1,68 @@
-<h2>本章知识点</h2>
-<ul>
-<li>标准输入、标准输出与标准错误的概念</li>
-<li>System.out.print、println、printf</li>
-<li>Scanner 的创建与基本读取方法</li>
-<li>next、nextLine、nextInt、nextDouble 的差异</li>
-<li>Scanner 混合读取时的换行问题</li>
-<li>格式化输出的基础</li>
-<li>控制台输入的边界与简单校验思路</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>语法</th>
+<th>作用</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>class</code> / <code>interface</code></td>
+<td>类/接口</td>
+<td>接口方法默认 <code>public abstract</code></td>
+</tr>
+<tr>
+<td><code>extends</code> / <code>implements</code></td>
+<td>继承/实现</td>
+<td>类单继承，接口多实现</td>
+</tr>
+<tr>
+<td><code>super</code> / <code>this</code></td>
+<td>父类/当前对象引用</td>
+<td><code>super()</code> 必须在构造器第一行</td>
+</tr>
+<tr>
+<td><code>@Override</code></td>
+<td>编译期检查重写</td>
+<td>参数列表必须一致</td>
+</tr>
+<tr>
+<td><code>abstract</code></td>
+<td>抽象类/方法</td>
+<td>抽象类不能实例化</td>
+</tr>
+<tr>
+<td><code>final</code></td>
+<td>类不可继承、方法不可重写、变量不可变</td>
+<td><code>final</code> 引用不可变，对象内容可变</td>
+</tr>
+<tr>
+<td><code>static</code></td>
+<td>类级别</td>
+<td>静态方法不能直接访问实例成员</td>
+</tr>
+<tr>
+<td><code>record</code></td>
+<td>不可变数据载体</td>
+<td>自动生成构造器、getter、equals/hashCode</td>
+</tr>
+</tbody>
+</table>
+<p><strong>代码示例</strong>：</p>
+<pre><code class="language-java">public interface Pay {
+    void pay(int amount);
+}
+
+public abstract class AbstractPay implements Pay {
+    protected final String channel;
+    protected AbstractPay(String channel) { this.channel = channel; }
+}
+
+public class AliPay extends AbstractPay {
+    public AliPay() { super("alipay"); }
+    @Override public void pay(int amount) {
+        System.out.println(channel + " pay " + amount);
+    }
+}
+</code></pre>

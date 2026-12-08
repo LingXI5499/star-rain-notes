@@ -1,0 +1,51 @@
+<h3>4.1 两者的取舍</h3>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>TCP</th>
+<th>UDP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>连接</td>
+<td>面向连接，需握手</td>
+<td>无连接，直接发</td>
+</tr>
+<tr>
+<td>可靠性</td>
+<td>确认、重传、按序</td>
+<td>不保证送达与顺序</td>
+</tr>
+<tr>
+<td>流量控制</td>
+<td>滑动窗口</td>
+<td>无</td>
+</tr>
+<tr>
+<td>拥塞控制</td>
+<td>有（慢启动、拥塞避免）</td>
+<td>无，需应用层自己做</td>
+</tr>
+<tr>
+<td>典型场景</td>
+<td>HTTP、数据库、SSH</td>
+<td>DNS、音视频、游戏、QUIC 底层</td>
+</tr>
+</tbody>
+</table>
+<h3>4.2 三次握手与四次挥手</h3>
+<pre><code class="language-text">握手：SYN → SYN+ACK → ACK
+挥手：FIN → ACK → FIN → ACK（主动关闭方最后等 2MSL）
+</code></pre>
+<p>为什么是三次而不是两次：两次无法让双方都确认「对方的接收能力正常」。第三次 ACK 的存在，是为了防止历史连接请求突然到达造成误建。</p>
+<p><code>TIME_WAIT</code> 大量堆积通常出现在短连接场景，解决方向是连接池或 keep-alive，而不是简单调小内核参数。</p>
+<h3>4.3 粘包不是 TCP 的错</h3>
+<p>TCP 是字节流，没有消息边界。发送方两次 <code>send</code>，接收方可能一次 <code>read</code> 全拿到。解决办法在应用层：</p>
+<ul>
+<li>固定长度</li>
+<li>分隔符（如换行）</li>
+<li>长度前缀（最常用：先读 4 字节长度，再读正文）</li>
+</ul>
+<p>HTTP 用 <code>Content-Length</code> 或分块传输解决的就是这件事。</p>

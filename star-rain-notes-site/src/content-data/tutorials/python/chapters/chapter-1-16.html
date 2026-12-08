@@ -1,0 +1,71 @@
+<table>
+<thead>
+<tr>
+<th>报错</th>
+<th>最常见的原因</th>
+<th>一句话修法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SyntaxError: invalid character</code></td>
+<td>中文引号/冒号/括号</td>
+<td>切英文输入法重打</td>
+</tr>
+<tr>
+<td><code>IndentationError</code></td>
+<td>缩进不一致</td>
+<td>统一 4 空格，Tab 转空格</td>
+</tr>
+<tr>
+<td><code>NameError</code></td>
+<td>变量没定义或拼错</td>
+<td>检查定义位置、大小写</td>
+</tr>
+<tr>
+<td><code>TypeError: can only concatenate str</code></td>
+<td>字符串拼数字</td>
+<td><code>str(num)</code> 转换</td>
+</tr>
+<tr>
+<td><code>TypeError: 'NoneType' object is not subscriptable</code></td>
+<td>函数没返回却当下标用</td>
+<td>检查 <code>return</code></td>
+</tr>
+<tr>
+<td><code>IndexError</code></td>
+<td>下标越界</td>
+<td>打印 <code>len()</code> 检查范围</td>
+</tr>
+<tr>
+<td><code>KeyError</code></td>
+<td>字典键不存在</td>
+<td>用 <code>.get(key, default)</code></td>
+</tr>
+<tr>
+<td><code>ValueError: invalid literal for int()</code></td>
+<td>字符串不是数字</td>
+<td>先 <code>isdigit()</code> 判断</td>
+</tr>
+<tr>
+<td><code>FileNotFoundError</code></td>
+<td>路径错/文件不存在</td>
+<td>打印绝对路径，检查工作目录</td>
+</tr>
+<tr>
+<td><code>UnicodeDecodeError</code></td>
+<td>编码不对</td>
+<td>试 <code>encoding="utf-8"</code> / <code>"gbk"</code></td>
+</tr>
+<tr>
+<td><code>ModuleNotFoundError</code></td>
+<td>包没装/解释器不对</td>
+<td><code>pip install</code>，检查 PyCharm 解释器</td>
+</tr>
+<tr>
+<td><code>RecursionError</code></td>
+<td>递归太深</td>
+<td>改循环或加终止条件</td>
+</tr>
+</tbody>
+</table>

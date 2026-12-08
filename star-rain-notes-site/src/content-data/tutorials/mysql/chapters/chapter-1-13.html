@@ -1,0 +1,84 @@
+<h3>12.1 慢查询日志</h3>
+<pre><code class="language-sql">SET GLOBAL slow_query_log = ON;
+SET GLOBAL long_query_time = 1;          -- 超过 1 秒记录
+SET GLOBAL log_queries_not_using_indexes = ON;
+</code></pre>
+<pre><code class="language-bash">mysqldumpslow -s t -t 10 /var/log/mysql/slow.log
+</code></pre>
+<h3>12.2 常见慢 SQL</h3>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>问题</th>
+<th>改法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>深分页 <code>LIMIT 100000, 10</code></td>
+<td>扫 10 万行</td>
+<td>用游标/子查询定位</td>
+</tr>
+<tr>
+<td><code>COUNT(*)</code> 大表</td>
+<td>全扫</td>
+<td>用近似值或缓存</td>
+</tr>
+<tr>
+<td><code>ORDER BY</code> 无索引</td>
+<td>filesort</td>
+<td>加排序字段索引</td>
+</tr>
+<tr>
+<td><code>%xxx%</code> 模糊</td>
+<td>全扫</td>
+<td>全文索引/搜索引擎</td>
+</tr>
+<tr>
+<td>大表 JOIN</td>
+<td>笛卡尔积</td>
+<td>小表驱动、加索引</td>
+</tr>
+<tr>
+<td><code>SELECT *</code></td>
+<td>多读无用列</td>
+<td>只查需要的列</td>
+</tr>
+</tbody>
+</table>
+<p><strong>深分页优化</strong>：</p>
+<pre><code class="language-sql">-- 差
+SELECT * FROM orders ORDER BY id LIMIT 100000, 10;
+
+-- 好：记住上一页最后一个 id
+SELECT * FROM orders WHERE id &gt; 100000 ORDER BY id LIMIT 10;
+
+-- 或者子查询
+SELECT * FROM orders o
+JOIN (SELECT id FROM orders ORDER BY id LIMIT 100000, 10) t ON o.id = t.id;
+</code></pre>
+<h3>12.3 表设计</h3>
+<ol>
+<li>字段尽量 <code>NOT NULL</code> + 默认值（NULL 影响索引和统计）。</li>
+<li>金额 <code>DECIMAL</code>，时间 <code>DATETIME</code>。</li>
+<li>单表字段不要太多（宽表拆冷热）。</li>
+<li>大字段（TEXT/BLOB）拆到扩展表。</li>
+<li>合理使用冗余字段（减少 JOIN），但要保证一致性。</li>
+</ol>
+<h3>12.4 参数调优</h3>
+<pre><code class="language-ini">innodb_buffer_pool_size = 4G      # 内存的 50%—70%
+innodb_log_file_size = 512M
+max_connections = 500
+slow_query_log = 1
+long_query_time = 1
+</code></pre>
+<p><strong><code>innodb_buffer_pool_size</code> 是最重要的参数</strong>：缓存数据页和索引页，命中率高，磁盘 IO 就少。</p>
+<h3>12.5 单表 2000 万行的说法</h3>
+<p>这是经验值，不是硬限制。真实判断标准：</p>
+<ul>
+<li>索引能不能覆盖查询。</li>
+<li>单表数据量 + 索引是否能放进 Buffer Pool。</li>
+<li>查询是否走索引、扫描行数多少。</li>
+</ul>
+<p><strong>2000 万行有合适索引照样快，200 万行全表扫照样慢。</strong></p>

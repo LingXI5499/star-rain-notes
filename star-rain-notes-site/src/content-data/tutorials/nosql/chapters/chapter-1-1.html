@@ -1,0 +1,42 @@
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>关系型合适吗</th>
+<th>更合适的选择</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>订单、账户、库存</td>
+<td>合适（强事务）</td>
+<td>MySQL</td>
+</tr>
+<tr>
+<td>商品详情（字段常变）</td>
+<td>别扭（改表成本高）</td>
+<td>MongoDB</td>
+</tr>
+<tr>
+<td>全文搜索</td>
+<td>不合适（LIKE 太慢）</td>
+<td>Elasticsearch</td>
+</tr>
+<tr>
+<td>海量日志写入</td>
+<td>不合适（单机瓶颈）</td>
+<td>Cassandra / ClickHouse</td>
+</tr>
+<tr>
+<td>社交关系、推荐</td>
+<td>不合适（JOIN 太深）</td>
+<td>Neo4j</td>
+</tr>
+<tr>
+<td>设备时序数据</td>
+<td>不合适（量大、按时间查）</td>
+<td>InfluxDB / TDengine</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一句话</strong>：MySQL 管「必须准确」的数据，NoSQL 管「量大、结构活、要快」的数据。</p>

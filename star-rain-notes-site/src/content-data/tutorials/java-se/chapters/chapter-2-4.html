@@ -1,10 +1,132 @@
-<h2>本章知识点</h2>
+<h3>3.1 封装的概念与意义（提纲 21）</h3>
+<p>封装 = 把数据和对数据的处理放在同一个类里，并<strong>合理隐藏、合理暴露</strong>。</p>
 <ul>
-<li>IDE 与 IntelliJ IDEA 的定位</li>
-<li>Project、Module、Source Root、Package、Class 的基本层级</li>
-<li>创建 Java 工程、模块、包与类</li>
-<li>IDEA 运行 Java 程序的基本过程</li>
-<li>Run Configuration 的基本概念</li>
-<li>断点、单步执行、变量查看与调用栈</li>
-<li>编译错误、运行错误与 Debug 的基本排查方法</li>
+<li>隐藏：<code>private</code> 修饰字段，外部不能直接改；</li>
+<li>暴露：<code>public</code> 的 getter/setter 或业务方法，外部通过“合法入口”访问；</li>
+<li>好处：可以在 setter 里做校验（年龄不能为负、余额不能透支），修改内部结构不影响调用方。</li>
 </ul>
+<pre><code class="language-java">public class Account {
+    private double balance;
+
+    public void deposit(double money) {
+        if (money &lt;= 0) {
+            throw new IllegalArgumentException("存款必须大于 0");
+        }
+        balance += money;
+    }
+
+    public double getBalance() {
+        return balance;
+    }
+}
+</code></pre>
+<h3>3.2 访问修饰符（提纲 22）</h3>
+<table>
+<thead>
+<tr>
+<th>修饰符</th>
+<th>本类</th>
+<th>同包</th>
+<th>子孙类</th>
+<th>任意类</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>private</code></td>
+<td>✅</td>
+<td>❌</td>
+<td>❌</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>缺省（不写）</td>
+<td>✅</td>
+<td>✅</td>
+<td>❌</td>
+<td>❌</td>
+</tr>
+<tr>
+<td><code>protected</code></td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>❌</td>
+</tr>
+<tr>
+<td><code>public</code></td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>经验：字段一律 <code>private</code>；给外部用的方法 <code>public</code>；给子类扩展的用 <code>protected</code>；包内工具方法用缺省。</p>
+</blockquote>
+<h3>3.3 getter/setter 与数据保护（提纲 23—24）</h3>
+<pre><code class="language-java">public class Student {
+    private int age;
+
+    public int getAge() {
+        return age;
+    }
+
+    public void setAge(int age) {
+        if (age &lt; 0 || age &gt; 150) {
+            throw new IllegalArgumentException("年龄非法：" + age);
+        }
+        this.age = age;
+    }
+}
+</code></pre>
+<p><strong>不可变对象</strong>（<code>String</code>、<code>Integer</code>、<code>LocalDate</code> 都是）：</p>
+<ul>
+<li>类用 <code>final</code> 修饰，不能被继承；</li>
+<li>字段 <code>private final</code>，只读；</li>
+<li>不提供 setter；</li>
+<li>如果字段是可变对象（数组、集合、日期），构造时做<strong>防御性拷贝</strong>，getter 返回拷贝。</li>
+</ul>
+<pre><code class="language-java">public final class Range {
+    private final int[] values;
+
+    public Range(int[] values) {
+        this.values = values.clone();
+    }
+
+    public int[] getValues() {
+        return values.clone();
+    }
+}
+</code></pre>
+<h3>3.4 JavaBean（实体类）（提纲 25—26）</h3>
+<p>JavaBean 是“只负责存数据”的标准实体类：</p>
+<ol>
+<li>字段全部 <code>private</code>；</li>
+<li>提供 <code>public</code> 的 getter/setter；</li>
+<li>提供无参构造器（有参可选）；</li>
+<li>通常实现 <code>Serializable</code>（需要序列化时）。</li>
+</ol>
+<pre><code class="language-java">public class Movie {
+    private int id;
+    private String name;
+    private double price;
+
+    public Movie() { }
+
+    public Movie(int id, String name, double price) {
+        this.id = id;
+        this.name = name;
+        this.price = price;
+    }
+    // getter/setter 省略
+}
+</code></pre>
+<p>实体类只存数据，业务处理交给 <code>MovieOperator</code> 这类“操作类”，实现<strong>数据与业务分离</strong>。</p>
+<p><strong>自测三问</strong></p>
+<ol>
+<li>封装为什么不是“字段全 private + 全加 getter/setter”这么简单？</li>
+<li>不可变对象有什么好处？为什么可变字段要做防御性拷贝？</li>
+<li>JavaBean 为什么必须有无参构造器？（提示：反射/框架）</li>
+</ol>
