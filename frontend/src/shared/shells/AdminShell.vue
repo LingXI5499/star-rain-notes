@@ -221,10 +221,6 @@ const navGroups = computed(() => {
       short: '协',
       items: [
         { label: '审核中心', short: '审', to: accountPath('/reviews'), visible: auth.hasPermission('review:read') },
-        {
-          label: '留言管理', short: '言', to: accountPath('/messages/manage'),
-          visible: auth.canManage('message:read-admin'),
-        },
       ],
     },
     {
@@ -232,6 +228,7 @@ const navGroups = computed(() => {
       label: '站点',
       short: '站',
       items: [
+        { label: '网站导航', short: '导', to: accountPath('/site/navigation'), visible: auth.canManage('site:config-manage') },
         { label: '站点设置', short: '设', to: accountPath('/site/settings'), visible: auth.canManage('site:config-manage') },
       ],
     },

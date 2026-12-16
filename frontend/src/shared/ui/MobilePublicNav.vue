@@ -34,7 +34,7 @@ const primary = [
 ]
 const more = [
   { path: '/portfolio', label: '作品', description: '查看工程案例与项目复盘' },
-  { path: '/messages', label: '留言', description: '交流想法与学习心得' },
+  { path: '/navigation', label: '导航', description: '常用软件与平台的官方入口' },
   { path: '/about', label: '关于', description: '认识作者与这套知识系统' },
   { path: '/search', label: '搜索', description: '查找站内内容' },
 ]

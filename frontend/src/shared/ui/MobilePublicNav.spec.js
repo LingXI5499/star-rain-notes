@@ -59,7 +59,7 @@ describe('mobile public navigation', () => {
   it('offers secondary pages and the account center from the homepage', async () => {
     await open('/'); await button('更多').trigger('click'); await flushPromises()
     const sheet=document.querySelector('[role="dialog"]')
-    for(const path of ['/portfolio','/messages','/about','/search']) expect(sheet.querySelector(`a[href="${path}"]`)).not.toBeNull()
+    for(const path of ['/portfolio','/navigation','/about','/search']) expect(sheet.querySelector(`a[href="${path}"]`)).not.toBeNull()
     expect(sheet.querySelector('a[href="/center"]')).not.toBeNull()
   })
   it('restores focus and the previous body scrolling mode on Escape', async () => {

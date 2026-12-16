@@ -26,7 +26,7 @@ const icpRecord = import.meta.env.VITE_ICP_RECORD || ''
 const securityRecord = import.meta.env.VITE_PUBLIC_SECURITY_RECORD || ''
 const securityCode = import.meta.env.VITE_PUBLIC_SECURITY_CODE || ''
 
-/* 与顶栏同一顺序：教程 → 博客 → 作品 → 英语 → 留言 → 关于 */
+/* 与顶栏同一顺序：教程 → 博客 → 作品 → 英语 → 导航 → 关于 */
 /**
  * nav条目列表；通过 computed 建立。
  * 该值由依赖自动重新计算，不作为独立可写状态维护。
@@ -36,7 +36,7 @@ const navItems = computed(() => [
   { label: '博客', to: contentPath('/blog') },
   { label: '作品', to: contentPath('/portfolio') },
   { label: '英语', to: contentPath('/english') },
-  { label: '留言', to: contentPath('/messages') },
+  { label: '导航', to: contentPath('/navigation') },
   { label: '关于', to: contentPath('/about') },
 ])
 

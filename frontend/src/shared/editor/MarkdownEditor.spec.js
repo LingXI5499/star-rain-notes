@@ -39,6 +39,15 @@ describe('shared Markdown editor', () => {
   it('keeps the legacy blog import pointing to the same editor', () => {
     expect(LegacyMarkdownEditor).toBe(MarkdownEditor)
   })
+  it('renders normally when an optional Markdown field is null', async () => {
+    const wrapper = mount(MarkdownEditor, { props: { modelValue: null }, attachTo: document.body })
+    await vi.waitFor(() => expect(state.options).toBeTruthy())
+    state.options.after()
+    await flushPromises()
+    expect(state.options.value).toBe('')
+    expect(wrapper.find('[contenteditable]').exists()).toBe(true)
+    wrapper.unmount()
+  })
   it('moves the same editor for fullscreen and releases page state on unmount', async () => {
     const wrapper = await editor()
     await flushPromises()

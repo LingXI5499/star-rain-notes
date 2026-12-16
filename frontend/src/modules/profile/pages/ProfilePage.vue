@@ -398,7 +398,7 @@ onMounted(load)
               :target="isMailto(link.url) ? undefined : '_blank'"
               :rel="isMailto(link.url) ? undefined : 'noopener noreferrer'"
             >{{ heroLinkLabel(link) }} <span aria-hidden="true">↗</span></a>
-            <RouterLink :to="contentPath('/messages')">留言 <span aria-hidden="true">→</span></RouterLink>
+            <RouterLink :to="contentPath('/navigation')">导航 <span aria-hidden="true">→</span></RouterLink>
           </div>
         </div>
       </header>

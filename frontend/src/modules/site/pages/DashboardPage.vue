@@ -4,7 +4,7 @@
  * 职责范围：站点品牌、首页内容和站点设置。
  * 负责路由对应页面的数据加载、交互状态和内容展示，业务写入通过导入的接口执行。
  * 主要依赖：vue、vue-router、../../../shared/http、../../../shared/viewMode、../../blog/support/display、../api/siteApi。
- * 主要响应式状态：loading、error、contentCounts、draftCounts、recentContent、pendingMessages、pendingReviews、accountTotal。
+ * 主要响应式状态：loading、error、contentCounts、draftCounts、recentContent、pendingReviews、accountTotal。
  * 阅读入口：statusLabel（状态标签的处理函数）；editorPath（editor路径的处理函数）；load（加载当前操作）；metrics（metrics的处理函数）。
  */
 
@@ -15,6 +15,7 @@ import { errorMessage } from '../../../shared/http'
 import { accountPath } from '../../../shared/viewMode'
 import { dateLabel, postStatusLabel } from '../../blog/support/display'
 import { getAdminSiteDashboard } from '../api/siteApi'
+import navigation from '../../navigation/navigationCatalog.json'
 import { useAuthStore } from '../../account/stores/authStore'
 import { getTrafficTrend } from '../../analytics/api/analyticsApi'
 import ChartPanel from '../../../shared/charts/ChartPanel.vue'
@@ -24,6 +25,7 @@ import { useStatisticsResource } from '../../../shared/charts/useStatisticsResou
 import '../../../shared/charts/statistics.css'
 
 const auth = useAuthStore()
+const navigationCount = navigation.groups.reduce((total, group) => total + group.items.length, 0)
 const canReadAnalytics = computed(() => auth.canManage('analytics:read'))
 const trend = useStatisticsResource(getTrafficTrend)
 const period = ref(7), trafficRange = ref(recentRange(7))
@@ -65,11 +67,6 @@ const draftCounts = ref({ tutorials: 0, chapters: 0, blogPosts: 0, portfolioProj
  * 用于驱动组件或组合式函数的状态变化；修改后由 Vue 更新相关视图。
  */
 const recentContent = ref([])
-/**
- * 待处理Messages；通过 ref 建立。
- * 用于驱动组件或组合式函数的状态变化；修改后由 Vue 更新相关视图。
- */
-const pendingMessages = ref(0)
 /**
  * 待处理Reviews；通过 ref 建立。
  * 用于驱动组件或组合式函数的状态变化；修改后由 Vue 更新相关视图。
@@ -116,7 +113,7 @@ function editorPath(item) {
 /**
  * 加载当前操作。
  * 主要协作：getAdminSiteDashboard、metrics、.map、statusLabel、errorMessage。
- * 更新的响应式状态包括 loading、error、degradedModules、contentCounts、draftCounts、pendingMessages、pendingReviews；渲染由 Vue 的依赖跟踪触发。
+ * 更新的响应式状态包括 loading、error、degradedModules、contentCounts、draftCounts、pendingReviews；渲染由 Vue 的依赖跟踪触发。
  * 结束路径在 finally 中恢复忙碌或加载状态，成功与失败都会释放界面等待状态。
  * @returns {Promise} 异步处理结果；请求或校验失败时由 Promise 的拒绝路径报告。
  */
@@ -144,7 +141,6 @@ async function load() {
       blogPosts: metrics('BLOG').drafts || 0,
       portfolioProjects: metrics('PORTFOLIO').drafts || 0,
     }
-    pendingMessages.value = metrics('MESSAGE').pending || 0
     pendingReviews.value = metrics('REVIEW').pending || 0
     accountTotal.value = metrics('ACCOUNT').total || 0
     pageViews.value = metrics('ANALYTICS').totalPageViews || 0
@@ -202,7 +198,7 @@ onMounted(() => { void load(); if (canReadAnalytics.value) void loadTrend() })
     <dl class="dashboard__metrics" aria-label="运行状态">
       <div><dt>账户总数</dt><dd>{{ accountTotal }}</dd></div>
       <div><dt>待审核申请</dt><dd>{{ pendingReviews }}</dd></div>
-      <div><dt>待处理留言</dt><dd>{{ pendingMessages }}</dd></div>
+      <div><dt>导航入口</dt><dd>{{ navigationCount }}</dd></div>
       <div><dt>页面浏览量</dt><dd>{{ pageViews }}</dd></div>
       <div><dt>未公开教程</dt><dd>{{ draftCounts.tutorials }}</dd></div>
       <div><dt>未公开章节</dt><dd>{{ draftCounts.chapters }}</dd></div>
@@ -210,7 +206,7 @@ onMounted(() => { void load(); if (canReadAnalytics.value) void loadTrend() })
       <div><dt>作品草稿</dt><dd>{{ draftCounts.portfolioProjects }}</dd></div>
     </dl>
 
-    <p class="tag-admin__note">待审核留言 {{ pendingMessages }} 条 · <RouterLink :to="accountPath('/messages/manage')">进入留言管理</RouterLink></p>
+    <p class="tag-admin__note">常用软件与平台 {{ navigationCount }} 个 · <RouterLink :to="accountPath('/navigation')">打开网站导航</RouterLink></p>
 
     <div class="dashboard__charts" :class="{ 'dashboard__charts--single': !canReadAnalytics }">
       <TrafficTrendPanel v-if="canReadAnalytics" :rows="trend.data.value || []" :range="trafficRange" :loading="trend.loading.value" :error="trend.error.value" @retry="loadTrend()">

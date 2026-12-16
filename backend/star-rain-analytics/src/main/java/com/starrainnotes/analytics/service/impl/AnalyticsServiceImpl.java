@@ -44,7 +44,7 @@ public class AnalyticsServiceImpl implements AnalyticsService {
      * 路由集合。
      */
     private static final Set<String> PAGE_ROUTES = Set.of("/", "/blog", "/blog/archive", "/tutorials",
-        "/portfolio", "/messages", "/about", "/search");
+        "/portfolio", "/navigation", "/about", "/search");
     /**
      * TYPES。
      */

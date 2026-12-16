@@ -63,10 +63,16 @@ describe('unified router and access controls', () => {
     await router.push('/accounts')
     expect(router.currentRoute.value.path).toBe('/accounts')
   })
-  it.each(['/blog', '/tutorials', '/portfolio', '/english', '/about', '/messages'])('keeps %s public', async path => {
+  it.each(['/blog', '/tutorials', '/portfolio', '/english', '/about', '/navigation'])('keeps %s public', async path => {
     await router.push(path)
     expect(router.currentRoute.value.path).toBe(path)
     expect(router.currentRoute.value.meta.publicPage).toBe(true)
+  })
+  it('redirects retired message pages to navigation', async () => {
+    await router.push('/messages')
+    expect(router.currentRoute.value.path).toBe('/navigation')
+    await router.push('/messages/manage')
+    expect(router.currentRoute.value.path).toBe('/navigation')
   })
   it.each([
     ['/useradmin?from=bookmark#top', '/?from=bookmark#top'],

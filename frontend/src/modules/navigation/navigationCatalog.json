@@ -1,0 +1,224 @@
+{
+  "title": "软件商店",
+  "eyebrow": "TOOLS · APP STORE",
+  "intro": "常用软件与平台的官方入口，按用途分区排列：AI 对话、AI 编程、AI 创作、开源模型社区、开发工具、数据中间件、办公效率、系统网络、学习社区、影音内容、社交社区与游戏平台。国内外的站都收进来了，点卡片直接去官网。",
+  "updatedAt": "2026-12-15",
+  "groups": [
+    {
+      "id": "ai-chat",
+      "title": "AI 对话助手",
+      "icon": "◍",
+      "summary": "日常问答、写作与资料整理",
+      "items": [
+        { "name": "ChatGPT", "mark": "GPT", "desc": "OpenAI 对话助手", "tag": "对话", "url": "https://chatgpt.com" },
+        { "name": "Claude", "mark": "C", "desc": "Anthropic 长文与代码", "tag": "对话", "url": "https://claude.ai" },
+        { "name": "Gemini", "mark": "G", "desc": "Google 多模态助手", "tag": "对话", "url": "https://gemini.google.com" },
+        { "name": "Grok", "mark": "Gk", "desc": "xAI 实时信息助手", "tag": "对话", "url": "https://grok.com" },
+        { "name": "DeepSeek", "mark": "DS", "desc": "深度求索，推理与编程", "tag": "对话", "url": "https://chat.deepseek.com" },
+        { "name": "豆包", "mark": "豆", "desc": "字节跳动 AI 助手", "tag": "对话", "url": "https://www.doubao.com" },
+        { "name": "Kimi", "mark": "K", "desc": "月之暗面，长文档阅读", "tag": "对话", "url": "https://kimi.com" },
+        { "name": "智谱清言", "mark": "GLM", "desc": "智谱 GLM 系列", "tag": "对话", "url": "https://chatglm.cn" },
+        { "name": "通义千问", "mark": "QW", "desc": "阿里 Qwen 助手", "tag": "对话", "url": "https://tongyi.aliyun.com" },
+        { "name": "文心一言", "mark": "文", "desc": "百度文心大模型", "tag": "对话", "url": "https://yiyan.baidu.com" },
+        { "name": "腾讯元宝", "mark": "元", "desc": "混元 + DeepSeek 双模型", "tag": "对话", "url": "https://yuanbao.tencent.com" },
+        { "name": "讯飞星火", "mark": "星", "desc": "科大讯飞认知大模型", "tag": "对话", "url": "https://xinghuo.xfyun.cn" },
+        { "name": "Le Chat", "mark": "M", "desc": "Mistral 欧洲模型", "tag": "对话", "url": "https://chat.mistral.ai" },
+        { "name": "Perplexity", "mark": "P", "desc": "带引用的搜索式问答", "tag": "搜索", "url": "https://www.perplexity.ai" }
+      ]
+    },
+    {
+      "id": "ai-code",
+      "title": "AI 编程",
+      "icon": "⌘",
+      "summary": "改代码、跑 Agent、补全与重构",
+      "items": [
+        { "name": "Cursor", "mark": "Cu", "desc": "AI 编辑器，整仓理解", "tag": "IDE", "url": "https://cursor.com" },
+        { "name": "GitHub Copilot", "mark": "CP", "desc": "GitHub 官方代码补全", "tag": "插件", "url": "https://github.com/features/copilot" },
+        { "name": "Claude Code", "mark": "CC", "desc": "Anthropic 终端编程 Agent", "tag": "CLI", "url": "https://www.anthropic.com/claude-code" },
+        { "name": "Qoder", "mark": "Q", "desc": "阿里 AI 编程客户端", "tag": "IDE", "url": "https://qoder.com" },
+        { "name": "Trae", "mark": "T", "desc": "字节 AI IDE", "tag": "IDE", "url": "https://www.trae.ai" },
+        { "name": "Windsurf", "mark": "W", "desc": "Agent 式编辑器", "tag": "IDE", "url": "https://windsurf.com" },
+        { "name": "通义灵码", "mark": "灵", "desc": "阿里云代码助手", "tag": "插件", "url": "https://lingma.aliyun.com" },
+        { "name": "智谱开放平台", "mark": "Z", "desc": "GLM Coding 与 API", "tag": "API", "url": "https://open.bigmodel.cn" },
+        { "name": "OpenRouter", "mark": "OR", "desc": "多模型统一 API 网关", "tag": "API", "url": "https://openrouter.ai" }
+      ]
+    },
+    {
+      "id": "ai-create",
+      "title": "AI 创作",
+      "icon": "✧",
+      "summary": "图像、视频、音乐与设计",
+      "items": [
+        { "name": "即梦 AI", "mark": "即", "desc": "剪映系图像与视频生成", "tag": "图像", "url": "https://jimeng.jianying.com" },
+        { "name": "可灵 AI", "mark": "可", "desc": "快手视频生成", "tag": "视频", "url": "https://klingai.kuaishou.com" },
+        { "name": "Midjourney", "mark": "MJ", "desc": "高质量图像生成", "tag": "图像", "url": "https://www.midjourney.com" },
+        { "name": "Runway", "mark": "R", "desc": "视频生成与剪辑", "tag": "视频", "url": "https://runwayml.com" },
+        { "name": "Suno", "mark": "S", "desc": "文本生成歌曲", "tag": "音乐", "url": "https://suno.com" },
+        { "name": "ComfyUI", "mark": "CF", "desc": "节点式本地绘图工作流", "tag": "本地", "url": "https://www.comfy.org" },
+        { "name": "Hugging Face Spaces", "mark": "HF", "desc": "在线试玩开源模型", "tag": "社区", "url": "https://huggingface.co/spaces" },
+        { "name": "Figma", "mark": "F", "desc": "界面设计与协作", "tag": "设计", "url": "https://www.figma.com" }
+      ]
+    },
+    {
+      "id": "opensource",
+      "title": "开源与模型社区",
+      "icon": "⌥",
+      "summary": "代码托管、模型下载与镜像加速",
+      "items": [
+        { "name": "GitHub", "mark": "GH", "desc": "全球最大代码托管平台", "tag": "代码", "url": "https://github.com" },
+        { "name": "Gitee", "mark": "GE", "desc": "国内代码托管", "tag": "代码", "url": "https://gitee.com" },
+        { "name": "GitLab", "mark": "GL", "desc": "DevOps 一体化平台", "tag": "代码", "url": "https://gitlab.com" },
+        { "name": "Hugging Face", "mark": "HF", "desc": "模型与数据集仓库", "tag": "模型", "url": "https://huggingface.co" },
+        { "name": "ModelScope 魔搭", "mark": "MS", "desc": "阿里模型社区", "tag": "模型", "url": "https://modelscope.cn" },
+        { "name": "Ollama", "mark": "OL", "desc": "一行命令跑本地大模型", "tag": "本地", "url": "https://ollama.com" },
+        { "name": "硅基流动", "mark": "SF", "desc": "国内模型 API 与推理", "tag": "API", "url": "https://siliconflow.cn" },
+        { "name": "npm", "mark": "npm", "desc": "Node 包仓库", "tag": "包管理", "url": "https://www.npmjs.com" },
+        { "name": "PyPI", "mark": "Py", "desc": "Python 包仓库", "tag": "包管理", "url": "https://pypi.org" },
+        { "name": "Docker Hub", "mark": "DH", "desc": "镜像仓库", "tag": "镜像", "url": "https://hub.docker.com" },
+        { "name": "Maven Central", "mark": "MC", "desc": "Java 依赖仓库", "tag": "包管理", "url": "https://central.sonatype.com" },
+        { "name": "arXiv", "mark": "αX", "desc": "预印本论文库", "tag": "论文", "url": "https://arxiv.org" }
+      ]
+    },
+    {
+      "id": "devtools",
+      "title": "开发工具",
+      "icon": "⌨",
+      "summary": "IDE、运行时、版本控制与云平台",
+      "items": [
+        { "name": "IntelliJ IDEA", "mark": "IJ", "desc": "Java 主力 IDE", "tag": "IDE", "url": "https://www.jetbrains.com/idea/" },
+        { "name": "PyCharm", "mark": "PC", "desc": "Python IDE", "tag": "IDE", "url": "https://www.jetbrains.com/pycharm/" },
+        { "name": "VS Code", "mark": "VS", "desc": "轻量通用编辑器", "tag": "编辑器", "url": "https://code.visualstudio.com" },
+        { "name": "Sublime Text", "mark": "ST", "desc": "大文件快速编辑", "tag": "编辑器", "url": "https://www.sublimetext.com" },
+        { "name": "Git", "mark": "Git", "desc": "分布式版本控制", "tag": "版本控制", "url": "https://git-scm.com" },
+        { "name": "Node.js", "mark": "N", "desc": "JavaScript 运行时", "tag": "运行时", "url": "https://nodejs.org" },
+        { "name": "Python", "mark": "Py", "desc": "Python 官方下载", "tag": "运行时", "url": "https://www.python.org" },
+        { "name": "Eclipse Temurin", "mark": "JDK", "desc": "OpenJDK 发行版", "tag": "运行时", "url": "https://adoptium.net" },
+        { "name": "Apache Maven", "mark": "MV", "desc": "Java 构建与依赖", "tag": "构建", "url": "https://maven.apache.org" },
+        { "name": "Docker", "mark": "D", "desc": "容器运行时与桌面版", "tag": "容器", "url": "https://www.docker.com" },
+        { "name": "Android Developers", "mark": "AD", "desc": "SDK 与 Studio", "tag": "移动端", "url": "https://developer.android.com" },
+        { "name": "微信开发者工具", "mark": "WX", "desc": "小程序开发调试", "tag": "移动端", "url": "https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html" },
+        { "name": "Postman", "mark": "PM", "desc": "API 调试", "tag": "调试", "url": "https://www.postman.com" },
+        { "name": "Apifox", "mark": "AF", "desc": "接口文档与 Mock", "tag": "调试", "url": "https://apifox.com" },
+        { "name": "Vercel", "mark": "▲", "desc": "前端部署与托管", "tag": "部署", "url": "https://vercel.com" },
+        { "name": "Cloudflare", "mark": "CF", "desc": "CDN、DNS 与 Workers", "tag": "部署", "url": "https://www.cloudflare.com" }
+      ]
+    },
+    {
+      "id": "data",
+      "title": "数据与中间件",
+      "icon": "▤",
+      "summary": "数据库、缓存、消息队列与管理工具",
+      "items": [
+        { "name": "PostgreSQL", "mark": "PG", "desc": "开源关系型数据库", "tag": "数据库", "url": "https://www.postgresql.org" },
+        { "name": "MySQL", "mark": "MY", "desc": "MySQL 官方站点", "tag": "数据库", "url": "https://www.mysql.com" },
+        { "name": "Redis", "mark": "RD", "desc": "内存缓存与键值库", "tag": "缓存", "url": "https://redis.io" },
+        { "name": "RabbitMQ", "mark": "MQ", "desc": "消息队列", "tag": "中间件", "url": "https://www.rabbitmq.com" },
+        { "name": "DBeaver", "mark": "DB", "desc": "通用数据库客户端", "tag": "工具", "url": "https://dbeaver.io" },
+        { "name": "Navicat", "mark": "NV", "desc": "数据库管理工具", "tag": "工具", "url": "https://www.navicat.com" }
+      ]
+    },
+    {
+      "id": "office",
+      "title": "办公与效率",
+      "icon": "▦",
+      "summary": "沟通、会议、写作与笔记",
+      "items": [
+        { "name": "微信", "mark": "微", "desc": "日常沟通与文件传输", "tag": "沟通", "url": "https://weixin.qq.com" },
+        { "name": "QQ", "mark": "QQ", "desc": "群组与大文件", "tag": "沟通", "url": "https://im.qq.com" },
+        { "name": "钉钉", "mark": "钉", "desc": "团队协作与审批", "tag": "协作", "url": "https://www.dingtalk.com" },
+        { "name": "飞书", "mark": "飞", "desc": "文档、表格与 IM", "tag": "协作", "url": "https://www.feishu.cn" },
+        { "name": "腾讯会议", "mark": "会", "desc": "线上会议", "tag": "会议", "url": "https://meeting.tencent.com" },
+        { "name": "网易邮箱大师", "mark": "@", "desc": "多邮箱客户端", "tag": "邮件", "url": "https://mail.163.com/client" },
+        { "name": "Typora", "mark": "Ty", "desc": "Markdown 写作", "tag": "写作", "url": "https://typora.io" },
+        { "name": "Notion", "mark": "N", "desc": "笔记与知识库", "tag": "笔记", "url": "https://www.notion.so" },
+        { "name": "Obsidian", "mark": "Ob", "desc": "本地双链笔记", "tag": "笔记", "url": "https://obsidian.md" },
+        { "name": "WPS", "mark": "W", "desc": "文档表格演示", "tag": "办公", "url": "https://www.wps.cn" }
+      ]
+    },
+    {
+      "id": "network",
+      "title": "系统与网络",
+      "icon": "◎",
+      "summary": "抓包、远程、加速与桌面小工具",
+      "items": [
+        { "name": "Wireshark", "mark": "WS", "desc": "抓包与协议分析", "tag": "网络", "url": "https://www.wireshark.org" },
+        { "name": "FinalShell", "mark": "FS", "desc": "SSH 与服务器监控", "tag": "远程", "url": "https://www.hostbuf.com" },
+        { "name": "网易 UU 加速器", "mark": "UU", "desc": "游戏与下载加速", "tag": "加速", "url": "https://uu.163.com" },
+        { "name": "网易 UU 远程", "mark": "GV", "desc": "GameViewer 远程控制", "tag": "远程", "url": "https://gameviewer.163.com" },
+        { "name": "mihomo", "mark": "MH", "desc": "Clash 内核（开源）", "tag": "代理", "url": "https://github.com/MetaCubeX/mihomo" },
+        { "name": "Magpie", "mark": "MG", "desc": "窗口放大与超分", "tag": "桌面", "url": "https://github.com/Blinue/Magpie" },
+        { "name": "Snipaste", "mark": "SN", "desc": "截图贴图标注", "tag": "桌面", "url": "https://www.snipaste.com" },
+        { "name": "Everything", "mark": "EV", "desc": "秒级文件搜索", "tag": "桌面", "url": "https://www.voidtools.com" },
+        { "name": "7-Zip", "mark": "7z", "desc": "开源压缩解压", "tag": "桌面", "url": "https://www.7-zip.org" }
+      ]
+    },
+    {
+      "id": "learn",
+      "title": "学习与社区",
+      "icon": "✎",
+      "summary": "刷题、文档、技术社区与云服务",
+      "items": [
+        { "name": "LeetCode 力扣", "mark": "LC", "desc": "算法刷题", "tag": "刷题", "url": "https://leetcode.cn" },
+        { "name": "牛客", "mark": "NK", "desc": "笔试面试与题库", "tag": "刷题", "url": "https://www.nowcoder.com" },
+        { "name": "MDN", "mark": "MDN", "desc": "Web 权威文档", "tag": "文档", "url": "https://developer.mozilla.org" },
+        { "name": "菜鸟教程", "mark": "菜", "desc": "入门语法速查", "tag": "文档", "url": "https://www.runoob.com" },
+        { "name": "Stack Overflow", "mark": "SO", "desc": "英文技术问答", "tag": "社区", "url": "https://stackoverflow.com" },
+        { "name": "掘金", "mark": "掘", "desc": "中文技术社区", "tag": "社区", "url": "https://juejin.cn" },
+        { "name": "博客园", "mark": "园", "desc": "老牌技术博客", "tag": "社区", "url": "https://www.cnblogs.com" },
+        { "name": "阿里云", "mark": "AL", "desc": "云服务器与产品", "tag": "云", "url": "https://www.aliyun.com" },
+        { "name": "腾讯云", "mark": "TC", "desc": "云服务器与产品", "tag": "云", "url": "https://cloud.tencent.com" },
+        { "name": "火山引擎", "mark": "VE", "desc": "字节云与大模型服务", "tag": "云", "url": "https://www.volcengine.com" }
+      ]
+    },
+    {
+      "id": "media",
+      "title": "影音与内容",
+      "icon": "♫",
+      "summary": "长短视频、直播与音乐",
+      "items": [
+        { "name": "抖音", "mark": "抖", "desc": "短视频与直播", "tag": "国内", "url": "https://www.douyin.com" },
+        { "name": "哔哩哔哩", "mark": "B", "desc": "中长视频与课程", "tag": "国内", "url": "https://www.bilibili.com" },
+        { "name": "快手", "mark": "快", "desc": "短视频与直播", "tag": "国内", "url": "https://www.kuaishou.com" },
+        { "name": "YouTube", "mark": "YT", "desc": "全球视频平台", "tag": "国外", "url": "https://www.youtube.com" },
+        { "name": "TikTok", "mark": "TT", "desc": "海外短视频", "tag": "国外", "url": "https://www.tiktok.com" },
+        { "name": "Twitch", "mark": "Tw", "desc": "游戏直播", "tag": "国外", "url": "https://www.twitch.tv" },
+        { "name": "网易云音乐", "mark": "云", "desc": "音乐与歌单", "tag": "国内", "url": "https://music.163.com" },
+        { "name": "Spotify", "mark": "Sp", "desc": "全球流媒体音乐", "tag": "国外", "url": "https://open.spotify.com" },
+        { "name": "Netflix", "mark": "N", "desc": "影视剧集", "tag": "国外", "url": "https://www.netflix.com" }
+      ]
+    },
+    {
+      "id": "social",
+      "title": "社交与社区",
+      "icon": "◉",
+      "summary": "国内外社交平台与讨论社区",
+      "items": [
+        { "name": "X（Twitter）", "mark": "X", "desc": "全球实时信息流", "tag": "国外", "url": "https://x.com" },
+        { "name": "Reddit", "mark": "R", "desc": "主题论坛与讨论", "tag": "国外", "url": "https://www.reddit.com" },
+        { "name": "Discord", "mark": "D", "desc": "语音与社群服务器", "tag": "国外", "url": "https://discord.com" },
+        { "name": "Telegram", "mark": "TG", "desc": "频道与群组通讯", "tag": "国外", "url": "https://telegram.org" },
+        { "name": "Facebook", "mark": "f", "desc": "社交与群组", "tag": "国外", "url": "https://www.facebook.com" },
+        { "name": "Instagram", "mark": "IG", "desc": "图片与短视频", "tag": "国外", "url": "https://www.instagram.com" },
+        { "name": "LinkedIn", "mark": "in", "desc": "职业社交与人脉", "tag": "国外", "url": "https://www.linkedin.com" },
+        { "name": "微博", "mark": "微", "desc": "中文公共讨论", "tag": "国内", "url": "https://weibo.com" },
+        { "name": "知乎", "mark": "知", "desc": "问答与专栏", "tag": "国内", "url": "https://www.zhihu.com" },
+        { "name": "小红书", "mark": "红", "desc": "生活笔记与种草", "tag": "国内", "url": "https://www.xiaohongshu.com" },
+        { "name": "豆瓣", "mark": "豆", "desc": "书影音标记与小组", "tag": "国内", "url": "https://www.douban.com" }
+      ]
+    },
+    {
+      "id": "game",
+      "title": "游戏平台",
+      "icon": "▷",
+      "summary": "游戏商店、启动器与独立游戏",
+      "items": [
+        { "name": "Steam", "mark": "S", "desc": "游戏库与创意工坊", "tag": "平台", "url": "https://store.steampowered.com" },
+        { "name": "Epic Games", "mark": "E", "desc": "商店与每周免费游戏", "tag": "平台", "url": "https://store.epicgames.com" },
+        { "name": "Rockstar Games", "mark": "R*", "desc": "R 星游戏启动器", "tag": "平台", "url": "https://www.rockstargames.com" },
+        { "name": "itch.io", "mark": "itch", "desc": "独立游戏与素材", "tag": "独立", "url": "https://itch.io" },
+        { "name": "GOG", "mark": "GOG", "desc": "无 DRM 游戏商店", "tag": "平台", "url": "https://www.gog.com" },
+        { "name": "Xbox", "mark": "XB", "desc": "Xbox 商店与 Game Pass", "tag": "主机", "url": "https://www.xbox.com" }
+      ]
+    }
+  ]
+}

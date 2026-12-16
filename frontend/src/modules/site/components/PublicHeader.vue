@@ -31,9 +31,8 @@ let ticking = false
 
 const branding = useSiteBranding()
 /*
- * 导航顺序是所有者指定的一级信息架构：
- *   教程 → 博客 → 作品 → 英语 → 留言 → 关于
- * 页脚 EXPLORE 保持同一顺序，两处必须一起改，否则同一个站点会出现两种导航心智。
+ * 导航顺序：教程 → 博客 → 作品 → 英语 → 导航 → 关于。
+ * 页脚 EXPLORE 保持同一顺序，两处必须一起改。
  */
 /**
  * nav条目列表；通过 computed 建立。
@@ -44,7 +43,7 @@ const navItems = computed(() => [
   { label: '博客', to: contentPath('/blog') },
   { label: '作品', to: contentPath('/portfolio') },
   { label: '英语', to: contentPath('/english') },
-  { label: '留言', to: contentPath('/messages') },
+  { label: '导航', to: contentPath('/navigation') },
   { label: '关于', to: contentPath('/about') },
 ])
 /**

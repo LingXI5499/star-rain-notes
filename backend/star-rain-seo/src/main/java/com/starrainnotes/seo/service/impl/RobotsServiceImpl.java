@@ -71,7 +71,7 @@ public class RobotsServiceImpl implements RobotsService {
             + "Disallow: /portfolio/editor/\n"
             + "Disallow: /portfolio/preview/\n"
             + "Disallow: /portfolio/*/live\n"
-            + "Disallow: /messages/manage\n"
+            + "Disallow: /site/navigation\n"
             + "Disallow: /english/manage\n"
             + "Disallow: /english/writing/articles/\n"
             + "Disallow: /search\n"

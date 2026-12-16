@@ -36,7 +36,7 @@ public class SeoSecurityContributor implements ModuleSecurityContributor {
     @Override public List<String> publicPatterns() {
         return List.of("/sitemap.xml", "/robots.txt", "/api/public/seo/**", "/",
             "/blog", "/blog/**", "/tutorials", "/tutorials/**",
-            "/portfolio", "/portfolio/**", "/messages", "/about");
+            "/portfolio", "/portfolio/**", "/navigation", "/about");
     }
     /**
      * 已认证Patterns处理入口。

@@ -52,7 +52,7 @@ public class StaticPageSeoSourceProvider implements SeoSourceProvider {
         page("/blog/archive", "博客归档", "按时间浏览公开文章。", "浏览已公开文章的归档。"),
         page("/tutorials", "教程", "从知识体系进入系统课程。", "浏览已公开的教程与章节。"),
         page("/portfolio", "作品", "用真实项目验证学习。", "浏览已公开的项目作品。"),
-        page("/messages", "留言", "交流与留言。", "浏览站点公开留言。")
+        page("/navigation", "导航", "常用软件与平台的官方入口。", "按用途浏览 AI、开发工具、开源社区、影音社交与游戏平台，并访问对应官网。")
     );
 
     /**
