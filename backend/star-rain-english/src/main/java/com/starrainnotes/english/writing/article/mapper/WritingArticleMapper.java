@@ -28,7 +28,7 @@ public interface WritingArticleMapper {
      * @param purposes purposes；类型为 <code>List&lt;Long&gt;</code>；对应 MyBatis 命名参数 <code>@Param("purposes")</code>
      * @return 符合 SQL 条件的记录数量
      */
-    long count(@Param("owner") Long owner,@Param("search") String search,@Param("state") String state,@Param("topics") List<Long> topics,@Param("genres") List<Long> genres,@Param("purposes") List<Long> purposes);
+    long count(@Param("owner") Long owner,@Param("admin") boolean admin,@Param("search") String search,@Param("state") String state,@Param("topics") List<Long> topics,@Param("genres") List<Long> genres,@Param("purposes") List<Long> purposes);
     /**
      * 列出写作Article。
      *
@@ -45,7 +45,7 @@ public interface WritingArticleMapper {
      * @param limit 本次查询或处理的数量上限；类型为 <code>int</code>；对应 MyBatis 命名参数 <code>@Param("limit")</code>
      * @return 本次处理得到的条目集合
      */
-    List<Article> list(@Param("owner") Long owner,@Param("search") String search,@Param("state") String state,@Param("topics") List<Long> topics,@Param("genres") List<Long> genres,@Param("purposes") List<Long> purposes,@Param("offset") long offset,@Param("limit") int limit);
+    List<Article> list(@Param("owner") Long owner,@Param("admin") boolean admin,@Param("search") String search,@Param("state") String state,@Param("topics") List<Long> topics,@Param("genres") List<Long> genres,@Param("purposes") List<Long> purposes,@Param("offset") long offset,@Param("limit") int limit);
     /**
      * owned处理入口。
      *
@@ -67,6 +67,20 @@ public interface WritingArticleMapper {
      * @return 类型为 <code>Article</code> 的处理结果
      */
     Article locked(@Param("id") long id,@Param("owner") long owner);
+    /**
+     * 管理端按编号读取随笔，不受作者归属限制；调用方必须在控制器声明管理权限。
+     *
+     * @param id 随笔编号
+     * @return 未归档随笔，不存在时返回 null
+     */
+    Article adminById(@Param("id") long id);
+    /**
+     * 管理端锁定随笔，用于带版本号的修改和状态转换。
+     *
+     * @param id 随笔编号
+     * @return 未归档随笔，不存在时返回 null
+     */
+    Article adminLocked(@Param("id") long id);
     /**
      * 按固定链接标识读取公开。
      *

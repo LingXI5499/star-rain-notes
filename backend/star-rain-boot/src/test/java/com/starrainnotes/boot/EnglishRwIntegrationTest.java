@@ -50,7 +50,9 @@ class EnglishRwIntegrationTest extends MapperXmlIntegrationSupport {
      Flyway.configure().dataSource(ds).defaultSchema(schema).schemas(schema).target("2.034").load().migrate();
      try(Statement sql=connection.createStatement()) {sql.executeUpdate("INSERT INTO sr_english_reading_article(slug,title,summary,body_markdown,reading_level,cefr_level,publish_status) VALUES('legacy-probe','Legacy','','Legacy English',1,'A1','PUBLISHED')");}
      Flyway flyway=Flyway.configure().dataSource(ds).defaultSchema(schema).schemas(schema).load();flyway.migrate();
-     assertEquals("2.047",flyway.info().current().getVersion().getVersion());
+     assertEquals("2.054",flyway.info().current().getVersion().getVersion());
+     try(Statement sql=connection.createStatement();ResultSet result=sql.executeQuery("SELECT COUNT(*),COUNT(DISTINCT layer) FROM sr_english_vocabulary_theme")) {assertTrue(result.next());assertEquals(167,result.getInt(1));assertEquals(18,result.getInt(2));}
+     assertEquals(0,flyway.migrate().migrationsExecuted,"重复执行迁移不得重复插入分类");
      try(Statement sql=connection.createStatement();ResultSet result=sql.executeQuery("SELECT COUNT(*) FROM flyway_schema_history WHERE version IN ('2.035','2.036') AND success=1")) {assertTrue(result.next());assertEquals(2,result.getInt(1));}
      var taxonomy=new TaxonomyServiceImpl(session.getMapper(TaxonomyMapper.class));
      var roots=taxonomy.tree(false);assertEquals(16,roots.stream().filter(t->"TOPIC".equals(t.getDimension())).count());
@@ -116,6 +118,15 @@ class EnglishRwIntegrationTest extends MapperXmlIntegrationSupport {
      var historical=writing.restore(privateArticle.getId().toString(),1,request(completed.getRowVersion()));
      assertEquals(child,historical.getPrimaryTopicId(),"停用分类仍保留历史引用");
      when(actors.current()).thenReturn(adminActor);
+     assertEquals(2,writing.listAdmin("",null,null,null,null,1,12).total());
+     assertEquals("Private work.",writing.getAdmin(privateArticle.getId().toString()).getBodyMarkdown());
+     var managed=writing.getAdmin(wid);WritingArticleDto.Request adminRequest=new WritingArticleDto.Request();
+     adminRequest.setTitle("Admin managed");adminRequest.setBodyMarkdown("Admin managed body.");adminRequest.setKeywords(List.of("admin"));adminRequest.setRowVersion(managed.getRowVersion());
+     managed=writing.saveAdmin(wid,adminRequest);managed=writing.completeAdmin(wid,managed.getRowVersion());managed=writing.publishAdmin(wid,managed.getRowVersion(),true);
+     assertNotNull(writing.getPublic(managed.getSlug()));long adminRevision=writing.snapshotAdmin(wid,request(managed.getRowVersion())).getRevisionNo();
+     assertEquals(adminRevision,writing.revisionAdmin(wid,adminRevision).getRevisionNo());managed=writing.publishAdmin(wid,managed.getRowVersion(),false);
+     managed=writing.restoreAdmin(wid,adminRevision,request(managed.getRowVersion()));assertTrue(writing.revisionsAdmin(wid,1,20).total()>=6);
+     writing.deleteAdmin(wid);assertThrows(ApiException.class,()->writing.getAdmin(wid));writing.deleteAdmin(privateArticle.getId().toString());
      var historicalReading=revisions.restore(id,1,request(reading.get(id,true).getRowVersion()));
      assertEquals(child,historicalReading.getPrimaryTopicId());
      session.rollback();

@@ -31,7 +31,7 @@ public class SeoHtmlController {
 
     /**
      * HTML处理入口。
-     * HTTP 映射：<code>@GetMapping(value = {"/", "/blog", "/blog/archive", "/blog/posts/{slug}", "/blog/topics/{slug}", "/tutorials", "/tutorials/{slug}", "/tutorials/{slug}/{chapterSlug}", "/portfolio", "/portfolio/{slug}", "/messages", "/about"}, produces = MediaType.TEXT_HTML_VALUE)</code>。
+     * HTTP 映射：<code>@GetMapping(value = {"/", "/blog", "/blog/archive", "/blog/posts/{slug}", "/blog/topics/{slug}", "/tutorials", "/tutorials/{slug}", "/tutorials/{slug}/{chapterSlug}", "/portfolio", "/portfolio/{slug}", "/navigation", "/about"}, produces = MediaType.TEXT_HTML_VALUE)</code>。
      * 主要协作调用：<code>service.html</code>。
      *
      * @param request 本次操作的请求参数对象；类型为 <code>HttpServletRequest</code>
@@ -39,7 +39,7 @@ public class SeoHtmlController {
      */
     @GetMapping(value = {"/", "/blog", "/blog/archive", "/blog/posts/{slug}", "/blog/topics/{slug}",
         "/tutorials", "/tutorials/{slug}", "/tutorials/{slug}/{chapterSlug}",
-        "/portfolio", "/portfolio/{slug}", "/messages", "/about"},
+        "/portfolio", "/portfolio/{slug}", "/navigation", "/about"},
         produces = MediaType.TEXT_HTML_VALUE)
     public ResponseEntity<String> html(HttpServletRequest request) {
         return service.html(request.getRequestURI())

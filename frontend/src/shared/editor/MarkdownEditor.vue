@@ -143,7 +143,7 @@ function menuAction(id) {
     else if (id === 'math' && !props.readOnly && adapter.restore()) adapter.insert('\n$$\nx^2\n$$\n')
   } catch (error) { menuNotice.value = error.message }
 }
-const longDocument = computed(() => props.modelValue.length >= 100000)
+const longDocument = computed(() => (props.modelValue ?? '').length >= 100000)
 const adapter = createVditorAdapter(() => vditor, () => host.value)
 let workbenchRange = null
 function applyLocalContent(value) {

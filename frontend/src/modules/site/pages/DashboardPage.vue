@@ -4,7 +4,7 @@
  * 职责范围：站点品牌、首页内容和站点设置。
  * 负责路由对应页面的数据加载、交互状态和内容展示，业务写入通过导入的接口执行。
  * 主要依赖：vue、vue-router、../../../shared/http、../../../shared/viewMode、../../blog/support/display、../api/siteApi。
- * 主要响应式状态：loading、error、contentCounts、draftCounts、recentContent、pendingMessages、pendingReviews、accountTotal。
+ * 主要响应式状态：loading、error、contentCounts、draftCounts、recentContent、pendingReviews、accountTotal。
  * 阅读入口：statusLabel（状态标签的处理函数）；editorPath（editor路径的处理函数）；load（加载当前操作）；metrics（metrics的处理函数）。
  */
 
@@ -15,6 +15,9 @@ import { errorMessage } from '../../../shared/http'
 import { accountPath } from '../../../shared/viewMode'
 import { dateLabel, postStatusLabel } from '../../blog/support/display'
 import { getAdminSiteDashboard } from '../api/siteApi'
+import navigation from '../../navigation/navigationCatalog.json'
+
+const navigationCount = navigation.groups.reduce((total, group) => total + group.items.length, 0)
 
 // Site 汇总来自各模块 API 的统计，单个模块失败时保留其余数据。
 /**
@@ -42,11 +45,6 @@ const draftCounts = ref({ tutorials: 0, chapters: 0, blogPosts: 0, portfolioProj
  * 用于驱动组件或组合式函数的状态变化；修改后由 Vue 更新相关视图。
  */
 const recentContent = ref([])
-/**
- * 待处理Messages；通过 ref 建立。
- * 用于驱动组件或组合式函数的状态变化；修改后由 Vue 更新相关视图。
- */
-const pendingMessages = ref(0)
 /**
  * 待处理Reviews；通过 ref 建立。
  * 用于驱动组件或组合式函数的状态变化；修改后由 Vue 更新相关视图。
@@ -125,7 +123,6 @@ async function load() {
       blogPosts: metrics('BLOG').drafts || 0,
       portfolioProjects: metrics('PORTFOLIO').drafts || 0,
     }
-    pendingMessages.value = metrics('MESSAGE').pending || 0
     pendingReviews.value = metrics('REVIEW').pending || 0
     accountTotal.value = metrics('ACCOUNT').total || 0
     pageViews.value = metrics('ANALYTICS').totalPageViews || 0
@@ -183,7 +180,7 @@ onMounted(load)
     <dl class="dashboard__metrics" aria-label="运行状态">
       <div><dt>账户总数</dt><dd>{{ accountTotal }}</dd></div>
       <div><dt>待审核申请</dt><dd>{{ pendingReviews }}</dd></div>
-      <div><dt>待处理留言</dt><dd>{{ pendingMessages }}</dd></div>
+      <div><dt>导航入口</dt><dd>{{ navigationCount }}</dd></div>
       <div><dt>页面浏览量</dt><dd>{{ pageViews }}</dd></div>
       <div><dt>未公开教程</dt><dd>{{ draftCounts.tutorials }}</dd></div>
       <div><dt>未公开章节</dt><dd>{{ draftCounts.chapters }}</dd></div>
@@ -191,7 +188,7 @@ onMounted(load)
       <div><dt>作品草稿</dt><dd>{{ draftCounts.portfolioProjects }}</dd></div>
     </dl>
 
-    <p class="tag-admin__note">待审核留言 {{ pendingMessages }} 条 · <RouterLink :to="accountPath('/messages/manage')">进入留言管理</RouterLink></p>
+    <p class="tag-admin__note">常用软件与平台 {{ navigationCount }} 个 · <RouterLink :to="accountPath('/navigation')">打开网站导航</RouterLink></p>
 
     <h2 class="dashboard__section">最近内容</h2>
     <div class="table-scroll">

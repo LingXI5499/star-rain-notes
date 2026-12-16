@@ -8,6 +8,7 @@
 
 import { get, post, put, del } from '../../../shared/http'
 const writing = '/account/english/writing/articles'
+const adminWriting = '/admin/english/content/writing-articles'
 const reading = '/admin/english/content/reading'
 /**
  * 读取Taxonomy。
@@ -105,6 +106,14 @@ export const deleteWriting = id => del(writing + '/' + id)
  * @returns {Promise} 请求完成后的业务数据；接口失败沿共享 HTTP 客户端的错误路径传递。
  */
 export const publishWriting = (id, rowVersion, publish) => post('/admin/english/content/writing-articles/' + id + '/' + (publish ? 'publish' : 'withdraw'), { rowVersion })
+
+// 随笔管理端使用独立地址，避免把个人写作接口误用作全站内容管理。
+export const listAdminWriting = params => get(adminWriting, params)
+export const getAdminWriting = id => get(adminWriting + '/' + id)
+export const createAdminWriting = value => post(adminWriting, value)
+export const saveAdminWriting = (id, value) => put(adminWriting + '/' + id, value)
+export const completeAdminWriting = (id, rowVersion) => post(adminWriting + '/' + id + '/complete', { rowVersion })
+export const deleteAdminWriting = id => del(adminWriting + '/' + id)
 /**
  * 读取Enhancements。
  * 请求入口：get('/' + (admin ? 'admin' : 'public') + '/english/content/reading/' + id + '/' + kind)；路径参数的编码和请求体结构保持接口契约。
@@ -130,7 +139,7 @@ export const saveEnhancements = (id, kind, rowVersion, items) => put(reading + '
  * @param id 当前业务对象的数据库标识；默认值、解构字段与可选参数见函数签名。
  * @returns 本函数计算或组装的结果，具体结构由返回表达式定义。
  */
-const versions = (kind, id) => (kind === 'reading' ? reading : writing) + '/' + id + '/revisions'
+const versions = (kind, id, admin = false) => (kind === 'reading' ? reading : admin ? adminWriting : writing) + '/' + id + '/revisions'
 /**
  * 列出Revisions。
  * 请求入口：get(versions(kind, id))；路径参数的编码和请求体结构保持接口契约。
@@ -139,7 +148,7 @@ const versions = (kind, id) => (kind === 'reading' ? reading : writing) + '/' + 
  * @param params 查询参数；默认值、解构字段与可选参数见函数签名。
  * @returns {Promise} 请求完成后的业务数据；接口失败沿共享 HTTP 客户端的错误路径传递。
  */
-export const listRevisions = (kind, id, params) => get(versions(kind, id), params)
+export const listRevisions = (kind, id, params, admin = false) => get(versions(kind, id, admin), params)
 /**
  * 读取修订。
  * 请求入口：get(versions(kind, id) + '/' + no)；路径参数的编码和请求体结构保持接口契约。
@@ -148,7 +157,7 @@ export const listRevisions = (kind, id, params) => get(versions(kind, id), param
  * @param no 不含；默认值、解构字段与可选参数见函数签名。
  * @returns {Promise} 请求完成后的业务数据；接口失败沿共享 HTTP 客户端的错误路径传递。
  */
-export const getRevision = (kind, id, no) => get(versions(kind, id) + '/' + no)
+export const getRevision = (kind, id, no, admin = false) => get(versions(kind, id, admin) + '/' + no)
 /**
  * 保存修订。
  * 请求入口：post(versions(kind, id))；路径参数的编码和请求体结构保持接口契约。
@@ -158,7 +167,7 @@ export const getRevision = (kind, id, no) => get(versions(kind, id) + '/' + no)
  * @param changeNote changeNote；默认值、解构字段与可选参数见函数签名。
  * @returns {Promise} 请求完成后的业务数据；接口失败沿共享 HTTP 客户端的错误路径传递。
  */
-export const saveRevision = (kind, id, rowVersion, changeNote) => post(versions(kind, id), { rowVersion, changeNote })
+export const saveRevision = (kind, id, rowVersion, changeNote, admin = false) => post(versions(kind, id, admin), { rowVersion, changeNote })
 /**
  * 恢复修订。
  * 请求入口：post(versions(kind, id) + '/' + no + '/restore')；路径参数的编码和请求体结构保持接口契约。
@@ -168,7 +177,7 @@ export const saveRevision = (kind, id, rowVersion, changeNote) => post(versions(
  * @param rowVersion 记录版本号，用于区分不同修订或并发更新结果；默认值、解构字段与可选参数见函数签名。
  * @returns {Promise} 请求完成后的业务数据；接口失败沿共享 HTTP 客户端的错误路径传递。
  */
-export const restoreRevision = (kind, id, no, rowVersion) => post(versions(kind, id) + '/' + no + '/restore', { rowVersion })
+export const restoreRevision = (kind, id, no, rowVersion, admin = false) => post(versions(kind, id, admin) + '/' + no + '/restore', { rowVersion })
 
 /**
  * 列出公开写作。

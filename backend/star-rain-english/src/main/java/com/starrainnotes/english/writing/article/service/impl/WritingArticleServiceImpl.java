@@ -80,8 +80,8 @@ public class WritingArticleServiceImpl implements WritingArticleService {
         Long owner=mine?owner():null;String term=search==null?"":search.trim();EnglishBodyValidator.length(term,100);
         if(state!=null && !state.isBlank() && !List.of("DRAFT","COMPLETED").contains(state)) invalid("状态无效");
         var topics=taxonomy.descendants(topic,"TOPIC");var genres=taxonomy.descendants(genre,"GENRE");var purposes=taxonomy.descendants(purpose,"PURPOSE");
-        int p=Math.max(1,page),s=Math.max(1,Math.min(50,size));long total=mapper.count(owner,term,state,topics,genres,purposes);
-        List<Article> rows=total==0?List.of():mapper.list(owner,term,state,topics,genres,purposes,(long)(p-1)*s,s);
+        int p=Math.max(1,page),s=Math.max(1,Math.min(50,size));long total=mapper.count(owner,false,term,state,topics,genres,purposes);
+        List<Article> rows=total==0?List.of():mapper.list(owner,false,term,state,topics,genres,purposes,(long)(p-1)*s,s);
         rows.forEach(a->{ enrich(a);a.setBodyMarkdown(null);a.setTranslationZhMarkdown(null); });return new Page(rows,total,p,s);
     }
     /**
@@ -222,6 +222,63 @@ public class WritingArticleServiceImpl implements WritingArticleService {
     @Override @Transactional public Article restore(String id,long no,RevisionDto.Request r) {
         Article old=lock(id,r.getRowVersion());Request restore=json.convertValue(revision(id,no).getSnapshot(),Request.class);restore.setRowVersion(old.getRowVersion());
         Article saved=save(id,restore,true);metadata.snapshot("WRITING",saved.getId(),owner(),saved,"恢复版本 "+no);return saved;
+    }
+    @Override @Transactional(readOnly=true) public Page listAdmin(String search,String state,Long topic,Long genre,Long purpose,int page,int size) {
+        String term=search==null?"":search.trim();EnglishBodyValidator.length(term,100);
+        if(state!=null && !state.isBlank() && !List.of("DRAFT","COMPLETED").contains(state)) invalid("状态无效");
+        var topics=taxonomy.descendants(topic,"TOPIC");var genres=taxonomy.descendants(genre,"GENRE");var purposes=taxonomy.descendants(purpose,"PURPOSE");
+        int p=Math.max(1,page),s=Math.max(1,Math.min(50,size));long total=mapper.count(null,true,term,state,topics,genres,purposes);
+        List<Article> rows=total==0?List.of():mapper.list(null,true,term,state,topics,genres,purposes,(long)(p-1)*s,s);
+        rows.forEach(a->{enrich(a);a.setBodyMarkdown(null);a.setTranslationZhMarkdown(null);});return new Page(rows,total,p,s);
+    }
+    @Override @Transactional(readOnly=true) public Article getAdmin(String id) {
+        Article a=mapper.adminById(ReadingServiceImpl.id(id));if(a==null)missing();return enrich(a);
+    }
+    @Override @Transactional public Article saveAdmin(String id,Request r) { return saveAdmin(id,r,false); }
+    private Article saveAdmin(String id,Request r,boolean historical) {
+        validate(r,historical);Article old=lockAdmin(id,r.getRowVersion());Article a=apply(r,old);
+        if("PUBLIC".equals(old.getVisibility())) { EnglishBodyValidator.requireBody(a.getBodyMarkdown());if(!canPublish())a.setVisibility("PRIVATE"); }
+        if(!EnglishBodyValidator.hasMeaningfulText(a.getBodyMarkdown())) { a.setState("DRAFT");a.setVisibility("PRIVATE"); }
+        if(mapper.update(a)!=1)conflict();
+        if(historical)metadata.replaceSnapshot("WRITING",a.getId(),r);else metadata.replace("WRITING",a.getId(),r);
+        changed(a.getId());return getAdmin(id);
+    }
+    @Override @Transactional public Article completeAdmin(String id,Long version) {
+        Article a=lockAdmin(id,version);EnglishBodyValidator.requireBody(a.getBodyMarkdown());changeAdmin(a,"COMPLETED","PRIVATE");
+        Article completed=getAdmin(id);metadata.snapshot("WRITING",a.getId(),owner(),completed,"完成写作");return completed;
+    }
+    @Override @Transactional public Article publishAdmin(String id,Long version,boolean publish) {
+        Article a=lockAdmin(id,version);
+        if(publish) {
+            if(!a.isPublicEligible() || !canPublish())throw new ApiException("WRITING_PUBLISH_FORBIDDEN","只有具备发布权限的管理员原创可以公开",403);
+            EnglishBodyValidator.requireBody(a.getBodyMarkdown());if(!"COMPLETED".equals(a.getState()))invalid("请先完成文章");
+        }
+        changeAdmin(a,a.getState(),publish?"PUBLIC":"PRIVATE");Article saved=getAdmin(id);
+        if(publish)metadata.snapshot("WRITING",a.getId(),owner(),saved,"公开原创");return saved;
+    }
+    @Override @Transactional public void deleteAdmin(String id) {
+        Article a=mapper.adminLocked(ReadingServiceImpl.id(id));if(a==null)missing();
+        if(mapper.delete(a.getId(),a.getOwnerAccountId(),a.getRowVersion())!=1)conflict();changed(a.getId());
+    }
+    @Override @Transactional(readOnly=true) public RevisionDto.Page revisionsAdmin(String id,int page,int size) {
+        Article a=getAdmin(id);return metadata.revisions("WRITING",a.getId(),page,size);
+    }
+    @Override @Transactional(readOnly=true) public RevisionDto.Revision revisionAdmin(String id,long no) {
+        Article a=getAdmin(id);return metadata.revision("WRITING",a.getId(),no);
+    }
+    @Override @Transactional public RevisionDto.Revision snapshotAdmin(String id,RevisionDto.Request r) {
+        Article a=lockAdmin(id,r.getRowVersion());return metadata.snapshot("WRITING",a.getId(),owner(),getAdmin(id),r.getChangeNote());
+    }
+    @Override @Transactional public Article restoreAdmin(String id,long no,RevisionDto.Request r) {
+        Article old=lockAdmin(id,r.getRowVersion());Request restore=json.convertValue(revisionAdmin(id,no).getSnapshot(),Request.class);restore.setRowVersion(old.getRowVersion());
+        Article saved=saveAdmin(id,restore,true);metadata.snapshot("WRITING",saved.getId(),owner(),saved,"恢复版本 "+no);return saved;
+    }
+    private Article lockAdmin(String id,Long version) {
+        Article a=mapper.adminLocked(ReadingServiceImpl.id(id));if(a==null)missing();
+        if(version==null || !version.equals(a.getRowVersion()))conflict();return a;
+    }
+    private void changeAdmin(Article a,String state,String visibility) {
+        if(mapper.status(a.getId(),a.getOwnerAccountId(),a.getRowVersion(),state,visibility)!=1)conflict();changed(a.getId());
     }
     /**
      * enrich处理入口。

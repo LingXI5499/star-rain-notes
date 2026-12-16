@@ -21,7 +21,7 @@ import { listRevisions,getRevision,saveRevision,restoreRevision } from '../api/e
 /**
  * 组件输入；通过 defineProps 建立。
  */
-const props = defineProps({ kind:{type:String,required:true}, id:{type:String,required:true}, rowVersion:{type:Number,required:true}, beforeAction:{type:Function,default:async()=>true} })
+const props = defineProps({ kind:{type:String,required:true}, id:{type:String,required:true}, rowVersion:{type:Number,required:true}, admin:{type:Boolean,default:false}, beforeAction:{type:Function,default:async()=>true} })
 /**
  * 事件发射器；通过 defineEmits 建立。
  */
@@ -43,7 +43,7 @@ let request=0
  * 更新的响应式状态包括 data、error；渲染由 Vue 的依赖跟踪触发。
  * @returns {Promise} 异步处理结果；请求或校验失败时由 Promise 的拒绝路径报告。
  */
-async function load() { const n=++request;try { const value=await listRevisions(props.kind,props.id,{page:page.value,size:size.value});if(n===request)data.value=value } catch(cause){error.value=errorMessage(cause)} }
+async function load() { const n=++request;try { const value=await listRevisions(props.kind,props.id,{page:page.value,size:size.value},props.admin);if(n===request)data.value=value } catch(cause){error.value=errorMessage(cause)} }
 /**
  * 监听指定依赖的变化，并执行回调中的刷新或同步逻辑；监听源和选项决定触发时机。
  */
@@ -56,7 +56,7 @@ watch(()=>[props.id,page.value,size.value],load,{immediate:true})
  * @returns {Promise} 异步处理结果；请求或校验失败时由 Promise 的拒绝路径报告。
  */
 async function snapshot() { if(busy.value)return;busy.value=true;error.value=''
- try { if(!await props.beforeAction())return;await saveRevision(props.kind,props.id,props.rowVersion,note.value);note.value='';page.value=1;await load() } catch(cause){error.value=errorMessage(cause)}finally{busy.value=false} }
+ try { if(!await props.beforeAction())return;await saveRevision(props.kind,props.id,props.rowVersion,note.value,props.admin);note.value='';page.value=1;await load() } catch(cause){error.value=errorMessage(cause)}finally{busy.value=false} }
 /**
  * compareVersions的处理函数。
  * 主要协作：Promise.all、getRevision、result.map、errorMessage。
@@ -64,7 +64,7 @@ async function snapshot() { if(busy.value)return;busy.value=true;error.value=''
  * 结束路径在 finally 中恢复忙碌或加载状态，成功与失败都会释放界面等待状态。
  * @returns {Promise} 异步处理结果；请求或校验失败时由 Promise 的拒绝路径报告。
  */
-async function compareVersions() { busy.value=true;error.value='';try { const result=await Promise.all([getRevision(props.kind,props.id,left.value),getRevision(props.kind,props.id,right.value)]);compare.value=result.map(r=>({no:r.revisionNo,article:r.snapshot.article || r.snapshot})) }catch(cause){error.value=errorMessage(cause)}finally{busy.value=false} }
+async function compareVersions() { busy.value=true;error.value='';try { const result=await Promise.all([getRevision(props.kind,props.id,left.value,props.admin),getRevision(props.kind,props.id,right.value,props.admin)]);compare.value=result.map(r=>({no:r.revisionNo,article:r.snapshot.article || r.snapshot})) }catch(cause){error.value=errorMessage(cause)}finally{busy.value=false} }
 /**
  * 恢复当前操作。
  * 主要协作：props.beforeAction、restoreRevision、emit、load、errorMessage。
@@ -72,7 +72,7 @@ async function compareVersions() { busy.value=true;error.value='';try { const re
  * 结束路径在 finally 中恢复忙碌或加载状态，成功与失败都会释放界面等待状态。
  * @returns {Promise} 异步处理结果；请求或校验失败时由 Promise 的拒绝路径报告。
  */
-async function restore() { busy.value=true;error.value='';try { if(!await props.beforeAction())return;const value=await restoreRevision(props.kind,props.id,pendingRestore.value,props.rowVersion);emit('restored',value);pendingRestore.value=null;await load() }catch(cause){error.value=errorMessage(cause)}finally{busy.value=false} }
+async function restore() { busy.value=true;error.value='';try { if(!await props.beforeAction())return;const value=await restoreRevision(props.kind,props.id,pendingRestore.value,props.rowVersion,props.admin);emit('restored',value);pendingRestore.value=null;await load() }catch(cause){error.value=errorMessage(cause)}finally{busy.value=false} }
 /**
  * 选项的处理函数。
  * 主要协作：data.value.items.map。

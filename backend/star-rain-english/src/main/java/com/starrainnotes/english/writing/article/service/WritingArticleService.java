@@ -114,4 +114,25 @@ public interface WritingArticleService {
      * @return 类型为 <code>Article</code> 的处理结果
      */
     Article restore(String id,long no,RevisionDto.Request request);
+
+    /** 管理端列出全部未归档随笔，不使用公开列表的作者归属条件。 */
+    Page listAdmin(String search,String state,Long topic,Long genre,Long purpose,int page,int size);
+    /** 管理端读取任意作者的未归档随笔。 */
+    Article getAdmin(String id);
+    /** 管理端按乐观锁保存随笔正文与分类。 */
+    Article saveAdmin(String id,Request request);
+    /** 管理端将随笔标记为完成。 */
+    Article completeAdmin(String id,Long version);
+    /** 管理端发布或撤回原创随笔。 */
+    Article publishAdmin(String id,Long version,boolean publish);
+    /** 管理端软删除随笔，保留历史版本。 */
+    void deleteAdmin(String id);
+    /** 管理端读取历史版本分页。 */
+    RevisionDto.Page revisionsAdmin(String id,int page,int size);
+    /** 管理端读取指定历史版本。 */
+    RevisionDto.Revision revisionAdmin(String id,long no);
+    /** 管理端保存独立历史快照。 */
+    RevisionDto.Revision snapshotAdmin(String id,RevisionDto.Request request);
+    /** 管理端恢复指定历史版本，并生成新的恢复记录。 */
+    Article restoreAdmin(String id,long no,RevisionDto.Request request);
 }

@@ -19,7 +19,7 @@ import { errorMessage } from '../../../../shared/http'
 import { getEnglishOverview } from '../../api/englishApi'
 import { loadVocabularySummary } from '../../support/vocabularySummary'
 
-/* 英语首页保留单词、语法、真实阅读与自主创作四个方向。 */
+/* 英语首页保留单词、语法、世界与随笔四个方向。 */
 const { contentPath } = useViewMode()
 /**
  * 认证；通过 useAuthStore 建立。
@@ -50,7 +50,7 @@ const error = ref('')
 const stageLabels = {
   FOUNDATION: '基础阶段',
   WORD_MEMORY: '词汇记忆',
-  READING: '阅读训练',
+  READING: '世界阅读',
   ANALYTICS: '高阶分析',
 }
 
@@ -58,15 +58,15 @@ const stageLabels = {
 const heroTraits = [
   { to: '/english/vocabulary', zh: '单词', en: 'Vocabulary' },
   { to: '/english/grammar', zh: '语法', en: 'Grammar' },
-  { to: '/english/reading', zh: '阅读', en: 'Reading' },
-  { to: '/english/writing', zh: '写作', en: 'Writing' },
+  { to: '/english/world', zh: '世界', en: 'World' },
+  { to: '/english/essays', zh: '随笔', en: 'Essays' },
 ]
 
 const directions = [
   { glyph: '词', name: '单词', en: 'VOCABULARY', to: '/english/vocabulary', description: '主题词库、发音与固定间隔复习，建立可长期维护的词汇网络。', cta: '进入词库' },
   { glyph: '语', name: '语法', en: 'GRAMMAR', to: '/english/grammar', description: '沿章节和课程目录，从词法走向复杂句法与真实表达。', cta: '开始课程' },
-  { glyph: '读', name: '阅读', en: 'READING', to: '/english/reading', description: '通过真实文章阅读，练习信息提取、结构理解和语言观察。', cta: '开始阅读' },
-  { glyph: '写', name: '写作', en: 'WRITING', to: '/english/writing', description: '通过自主英文创作，记录思考，练习结构清晰、意思准确的表达。', cta: '开始写作' },
+  { glyph: '世', name: '世界', en: 'WORLD', to: '/english/world', description: '按主题阅读世界文章，在真实语境中积累知识、结构与表达。', cta: '探索世界' },
+  { glyph: '随', name: '随笔', en: 'ESSAYS', to: '/english/essays', description: '通过英文随笔记录思考，练习结构清晰、意思准确的表达。', cta: '开始随笔' },
 ]
 
 /**
@@ -109,7 +109,7 @@ onMounted(async () => {
       <div class="english-hero__copy">
         <p class="public-eyebrow">STAR RAIN NOTES · ENGLISH</p>
         <h1>{{ overview?.title || '英语能力成长路径' }}</h1>
-        <p class="english-hero__lead">{{ overview?.subtitle || '从单词和语法打好基础，通过阅读积累输入，再用写作练习清晰表达。' }}</p>
+        <p class="english-hero__lead">{{ overview?.subtitle || '从单词和语法打好基础，在世界文章中积累输入，再用英文随笔练习清晰表达。' }}</p>
         <div class="english-hero__actions">
           <RouterLink class="is-primary" :to="contentPath('/english/vocabulary/study')">今日背单词 <span aria-hidden="true">→</span></RouterLink>
           <RouterLink :to="contentPath('/english/vocabulary')">浏览词库 <span aria-hidden="true">↗</span></RouterLink>
@@ -439,7 +439,7 @@ onMounted(async () => {
  * 样式范围：.direction-card[data-kind='reading'], .direction-card[data-kind='writing']。
  * 颜色、字号或间距复用主题变量，变量取值由当前外壳与明暗主题决定。
  */
-.direction-card[data-kind='reading'], .direction-card[data-kind='writing'] { --card-accent: var(--accent); }
+.direction-card[data-kind='world'], .direction-card[data-kind='essays'] { --card-accent: var(--accent); }
 /**
  * 样式范围：.direction-card:hover。
  * 此段覆盖交互或选中状态；实际改变的属性由以下声明决定。

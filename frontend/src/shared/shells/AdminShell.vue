@@ -27,7 +27,7 @@ import { appliedManualTheme, applyManualTheme, readManualTheme, switchManualThem
  *   概览    仪表盘、访问统计                 仅 SUPER_ADMIN
  *   内容    教程工作台、博客管理（+标签管理/专题管理）、英语内容（+五个方向）、
  *           作品管理、媒体库、作者资料       ADMIN 及以上，逐项按权限
- *   协作    审核中心、留言管理                按 review:read / message:read-admin
+ *   协作    审核中心                          按 review:read
  *   站点    站点设置                          仅 SUPER_ADMIN
  *   账户    我的账户、学习记录（+今日/计划/复习/历史）、
  *           账户管理、管理员邀请、审计日志    按各自权限
@@ -233,8 +233,8 @@ const navGroups = computed(() => {
           children: [
             { label: '词汇', to: accountPath('/english/manage/vocabulary'), visible: auth.hasPermission('english:content-read-admin') },
             { label: '语法', to: accountPath('/english/manage/grammar'), visible: auth.hasPermission('english:content-read-admin') },
-            { label: '阅读', to: accountPath('/english/manage/reading'), visible: auth.hasPermission('english:content-read-admin') },
-            { label: '写作', to: accountPath('/english/writing'), visible: auth.hasPermission('english:content-read-admin') },
+            { label: '世界', to: accountPath('/english/manage/world'), visible: auth.hasPermission('english:content-read-admin') },
+            { label: '随笔', to: accountPath('/english/manage/essays'), visible: auth.hasPermission('english:content-read-admin') },
           ],
         },
         {
@@ -254,10 +254,6 @@ const navGroups = computed(() => {
       short: '协',
       items: [
         { label: '审核中心', short: '审', to: accountPath('/reviews'), visible: auth.hasPermission('review:read') },
-        {
-          label: '留言管理', short: '言', to: accountPath('/messages/manage'),
-          visible: auth.canManage('message:read-admin'),
-        },
       ],
     },
     {
@@ -265,6 +261,7 @@ const navGroups = computed(() => {
       label: '站点',
       short: '站',
       items: [
+        { label: '网站导航', short: '导', to: accountPath('/navigation'), visible: true },
         { label: '站点设置', short: '设', to: accountPath('/site/settings'), visible: auth.canManage('site:config-manage') },
       ],
     },

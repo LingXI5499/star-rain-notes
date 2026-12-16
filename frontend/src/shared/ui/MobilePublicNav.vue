@@ -34,13 +34,13 @@ const primary = [
 ]
 const more = [
   { path: '/portfolio', label: '作品', description: '查看工程案例与项目复盘' },
-  { path: '/messages', label: '留言', description: '交流想法与学习心得' },
+  { path: '/navigation', label: '导航', description: '常用软件与平台的官方入口' },
   { path: '/about', label: '关于', description: '认识作者与这套知识系统' },
   { path: '/search', label: '搜索', description: '查找站内内容' },
 ]
 const english = [
   { path: '/english/vocabulary', label: '单词' }, { path: '/english/grammar', label: '语法' },
-  { path: '/english/reading', label: '阅读' }, { path: '/english/writing', label: '写作' },
+  { path: '/english/world', label: '世界' }, { path: '/english/essays', label: '随笔' },
 ]
 /**
  * 标题；通过 computed 建立。

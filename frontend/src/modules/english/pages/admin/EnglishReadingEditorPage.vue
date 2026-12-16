@@ -34,7 +34,7 @@ const englishEditor=ref(null),chineseEditor=ref(null)
 /**
  * 路由；通过 useRoute 建立。
  */
-const route=useRoute(),router=useRouter(),article=ref(null),form=ref({}),tab=ref('body'),loading=ref(true),busy=ref(false),error=ref(''),notice=ref(''),dirty=ref(false),selected=ref([]),noteSelection=ref(null),analysis=ref(''),editingNote=ref(null)
+const route=useRoute(),router=useRouter(),article=ref(null),form=ref({}),tab=ref('body'),previewMode=ref('EN'),loading=ref(true),busy=ref(false),error=ref(''),notice=ref(''),dirty=ref(false),selected=ref([]),noteSelection=ref(null),analysis=ref(''),editingNote=ref(null)
 /**
  * 行集合；通过 ref 建立。
  * 用于驱动组件或组合式函数的状态变化；修改后由 Vue 更新相关视图。
@@ -44,7 +44,7 @@ const rows=ref({alignments:[],annotations:[],vocabulary:[]}),word=ref({word:'',p
  * tabs；通过 computed 建立。
  * 该值由依赖自动重新计算，不作为独立可写状态维护。
  */
-const tabs=computed(()=>[{value:'body',label:'正文与分类'},{value:'alignments',label:'双语对齐',disabled:!article.value},{value:'annotations',label:'精选精读',disabled:!article.value},{value:'vocabulary',label:'本文词汇',disabled:!article.value},{value:'history',label:'历史版本',disabled:!article.value}])
+const tabs=computed(()=>[{value:'body',label:'正文与分类'},{value:'preview',label:'阅读预览'},{value:'alignments',label:'双语对齐',disabled:!article.value},{value:'annotations',label:'精选精读',disabled:!article.value},{value:'vocabulary',label:'本文词汇',disabled:!article.value},{value:'history',label:'历史版本',disabled:!article.value}])
 /**
  * 分组列表；通过 computed 建立。
  * 该值由依赖自动重新计算，不作为独立可写状态维护。
@@ -82,6 +82,8 @@ watch(()=>route.params.documentId,async id=>{const n=++generation;loading.value=
  * 监听指定依赖的变化，并执行回调中的刷新或同步逻辑；监听源和选项决定触发时机。
  */
 watch(form,()=>{if(!initializing)dirty.value=true},{deep:true})
+function syncBodyEditors(){if(englishEditor.value)form.value.bodyMarkdown=englishEditor.value.getMarkdown();if(chineseEditor.value)form.value.translationZhMarkdown=chineseEditor.value.getMarkdown()}
+watch(tab,(current,previous)=>{if(previous==='body')syncBodyEditors()})
 /**
  * 监听指定依赖的变化，并执行回调中的刷新或同步逻辑；监听源和选项决定触发时机。
  */
@@ -95,7 +97,7 @@ watch(()=>[form.value.bodyMarkdown,form.value.sourceUrl],()=>{if(!initializing &
  */
 async function save(){if(busy.value)return false;if(englishEditor.value)form.value.bodyMarkdown=englishEditor.value.getMarkdown();if(chineseEditor.value)form.value.translationZhMarkdown=chineseEditor.value.getMarkdown();await nextTick();busy.value=true;error.value='';notice.value=''
  try { const payload={...form.value,rowVersion:article.value?.rowVersion};const saved=article.value?await updateReading(article.value.id,payload):await createReading(payload);const unchanged=JSON.stringify({...form.value,rowVersion:article.value?.rowVersion})===JSON.stringify(payload);if(unchanged)await accept(saved);else{article.value=saved;dirty.value=true}await loadRows();notice.value=unchanged?'正文与分类已保存。':'提交的正文已保存，后续输入仍待保存。'
-  if(route.params.documentId==='new' && !dirty.value)await router.replace(accountPath('/english/manage/editor/reading/'+saved.id));return true
+  if(route.params.documentId==='new' && !dirty.value)await router.replace(accountPath('/english/manage/editor/world/'+saved.id));return true
  }catch(cause){error.value=errorMessage(cause);return false}finally{busy.value=false}}
 /**
  * 当前业务状态，合法取值由本模块状态定义和状态转换规则约束的处理函数。
@@ -157,13 +159,14 @@ async function saveRows(kind){if(busy.value || dirty.value)return;busy.value=tru
  */
 async function restored(value){await accept(value);await loadRows();notice.value='已恢复正文、分类与增强数据，并新增历史版本。'}
 </script>
-<template><main class="english-rw"><RouterLink :to="accountPath('/english/manage/reading')">← 阅读管理</RouterLink><header class="english-rw__hero"><div><p class="public-eyebrow">READING STUDIO</p><h1>{{article?'编辑阅读文章':'新建阅读文章'}}</h1><p>{{article?.publishStatus==='PUBLISHED'?'已发布':article?.publishStatus==='WITHDRAWN'?'已撤回':'草稿'}}{{dirty?' · 有未保存修改':''}}</p></div><div class="english-rw__actions"><RouterLink class="english-rw__button" :to="accountPath('/english/manage/taxonomy')">管理分类</RouterLink><button v-if="article" class="english-rw__button" :disabled="busy || (dirty && article.publishStatus!=='PUBLISHED')" @click="status">{{article.publishStatus==='PUBLISHED'?'撤回':'发布'}}</button><button class="english-rw__button english-rw__button--primary" :disabled="busy" @click="save">保存正文</button></div></header>
+<template><main class="english-rw"><RouterLink :to="accountPath('/english/manage/world')">← 世界文章管理</RouterLink><header class="english-rw__hero"><div><p class="public-eyebrow">WORLD STUDIO · 世界创作工作台</p><h1>{{article?'编辑世界文章':'新建世界文章'}}</h1><p>{{article?.publishStatus==='PUBLISHED'?'已发布':article?.publishStatus==='WITHDRAWN'?'已撤回':'草稿'}}{{dirty?' · 有未保存修改':''}}</p></div><div class="english-rw__actions"><RouterLink class="english-rw__button" :to="accountPath('/english/manage/taxonomy')">管理分类</RouterLink><button v-if="article" class="english-rw__button" :disabled="busy || (dirty && article.publishStatus!=='PUBLISHED')" @click="status">{{article.publishStatus==='PUBLISHED'?'撤回':'发布'}}</button><button class="english-rw__button english-rw__button--primary" :disabled="busy" @click="save">保存正文</button></div></header>
  <p v-if="error" class="english-rw__error" role="alert">{{error}}</p><p v-if="notice" class="english-rw__notice" role="status">{{notice}}</p><p v-if="loading">正在读取…</p><template v-else>
  <PublicFilterTabs v-model="tab" :options="tabs" label="阅读编辑工作区" />
  <section v-show="tab==='body'"><div class="english-rw__panel"><div class="english-rw__fields"><label>标题 · 可选<input v-model="form.title" maxlength="200" placeholder="Untitled Article"></label><label>摘要 · 可选<textarea v-model="form.summary" maxlength="1000" rows="2"></textarea></label></div><EnglishTaxonomyFields v-model="form" /></div>
  <div class="english-rw__panel"><h2>来源与公开权限</h2><p class="english-rw__muted">外部作品需要先确认公开依据。正文或来源变化后请重新核查。</p><div class="english-rw__fields"><PublicSelect v-model="form.contentOrigin" label="内容来源" :options="[{value:'EXTERNAL',label:'外部作品'},{value:'ORIGINAL',label:'本人原创'}]" /><PublicSelect v-model="form.rights.rightsStatus" label="版权核查状态" :options="[{value:'PENDING',label:'待核查'},{value:'CLEARED',label:'已核查可公开'},{value:'BLOCKED',label:'禁止公开'}]" /><label>来源名称<input v-model="form.sourceName" maxlength="200"></label><label>来源地址<input v-model="form.sourceUrl" type="url" maxlength="500"></label><label>原作者<input v-model="form.rights.originalAuthor" maxlength="200"></label><label>公开依据 · 仅管理端可见<textarea v-model="form.rights.rightsBasis" maxlength="1000" rows="3"></textarea></label><label>读者可见的许可说明<textarea v-model="form.rights.licenseNotice" maxlength="10000" rows="3"></textarea></label></div>
  </div>
  <section class="english-rw__panel"><h2>完整英文正文</h2><MarkdownEditor :editor-context="loading ? null : editorContext(article?.id || route.params.documentId, 'bodyMarkdown', article?.rowVersion, article?.bodyMarkdown || '')" ref="englishEditor" v-model="form.bodyMarkdown" /></section><section class="english-rw__panel"><h2>完整中文译文 · 可选</h2><MarkdownEditor :editor-context="loading ? null : editorContext(article?.id || route.params.documentId, 'translationZhMarkdown', article?.rowVersion, article?.translationZhMarkdown || '')" ref="chineseEditor" v-model="form.translationZhMarkdown" /></section></section>
+ <section v-if="tab==='preview'" class="english-rw__panel"><h2>阅读预览</h2><p class="english-rw__muted">预览当前编辑内容，不要求先发布。</p><PublicFilterTabs v-model="previewMode" label="世界文章预览语言" :options="[{value:'EN',label:'英文'},{value:'ZH',label:'中文',disabled:!form.translationZhMarkdown?.trim()},{value:'BOTH',label:'双语',disabled:!form.translationZhMarkdown?.trim()}]" /><EnglishBilingualProse :english="form.bodyMarkdown || ''" :chinese="form.translationZhMarkdown || ''" :mode="previewMode" /></section>
  <template v-if="tab==='alignments' || tab==='annotations'"><p v-if="dirty" class="english-rw__notice">请先保存正文，再选择片段。正文修改会使已有标注失效。</p><p class="english-rw__muted">{{tab==='alignments'?'在下方预览中依次选择英文、中文片段，可按一对多加入同组。':'在英文预览中选择少量值得精读的片段，填写人工解析。'}}</p>
  <EnglishBilingualProse :english="article.bodyMarkdown || ''" :chinese="article.translationZhMarkdown || ''" :mode="tab==='alignments'?'BOTH':'EN'" :selecting="!dirty" @selection="select" @invalid="error=$event" />
  <div v-if="tab==='alignments'" class="english-rw__panel"><h2>待建立的对齐组</h2><div v-for="(r,i) in selected" :key="i" class="english-rw__row"><span>{{r.language}} · {{r.expectedText}}</span><button class="english-rw__button" @click="selected.splice(i,1)">移除片段</button></div><button class="english-rw__button" :disabled="dirty" @click="addGroup">添加为一个对齐组</button><div v-for="[key,items] in groups" :key="key" class="english-rw__row"><div><p v-for="(r,i) in items" :key="i">{{r.language}} · {{r.expectedText}} <span v-if="r.status==='STALE'" class="english-rw__badge">已失效，请重新选择</span></p></div><button class="english-rw__button" @click="rows.alignments=rows.alignments.filter(r=>r.groupKey!==key)">移除整组</button></div><button class="english-rw__button english-rw__button--primary" :disabled="busy || dirty" @click="saveRows('alignments')">保存所有对齐组</button></div>

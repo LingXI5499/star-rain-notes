@@ -8,7 +8,7 @@
 
 import { recordPageView } from '../api/analyticsApi'
 
-const allowed = new Set(['/', '/blog', '/blog/archive', '/tutorials', '/portfolio', '/messages', '/about', '/search'])
+const allowed = new Set(['/', '/blog', '/blog/archive', '/tutorials', '/portfolio', '/navigation', '/about', '/search'])
 
 export
   /**

@@ -20,7 +20,7 @@ import { errorMessage } from '../../../../shared/http'
 import { accountPath } from '../../../../shared/viewMode'
 import { deleteReading, listReading, setReadingPublished } from '../../api/englishApi'
 
-const heading='阅读管理', introduction='管理真实文章、双语对齐、人工精读与版本历史。', englishLabel='READING LIBRARY'
+const heading='世界文章管理', introduction='管理世界文章、双语对齐、人工精读与版本历史。', englishLabel='WORLD LIBRARY'
 /**
  * 分页页码；通过 ref 建立。
  * 用于驱动组件或组合式函数的状态变化；修改后由 Vue 更新相关视图。
@@ -56,6 +56,7 @@ const error = ref('')
  * 用于驱动组件或组合式函数的状态变化；修改后由 Vue 更新相关视图。
  */
 const notice = ref('')
+const pendingDelete = ref(null)
 
 /**
  * 加载当前操作。
@@ -94,17 +95,17 @@ async function changeStatus(item) {
 
 /**
  * 移除当前操作。
- * 主要协作：window.confirm、deleteReading、load、errorMessage。
+ * 主要协作：deleteReading、load、errorMessage。
  * 更新的响应式状态包括 busy、error、notice；渲染由 Vue 的依赖跟踪触发。
  * 结束路径在 finally 中恢复忙碌或加载状态，成功与失败都会释放界面等待状态。
  * @param item item；默认值、解构字段与可选参数见函数签名。
  * @returns {Promise} 异步处理结果；请求或校验失败时由 Promise 的拒绝路径报告。
  */
 async function remove(item) {
-  if (!window.confirm(`确定删除「${item.title}」？此操作无法撤销。`)) return
+  if (busy.value) return
   busy.value = true
   error.value = ''
-  try { await deleteReading( item.id); notice.value = '内容已删除。'; await load() }
+  try { await deleteReading( item.id); pendingDelete.value = null; notice.value = '内容已删除。'; await load() }
   catch (cause) { error.value = errorMessage(cause) }
   finally { busy.value = false }
 }
@@ -119,10 +120,10 @@ usePaginationScroll(() => currentPage.value, () => loading.value)
 <template>
   <main class="english-docs-admin">
     <nav class="english-docs-admin__crumb"><RouterLink :to="accountPath('/english/manage')">英语工作台</RouterLink> / {{ heading }}</nav>
-    <header class="english-docs-admin__hero"><div><p class="public-eyebrow">{{ englishLabel }} · CONTENT MANAGEMENT</p><h1>{{ heading }}</h1><p>{{ introduction }}</p></div><div class="english-docs-admin__hero-side"><div class="english-docs-admin__count"><strong>{{ page.total }}</strong><span>项内容</span></div><RouterLink :to="accountPath('/english/manage/editor/reading/new')" class="english-docs-admin__create">＋ 新建内容</RouterLink></div></header>
+    <header class="english-docs-admin__hero"><div><p class="public-eyebrow">{{ englishLabel }} · CONTENT MANAGEMENT</p><h1>{{ heading }}</h1><p>{{ introduction }}</p></div><div class="english-docs-admin__hero-side"><div class="english-docs-admin__count"><strong>{{ page.total }}</strong><span>项内容</span></div><RouterLink :to="accountPath('/english/manage/taxonomy')" class="english-docs-admin__taxonomy">分类体系</RouterLink><RouterLink :to="accountPath('/english/manage/editor/world/new')" class="english-docs-admin__create">＋ 新建世界文章</RouterLink></div></header>
     <section class="english-docs-admin__catalog"><div class="english-docs-admin__toolbar"><div><p class="public-eyebrow">CONTENT CATALOG</p><h2>{{ heading }}</h2></div><form class="english-docs-admin__search" @submit.prevent="currentPage = 1; load()"><input v-model="search" type="search" placeholder="搜索标题" aria-label="搜索标题"><button type="submit">查询</button></form></div>
       <p v-if="error" class="english-docs-admin__error" role="alert">{{ error }}</p><p v-if="notice" class="english-docs-admin__notice" role="status">{{ notice }}</p><p v-if="loading" class="english-docs-admin__empty">正在读取内容…</p>
-      <div v-else class="english-docs-admin__grid"><article v-for="item in page.items" :key="item.id" class="english-docs-admin__card" tabindex="0" :aria-label="`编辑文章：${item.title}`" @click="router.push(accountPath('/english/manage/editor/reading/' + item.id))" @keydown.enter.self="router.push(accountPath('/english/manage/editor/reading/' + item.id))"><div class="english-docs-admin__card-top"><span class="english-docs-admin__kind">READING</span><span class="english-docs-admin__status" :class="{ published: item.publishStatus === 'PUBLISHED' }">{{ item.publishStatus === 'PUBLISHED' ? '已发布' : item.publishStatus === 'WITHDRAWN' ? '已撤回' : '草稿' }}</span></div><h3>{{ item.title }}</h3><p>{{ item.summary || '暂无摘要' }}</p><div class="english-docs-admin__actions" @click.stop><RouterLink :to="accountPath('/english/manage/editor/reading/' + item.id)">编辑</RouterLink><button type="button" :disabled="busy" @click="changeStatus(item)">{{ item.publishStatus === 'PUBLISHED' ? '撤回' : '发布' }}</button><button type="button" :disabled="busy" class="english-docs-admin__delete" @click="remove(item)">删除</button></div></article><p v-if="!page.items.length" class="english-docs-admin__empty">暂无内容。</p></div>
+      <div v-else class="english-docs-admin__grid"><article v-for="item in page.items" :key="item.id" class="english-docs-admin__card" tabindex="0" :aria-label="`编辑文章：${item.title}`" @click="router.push(accountPath('/english/manage/editor/world/' + item.id))" @keydown.enter.self="router.push(accountPath('/english/manage/editor/world/' + item.id))"><div class="english-docs-admin__card-top"><span class="english-docs-admin__kind">WORLD</span><span class="english-docs-admin__status" :class="{ published: item.publishStatus === 'PUBLISHED' }">{{ item.publishStatus === 'PUBLISHED' ? '已发布' : item.publishStatus === 'WITHDRAWN' ? '已撤回' : '草稿' }}</span></div><h3>{{ item.title }}</h3><p>{{ item.summary || '暂无摘要' }}</p><div class="english-docs-admin__actions" @click.stop><RouterLink :to="accountPath('/english/manage/editor/world/' + item.id)">编辑</RouterLink><button type="button" :disabled="busy" @click="changeStatus(item)">{{ item.publishStatus === 'PUBLISHED' ? '撤回' : '发布' }}</button><button type="button" :disabled="busy" class="english-docs-admin__delete" @click="pendingDelete = item.id">删除</button></div><div v-if="pendingDelete === item.id" class="english-docs-admin__confirm" role="alert" @click.stop><p>确定删除「{{ item.title }}」？删除后将从列表和公开页面移除。</p><div class="english-docs-admin__actions"><button type="button" :disabled="busy" @click="pendingDelete = null">取消</button><button type="button" :disabled="busy" class="english-docs-admin__delete" @click="remove(item)">确认删除</button></div></div></article><p v-if="!page.items.length" class="english-docs-admin__empty">暂无内容。</p></div>
       <nav v-if="page.total > 20" class="english-docs-admin__pager" aria-label="分页"><button type="button" :disabled="currentPage <= 1" @click="currentPage--; load()">上一页</button><span>{{ currentPage }} / {{ Math.ceil(page.total / 20) }}</span><button type="button" :disabled="currentPage >= Math.ceil(page.total / 20)" @click="currentPage++; load()">下一页</button></nav>
     </section>
   </main>
@@ -186,6 +187,7 @@ usePaginationScroll(() => currentPage.value, () => loading.value)
    * 颜色、字号或间距复用主题变量，变量取值由当前外壳与明暗主题决定。
    */
   .english-docs-admin__create{padding:11px 18px;border-radius:9px;background:var(--primary);color:var(--on-primary);white-space:nowrap}
+  .english-docs-admin__taxonomy{padding:11px 18px;border:1px solid var(--border);border-radius:9px;color:var(--primary);background:var(--bg-surface);white-space:nowrap}
   /**
    * 样式范围：.english-docs-admin__tabs。
    * 使用弹性布局排列子项，方向为 默认水平方向；对齐及换行由本规则声明控制。
@@ -305,6 +307,9 @@ usePaginationScroll(() => currentPage.value, () => loading.value)
    * 颜色、字号或间距复用主题变量，变量取值由当前外壳与明暗主题决定。
    */
   .english-docs-admin__actions .english-docs-admin__delete{margin-left:auto;color:var(--accent)}
+  .english-docs-admin__confirm{margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg-page)}
+  .english-docs-admin__confirm p{margin:0;color:var(--text-secondary);font-size:13px;line-height:1.6}
+  .english-docs-admin__confirm .english-docs-admin__actions{margin-top:8px;padding-top:0;border-top:0}
   /**
    * 样式范围：.english-docs-admin__empty。
    * 颜色、字号或间距复用主题变量，变量取值由当前外壳与明暗主题决定。

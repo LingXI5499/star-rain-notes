@@ -83,6 +83,14 @@
     -->
     <foreach collection="purposes" item="v" open="(" separator="," close=")">#{v}</foreach>)</if>
  </sql>
+ <!-- 管理端专用条件：不带作者归属或公开可见性限制，避免改变共享 filters 的参数契约。 -->
+ <sql id="adminFilters">a.deleted_at IS NULL
+  <if test="search != null and search != ''">AND (a.title LIKE CONCAT('%',#{search},'%') OR a.summary LIKE CONCAT('%',#{search},'%') OR a.keywords_json LIKE CONCAT('%',#{search},'%'))</if>
+  <if test="state != null and state != ''">AND a.state=#{state}</if>
+  <if test="topics != null and !topics.isEmpty()">AND (a.primary_topic_id IN <foreach collection="topics" item="v" open="(" separator="," close=")">#{v}</foreach> OR EXISTS (SELECT 1 FROM sr_english_writing_article_tag t WHERE t.article_id=a.id AND t.term_id IN <foreach collection="topics" item="v" open="(" separator="," close=")">#{v}</foreach>))</if>
+  <if test="genres != null and !genres.isEmpty()">AND EXISTS (SELECT 1 FROM sr_english_writing_article_tag t WHERE t.article_id=a.id AND t.term_id IN <foreach collection="genres" item="v" open="(" separator="," close=")">#{v}</foreach>)</if>
+  <if test="purposes != null and !purposes.isEmpty()">AND EXISTS (SELECT 1 FROM sr_english_writing_article_tag t WHERE t.article_id=a.id AND t.term_id IN <foreach collection="purposes" item="v" open="(" separator="," close=")">#{v}</foreach>)</if>
+ </sql>
  <!--
    count：数量；读取语句。
    涉及数据表：sr_english_writing_article；关系条件与可见性筛选由下方 SQL 明确限定。
@@ -90,7 +98,7 @@
    复用片段：filters。
    返回匹配条件的数量，不返回完整实体。
  -->
- <select id="count" resultType="long">SELECT COUNT(*) FROM sr_english_writing_article a WHERE <include refid="filters"/></select>
+ <select id="count" resultType="long">SELECT COUNT(*) FROM sr_english_writing_article a WHERE <choose><when test="admin"><include refid="adminFilters"/></when><otherwise><include refid="filters"/></otherwise></choose></select>
  <!--
    list：list；读取语句。
    涉及数据表：sr_english_writing_article；关系条件与可见性筛选由下方 SQL 明确限定。
@@ -99,7 +107,7 @@
    绑定参数：limit、offset；参数含义参见 Mapper 方法注释。
    LIMIT 限定读取数量，若包含 OFFSET 则跳过对应记录；排序依据以本语句为准。
  -->
- <select id="list" resultType="com.starrainnotes.english.writing.article.dto.WritingArticleDto$Article">SELECT <include refid="columns"/> FROM sr_english_writing_article a WHERE <include refid="filters"/> ORDER BY a.updated_at DESC,a.id DESC LIMIT #{limit} OFFSET #{offset}</select>
+ <select id="list" resultType="com.starrainnotes.english.writing.article.dto.WritingArticleDto$Article">SELECT <include refid="columns"/> FROM sr_english_writing_article a WHERE <choose><when test="admin"><include refid="adminFilters"/></when><otherwise><include refid="filters"/></otherwise></choose> ORDER BY a.updated_at DESC,a.id DESC LIMIT #{limit} OFFSET #{offset}</select>
  <!--
    owned：owned；读取语句。
    涉及数据表：sr_english_writing_article；关系条件与可见性筛选由下方 SQL 明确限定。
@@ -117,6 +125,9 @@
    锁定命中的记录，直到事务结束；用于串行化当前对象的检查与写入。
  -->
  <select id="locked" resultType="com.starrainnotes.english.writing.article.dto.WritingArticleDto$Article">SELECT <include refid="columns"/> FROM sr_english_writing_article a WHERE a.id=#{id} AND a.owner_account_id=#{owner} AND a.deleted_at IS NULL FOR UPDATE</select>
+ <!-- 管理端查询仅由具备英语内容管理权限的控制器调用。 -->
+ <select id="adminById" resultType="com.starrainnotes.english.writing.article.dto.WritingArticleDto$Article">SELECT <include refid="columns"/> FROM sr_english_writing_article a WHERE a.id=#{id} AND a.deleted_at IS NULL</select>
+ <select id="adminLocked" resultType="com.starrainnotes.english.writing.article.dto.WritingArticleDto$Article">SELECT <include refid="columns"/> FROM sr_english_writing_article a WHERE a.id=#{id} AND a.deleted_at IS NULL FOR UPDATE</select>
  <!--
    publicBySlug：公开依据固定链接标识；读取语句。
    涉及数据表：sr_english_writing_article；关系条件与可见性筛选由下方 SQL 明确限定。
