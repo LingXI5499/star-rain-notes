@@ -1,6 +1,36 @@
 {
   "blogs": [
     {
+      "slug": "software-engineering-standard-v6-1",
+      "title": "软件工程统一开发规范 V6.1",
+      "description": "从需求分析到部署运维，逐阶段列出工作内容、实施方法和常用工具。涵盖原型设计、详细设计、数据库设计、接口设计、编码实现与软件测试，说明每个阶段要解决的问题。",
+      "publishedAt": "2026-12-17",
+      "updatedAt": "2026-12-17",
+      "wordCount": 6085,
+      "tags": [
+        {
+          "slug": "tag-10brnis",
+          "name": "软件测试"
+        },
+        {
+          "slug": "tag-4a47a7f88328",
+          "name": "软件工程"
+        },
+        {
+          "slug": "tag-a7e43c55c0f5",
+          "name": "系统设计"
+        }
+      ],
+      "topics": [
+        {
+          "slug": "topic-g2e8or",
+          "name": "软件开发"
+        }
+      ],
+      "path": "/blog/posts/software-engineering-standard-v6-1/",
+      "pinned": true
+    },
+    {
       "slug": "leetcode-hot-100",
       "title": "LeetCode 热题 100｜题解索引（附全部 100 题跳转）",
       "description": "力扣热题 100 完整题解索引：按哈希、双指针、滑动窗口、子串、普通数组、矩阵、链表、二叉树、图论、回溯、二分查找、栈、堆、贪心、动态规划等专题收录全部 100 题，每题同时给出力扣原题与本站题解入口。",

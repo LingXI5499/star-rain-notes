@@ -1,0 +1,650 @@
+<blockquote>
+<p><strong>核心原则：</strong> 只保留八个开发阶段，每个阶段明确工作内容、实施方法及常用工具。不为建模而建模，不为文档而写文档，一切服务于软件的实际交付。</p>
+</blockquote>
+<h2><strong>01. 需求分析（Requirements Analysis）</strong></h2>
+<p><strong>核心目标：明确谁使用系统、为什么使用、系统需要提供什么能力。</strong></p>
+<h3><strong>1. 工作内容</strong></h3>
+<ol>
+<li><strong>项目定义：</strong> 确定项目背景、建设目标、目标用户、项目范围。</li>
+<li><strong>角色分析：</strong> 确定角色名称、角色职责、功能权限、数据权限。</li>
+<li><strong>用例分析：</strong> 确定参与者、用例名称、触发条件、前置条件、基本事件流、异常事件流、后置条件。</li>
+<li><strong>功能清单：</strong> 按照以下结构进行功能拆分：
+<ul>
+<li>功能编号、一级模块、二级模块、功能名称。</li>
+<li>使用角色、功能描述、业务规则。</li>
+<li>优先级、验收标准。</li>
+</ul>
+</li>
+<li><strong>业务规则：</strong> 确定业务对象需要遵守的基本约束、操作条件及业务限制。</li>
+<li><strong>非功能性需求：</strong> 确定性能、安全性、可靠性、可用性、兼容性、可扩展性、可维护性等可衡量指标。</li>
+<li><strong>版本规划：</strong> 确定 MVP、本期开发范围、后续开发范围及功能优先级。</li>
+</ol>
+<h3><strong>2. 工具与方法</strong></h3>
+<table>
+<thead>
+<tr>
+<th>工具与方法</th>
+<th>核心要素</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>需求访谈</td>
+<td>用户、问题、场景、期望</td>
+<td>获取真实需求</td>
+</tr>
+<tr>
+<td>UML 用例图</td>
+<td>参与者、用例、系统边界、关联、包含、扩展、泛化关系</td>
+<td>明确谁能使用什么功能</td>
+</tr>
+<tr>
+<td>用例规约</td>
+<td>前置条件、事件流、后置条件、异常</td>
+<td>描述完整的功能场景</td>
+</tr>
+<tr>
+<td>功能结构图</td>
+<td>系统、模块、子模块、功能</td>
+<td>建立功能层级结构</td>
+</tr>
+<tr>
+<td>业务活动图</td>
+<td>活动、判断、分支、泳道</td>
+<td>描述实际业务过程</td>
+</tr>
+<tr>
+<td>权限矩阵</td>
+<td>角色、资源、操作、数据范围</td>
+<td>明确角色权限</td>
+</tr>
+<tr>
+<td>CRUD 矩阵</td>
+<td>业务对象、业务功能、增删改查</td>
+<td>检查功能与业务对象的关系</td>
+</tr>
+<tr>
+<td>MoSCoW</td>
+<td>必须、应该、可以、本期不做</td>
+<td>确定需求优先级</td>
+</tr>
+</tbody>
+</table>
+<h2><strong>02. 原型设计（Prototype Design）</strong></h2>
+<p><strong>核心目标：明确用户能够看到什么，以及如何使用系统。</strong></p>
+<h3><strong>1. 工作内容</strong></h3>
+<ol>
+<li><strong>页面清单：</strong> 确定页面编号、页面名称、所属模块、访问角色、关联功能及页面总数。</li>
+<li><strong>信息架构：</strong> 确定菜单层级、内容分类、导航结构及页面之间的关系。</li>
+<li><strong>页面布局：</strong> 确定导航栏、内容区、侧边栏、操作区等页面区域。</li>
+<li><strong>低保真原型：</strong> 使用线框图确定页面布局、功能入口与信息结构。</li>
+<li><strong>UI 设计：</strong> 确定主题、配色、字体、图标、间距、组件及响应式布局。</li>
+<li><strong>交互设计：</strong> 确定点击、输入、选择、拖拽、跳转、提交、弹窗等交互行为。</li>
+<li><strong>页面状态设计：</strong> 确定默认、加载中、空数据、成功、失败、无权限等状态。</li>
+<li><strong>高保真原型：</strong> 完成接近真实产品的可交互原型，验证功能与操作流程。</li>
+</ol>
+<h3><strong>2. 工具与方法</strong></h3>
+<table>
+<thead>
+<tr>
+<th>工具与方法</th>
+<th>核心要素</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>信息架构图</td>
+<td>信息分类、层级、导航</td>
+<td>组织系统内容</td>
+</tr>
+<tr>
+<td>页面导航图</td>
+<td>页面节点、跳转关系</td>
+<td>明确页面之间的关系</td>
+</tr>
+<tr>
+<td>用户任务流</td>
+<td>用户目标、操作步骤、结果</td>
+<td>验证用户能否完成任务</td>
+</tr>
+<tr>
+<td>线框图</td>
+<td>布局、组件、内容占位</td>
+<td>快速确定页面结构</td>
+</tr>
+<tr>
+<td>设计系统</td>
+<td>颜色、字体、组件、间距、设计令牌</td>
+<td>保持 UI 一致性</td>
+</tr>
+<tr>
+<td>Figma</td>
+<td>页面、组件、样式、交互原型</td>
+<td>完成 UI 与交互设计</td>
+</tr>
+<tr>
+<td>Axure / 墨刀</td>
+<td>动态面板、交互事件、页面跳转</td>
+<td>验证复杂产品交互</td>
+</tr>
+</tbody>
+</table>
+<h2><strong>03. 详细设计（Detailed Design）</strong></h2>
+<p><strong>核心目标：明确系统内部如何组织，以及每一项业务具体如何实现。</strong></p>
+<h3><strong>1. 工作内容</strong></h3>
+<ol>
+<li><strong>技术选型：</strong> 确定编程语言、前端框架、后端框架、数据库、中间件及第三方服务。</li>
+<li><strong>架构设计：</strong> 确定 B/S 或 C/S、单体或微服务、系统分层、模块划分、模块依赖及通信方式。</li>
+<li><strong>业务对象建模：</strong> 确定对象名称、属性、行为、职责、关联关系及生命周期。</li>
+<li><strong>详细业务设计：</strong> 针对功能清单中的每项功能，明确：
+<ul>
+<li>触发条件：什么事件触发业务。</li>
+<li>前置条件：执行前需要满足什么条件。</li>
+<li>基本事件流：正常情况下如何执行。</li>
+<li>分支事件流：不同条件下如何执行。</li>
+<li>异常事件流：发生错误时如何处理。</li>
+<li>后置条件：执行结束后数据和状态如何变化。</li>
+</ul>
+</li>
+<li><strong>状态设计：</strong> 确定业务对象的初始状态、中间状态、终止状态、转换条件及转换限制。</li>
+<li><strong>权限设计：</strong> 确定身份认证、角色授权、功能权限、数据权限及权限校验流程。</li>
+<li><strong>校验规则设计：</strong> 确定参数校验、数据校验、状态校验及业务规则校验。</li>
+<li><strong>数据一致性设计：</strong> 确定事务边界、并发控制、幂等性、数据一致性及异常补偿机制。</li>
+<li><strong>公共能力设计：</strong> 确定统一响应、异常处理、错误码、日志、缓存、文件、消息等公共机制。</li>
+<li><strong>开发任务规划：</strong> 确定任务清单、任务依赖、开发顺序及版本划分。</li>
+</ol>
+<h3><strong>2. 工具与方法</strong></h3>
+<table>
+<thead>
+<tr>
+<th>工具与方法</th>
+<th>核心要素</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OOAD 面向对象分析与设计</td>
+<td>对象、属性、行为、关系、职责</td>
+<td>将现实业务抽象为软件模型</td>
+</tr>
+<tr>
+<td>系统架构图</td>
+<td>客户端、服务端、数据库、中间件、外部服务</td>
+<td>描述系统整体结构</td>
+</tr>
+<tr>
+<td>UML 类图</td>
+<td>类、属性、方法、关联、继承、聚合、组合、依赖</td>
+<td>描述系统静态结构</td>
+</tr>
+<tr>
+<td>UML 时序图</td>
+<td>参与者、生命线、消息、执行顺序</td>
+<td>描述对象之间的动态协作</td>
+</tr>
+<tr>
+<td>UML 活动图</td>
+<td>活动、判断、分支、合并、并行、泳道</td>
+<td>描述业务执行流程</td>
+</tr>
+<tr>
+<td>UML 状态图</td>
+<td>状态、事件、转换、守卫条件、动作</td>
+<td>描述对象生命周期</td>
+</tr>
+<tr>
+<td>UML 组件图</td>
+<td>组件、接口、依赖</td>
+<td>描述系统组件关系</td>
+</tr>
+<tr>
+<td>UML 包图</td>
+<td>包、模块、依赖</td>
+<td>描述工程组织结构</td>
+</tr>
+<tr>
+<td>DFD 数据流图</td>
+<td>外部实体、加工、数据流、数据存储</td>
+<td>描述数据如何流动与处理</td>
+</tr>
+<tr>
+<td>决策表</td>
+<td>条件、条件组合、动作</td>
+<td>描述复杂业务规则</td>
+</tr>
+<tr>
+<td>RBAC</td>
+<td>用户、角色、权限</td>
+<td>设计角色访问控制</td>
+</tr>
+<tr>
+<td>WBS 工作分解结构</td>
+<td>任务、子任务、工作包</td>
+<td>拆分开发任务</td>
+</tr>
+<tr>
+<td>Mermaid / PlantUML / draw.io</td>
+<td>图形化或文本化建模</td>
+<td>绘制和维护工程模型</td>
+</tr>
+</tbody>
+</table>
+<h2><strong>04. 数据库设计（Database Design）</strong></h2>
+<p><strong>核心目标：明确数据是什么、如何关联、如何存储及如何保证数据正确。</strong></p>
+<h3><strong>1. 工作内容</strong></h3>
+<ol>
+<li><strong>数据库选型：</strong> 根据业务场景确定关系型数据库、非关系型数据库、向量数据库、对象存储等。</li>
+<li><strong>概念模型设计：</strong> 识别实体、实体属性及实体之间的关系。</li>
+<li><strong>逻辑模型设计：</strong> 将实体转换为关系模型，确定主键、外键及关联关系。</li>
+<li><strong>物理模型设计：</strong> 确定数据库名称、表名称、表注释及具体存储结构。</li>
+<li><strong>字段设计：</strong> 确定字段名称、数据类型、长度、精度、默认值、是否允许为空、字段注释。</li>
+<li><strong>约束设计：</strong> 确定主键约束、外键约束、唯一约束、非空约束、检查约束。</li>
+<li><strong>关系设计：</strong> 确定一对一、一对多、多对多关系及中间表。</li>
+<li><strong>索引设计：</strong> 根据查询、排序、连接等访问场景设计单列索引、联合索引、唯一索引。</li>
+<li><strong>非关系型数据设计：</strong> 确定 Key 命名、Value 结构、数据类型、过期时间、读写规则及缓存策略。</li>
+<li><strong>数据管理设计：</strong> 确定数据初始化、迁移、逻辑删除、物理删除、归档、备份及恢复策略。</li>
+</ol>
+<h3><strong>2. 工具与方法</strong></h3>
+<table>
+<thead>
+<tr>
+<th>工具与方法</th>
+<th>核心要素</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ER 图</td>
+<td>实体、属性、关系、基数、可选性</td>
+<td>描述实体之间的关系</td>
+</tr>
+<tr>
+<td>关系模型</td>
+<td>关系、属性、元组、主键、外键</td>
+<td>将业务实体转换为关系结构</td>
+</tr>
+<tr>
+<td>数据库范式</td>
+<td>1NF、2NF、3NF、BCNF</td>
+<td>减少数据冗余及更新异常</td>
+</tr>
+<tr>
+<td>数据字典</td>
+<td>表名、字段、类型、约束、注释</td>
+<td>统一数据定义</td>
+</tr>
+<tr>
+<td>CRUD 矩阵</td>
+<td>功能、实体、增删改查</td>
+<td>验证数据模型能否支持业务</td>
+</tr>
+<tr>
+<td>索引设计</td>
+<td>查询条件、选择性、索引列顺序</td>
+<td>提升数据访问效率</td>
+</tr>
+<tr>
+<td>Navicat / DataGrip / DBeaver</td>
+<td>数据库连接、建模、SQL 调试</td>
+<td>管理和验证数据库</td>
+</tr>
+<tr>
+<td>PowerDesigner / MySQL Workbench</td>
+<td>概念、逻辑、物理模型</td>
+<td>建立数据库模型</td>
+</tr>
+</tbody>
+</table>
+<h2><strong>05. 接口设计（API Design）</strong></h2>
+<p><strong>核心目标：明确不同客户端、模块及服务之间如何交换数据。</strong></p>
+<h3><strong>1. 工作内容</strong></h3>
+<ol>
+<li><strong>接口规范：</strong> 确定通信协议、数据格式、接口风格、命名规范及版本规范。</li>
+<li><strong>接口清单：</strong> 确定接口编号、接口名称、所属模块、关联功能及调用方。</li>
+<li><strong>请求设计：</strong> 针对 HTTP API 确定：
+<ul>
+<li>请求路径（URL）。</li>
+<li>请求方法（GET、POST、PUT、PATCH、DELETE 等）。</li>
+<li>请求头（Header）。</li>
+<li>路径参数（Path）。</li>
+<li>查询参数（Query）。</li>
+<li>请求体（Body）。</li>
+</ul>
+</li>
+<li><strong>参数设计：</strong> 确定参数名称、数据类型、是否必填、默认值、取值范围及校验规则。</li>
+<li><strong>响应设计：</strong> 确定响应结构、响应字段、字段类型、业务数据及分页结构。</li>
+<li><strong>异常设计：</strong> 确定 HTTP 状态码、业务错误码、错误信息及异常响应结构。</li>
+<li><strong>安全设计：</strong> 确定身份认证、接口权限、数据权限、限流及防重复提交机制。</li>
+<li><strong>外部接口设计：</strong> 确定第三方 API 调用方式、超时、重试、回调及失败处理规则。</li>
+<li><strong>接口验证：</strong> 编写请求与响应示例，通过 Mock 验证接口契约。</li>
+</ol>
+<h3><strong>2. 工具与方法</strong></h3>
+<table>
+<thead>
+<tr>
+<th>工具与方法</th>
+<th>核心要素</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HTTP / HTTPS</td>
+<td>方法、路径、请求头、消息体、状态码</td>
+<td>实现客户端与服务端通信</td>
+</tr>
+<tr>
+<td>RESTful</td>
+<td>资源、URI、HTTP 方法、无状态</td>
+<td>规范资源接口设计</td>
+</tr>
+<tr>
+<td>OpenAPI</td>
+<td>路径、操作、参数、Schema、响应</td>
+<td>标准化描述接口契约</td>
+</tr>
+<tr>
+<td>Swagger</td>
+<td>接口定义、文档展示、在线调试</td>
+<td>生成和展示接口文档</td>
+</tr>
+<tr>
+<td>Apifox / Postman</td>
+<td>请求配置、响应验证、环境变量</td>
+<td>接口设计与调试</td>
+</tr>
+<tr>
+<td>Mock</td>
+<td>模拟请求、响应、服务行为</td>
+<td>支持前后端并行开发</td>
+</tr>
+<tr>
+<td>UML 时序图</td>
+<td>调用方、服务方、请求、响应、异常</td>
+<td>描述接口调用过程</td>
+</tr>
+<tr>
+<td>JSON Schema</td>
+<td>数据类型、字段、约束</td>
+<td>规范数据结构与校验规则</td>
+</tr>
+</tbody>
+</table>
+<h2><strong>06. 编码实现（Implementation）</strong></h2>
+<p><strong>核心目标：将已确认的设计转换为真实、可运行的软件。</strong></p>
+<h3><strong>1. 工作内容</strong></h3>
+<ol>
+<li><strong>开发环境初始化：</strong> 安装开发工具、语言运行环境、依赖管理工具，配置 Git 仓库及环境变量。</li>
+<li><strong>数据库初始化：</strong> 创建数据库、数据表、约束、索引，执行初始化 SQL 与基础数据脚本。</li>
+<li><strong>后端工程初始化：</strong> 建立模块、包结构、依赖配置、数据库连接及公共组件。</li>
+<li><strong>前端工程初始化：</strong> 建立页面目录、路由、状态管理、请求封装、公共组件及全局样式。</li>
+<li><strong>后端编码：</strong> 实现实体类、DTO、VO、Mapper、Service、Controller，以及认证授权、业务逻辑与数据访问。</li>
+<li><strong>前端编码：</strong> 实现页面布局、组件、交互事件、表单校验、数据请求、数据渲染及状态管理。</li>
+<li><strong>服务集成：</strong> 接入数据库、缓存、消息队列、文件存储、大模型及其他第三方服务。</li>
+<li><strong>前后端联调：</strong> 检查请求参数、响应数据、业务逻辑、数据库变化及页面反馈。</li>
+<li><strong>代码质量控制：</strong> 进行代码审查、静态检查、单元测试、代码重构及性能初步优化。</li>
+<li><strong>版本管理：</strong> 管理代码提交、分支、合并、版本标签及变更记录。</li>
+</ol>
+<h3><strong>2. 工具与方法</strong></h3>
+<table>
+<thead>
+<tr>
+<th>工具与方法</th>
+<th>核心要素</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IntelliJ IDEA / VS Code</td>
+<td>工程管理、代码编辑、调试</td>
+<td>编写与运行程序</td>
+</tr>
+<tr>
+<td>Git / GitHub</td>
+<td>仓库、提交、分支、合并、标签</td>
+<td>代码版本管理</td>
+</tr>
+<tr>
+<td>Maven / Gradle</td>
+<td>依赖、插件、构建生命周期</td>
+<td>管理 Java 工程</td>
+</tr>
+<tr>
+<td>npm / pnpm / Vite</td>
+<td>依赖、开发服务器、构建</td>
+<td>管理前端工程</td>
+</tr>
+<tr>
+<td>Flyway / Liquibase</td>
+<td>版本化脚本、迁移记录</td>
+<td>管理数据库结构变更</td>
+</tr>
+<tr>
+<td>Debug</td>
+<td>断点、单步执行、变量、调用栈</td>
+<td>定位程序问题</td>
+</tr>
+<tr>
+<td>Code Review</td>
+<td>正确性、安全性、可读性、可维护性</td>
+<td>检查代码质量</td>
+</tr>
+<tr>
+<td>SonarQube / ESLint</td>
+<td>静态分析、代码规则、质量检查</td>
+<td>发现潜在代码缺陷</td>
+</tr>
+<tr>
+<td>AI Coding</td>
+<td>需求上下文、代码生成、审查、验证</td>
+<td>辅助软件开发</td>
+</tr>
+<tr>
+<td>SOLID / 设计模式</td>
+<td>职责、抽象、依赖、复用</td>
+<td>改善软件内部结构</td>
+</tr>
+</tbody>
+</table>
+<h2><strong>07. 软件测试（Software Testing）</strong></h2>
+<p><strong>核心目标：验证软件是否正确实现需求，能否安全、稳定地运行。</strong></p>
+<h3><strong>1. 工作内容</strong></h3>
+<ol>
+<li><strong>测试计划：</strong> 确定测试范围、测试目标、测试环境、测试策略及通过标准。</li>
+<li><strong>测试用例设计：</strong> 确定用例编号、关联需求、测试目标、前置条件、测试数据、执行步骤、预期结果、实际结果。</li>
+<li><strong>单元测试：</strong> 验证单个函数、方法、类或组件的正确性。</li>
+<li><strong>集成测试：</strong> 验证模块之间、服务之间及数据库之间的协作。</li>
+<li><strong>系统测试：</strong> 验证完整系统的功能、业务流程及非功能性需求。</li>
+<li><strong>专项测试：</strong> 执行性能测试、负载测试、压力测试、安全测试、兼容性测试、稳定性测试。</li>
+<li><strong>缺陷管理：</strong> 记录缺陷编号、复现步骤、严重程度、预期结果、实际结果及修复状态。</li>
+<li><strong>回归测试：</strong> 验证缺陷修复及功能变更是否影响已有功能。</li>
+<li><strong>验收测试：</strong> 根据需求与验收标准验证系统是否满足交付要求。</li>
+<li><strong>测试报告：</strong> 汇总测试数量、通过率、缺陷数量、遗留风险及测试结论。</li>
+</ol>
+<h3><strong>2. 工具与方法</strong></h3>
+<table>
+<thead>
+<tr>
+<th>工具与方法</th>
+<th>核心要素</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>黑盒测试</td>
+<td>输入、输出、功能规格</td>
+<td>验证外部功能正确性</td>
+</tr>
+<tr>
+<td>白盒测试</td>
+<td>代码、语句、分支、路径</td>
+<td>验证内部程序逻辑</td>
+</tr>
+<tr>
+<td>灰盒测试</td>
+<td>部分内部结构、外部行为</td>
+<td>结合内部信息验证功能</td>
+</tr>
+<tr>
+<td>等价类划分</td>
+<td>有效等价类、无效等价类</td>
+<td>减少重复测试用例</td>
+</tr>
+<tr>
+<td>边界值分析</td>
+<td>最小值、最大值、临界值</td>
+<td>发现边界条件错误</td>
+</tr>
+<tr>
+<td>判定表测试</td>
+<td>条件组合、对应动作</td>
+<td>验证复杂业务规则</td>
+</tr>
+<tr>
+<td>状态迁移测试</td>
+<td>初始状态、事件、目标状态</td>
+<td>验证状态转换正确性</td>
+</tr>
+<tr>
+<td>需求追溯矩阵</td>
+<td>需求编号、测试用例、测试结果</td>
+<td>检查需求测试覆盖情况</td>
+</tr>
+<tr>
+<td>JUnit / Mockito</td>
+<td>断言、测试方法、模拟依赖</td>
+<td>Java 单元测试</td>
+</tr>
+<tr>
+<td>Spring Boot Test / Testcontainers</td>
+<td>应用上下文、真实依赖、测试容器</td>
+<td>集成测试</td>
+</tr>
+<tr>
+<td>Apifox / Postman</td>
+<td>接口请求、断言、测试集合</td>
+<td>接口自动化测试</td>
+</tr>
+<tr>
+<td>Playwright / Selenium</td>
+<td>浏览器、页面元素、用户操作</td>
+<td>UI 与端到端测试</td>
+</tr>
+<tr>
+<td>JMeter / k6</td>
+<td>并发、吞吐量、响应时间、错误率</td>
+<td>性能与压力测试</td>
+</tr>
+<tr>
+<td>OWASP ZAP</td>
+<td>安全扫描、漏洞检测</td>
+<td>发现 Web 安全风险</td>
+</tr>
+</tbody>
+</table>
+<h2><strong>08. 部署运维（Deployment &amp; Operations）</strong></h2>
+<p><strong>核心目标：使软件能够上线运行，并保证系统长期稳定、安全、可维护。</strong></p>
+<h3><strong>1. 工作内容</strong></h3>
+<ol>
+<li><strong>部署环境规划：</strong> 确定服务器、CPU、内存、磁盘、网络带宽、操作系统及部署架构。</li>
+<li><strong>Linux 环境配置：</strong> 配置用户、文件权限、目录、进程、端口、防火墙及环境变量。</li>
+<li><strong>运行环境安装：</strong> 安装 JDK、Node.js、Python、数据库、Redis、Nginx 等必要服务。</li>
+<li><strong>项目构建：</strong> 完成前端构建、后端打包、配置文件管理及部署制品生成。</li>
+<li><strong>容器化部署：</strong> 编写 Dockerfile，配置镜像、容器、网络、数据卷及多容器编排。</li>
+<li><strong>网络与域名配置：</strong> 配置域名解析、DNS、IP、端口、反向代理、HTTPS 证书及负载均衡。</li>
+<li><strong>自动化部署：</strong> 建立代码提交、自动构建、自动测试、制品发布、自动部署及回滚流程。</li>
+<li><strong>上线验证：</strong> 检查服务状态、接口可用性、数据库连接、核心业务流程及外部访问。</li>
+<li><strong>监控与日志：</strong> 监控 CPU、内存、磁盘、网络、响应时间、吞吐量、错误率及业务日志。</li>
+<li><strong>故障处理：</strong> 进行故障定位、服务恢复、版本回滚、数据备份及灾难恢复。</li>
+<li><strong>性能优化：</strong> 进行 SQL 优化、索引优化、缓存优化、JVM 优化、网络优化及系统资源优化。</li>
+<li><strong>持续维护：</strong> 处理用户反馈、修复漏洞、更新依赖、维护数据及迭代版本。</li>
+</ol>
+<h3><strong>2. 工具与方法</strong></h3>
+<table>
+<thead>
+<tr>
+<th>工具与方法</th>
+<th>核心要素</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux</td>
+<td>文件、权限、进程、网络、服务</td>
+<td>提供服务器运行环境</td>
+</tr>
+<tr>
+<td>Shell</td>
+<td>命令、变量、脚本、流程控制</td>
+<td>自动化执行运维任务</td>
+</tr>
+<tr>
+<td>SSH / FinalShell</td>
+<td>远程连接、命令执行、文件传输</td>
+<td>远程管理服务器</td>
+</tr>
+<tr>
+<td>Docker</td>
+<td>镜像、容器、网络、数据卷</td>
+<td>标准化应用运行环境</td>
+</tr>
+<tr>
+<td>Docker Compose</td>
+<td>服务、网络、数据卷、依赖</td>
+<td>编排多容器应用</td>
+</tr>
+<tr>
+<td>Nginx</td>
+<td>静态资源、反向代理、负载均衡</td>
+<td>提供网络访问入口</td>
+</tr>
+<tr>
+<td>DNS / HTTPS</td>
+<td>域名解析、证书、TLS</td>
+<td>提供域名访问与加密通信</td>
+</tr>
+<tr>
+<td>GitHub Actions / Jenkins</td>
+<td>Pipeline、构建、测试、部署</td>
+<td>实现 CI/CD</td>
+</tr>
+<tr>
+<td>Prometheus</td>
+<td>指标采集、查询、告警</td>
+<td>系统运行监控</td>
+</tr>
+<tr>
+<td>Grafana</td>
+<td>数据源、仪表盘、指标图表</td>
+<td>可视化系统运行状态</td>
+</tr>
+<tr>
+<td>ELK / Loki</td>
+<td>日志采集、存储、检索</td>
+<td>集中管理与分析日志</td>
+</tr>
+<tr>
+<td>EXPLAIN / EXPLAIN ANALYZE</td>
+<td>执行计划、扫描方式、索引、执行成本</td>
+<td>分析和优化 SQL</td>
+</tr>
+<tr>
+<td>UML 部署图</td>
+<td>节点、执行环境、制品、通信路径</td>
+<td>描述软件的物理部署结构</td>
+</tr>
+<tr>
+<td>网络拓扑图</td>
+<td>主机、网络、端口、连接关系</td>
+<td>描述网络基础设施</td>
+</tr>
+</tbody>
+</table>
+<p><strong>规范约定：</strong> 本版在 V6.0 基础上扩展实施细节，仍然只保留八个阶段。概要设计归入详细设计，数据库与接口设计独立展开；UML、ER、DFD 等建模方法按实际业务复杂度选用，工具不强制全部使用。八个阶段允许迭代与回退，不限定为瀑布式开发。</p>
