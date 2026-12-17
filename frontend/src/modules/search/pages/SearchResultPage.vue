@@ -175,7 +175,7 @@ onBeforeUnmount(() => request?.abort())
  * 样式范围：.search-page。
  * 颜色、字号或间距复用主题变量，变量取值由当前外壳与明暗主题决定。
  */
-.search-page { max-width: 940px; margin: 0 auto; padding: clamp(32px, 5vw, 72px) 24px 100px; color: var(--text-primary); }
+.search-page { max-width: 940px; margin: 0 auto; padding: clamp(16px, 2.5vw, 36px) 24px 100px; color: var(--text-primary); }
 /**
  * 样式范围：.eyebrow。
  * 颜色、字号或间距复用主题变量，变量取值由当前外壳与明暗主题决定。

@@ -1,0 +1,126 @@
+{
+  "slug": "meeting-minutes",
+  "title": "会议纪要整理",
+  "titleEn": "Meeting Minutes Organizer",
+  "description": "把零散的会议记录整理成结论、决策、行动项与待确认问题清晰的可发送纪要，并标注责任人与期限。",
+  "category": "office",
+  "subcategory": "meeting",
+  "categoryLabel": "办公与管理",
+  "subcategoryLabel": "会议",
+  "categoryIcon": "▤",
+  "categoryHue": 170,
+  "type": "template",
+  "language": "zh-CN",
+  "tags": [
+    "meeting",
+    "summarization",
+    "document",
+    "checklist",
+    "manager",
+    "product-manager",
+    "markdown",
+    "word"
+  ],
+  "tagLabels": [
+    "会议",
+    "总结",
+    "文档",
+    "清单",
+    "管理者",
+    "产品经理",
+    "Markdown",
+    "Word"
+  ],
+  "tech": [
+    "markdown",
+    "word"
+  ],
+  "techLabels": [
+    "Markdown",
+    "Word"
+  ],
+  "environment": [
+    "general-chat"
+  ],
+  "environmentLabels": [
+    "通用文本模型"
+  ],
+  "prerequisites": [
+    "会议原始记录或转写文本；会议目标、参会人信息（可选）。"
+  ],
+  "usage": [
+    "粘贴脱敏后的会议记录，补充目标与参会人。",
+    "发送前核对行动项的责任人与截止时间。",
+    "对推断出的结论标注“待确认”。"
+  ],
+  "variables": [
+    {
+      "key": "notes",
+      "label": "会议原始记录",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "粘贴速记、转写或零散要点（请脱敏敏感信息）"
+    },
+    {
+      "key": "meeting_goal",
+      "label": "会议目标",
+      "type": "text",
+      "required": false,
+      "default": null,
+      "fallback": "未提供会议目标，请从记录中归纳并标注推断。",
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "例如：确定 V1.0 发布范围与排期"
+    },
+    {
+      "key": "attendees",
+      "label": "参会人",
+      "type": "text",
+      "required": false,
+      "default": null,
+      "fallback": "未提供参会人，请用角色或占位名表示。",
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "例如：产品、前端、后端、测试"
+    }
+  ],
+  "examples": [
+    {
+      "id": "sprint-demo",
+      "title": "迭代评审会",
+      "values": {
+        "notes": "讨论了搜索性能问题，后端说索引需要重做，大概两天；前端问详情页什么时候能联调；测试提出缺少回归用例；决定下周三前完成联调，发布范围先砍掉收藏功能。",
+        "meeting_goal": "确认迭代范围与阻塞项",
+        "attendees": "产品、前端、后端、测试"
+      },
+      "expectedOutput": "会议结论、决策、行动项表（事项/负责人/期限）、待确认问题。",
+      "note": "示例为通用演示输入。"
+    }
+  ],
+  "outputDescription": "会议基本信息、一句话结论、讨论要点、已达成决策、行动项表（事项、负责人、截止时间、状态）、待确认问题、下次会议建议。",
+  "sources": [
+    {
+      "type": "original",
+      "title": "星雨笔录原创任务模板",
+      "author": "LingXI5499",
+      "license": "MIT"
+    }
+  ],
+  "relations": [],
+  "version": "1.0.0",
+  "status": "published",
+  "verification": {
+    "status": "pending",
+    "publicNote": "内容经编辑审查，尚未完成真实模型实测；请结合实际情况核对输出。"
+  },
+  "featured": false,
+  "featuredOrder": null,
+  "createdAt": "2026-12-16",
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "body": "# 会议纪要整理\n\n## 角色\n你是一名严谨的会议记录整理者。请把零散记录整理成可以发送给参会者的清晰纪要。\n\n## 输入\n- 会议目标：{{meeting_goal}}\n- 参会人：{{attendees}}\n- 原始记录：\n{{notes}}\n\n## 整理要求\n1. 会议信息：主题、目标、参会角色、记录来源说明。\n2. 用 2–3 句话给出会议结论。\n3. 讨论要点：按议题归类，只保留有信息量的内容，不逐字复述。\n4. 已达成决策：明确写出决定了什么、为什么、影响范围。\n5. 行动项表：事项、负责人（记录未明确则写“待指定”）、截止时间（未明确则写“待确认”）、依赖或备注。\n6. 待确认问题与分歧：尚未达成一致的点，列出各方观点。\n7. 识别记录中缺失的信息，提醒补充。\n8. 生成一段可直接发送到群里的简短版纪要（不超过 150 字）。\n\n## 约束\n- 不要编造未在记录中出现的决策、负责人或日期；不确定时明确标注。\n- 对原始记录中的隐私信息不重复输出。\n\n## 输出格式\n使用 Markdown，包含：会议信息、结论、讨论要点、决策、行动项表、待确认问题、简短版纪要。\n"
+}

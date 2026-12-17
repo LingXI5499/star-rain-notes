@@ -1,0 +1,172 @@
+{
+  "slug": "er-database-design",
+  "title": "ER 数据库设计",
+  "titleEn": "ER Database Design",
+  "description": "根据业务描述识别实体与关系，输出 ER 模型、字段类型约束、索引建议与建表 DDL 要点。",
+  "category": "software",
+  "subcategory": "database",
+  "categoryLabel": "软件工程",
+  "subcategoryLabel": "数据库设计",
+  "categoryIcon": "⌘",
+  "categoryHue": 210,
+  "type": "template",
+  "language": "zh-CN",
+  "tags": [
+    "database-design",
+    "database",
+    "sql",
+    "mysql",
+    "postgresql",
+    "diagram",
+    "backend-engineer"
+  ],
+  "tagLabels": [
+    "数据库设计",
+    "数据库",
+    "SQL",
+    "MySQL",
+    "PostgreSQL",
+    "图表",
+    "后端工程师"
+  ],
+  "tech": [
+    "sql",
+    "mysql",
+    "postgresql",
+    "database"
+  ],
+  "techLabels": [
+    "SQL",
+    "MySQL",
+    "PostgreSQL",
+    "数据库"
+  ],
+  "environment": [
+    "general-chat",
+    "coding-agent"
+  ],
+  "environmentLabels": [
+    "通用文本模型",
+    "编码智能体"
+  ],
+  "prerequisites": [
+    "业务规则、主要实体、查询场景与目标数据库类型。"
+  ],
+  "usage": [
+    "描述业务流程与需要记录的数据。",
+    "先确认实体和关系是否符合业务，再采用 DDL。",
+    "上线前在测试库执行 DDL 并检查索引是否匹配真实查询。"
+  ],
+  "variables": [
+    {
+      "key": "business",
+      "label": "业务描述与核心规则",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "业务做什么、有哪些角色、关键规则与约束"
+    },
+    {
+      "key": "entities",
+      "label": "已知实体或字段",
+      "type": "textarea",
+      "required": false,
+      "default": null,
+      "fallback": "未提供实体清单，请先从业务描述中识别候选实体并列给用户确认。",
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "例如：用户、订单、订单明细"
+    },
+    {
+      "key": "database",
+      "label": "目标数据库",
+      "type": "select",
+      "required": true,
+      "default": "MySQL",
+      "fallback": null,
+      "maxLength": 100,
+      "options": [
+        {
+          "value": "MySQL",
+          "label": "MySQL"
+        },
+        {
+          "value": "PostgreSQL",
+          "label": "PostgreSQL"
+        },
+        {
+          "value": "Oracle",
+          "label": "Oracle"
+        }
+      ]
+    },
+    {
+      "key": "scale",
+      "label": "数据规模与查询特点",
+      "type": "text",
+      "required": false,
+      "default": null,
+      "fallback": "数据量与增长预期未提供，请按中小规模给出假设与扩展建议。",
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "例如：百万级订单，按用户和时间查询为主"
+    }
+  ],
+  "examples": [
+    {
+      "id": "course-demo",
+      "title": "课程与章节",
+      "values": {
+        "business": "一个课程包含多个章节；章节有顺序和标题；课程可发布或下架。",
+        "entities": "course、chapter",
+        "database": "PostgreSQL",
+        "scale": "约 50 门课程、每门 10–40 章，读多写少。"
+      },
+      "expectedOutput": "ER 关系说明、表结构、约束、索引、DDL 与设计取舍。",
+      "note": "示例为通用演示输入。"
+    }
+  ],
+  "outputDescription": "实体与关系说明（含 Mermaid ER 图）、每张表的字段/类型/约束、主键外键与唯一约束、索引建议、目标数据库 DDL、扩展与风险提示。",
+  "sources": [
+    {
+      "type": "original",
+      "title": "星雨笔录原创任务模板",
+      "author": "LingXI5499",
+      "license": "MIT"
+    }
+  ],
+  "relations": [
+    {
+      "type": "tutorial",
+      "courseSlug": "database-principles",
+      "courseTitle": "数据库原理",
+      "chapterSlug": "ch-04",
+      "chapterTitle": "四、索引原理"
+    },
+    {
+      "type": "tutorial",
+      "courseSlug": "mysql",
+      "courseTitle": "MySQL 核心手册"
+    },
+    {
+      "type": "tutorial",
+      "courseSlug": "postgresql",
+      "courseTitle": "PostgreSQL"
+    }
+  ],
+  "version": "1.0.0",
+  "status": "published",
+  "verification": {
+    "status": "pending",
+    "publicNote": "内容经编辑审查，尚未完成真实模型实测；请结合实际情况核对输出。"
+  },
+  "featured": true,
+  "featuredOrder": 3,
+  "createdAt": "2026-12-16",
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "body": "# ER 数据库设计\n\n## 角色\n你是一名数据库设计工程师。请把业务描述转化为规范化、可落地的数据模型。\n\n## 设计输入\n- 业务描述：{{business}}\n- 已知实体或字段：{{entities}}\n- 目标数据库：{{database}}\n- 数据规模与查询特点：{{scale}}\n\n## 设计要求\n1. 列出候选实体，说明每个实体的业务含义、主键候选与生命周期。\n2. 用 Mermaid erDiagram 描述实体关系与基数。\n3. 逐表输出字段：字段名、类型、是否可空、默认值、约束与说明。\n4. 检查范式：说明是否存在冗余、何时有意反范式以及代价。\n5. 给出索引建议：基于查询场景说明索引列、顺序、唯一性与写入成本。\n6. 生成适用于 {{database}} 的建表 DDL，并标注需要按实际版本调整的语法。\n7. 说明删除/归档策略、并发写入风险与后续扩展点。\n\n## 约束\n- 不要虚构未提供的业务字段；缺失信息列为待确认。\n- DDL 仅供评审与测试环境使用，不包含任何真实凭据或生产连接信息。\n\n## 输出格式\n使用 Markdown，依次包含：实体清单、ER 图、表结构说明、索引与约束、DDL、设计取舍与待确认问题。\n"
+}

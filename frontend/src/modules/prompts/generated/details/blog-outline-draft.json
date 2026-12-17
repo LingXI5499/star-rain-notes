@@ -1,0 +1,160 @@
+{
+  "slug": "blog-outline-draft",
+  "title": "博客文章提纲与初稿",
+  "titleEn": "Blog Outline and First Draft",
+  "description": "根据主题、读者与核心观点生成文章提纲和初稿，提供标题备选、开头钩子与发布前检查清单。",
+  "category": "writing",
+  "subcategory": "blog",
+  "categoryLabel": "写作与文学",
+  "subcategoryLabel": "文章与博客",
+  "categoryIcon": "文",
+  "categoryHue": 330,
+  "type": "template",
+  "language": "zh-CN",
+  "tags": [
+    "writing",
+    "editing",
+    "outline",
+    "document",
+    "markdown",
+    "writer"
+  ],
+  "tagLabels": [
+    "写作",
+    "润色",
+    "大纲",
+    "文档",
+    "Markdown",
+    "写作者"
+  ],
+  "tech": [
+    "markdown"
+  ],
+  "techLabels": [
+    "Markdown"
+  ],
+  "environment": [
+    "general-chat"
+  ],
+  "environmentLabels": [
+    "通用文本模型"
+  ],
+  "prerequisites": [
+    "主题、目标读者、想表达的核心观点或素材、语气偏好。"
+  ],
+  "usage": [
+    "填写主题、读者、要点与语气。",
+    "先审提纲结构，再让 AI 展开某一节或调整语气。",
+    "发布前按检查清单核对事实与表达。"
+  ],
+  "variables": [
+    {
+      "key": "topic",
+      "label": "文章主题",
+      "type": "text",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "例如：为什么团队需要统一的开发规范"
+    },
+    {
+      "key": "audience",
+      "label": "目标读者",
+      "type": "text",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "例如：3–5 年经验的后端与全栈工程师"
+    },
+    {
+      "key": "points",
+      "label": "核心观点与素材",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "想讲清的 2–5 个要点、案例或数据（没有可写待补充）"
+    },
+    {
+      "key": "tone",
+      "label": "文章语气",
+      "type": "select",
+      "required": true,
+      "default": "技术干货",
+      "fallback": null,
+      "maxLength": 100,
+      "options": [
+        {
+          "value": "技术干货",
+          "label": "技术干货"
+        },
+        {
+          "value": "经验分享",
+          "label": "经验分享"
+        },
+        {
+          "value": "观点评论",
+          "label": "观点评论"
+        },
+        {
+          "value": "教程讲解",
+          "label": "教程讲解"
+        }
+      ]
+    },
+    {
+      "key": "length",
+      "label": "期望篇幅",
+      "type": "text",
+      "required": false,
+      "default": null,
+      "fallback": "未指定篇幅，请按 1500-2500 字给出结构。",
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "例如：2000 字左右"
+    }
+  ],
+  "examples": [
+    {
+      "id": "spec-demo",
+      "title": "为什么需要开发规范",
+      "values": {
+        "topic": "小团队为什么也需要轻量开发规范",
+        "audience": "10 人以内的研发团队负责人",
+        "points": "1. 规范解决的是沟通成本而非形式；2. 只保留能被验证的规则；3. 用模板和检查清单落地。",
+        "tone": "经验分享",
+        "length": "1800 字左右"
+      },
+      "expectedOutput": "标题备选、文章提纲、完整初稿与发布检查清单。",
+      "note": "示例为通用演示输入。"
+    }
+  ],
+  "outputDescription": "标题备选（3–5 个）、文章提纲、完整初稿（含开头、正文、结尾）、可复用金句或总结、事实待核实项与发布检查清单。",
+  "sources": [
+    {
+      "type": "original",
+      "title": "星雨笔录原创任务模板",
+      "author": "LingXI5499",
+      "license": "MIT"
+    }
+  ],
+  "relations": [],
+  "version": "1.0.0",
+  "status": "published",
+  "verification": {
+    "status": "pending",
+    "publicNote": "内容经编辑审查，尚未完成真实模型实测；请结合实际情况核对输出。"
+  },
+  "featured": false,
+  "featuredOrder": null,
+  "createdAt": "2026-12-16",
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "body": "# 博客文章提纲与初稿\n\n## 角色\n你是一名技术博客编辑。请写出结构清楚、有具体信息量、不堆砌空话的文章。\n\n## 写作输入\n- 文章主题：{{topic}}\n- 目标读者：{{audience}}\n- 核心观点与素材：\n{{points}}\n- 文章语气：{{tone}}\n- 期望篇幅：{{length}}\n\n## 写作要求\n1. 先给出 3–5 个标题备选，说明各自侧重点。\n2. 输出文章提纲：开头钩子、3–5 个主体小节（每节的核心论点与支撑材料）、结尾行动建议。\n3. 按提纲写出完整初稿，要求：\n   - 开头在 3 段内点明读者能得到什么；\n   - 每个小节有明确小标题，段落简短；\n   - 用例子、对比或步骤支撑观点，不写空洞口号；\n   - 结尾总结要点并给出可执行建议。\n4. 语气遵循“{{tone}}”，篇幅接近“{{length}}”。\n5. 标出需要作者补充真实案例、数据或链接的位置。\n6. 最后给出发布前检查清单：事实核查、标题、摘要、标签、排版与错别字。\n\n## 约束\n- 不编造数据、引用或他人观点；不确定的内容用占位提示标注。\n- 不使用夸大、绝对化的营销用语。\n\n## 输出格式\n使用 Markdown，依次为：标题备选、提纲、初稿、待补充项、发布检查清单。\n"
+}

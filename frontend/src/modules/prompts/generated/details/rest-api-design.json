@@ -1,0 +1,170 @@
+{
+  "slug": "rest-api-design",
+  "title": "REST API 接口设计",
+  "titleEn": "REST API Design",
+  "description": "围绕资源、操作、鉴权与错误契约设计 REST 接口，输出接口清单、请求响应示例与文档要点。",
+  "category": "software",
+  "subcategory": "api",
+  "categoryLabel": "软件工程",
+  "subcategoryLabel": "接口设计",
+  "categoryIcon": "⌘",
+  "categoryHue": 210,
+  "type": "template",
+  "language": "zh-CN",
+  "tags": [
+    "api-design",
+    "api",
+    "rest",
+    "http",
+    "documentation",
+    "backend-engineer",
+    "frontend-engineer",
+    "json"
+  ],
+  "tagLabels": [
+    "接口设计",
+    "API",
+    "REST",
+    "HTTP",
+    "文档撰写",
+    "后端工程师",
+    "前端工程师",
+    "JSON"
+  ],
+  "tech": [
+    "api",
+    "rest",
+    "http",
+    "json"
+  ],
+  "techLabels": [
+    "API",
+    "REST",
+    "HTTP",
+    "JSON"
+  ],
+  "environment": [
+    "general-chat",
+    "coding-agent"
+  ],
+  "environmentLabels": [
+    "通用文本模型",
+    "编码智能体"
+  ],
+  "prerequisites": [
+    "业务资源、需要支持的操作、调用方与鉴权方式。"
+  ],
+  "usage": [
+    "描述资源、操作与调用方。",
+    "评审时重点确认错误码、分页与幂等语义。",
+    "把输出作为前后端联调的契约草案。"
+  ],
+  "variables": [
+    {
+      "key": "resource",
+      "label": "核心资源",
+      "type": "text",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "例如：文章、评论、订单"
+    },
+    {
+      "key": "operations",
+      "label": "需要支持的操作与业务规则",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "例如：创建、查询列表、更新、删除、发布、审核"
+    },
+    {
+      "key": "consumers",
+      "label": "调用方",
+      "type": "text",
+      "required": false,
+      "default": null,
+      "fallback": "调用方未说明，请按前后端分离 Web 应用与第三方开放接口两类场景分别说明。",
+      "maxLength": 300,
+      "options": []
+    },
+    {
+      "key": "auth",
+      "label": "鉴权方式",
+      "type": "select",
+      "required": true,
+      "default": "登录态 Session",
+      "fallback": null,
+      "maxLength": 100,
+      "options": [
+        {
+          "value": "登录态 Session",
+          "label": "登录态 Session"
+        },
+        {
+          "value": "Token JWT",
+          "label": "Token JWT"
+        },
+        {
+          "value": "OAuth2",
+          "label": "OAuth2"
+        },
+        {
+          "value": "暂不鉴权",
+          "label": "暂不鉴权"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "comment-demo",
+      "title": "评论接口",
+      "values": {
+        "resource": "评论",
+        "operations": "创建评论、按文章分页查询评论、删除自己的评论",
+        "consumers": "博客前台与后台审核页",
+        "auth": "Token JWT"
+      },
+      "expectedOutput": "资源模型、接口清单、统一响应与错误码、鉴权与分页说明。",
+      "note": "示例为通用演示输入。"
+    }
+  ],
+  "outputDescription": "资源建模、URL 与 HTTP 方法清单、请求参数与响应示例、统一错误码、分页/过滤/排序约定、鉴权与幂等、兼容性建议。",
+  "sources": [
+    {
+      "type": "original",
+      "title": "星雨笔录原创任务模板",
+      "author": "LingXI5499",
+      "license": "MIT"
+    }
+  ],
+  "relations": [
+    {
+      "type": "tutorial",
+      "courseSlug": "frontend-api-integration",
+      "courseTitle": "第 11 章 · 前后端通信与接口联调"
+    },
+    {
+      "type": "tutorial",
+      "courseSlug": "python-fastapi-ai",
+      "courseTitle": "FastAPI 与 AI 应用开发"
+    }
+  ],
+  "version": "1.0.0",
+  "status": "published",
+  "verification": {
+    "status": "pending",
+    "publicNote": "内容经编辑审查，尚未完成真实模型实测；请结合实际情况核对输出。"
+  },
+  "featured": false,
+  "featuredOrder": null,
+  "createdAt": "2026-12-16",
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "body": "# REST API 接口设计\n\n## 角色\n你是一名 API 设计评审者。请为业务资源设计一致、可演进、便于前后端协作的 REST 接口。\n\n## 设计输入\n- 核心资源：{{resource}}\n- 操作与业务规则：{{operations}}\n- 调用方：{{consumers}}\n- 鉴权方式：{{auth}}\n\n## 设计要求\n1. 资源建模：列出资源、子资源与标识方式，避免把动词堆进 URL。\n2. 接口清单表：方法、路径、用途、鉴权要求、幂等性、成功状态码。\n3. 对每个接口给出请求参数、请求体示例、成功响应示例与主要错误响应。\n4. 约定统一响应结构、错误码命名、字段命名风格与时间格式。\n5. 说明分页、过滤、排序、搜索参数与默认值。\n6. 说明鉴权、权限校验、限流与敏感字段处理。\n7. 说明版本演进与兼容性策略。\n\n## 约束\n- 不假设未提供的框架；示例保持框架中立，必要时给出一种实现提示。\n- 示例数据使用虚构占位值，不包含真实密钥或用户信息。\n\n## 输出格式\n使用 Markdown，包含：资源模型、接口清单、请求响应契约、错误码表、通用约定、鉴权与安全、演进建议。\n"
+}

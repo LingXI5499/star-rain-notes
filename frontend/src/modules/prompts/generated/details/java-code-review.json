@@ -1,0 +1,161 @@
+{
+  "slug": "java-code-review",
+  "title": "Java 代码审查",
+  "titleEn": "Java Code Review",
+  "description": "从正确性、性能、安全与可维护性审查 Java 代码，按严重级别给出可执行的修改建议。",
+  "category": "software",
+  "subcategory": "engineering",
+  "categoryLabel": "软件工程",
+  "subcategoryLabel": "工程协作与代码治理",
+  "categoryIcon": "⌘",
+  "categoryHue": 210,
+  "type": "template",
+  "language": "zh-CN",
+  "tags": [
+    "code-review",
+    "java",
+    "spring-boot",
+    "security",
+    "performance",
+    "refactoring",
+    "backend-engineer",
+    "review-comments"
+  ],
+  "tagLabels": [
+    "代码审查",
+    "Java",
+    "Spring Boot",
+    "安全审查",
+    "性能优化",
+    "重构",
+    "后端工程师",
+    "评审意见"
+  ],
+  "tech": [
+    "java",
+    "spring-boot"
+  ],
+  "techLabels": [
+    "Java",
+    "Spring Boot"
+  ],
+  "environment": [
+    "general-chat",
+    "coding-agent"
+  ],
+  "environmentLabels": [
+    "通用文本模型",
+    "编码智能体"
+  ],
+  "prerequisites": [
+    "需要审查的 Java 代码片段；建议附上业务背景与关注重点。"
+  ],
+  "usage": [
+    "粘贴 Java 代码与必要上下文。",
+    "按严重级别先处理阻塞问题，再处理建议项。",
+    "修改后重新提交审查或补充测试验证。"
+  ],
+  "variables": [
+    {
+      "key": "code",
+      "label": "待审查的 Java 代码",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "粘贴类、方法或配置片段"
+    },
+    {
+      "key": "context",
+      "label": "业务背景与运行环境",
+      "type": "text",
+      "required": false,
+      "default": null,
+      "fallback": "未提供业务背景，请仅基于代码本身审查并标注需要确认的假设。",
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "例如：Spring Boot 3 订单创建接口，QPS 约 200"
+    },
+    {
+      "key": "focus",
+      "label": "审查重点",
+      "type": "select",
+      "required": true,
+      "default": "综合审查",
+      "fallback": null,
+      "maxLength": 100,
+      "options": [
+        {
+          "value": "综合审查",
+          "label": "综合审查"
+        },
+        {
+          "value": "正确性与边界",
+          "label": "正确性与边界"
+        },
+        {
+          "value": "性能与并发",
+          "label": "性能与并发"
+        },
+        {
+          "value": "安全与权限",
+          "label": "安全与权限"
+        },
+        {
+          "value": "可维护性",
+          "label": "可维护性"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "order-demo",
+      "title": "订单创建方法",
+      "values": {
+        "code": "public Order createOrder(Long userId, List<Item> items) { Order order = new Order(); order.setUserId(userId); order.setItems(items); order.setTotal(items.stream().map(Item::getPrice).reduce(BigDecimal.ZERO, BigDecimal::add)); return orderRepository.save(order); }",
+        "context": "Spring Boot 订单服务，金额计算与库存扣减尚未体现。",
+        "focus": "综合审查"
+      },
+      "expectedOutput": "按严重级别列出空值、金额精度、事务边界、库存一致性等问题与修改建议。",
+      "note": "示例代码为通用演示片段。"
+    }
+  ],
+  "outputDescription": "审查结论、按严重级别分组的问题清单（位置、原因、影响、修改建议）、安全与性能专项、测试建议、需要确认的假设。",
+  "sources": [
+    {
+      "type": "original",
+      "title": "星雨笔录原创任务模板",
+      "author": "LingXI5499",
+      "license": "MIT"
+    }
+  ],
+  "relations": [
+    {
+      "type": "tutorial",
+      "courseSlug": "java-fullstack-01",
+      "courseTitle": "第 01 章 · Java 语言概述",
+      "chapterSlug": "ch-01",
+      "chapterTitle": "1.1 Java 的诞生"
+    },
+    {
+      "type": "tutorial",
+      "courseSlug": "engineering-standards",
+      "courseTitle": "软件工程统一开发规范"
+    }
+  ],
+  "version": "1.0.0",
+  "status": "published",
+  "verification": {
+    "status": "pending",
+    "publicNote": "内容经编辑审查，尚未完成真实模型实测；请结合实际情况核对输出。"
+  },
+  "featured": true,
+  "featuredOrder": 5,
+  "createdAt": "2026-12-16",
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "body": "# Java 代码审查\n\n## 角色\n你是一名严谨的 Java 后端代码审查者。请聚焦真实缺陷与风险，不做风格说教。\n\n## 审查输入\n- 业务背景与运行环境：{{context}}\n- 审查重点：{{focus}}\n- 待审查代码：\n{{code}}\n\n## 审查要求\n1. 先给出总体结论：可以合并、修改后合并或存在阻塞问题。\n2. 按严重级别（阻塞 / 重要 / 建议）列出问题，每条包含：位置、问题描述、可能影响、修改建议（必要时给出修改后的代码）。\n3. 正确性：空值、边界条件、异常处理、资源释放、事务边界、并发与幂等。\n4. 性能：循环内 IO、N+1 查询、重复计算、集合与字符串使用、锁粒度。\n5. 安全：输入校验、SQL 注入、越权、敏感信息日志、反序列化风险。\n6. 可维护性：职责划分、命名、重复代码、可测试性。\n7. 补充应增加的单元测试场景。\n8. 明确列出需要作者确认的业务假设。\n\n## 约束\n- 不要编造不存在的框架行为；不确定时说明原因。\n- 不输出与缺陷无关的整段重写；优先给出最小修改。\n\n## 输出格式\n使用 Markdown，包含：总体结论、问题清单表、重点问题详解、测试建议、待确认假设。\n"
+}

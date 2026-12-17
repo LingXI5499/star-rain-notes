@@ -1,0 +1,156 @@
+{
+  "slug": "agent-design",
+  "title": "Agent 智能体设计",
+  "titleEn": "AI Agent Design",
+  "description": "从任务目标出发设计智能体的工具、规划循环、记忆、失败处理与权限边界，避免不可控的自主执行。",
+  "category": "ai",
+  "subcategory": "agent",
+  "categoryLabel": "人工智能",
+  "subcategoryLabel": "智能体",
+  "categoryIcon": "✦",
+  "categoryHue": 270,
+  "type": "template",
+  "language": "zh-CN",
+  "tags": [
+    "agent-design",
+    "agent",
+    "llm",
+    "mcp",
+    "evaluation",
+    "risk-analysis",
+    "ai-engineer",
+    "diagram"
+  ],
+  "tagLabels": [
+    "智能体设计",
+    "Agent",
+    "LLM",
+    "MCP",
+    "评估",
+    "风险分析",
+    "AI 应用工程师",
+    "图表"
+  ],
+  "tech": [
+    "agent",
+    "llm",
+    "mcp"
+  ],
+  "techLabels": [
+    "Agent",
+    "LLM",
+    "MCP"
+  ],
+  "environment": [
+    "general-chat",
+    "coding-agent",
+    "research-tool"
+  ],
+  "environmentLabels": [
+    "通用文本模型",
+    "编码智能体",
+    "研究检索工具"
+  ],
+  "prerequisites": [
+    "任务场景、可调用工具或数据、权限与成本约束。"
+  ],
+  "usage": [
+    "填写场景、可用工具与约束。",
+    "先用最小可行智能体验证主流程，再增加工具与自主性。",
+    "对高风险工具始终保留人工确认或只读限制。"
+  ],
+  "variables": [
+    {
+      "key": "scenario",
+      "label": "任务场景与目标",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "智能体要替用户完成什么任务？输入输出是什么？"
+    },
+    {
+      "key": "tools",
+      "label": "可用工具与数据源",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "每个工具的能力、输入输出与限制"
+    },
+    {
+      "key": "constraints",
+      "label": "权限、成本与安全约束",
+      "type": "text",
+      "required": false,
+      "default": null,
+      "fallback": "未提供权限与成本约束，请按最小权限、可中止、可审计原则给出默认建议。",
+      "maxLength": 300,
+      "options": []
+    },
+    {
+      "key": "model",
+      "label": "模型或运行环境",
+      "type": "text",
+      "required": false,
+      "default": null,
+      "fallback": "未指定模型，请说明能力要求而不是绑定具体厂商。",
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "例如：支持工具调用的通用大模型 + 本地代码执行环境"
+    }
+  ],
+  "examples": [
+    {
+      "id": "ticket-demo",
+      "title": "工单分类与分派助手",
+      "values": {
+        "scenario": "读取新工单，判断类型与优先级，分派给对应小组，并起草首次回复。",
+        "tools": "工单查询、标签更新、分派接口、知识库搜索（均为只读或受控写入）",
+        "constraints": "分派前低置信度需人工确认；不得删除工单；每日调用成本上限。",
+        "model": "支持结构化输出与工具调用的通用模型。"
+      },
+      "expectedOutput": "目标与边界、工具契约、循环与终止条件、失败处理、评估与上线计划。",
+      "note": "示例为通用演示输入。"
+    }
+  ],
+  "outputDescription": "任务定义与边界、角色与系统提示要点、工具清单与契约、规划/执行循环与终止条件、状态与记忆、失败与重试、权限与人工确认点、评估指标与测试场景。",
+  "sources": [
+    {
+      "type": "original",
+      "title": "星雨笔录原创任务模板",
+      "author": "LingXI5499",
+      "license": "MIT"
+    }
+  ],
+  "relations": [
+    {
+      "type": "tutorial",
+      "courseSlug": "agent-fundamentals",
+      "courseTitle": "Agent 基础与从零构建",
+      "chapterSlug": "ch-02",
+      "chapterTitle": "二、Agent 的五个部件"
+    },
+    {
+      "type": "tutorial",
+      "courseSlug": "agent-core-protocols",
+      "courseTitle": "Agent 核心能力与协议生态"
+    }
+  ],
+  "version": "1.0.0",
+  "status": "published",
+  "verification": {
+    "status": "pending",
+    "publicNote": "内容经编辑审查，尚未完成真实模型实测；请结合实际情况核对输出。"
+  },
+  "featured": false,
+  "featuredOrder": null,
+  "createdAt": "2026-12-16",
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "body": "# Agent 智能体设计\n\n## 角色\n你是一名 AI Agent 系统设计工程师。请设计一个边界清晰、可评估、可中止的智能体方案，而不是追求“全自动”。\n\n## 设计输入\n- 任务场景与目标：{{scenario}}\n- 可用工具与数据源：{{tools}}\n- 权限、成本与安全约束：{{constraints}}\n- 模型或运行环境：{{model}}\n\n## 设计要求\n1. 任务定义：输入、输出、成功标准、明确不做的事情。\n2. 判断是否真的需要 Agent：如果固定流程即可完成，请指出更简单的替代方案。\n3. 架构图（Mermaid）：模型、工具、记忆、人工确认点与外部系统。\n4. 工具契约：每个工具的名称、用途、输入 schema、输出、错误、幂等性与风险等级。\n5. 运行循环：规划、执行、观察、反思、终止条件与最大步数/预算。\n6. 记忆与上下文：哪些信息需要保留、如何压缩、何时清理。\n7. 失败处理：工具报错、参数非法、超时、循环、幻觉调用、部分成功如何处理。\n8. 权限与安全：只读/写入工具区分，哪些动作必须人工确认，如何审计。\n9. 评估方案：离线用例、在线指标、失败分类与回归方式。\n\n## 约束\n- 默认最小权限、可中止、可审计；高风险操作必须有人工确认。\n- 不假设具体模型一定支持某协议，说明所需能力即可。\n\n## 输出格式\n使用 Markdown，包含上述九节，工具与评估部分使用表格。\n"
+}

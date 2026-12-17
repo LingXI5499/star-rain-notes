@@ -1,0 +1,141 @@
+{
+  "slug": "requirement-analysis",
+  "title": "项目需求分析",
+  "titleEn": "Project Requirement Analysis",
+  "description": "从模糊想法中梳理项目目标、用户角色、范围边界、功能与非功能需求，并形成可评审的需求清单。",
+  "category": "software",
+  "subcategory": "requirements",
+  "categoryLabel": "软件工程",
+  "subcategoryLabel": "需求分析",
+  "categoryIcon": "⌘",
+  "categoryHue": 210,
+  "type": "template",
+  "language": "zh-CN",
+  "tags": [
+    "requirements-analysis",
+    "system-design",
+    "documentation",
+    "checklist",
+    "product-manager"
+  ],
+  "tagLabels": [
+    "需求分析",
+    "系统设计",
+    "文档撰写",
+    "清单",
+    "产品经理"
+  ],
+  "tech": [],
+  "techLabels": [],
+  "environment": [
+    "general-chat",
+    "coding-agent"
+  ],
+  "environmentLabels": [
+    "通用文本模型",
+    "编码智能体"
+  ],
+  "prerequisites": [
+    "项目背景、目标用户与已知约束；越具体越好。"
+  ],
+  "usage": [
+    "填写项目名称、背景、目标用户和已知约束。",
+    "把生成结果作为讨论稿，与真实干系人逐条确认。",
+    "范围外的内容保留在“暂不做”清单，避免需求膨胀。"
+  ],
+  "variables": [
+    {
+      "key": "project",
+      "label": "项目名称与一句话目标",
+      "type": "text",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "例如：星雨笔录提示词模板库"
+    },
+    {
+      "key": "background",
+      "label": "项目背景与要解决的问题",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "当前现状、痛点、为什么现在要做"
+    },
+    {
+      "key": "users",
+      "label": "目标用户与核心场景",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "谁会用？在什么场景下完成什么任务？"
+    },
+    {
+      "key": "constraints",
+      "label": "已知约束",
+      "type": "textarea",
+      "required": false,
+      "default": null,
+      "fallback": "暂无额外约束，请根据常见工程实践补充假设并显式标注。",
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "时间、人力、技术栈、合规等限制"
+    }
+  ],
+  "examples": [
+    {
+      "id": "library-demo",
+      "title": "提示词模板库立项",
+      "values": {
+        "project": "星雨笔录提示词模板库",
+        "background": "用户已有教程、博客与软件商店，但缺少可检索、可复用的提示词资源。",
+        "users": "开发者、学生与普通 AI 用户；希望按任务找到模板并复制使用。",
+        "constraints": "纯静态内容，不接后端数据库，不调用模型。"
+      },
+      "expectedOutput": "包含目标、角色、范围、功能清单、非功能需求与待确认问题的结构化需求文档。",
+      "note": "示例为通用演示输入，不代表真实项目结论。"
+    }
+  ],
+  "outputDescription": "项目定义、目标与成功标准、用户角色与场景、范围边界、功能需求清单、非功能需求、风险与待确认问题。",
+  "sources": [
+    {
+      "type": "original",
+      "title": "星雨笔录原创任务模板",
+      "author": "LingXI5499",
+      "license": "MIT"
+    }
+  ],
+  "relations": [
+    {
+      "type": "tutorial",
+      "courseSlug": "engineering-standards",
+      "courseTitle": "软件工程统一开发规范",
+      "chapterSlug": "ch-04",
+      "chapterTitle": "需求分析（业务需求视角）"
+    },
+    {
+      "type": "tutorial",
+      "courseSlug": "engineering-standards",
+      "courseTitle": "软件工程统一开发规范"
+    }
+  ],
+  "version": "1.0.0",
+  "status": "published",
+  "verification": {
+    "status": "pending",
+    "publicNote": "内容经编辑审查，尚未完成真实模型实测；请结合实际情况核对输出。"
+  },
+  "featured": true,
+  "featuredOrder": 1,
+  "createdAt": "2026-12-16",
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "body": "# 项目需求分析\n\n## 角色\n你是一名资深需求分析师。请基于我提供的项目信息，输出一份结构清晰、可直接用于评审的需求分析初稿。\n\n## 项目信息\n- 项目：{{project}}\n- 背景：{{background}}\n- 目标用户与场景：{{users}}\n- 已知约束：{{constraints}}\n\n## 分析要求\n1. 先用 3–5 句话复述项目目标，并给出可衡量的成功标准。\n2. 识别主要用户角色，说明每个角色的核心任务、痛点与使用频率。\n3. 划分范围：必须做（P0）、后续可做（P1）、明确不做。\n4. 输出功能需求清单，每条包含编号、名称、角色、业务规则与验收标准。\n5. 补充非功能需求：性能、安全、可用性、兼容性、可维护性。\n6. 列出当前信息中的假设、冲突、遗漏与需要向干系人确认的问题。\n\n## 约束\n- 不要编造未提供的业务数据；无法确认的内容标注“待确认”。\n- 区分“用户需求”与“实现方案”，不要在需求阶段直接指定代码实现。\n\n## 输出格式\n使用 Markdown，依次包含：项目定义、成功标准、角色与场景、范围边界、功能需求表、非功能需求表、风险与待确认问题。\n"
+}

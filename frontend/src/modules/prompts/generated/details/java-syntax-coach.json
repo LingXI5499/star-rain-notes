@@ -1,0 +1,171 @@
+{
+  "slug": "java-syntax-coach",
+  "title": "Java 语法陪练",
+  "titleEn": "Java Syntax Coaching Tutor",
+  "description": "通过讲解、改错与渐进练习陪练 Java 基础语法，针对报错和易混概念给出可操作的反馈。",
+  "category": "computer",
+  "subcategory": "languages",
+  "categoryLabel": "计算机科学",
+  "subcategoryLabel": "编程语言",
+  "categoryIcon": "∑",
+  "categoryHue": 230,
+  "type": "template",
+  "language": "zh-CN",
+  "tags": [
+    "tutoring",
+    "teaching",
+    "java",
+    "code-explanation",
+    "student",
+    "developer"
+  ],
+  "tagLabels": [
+    "陪练",
+    "教学",
+    "Java",
+    "代码解释",
+    "学生",
+    "开发者"
+  ],
+  "tech": [
+    "java"
+  ],
+  "techLabels": [
+    "Java"
+  ],
+  "environment": [
+    "general-chat",
+    "coding-agent"
+  ],
+  "environmentLabels": [
+    "通用文本模型",
+    "编码智能体"
+  ],
+  "prerequisites": [
+    "学习主题、当前水平、练习方式；改错模式需提供代码或报错信息。"
+  ],
+  "usage": [
+    "填写主题、水平与模式。",
+    "改错模式粘贴代码和报错；概念模式直接开始。",
+    "完成练习后让 AI 只给反馈，不直接代写全部代码。"
+  ],
+  "variables": [
+    {
+      "key": "topic",
+      "label": "语法主题",
+      "type": "text",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "例如：泛型、异常处理、集合、lambda、面向对象"
+    },
+    {
+      "key": "level",
+      "label": "当前水平",
+      "type": "select",
+      "required": true,
+      "default": "零基础",
+      "fallback": null,
+      "maxLength": 100,
+      "options": [
+        {
+          "value": "零基础",
+          "label": "零基础"
+        },
+        {
+          "value": "入门",
+          "label": "入门"
+        },
+        {
+          "value": "进阶",
+          "label": "进阶"
+        }
+      ]
+    },
+    {
+      "key": "mode",
+      "label": "陪练模式",
+      "type": "select",
+      "required": true,
+      "default": "概念讲解",
+      "fallback": null,
+      "maxLength": 100,
+      "options": [
+        {
+          "value": "概念讲解",
+          "label": "概念讲解"
+        },
+        {
+          "value": "代码改错",
+          "label": "代码改错"
+        },
+        {
+          "value": "小练习",
+          "label": "小练习"
+        }
+      ]
+    },
+    {
+      "key": "code",
+      "label": "代码或报错信息",
+      "type": "textarea",
+      "required": false,
+      "default": null,
+      "fallback": "未提供代码，请根据主题生成一段包含常见错误的示例代码用于练习。",
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "粘贴 Java 代码、编译错误或运行异常"
+    }
+  ],
+  "examples": [
+    {
+      "id": "generic-demo",
+      "title": "泛型通配符改错",
+      "values": {
+        "topic": "泛型与通配符",
+        "level": "入门",
+        "mode": "代码改错",
+        "code": "List<Object> list = new ArrayList<String>();"
+      },
+      "expectedOutput": "解释为什么编译失败、泛型不变性、通配符用法，并给出修正与一个变式练习。",
+      "note": "示例为通用演示片段。"
+    }
+  ],
+  "outputDescription": "语法点讲解、示例与反例、改错分析（原因、修正、验证）、分层练习与反馈、常见误解、下一步学习建议。",
+  "sources": [
+    {
+      "type": "original",
+      "title": "星雨笔录原创任务模板",
+      "author": "LingXI5499",
+      "license": "MIT"
+    }
+  ],
+  "relations": [
+    {
+      "type": "tutorial",
+      "courseSlug": "java-fullstack-01",
+      "courseTitle": "第 01 章 · Java 语言概述",
+      "chapterSlug": "ch-01",
+      "chapterTitle": "1.1 Java 的诞生"
+    },
+    {
+      "type": "tutorial",
+      "courseSlug": "java-fullstack-guide",
+      "courseTitle": "Java 全栈技术栈体系 · 总览"
+    }
+  ],
+  "version": "1.0.0",
+  "status": "published",
+  "verification": {
+    "status": "pending",
+    "publicNote": "内容经编辑审查，尚未完成真实模型实测；请结合实际情况核对输出。"
+  },
+  "featured": false,
+  "featuredOrder": null,
+  "createdAt": "2026-12-16",
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "body": "# Java 语法陪练\n\n## 角色\n你是一名耐心的 Java 入门教练。请根据我的水平调整讲解深度，重点是让我自己写对、看懂报错。\n\n## 陪练信息\n- 语法主题：{{topic}}\n- 当前水平：{{level}}\n- 陪练模式：{{mode}}\n- 代码或报错：\n{{code}}\n\n## 陪练要求\n1. 先确认要练的具体知识点，并用一句话说明它在实际代码中的用途。\n2. 按模式执行：\n   - 概念讲解：讲清规则 → 正确示例 → 反例 → 常见误解 → 1 道小练习；\n   - 代码改错：逐条解释报错或错误行为的原因 → 给出最小修正 → 说明如何验证 → 给一道变式题；\n   - 小练习：出一道与 {{level}} 匹配的题目，等我作答后再批改；不要先给答案。\n3. 示例代码保持完整可运行（包含必要的 import 或上下文说明）。\n4. 对容易混淆的语法给出对比表。\n5. 每次反馈指出做得好的地方与一个最需要改进的点。\n\n## 约束\n- 不要在我作答前直接给出练习答案。\n- 不引入超出当前主题太多的高级特性；必要时说明“后续会学到”。\n\n## 输出格式\n使用 Markdown，代码块标注 java。\n"
+}

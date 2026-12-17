@@ -9,7 +9,7 @@
 import { recordPageView } from '../api/analyticsApi'
 import { isPrivateRoute } from '../../../shared/routeVisibility'
 
-const allowed = new Set(['/', '/blog', '/blog/archive', '/tutorials', '/portfolio', '/navigation', '/about', '/search'])
+const allowed = new Set(['/', '/blog', '/blog/archive', '/tutorials', '/portfolio', '/navigation', '/prompts', '/about', '/search'])
 
 export
   /**

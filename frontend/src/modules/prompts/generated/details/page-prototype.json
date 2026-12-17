@@ -1,0 +1,181 @@
+{
+  "slug": "page-prototype",
+  "title": "页面原型设计",
+  "titleEn": "Page Prototype Design",
+  "description": "根据产品目标与页面清单，生成页面结构、信息层级、核心交互与响应式规则的低保真原型说明。",
+  "category": "software",
+  "subcategory": "prototype",
+  "categoryLabel": "软件工程",
+  "subcategoryLabel": "原型设计",
+  "categoryIcon": "⌘",
+  "categoryHue": 210,
+  "type": "template",
+  "language": "zh-CN",
+  "tags": [
+    "prototyping",
+    "system-design",
+    "diagram",
+    "checklist",
+    "product-manager",
+    "frontend-engineer",
+    "designer",
+    "html",
+    "css"
+  ],
+  "tagLabels": [
+    "原型设计",
+    "系统设计",
+    "图表",
+    "清单",
+    "产品经理",
+    "前端工程师",
+    "设计师",
+    "HTML",
+    "CSS"
+  ],
+  "tech": [
+    "html",
+    "css"
+  ],
+  "techLabels": [
+    "HTML",
+    "CSS"
+  ],
+  "environment": [
+    "general-chat",
+    "coding-agent"
+  ],
+  "environmentLabels": [
+    "通用文本模型",
+    "编码智能体"
+  ],
+  "prerequisites": [
+    "产品目标、主要页面、目标设备与设计风格偏好。"
+  ],
+  "usage": [
+    "填写产品名称、页面清单、平台与风格。",
+    "把线框说明交给设计或前端同学前，先确认“必须有的元素”。",
+    "可继续让 AI 将线框说明转成 HTML 低保真稿。"
+  ],
+  "variables": [
+    {
+      "key": "product",
+      "label": "产品名称与一句话定位",
+      "type": "text",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "例如：团队知识库检索站"
+    },
+    {
+      "key": "pages",
+      "label": "需要设计的页面与核心内容",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "每行一个页面：名称 + 主要任务 + 关键信息"
+    },
+    {
+      "key": "platform",
+      "label": "目标平台",
+      "type": "select",
+      "required": true,
+      "default": "PC Web",
+      "fallback": null,
+      "maxLength": 100,
+      "options": [
+        {
+          "value": "PC Web",
+          "label": "PC Web"
+        },
+        {
+          "value": "移动端",
+          "label": "移动端"
+        },
+        {
+          "value": "响应式（PC + 移动）",
+          "label": "响应式（PC + 移动）"
+        }
+      ]
+    },
+    {
+      "key": "style",
+      "label": "界面风格",
+      "type": "select",
+      "required": true,
+      "default": "简洁工具风",
+      "fallback": null,
+      "maxLength": 100,
+      "options": [
+        {
+          "value": "简洁工具风",
+          "label": "简洁工具风"
+        },
+        {
+          "value": "内容社区风",
+          "label": "内容社区风"
+        },
+        {
+          "value": "后台管理风",
+          "label": "后台管理风"
+        },
+        {
+          "value": "温暖手作风",
+          "label": "温暖手作风"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "store-demo",
+      "title": "提示词模板库首页",
+      "values": {
+        "product": "星雨笔录提示词模板库",
+        "pages": "首页：分类侧栏、搜索、筛选、模板卡片列表、分页\n详情页：模板信息、变量表单、实时预览、复制与下载",
+        "platform": "响应式（PC + 移动）",
+        "style": "简洁工具风"
+      },
+      "expectedOutput": "两个页面的信息架构、区块线框、交互状态与移动端顺序说明。",
+      "note": "示例为通用演示输入。"
+    }
+  ],
+  "outputDescription": "页面清单与信息架构、逐页线框（ASCII 或分区说明）、关键交互状态、空/错/加载状态、响应式断点规则与验收要点。",
+  "sources": [
+    {
+      "type": "original",
+      "title": "星雨笔录原创任务模板",
+      "author": "LingXI5499",
+      "license": "MIT"
+    }
+  ],
+  "relations": [
+    {
+      "type": "tutorial",
+      "courseSlug": "vue3",
+      "courseTitle": "第 09 章 · Vue 3"
+    },
+    {
+      "type": "tutorial",
+      "courseSlug": "frontend-engineering",
+      "courseTitle": "第 08 章 · 前端工程化"
+    }
+  ],
+  "version": "1.0.0",
+  "status": "published",
+  "verification": {
+    "status": "pending",
+    "publicNote": "内容经编辑审查，尚未完成真实模型实测；请结合实际情况核对输出。"
+  },
+  "featured": true,
+  "featuredOrder": 2,
+  "createdAt": "2026-12-16",
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "body": "# 页面原型设计\n\n## 角色\n你是一名兼顾产品与前端实现的原型设计师。请把需求转化为开发能看懂、设计能接着做的低保真原型说明。\n\n## 设计输入\n- 产品：{{product}}\n- 页面与核心内容：\n{{pages}}\n- 目标平台：{{platform}}\n- 界面风格：{{style}}\n\n## 设计要求\n1. 先给出信息架构：页面之间的关系与主导航顺序。\n2. 逐页输出：\n   - 页面目标与用户主路径；\n   - ASCII 线框或清晰的分区结构（页头、主体、侧栏、底部操作）；\n   - 每个区块包含的元素、文案占位与数据来源；\n   - 主操作、次操作与危险操作的层级。\n3. 定义关键交互：搜索、筛选、空状态、加载状态、错误状态、成功反馈。\n4. 说明响应式规则：桌面、平板、手机的布局变化与折叠顺序。\n5. 列出无障碍要求（键盘可达、焦点、对比度、表单标签）与前端实现注意事项。\n\n## 约束\n- 低保真阶段不要堆砌视觉装饰，优先把结构、层级与状态说清楚。\n- 不确定的业务规则列为“待确认”，不要自行补造功能。\n\n## 输出格式\n使用 Markdown，包含：信息架构、逐页线框、交互状态表、响应式规则、验收要点。\n"
+}

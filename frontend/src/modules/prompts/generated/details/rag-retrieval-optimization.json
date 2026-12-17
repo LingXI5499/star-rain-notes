@@ -1,0 +1,159 @@
+{
+  "slug": "rag-retrieval-optimization",
+  "title": "RAG 检索优化",
+  "titleEn": "RAG Retrieval Optimization",
+  "description": "诊断知识库检索召回率低、结果不相关等问题，从切片、召回、重排与评估四层给出优化方案。",
+  "category": "ai",
+  "subcategory": "rag",
+  "categoryLabel": "人工智能",
+  "subcategoryLabel": "知识库与检索",
+  "categoryIcon": "✦",
+  "categoryHue": 270,
+  "type": "template",
+  "language": "zh-CN",
+  "tags": [
+    "rag-optimization",
+    "rag",
+    "llm",
+    "embedding",
+    "vector-db",
+    "evaluation",
+    "ai-engineer",
+    "report"
+  ],
+  "tagLabels": [
+    "检索优化",
+    "RAG",
+    "LLM",
+    "Embedding",
+    "向量数据库",
+    "评估",
+    "AI 应用工程师",
+    "报告"
+  ],
+  "tech": [
+    "rag",
+    "llm",
+    "embedding",
+    "vector-db"
+  ],
+  "techLabels": [
+    "RAG",
+    "LLM",
+    "Embedding",
+    "向量数据库"
+  ],
+  "environment": [
+    "general-chat",
+    "coding-agent",
+    "research-tool"
+  ],
+  "environmentLabels": [
+    "通用文本模型",
+    "编码智能体",
+    "研究检索工具"
+  ],
+  "prerequisites": [
+    "知识库内容类型、用户问题示例、当前切片与检索流程；有评估数据更好。"
+  ],
+  "usage": [
+    "描述业务场景、当前症状、技术栈与指标。",
+    "先按排查顺序定位最可能的原因，再逐项做对照实验。",
+    "每次只改一个变量，并记录评估集上的前后指标。"
+  ],
+  "variables": [
+    {
+      "key": "scenario",
+      "label": "知识库场景与当前流程",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "文档类型、用户问题、切片方式、Embedding、向量库、召回数量、是否重排"
+    },
+    {
+      "key": "symptoms",
+      "label": "当前症状与失败样例",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "例如：问法口语化时搜不到；正确段落排在第 8 名之后；答案引用错段落"
+    },
+    {
+      "key": "stack",
+      "label": "技术栈",
+      "type": "text",
+      "required": false,
+      "default": null,
+      "fallback": "未提供向量库与模型信息，请给出与厂商无关的方案并标注差异。",
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "例如：pgvector + 某 Embedding 模型 + 关键词检索"
+    },
+    {
+      "key": "metrics",
+      "label": "现有评估指标",
+      "type": "text",
+      "required": false,
+      "default": null,
+      "fallback": "未提供评估指标，请建议召回率、命中率与答案忠实度等可测指标。",
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "例如：人工标注 50 条问题，Hit@5 约 60%"
+    }
+  ],
+  "examples": [
+    {
+      "id": "docs-demo",
+      "title": "内部文档知识库",
+      "values": {
+        "scenario": "约 2000 篇产品与运维文档，按 500 字固定切片；用户问题偏口语化；Top5 送入大模型。",
+        "symptoms": "口语化提问经常召回不到；同一文档不同版本内容同时被召回；表格类内容切片后语义丢失。",
+        "stack": "向量库 + 单路向量检索，无关键词检索与重排。",
+        "metrics": "人工标注 60 条问题，Hit@5 约 62%，暂无重排评估。"
+      },
+      "expectedOutput": "按数据、切片、召回、重排、评估五层给出诊断假设、优化优先级与可执行实验计划。",
+      "note": "示例为通用演示输入。"
+    }
+  ],
+  "outputDescription": "问题诊断（按影响与验证成本排序）、数据与切片优化、召回策略（混合检索/查询改写/多路召回）、重排方案、评估方案与指标、实验计划与风险。",
+  "sources": [
+    {
+      "type": "original",
+      "title": "星雨笔录原创任务模板",
+      "author": "LingXI5499",
+      "license": "MIT"
+    }
+  ],
+  "relations": [
+    {
+      "type": "tutorial",
+      "courseSlug": "agent-core-protocols",
+      "courseTitle": "Agent 核心能力与协议生态",
+      "chapterSlug": "ch-03",
+      "chapterTitle": "三、RAG 与 Agentic RAG"
+    },
+    {
+      "type": "tutorial",
+      "courseSlug": "ai-llm",
+      "courseTitle": "大模型基础与原理"
+    }
+  ],
+  "version": "1.0.0",
+  "status": "published",
+  "verification": {
+    "status": "pending",
+    "publicNote": "内容经编辑审查，尚未完成真实模型实测；请结合实际情况核对输出。"
+  },
+  "featured": false,
+  "featuredOrder": null,
+  "createdAt": "2026-12-16",
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "body": "# RAG 检索优化\n\n## 角色\n你是一名 RAG 检索系统优化工程师。请基于现象提出可验证的优化假设，而不是直接堆砌技巧。\n\n## 场景信息\n- 知识库场景与当前流程：{{scenario}}\n- 当前症状与失败样例：{{symptoms}}\n- 技术栈：{{stack}}\n- 现有评估指标：{{metrics}}\n\n## 分析要求\n1. 复述当前链路，标出信息流经的每个环节（数据清洗 → 切片 → 索引 → 查询理解 → 召回 → 重排 → 生成）。\n2. 针对每个症状列出可能原因，并按“影响大小 / 验证成本”排序。\n3. 数据与切片：文档解析、表格与代码处理、切片粒度与重叠、元数据过滤、版本隔离。\n4. 召回：查询改写、多路召回（向量 + 关键词/BM25）、过滤条件、TopK 与阈值。\n5. 重排：是否需要重排、候选数量、评估重排收益的方法。\n6. 评估：如何构建小而真实的评估集，定义 Hit@K、MRR、答案忠实度与拒答准确率。\n7. 给出分阶段实验计划：每轮只改一个变量，说明预期影响与判定标准。\n8. 列出成本、延迟与工程复杂度风险。\n\n## 约束\n- 不宣称某方案一定提升指标；用“假设—验证—判定”的方式表达。\n- 不编造具体模型榜单或未提供的实验结果。\n\n## 输出格式\n使用 Markdown，包含：链路复述、症状诊断表、分层优化建议、评估方案、实验计划、风险清单。\n"
+}

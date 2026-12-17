@@ -1,0 +1,143 @@
+{
+  "slug": "mcp-tool-design",
+  "title": "MCP 工具接口设计",
+  "titleEn": "MCP Tool Interface Design",
+  "description": "设计 MCP Server 的工具、资源与错误语义，明确参数 schema、返回结构、权限与测试要点。",
+  "category": "ai",
+  "subcategory": "mcp",
+  "categoryLabel": "人工智能",
+  "subcategoryLabel": "工具协议",
+  "categoryIcon": "✦",
+  "categoryHue": 270,
+  "type": "template",
+  "language": "zh-CN",
+  "tags": [
+    "mcp-design",
+    "mcp",
+    "agent",
+    "api-design",
+    "security",
+    "documentation",
+    "ai-engineer",
+    "json"
+  ],
+  "tagLabels": [
+    "MCP 设计",
+    "MCP",
+    "Agent",
+    "接口设计",
+    "安全审查",
+    "文档撰写",
+    "AI 应用工程师",
+    "JSON"
+  ],
+  "tech": [
+    "mcp",
+    "agent",
+    "json"
+  ],
+  "techLabels": [
+    "MCP",
+    "Agent",
+    "JSON"
+  ],
+  "environment": [
+    "general-chat",
+    "coding-agent"
+  ],
+  "environmentLabels": [
+    "通用文本模型",
+    "编码智能体"
+  ],
+  "prerequisites": [
+    "希望 MCP Server 提供的能力、数据源、调用方与权限要求。"
+  ],
+  "usage": [
+    "描述 Server 目标、可用资源与调用方。",
+    "先确认工具粒度与只读/写入边界，再实现 schema。",
+    "按测试要点用真实客户端验证工具描述是否易被模型正确调用。"
+  ],
+  "variables": [
+    {
+      "key": "server_goal",
+      "label": "MCP Server 目标与能力",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "希望向 AI 客户端暴露什么能力？解决什么问题？"
+    },
+    {
+      "key": "resources",
+      "label": "数据源与现有接口",
+      "type": "textarea",
+      "required": false,
+      "default": null,
+      "fallback": "未提供资源清单，请先设计只读资源与工具边界。",
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "数据库、文件、HTTP API、内部服务等"
+    },
+    {
+      "key": "consumers",
+      "label": "目标客户端与使用场景",
+      "type": "text",
+      "required": false,
+      "default": null,
+      "fallback": "未指定客户端，请按通用 MCP 客户端能力设计。",
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "例如：桌面 AI 客户端中的日常查询与整理"
+    }
+  ],
+  "examples": [
+    {
+      "id": "notes-demo",
+      "title": "本地笔记 MCP Server",
+      "values": {
+        "server_goal": "让 AI 客户端搜索、读取并创建本地 Markdown 笔记，写入前需要用户确认。",
+        "resources": "本地 notes 目录；按标签和标题检索的现有脚本。",
+        "consumers": "支持工具调用的桌面 AI 客户端。"
+      },
+      "expectedOutput": "工具与资源清单、JSON Schema、错误语义、安全边界与测试清单。",
+      "note": "示例为通用演示输入。"
+    }
+  ],
+  "outputDescription": "能力边界、工具清单与命名、每个工具的输入 schema 与输出、资源与提示模板、错误语义、权限与安全、测试用例与客户端兼容注意。",
+  "sources": [
+    {
+      "type": "original",
+      "title": "星雨笔录原创任务模板",
+      "author": "LingXI5499",
+      "license": "MIT"
+    }
+  ],
+  "relations": [
+    {
+      "type": "tutorial",
+      "courseSlug": "agent-core-protocols",
+      "courseTitle": "Agent 核心能力与协议生态",
+      "chapterSlug": "ch-04",
+      "chapterTitle": "四、MCP：把能力标准化"
+    },
+    {
+      "type": "tool",
+      "toolName": "Model Context Protocol 官方文档",
+      "url": "https://modelcontextprotocol.io/"
+    }
+  ],
+  "version": "1.0.0",
+  "status": "published",
+  "verification": {
+    "status": "pending",
+    "publicNote": "内容经编辑审查，尚未完成真实模型实测；请结合实际情况核对输出。"
+  },
+  "featured": false,
+  "featuredOrder": null,
+  "createdAt": "2026-12-16",
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "body": "# MCP 工具接口设计\n\n## 角色\n你是一名设计 MCP Server 的协议与接口工程师。请让工具对模型“易理解、难误用、可审计”。\n\n## 设计输入\n- Server 目标与能力：{{server_goal}}\n- 数据源与现有接口：{{resources}}\n- 目标客户端与使用场景：{{consumers}}\n\n## 设计要求\n1. 能力边界：列出要暴露的工具（Tools）、资源（Resources）与提示模板（Prompts），并说明不暴露什么。\n2. 工具粒度：避免一个工具包办一切，也避免过度碎片化；说明拆分理由。\n3. 每个工具给出：\n   - 名称与一句话描述（说明何时该用、何时不该用）；\n   - 输入参数 JSON Schema（类型、必填、枚举、范围、示例）；\n   - 返回结构（成功、空结果、部分成功）；\n   - 错误语义（参数错误、权限不足、资源不存在、上游失败）；\n   - 是否只读、是否幂等、是否有副作用。\n4. 资源设计：URI 约定、MIME 类型、分页与大小限制。\n5. 权限与安全：最小权限、写入确认、敏感数据脱敏、防止提示注入与路径穿越。\n6. 上下文效率：返回内容如何裁剪，避免一次返回超大文本。\n7. 测试要点：正常调用、参数缺失、非法参数、越权、上游超时、重复调用与客户端兼容性。\n\n## 约束\n- 不编造具体 SDK 版本细节；不确定的协议字段标注需查官方文档。\n- 示例参数使用占位数据，不包含真实路径、密钥或用户隐私。\n\n## 输出格式\n使用 Markdown，包含：能力边界、工具清单表、逐工具契约、资源与提示模板、错误语义、安全要求、测试清单。\n"
+}

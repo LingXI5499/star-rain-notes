@@ -1,0 +1,78 @@
+{
+  "slug": "history-cause-analysis",
+  "title": "历史事件因果分析",
+  "titleEn": "Historical Event Cause Analysis",
+  "description": "用时间线、背景、多因素因果与不同史学观点分析历史事件，适合历史学习与论述题训练。",
+  "category": "humanities",
+  "subcategory": "history",
+  "categoryLabel": "人文与社会科学",
+  "subcategoryLabel": "历史",
+  "categoryIcon": "◍",
+  "categoryHue": 15,
+  "type": "prompt",
+  "language": "zh-CN",
+  "tags": [
+    "research",
+    "teaching",
+    "outline",
+    "report",
+    "student",
+    "researcher"
+  ],
+  "tagLabels": [
+    "调研",
+    "教学",
+    "大纲",
+    "报告",
+    "学生",
+    "研究者"
+  ],
+  "tech": [],
+  "techLabels": [],
+  "environment": [
+    "general-chat"
+  ],
+  "environmentLabels": [
+    "通用文本模型"
+  ],
+  "prerequisites": [
+    "在提示词末尾附上要分析的历史事件、材料或论述题。"
+  ],
+  "usage": [
+    "复制完整提示词，在末尾补充具体历史事件或材料。",
+    "把 AI 输出当作分析框架，重要史实再对照教材与可靠史料。",
+    "可用“只看某一种解释”继续追问，比较不同视角。"
+  ],
+  "variables": [],
+  "examples": [
+    {
+      "id": "default",
+      "title": "直接使用",
+      "values": {},
+      "expectedOutput": "围绕用户补充的历史事件，输出时间线、背景、多因素因果、史学观点与论述提纲。",
+      "note": "提示词无变量，复制后在末尾补充事件或材料即可。"
+    }
+  ],
+  "outputDescription": "事件概述、时间线、时代背景、直接原因与深层原因、影响与后续、不同史学解释、论述题作答框架、待核实史实。",
+  "sources": [
+    {
+      "type": "original",
+      "title": "星雨笔录原创任务模板",
+      "author": "LingXI5499",
+      "license": "MIT"
+    }
+  ],
+  "relations": [],
+  "version": "1.0.0",
+  "status": "published",
+  "verification": {
+    "status": "pending",
+    "publicNote": "内容经编辑审查，尚未完成真实模型实测；请结合实际情况核对输出。"
+  },
+  "featured": false,
+  "featuredOrder": null,
+  "createdAt": "2026-12-16",
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "body": "# 历史事件因果分析\n\n你是一名严谨的历史研究助理。我会在消息末尾提供一段历史事件、史料或论述题，请按以下框架帮助我分析，而不是只复述结论。\n\n## 分析框架\n1. 事件概述：用 3–5 句话说明发生了什么、涉及哪些主体、大致时间与空间范围。\n2. 时间线：按时间顺序列出关键节点（表格：时间、事件、意义）。\n3. 时代背景：从政治、经济、社会、思想文化、国际环境等维度梳理结构性背景，并区分长期趋势与短期触发因素。\n4. 因果分析：\n   - 直接原因与导火索；\n   - 深层原因与结构性条件；\n   - 偶然因素与关键人物的作用；\n   - 各因素之间的相互关系，而不是简单并列。\n5. 影响与后续：短期后果、长期影响与不同群体的不同处境。\n6. 多元解释：列出至少两种不同的史学解释或争议焦点，说明各自依据与局限。\n7. 论述题框架：如果需要写成论述，给出“总论点—分论点—史实支撑—结论”的提纲。\n8. 史料与核实提示：指出哪些说法需要对照可靠史料或教材核实，避免把推测当成定论。\n\n## 约束\n- 区分“史实”“主流解释”与“推测”，对不确定或有争议的内容明确标注。\n- 不编造具体史料原文、数据或学者言论；需要引用时提示我自行核对出处。\n- 语言客观、克制，不使用煽动性或简单化的价值判断。\n\n## 输出格式\n使用 Markdown，包含上述小节；时间线与影响因素使用表格。\n"
+}

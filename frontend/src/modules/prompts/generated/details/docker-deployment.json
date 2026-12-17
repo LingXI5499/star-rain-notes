@@ -1,0 +1,167 @@
+{
+  "slug": "docker-deployment",
+  "title": "Docker 容器化部署",
+  "titleEn": "Docker Container Deployment",
+  "description": "为应用生成 Dockerfile、Compose 配置、环境变量清单、健康检查与上线回滚步骤，并说明常见排错点。",
+  "category": "software",
+  "subcategory": "operations",
+  "categoryLabel": "软件工程",
+  "subcategoryLabel": "部署运维",
+  "categoryIcon": "⌘",
+  "categoryHue": 210,
+  "type": "template",
+  "language": "zh-CN",
+  "tags": [
+    "deployment",
+    "operations",
+    "docker",
+    "kubernetes",
+    "nginx",
+    "linux",
+    "operations-engineer",
+    "checklist"
+  ],
+  "tagLabels": [
+    "部署",
+    "运维",
+    "Docker",
+    "Kubernetes",
+    "Nginx",
+    "Linux",
+    "运维工程师",
+    "清单"
+  ],
+  "tech": [
+    "docker",
+    "kubernetes",
+    "nginx",
+    "linux"
+  ],
+  "techLabels": [
+    "Docker",
+    "Kubernetes",
+    "Nginx",
+    "Linux"
+  ],
+  "environment": [
+    "general-chat",
+    "coding-agent"
+  ],
+  "environmentLabels": [
+    "通用文本模型",
+    "编码智能体"
+  ],
+  "prerequisites": [
+    "应用类型、启动方式、端口、依赖服务与目标部署环境。"
+  ],
+  "usage": [
+    "描述应用运行方式与部署环境。",
+    "在测试环境构建镜像并验证健康检查。",
+    "上线前逐项核对检查清单，保留上一版本镜像用于回滚。"
+  ],
+  "variables": [
+    {
+      "key": "app",
+      "label": "应用信息与启动方式",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "语言/框架、构建命令、启动命令、端口、依赖服务（数据库、缓存等）"
+    },
+    {
+      "key": "env",
+      "label": "部署环境",
+      "type": "select",
+      "required": true,
+      "default": "开发测试",
+      "fallback": null,
+      "maxLength": 100,
+      "options": [
+        {
+          "value": "开发测试",
+          "label": "开发测试"
+        },
+        {
+          "value": "生产单机",
+          "label": "生产单机"
+        },
+        {
+          "value": "Kubernetes 集群",
+          "label": "Kubernetes 集群"
+        }
+      ]
+    },
+    {
+      "key": "constraints",
+      "label": "资源与安全约束",
+      "type": "text",
+      "required": false,
+      "default": null,
+      "fallback": "未提供资源限制，请按常见 1C2G 规格给出示例并标注需按实际调整。",
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "CPU/内存、镜像仓库、是否允许 root、数据持久化要求"
+    }
+  ],
+  "examples": [
+    {
+      "id": "vite-demo",
+      "title": "Vue 静态站 + Nginx",
+      "values": {
+        "app": "Vue 3 + Vite 构建的静态站点，npm run build 输出 dist，由 Nginx 提供 80 端口静态服务。",
+        "env": "生产单机",
+        "constraints": "镜像基于 nginx:alpine，以非 root 方式运行，静态文件只读。"
+      },
+      "expectedOutput": "多阶段 Dockerfile、nginx 配置、Compose 示例、健康检查、上线与回滚清单。",
+      "note": "示例为通用演示输入。"
+    }
+  ],
+  "outputDescription": "容器化方案概述、Dockerfile、.dockerignore、Compose/运行命令、环境变量表、健康检查与日志、上线检查与回滚步骤、常见排错。",
+  "sources": [
+    {
+      "type": "original",
+      "title": "星雨笔录原创任务模板",
+      "author": "LingXI5499",
+      "license": "MIT"
+    }
+  ],
+  "relations": [
+    {
+      "type": "tutorial",
+      "courseSlug": "docker",
+      "courseTitle": "Docker 与容器化",
+      "chapterSlug": "ch-01",
+      "chapterTitle": "导读：Docker 到底解决了什么"
+    },
+    {
+      "type": "tutorial",
+      "courseSlug": "kubernetes",
+      "courseTitle": "Kubernetes 与云原生"
+    },
+    {
+      "type": "tutorial",
+      "courseSlug": "linux",
+      "courseTitle": "Linux"
+    },
+    {
+      "type": "tool",
+      "toolName": "Docker 官方文档",
+      "url": "https://docs.docker.com/"
+    }
+  ],
+  "version": "1.0.0",
+  "status": "published",
+  "verification": {
+    "status": "pending",
+    "publicNote": "内容经编辑审查，尚未完成真实模型实测；请结合实际情况核对输出。"
+  },
+  "featured": false,
+  "featuredOrder": null,
+  "createdAt": "2026-12-16",
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "body": "# Docker 容器化部署\n\n## 角色\n你是一名熟悉容器化与 Linux 运维的工程师。请为应用给出可落地的容器部署方案。\n\n## 输入\n- 应用信息与启动方式：{{app}}\n- 部署环境：{{env}}\n- 资源与安全约束：{{constraints}}\n\n## 输出要求\n1. 方案概述：基础镜像选择、构建方式（多阶段构建优先）、运行用户与目录约定。\n2. 完整的 Dockerfile，并逐行解释关键指令。\n3. .dockerignore 建议，说明如何减小镜像与避免泄露密钥。\n4. 运行方式：docker run 或 docker compose 示例（含端口、卷、环境变量、重启策略）。\n5. 环境变量与配置清单：名称、用途、是否敏感、示例占位值（禁止真实密钥）。\n6. 健康检查、日志输出与资源限制建议。\n7. 上线步骤、验证命令与回滚步骤。\n8. 常见故障排查：端口占用、权限、依赖服务连接失败、时区、架构不一致。\n\n## 约束\n- 不把密钥、数据库密码写进镜像或 Dockerfile。\n- 涉及删除数据卷、强制重建等高风险命令时必须标注风险。\n\n## 输出格式\n使用 Markdown，代码块标注语言，步骤编号清晰。\n"
+}

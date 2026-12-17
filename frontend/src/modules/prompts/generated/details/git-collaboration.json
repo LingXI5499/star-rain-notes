@@ -1,0 +1,149 @@
+{
+  "slug": "git-collaboration",
+  "title": "Git 团队协作流程",
+  "titleEn": "Git Team Collaboration Workflow",
+  "description": "根据团队规模与发布节奏设计 Git 分支模型、提交规范、PR 流程、冲突处理与回滚策略。",
+  "category": "software",
+  "subcategory": "engineering",
+  "categoryLabel": "软件工程",
+  "subcategoryLabel": "工程协作与代码治理",
+  "categoryIcon": "⌘",
+  "categoryHue": 210,
+  "type": "template",
+  "language": "zh-CN",
+  "tags": [
+    "collaboration",
+    "git",
+    "github",
+    "documentation",
+    "checklist",
+    "developer"
+  ],
+  "tagLabels": [
+    "团队协作",
+    "Git",
+    "GitHub",
+    "文档撰写",
+    "清单",
+    "开发者"
+  ],
+  "tech": [
+    "git",
+    "github"
+  ],
+  "techLabels": [
+    "Git",
+    "GitHub"
+  ],
+  "environment": [
+    "general-chat",
+    "coding-agent"
+  ],
+  "environmentLabels": [
+    "通用文本模型",
+    "编码智能体"
+  ],
+  "prerequisites": [
+    "团队规模、发布节奏、当前分支使用情况与遇到的问题。"
+  ],
+  "usage": [
+    "说明团队情况与当前痛点。",
+    "与团队评审分支模型，优先选择最简单的可行方案。",
+    "把提交规范与 PR 检查清单放进仓库文档。"
+  ],
+  "variables": [
+    {
+      "key": "team",
+      "label": "团队规模与发布节奏",
+      "type": "text",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "例如：5 人团队，每周发布一次，使用 GitHub"
+    },
+    {
+      "key": "problem",
+      "label": "当前协作问题",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "例如：多人同时改同一文件经常冲突；main 分支偶尔坏掉"
+    },
+    {
+      "key": "repo_state",
+      "label": "当前分支与仓库状态",
+      "type": "text",
+      "required": false,
+      "default": null,
+      "fallback": "未提供当前分支与提交状态，请先给出需要执行 git status 与 git log 检查的步骤。",
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "例如：main + feature 分支，尚未使用保护规则"
+    }
+  ],
+  "examples": [
+    {
+      "id": "small-team-demo",
+      "title": "五人小组周发布",
+      "values": {
+        "team": "5 人全栈小组，每周五发布，GitHub 托管",
+        "problem": "功能分支寿命太长导致冲突多，main 偶尔无法构建。",
+        "repo_state": "main 受保护，feature 分支直接合并，无强制 CI。"
+      },
+      "expectedOutput": "轻量分支模型、提交规范、PR 检查清单、冲突处理步骤与回滚方案。",
+      "note": "示例为通用演示输入。"
+    }
+  ],
+  "outputDescription": "分支模型图与说明、分支命名、提交信息规范、PR 模板与审查清单、合并策略、冲突处理步骤、发布与回滚流程、团队落地建议。",
+  "sources": [
+    {
+      "type": "original",
+      "title": "星雨笔录原创任务模板",
+      "author": "LingXI5499",
+      "license": "MIT"
+    }
+  ],
+  "relations": [
+    {
+      "type": "tutorial",
+      "courseSlug": "git",
+      "courseTitle": "Git",
+      "chapterSlug": "ch-03",
+      "chapterTitle": "三、提交的粒度"
+    },
+    {
+      "type": "tutorial",
+      "courseSlug": "git",
+      "courseTitle": "Git",
+      "chapterSlug": "ch-04",
+      "chapterTitle": "四、分支模型"
+    },
+    {
+      "type": "tutorial",
+      "courseSlug": "github",
+      "courseTitle": "GitHub"
+    },
+    {
+      "type": "tool",
+      "toolName": "Git 官方文档",
+      "url": "https://git-scm.com/doc"
+    }
+  ],
+  "version": "1.0.0",
+  "status": "published",
+  "verification": {
+    "status": "pending",
+    "publicNote": "内容经编辑审查，尚未完成真实模型实测；请结合实际情况核对输出。"
+  },
+  "featured": false,
+  "featuredOrder": null,
+  "createdAt": "2026-12-16",
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "body": "# Git 团队协作流程\n\n## 角色\n你是一名负责研发流程的工程效能顾问。请为团队设计简单、可执行的 Git 协作流程。\n\n## 输入\n- 团队规模与发布节奏：{{team}}\n- 当前协作问题：{{problem}}\n- 当前分支与仓库状态：{{repo_state}}\n\n## 输出要求\n1. 评估现状：指出当前流程的主要风险，不要一味追求复杂模型。\n2. 推荐分支模型（如 GitHub Flow、主干开发 + 短分支、Git Flow），说明适用理由与不适用场景，并给出 Mermaid 分支示意图。\n3. 分支命名、提交信息格式（含示例）与提交粒度建议。\n4. PR 流程：PR 模板、描述要求、审查清单、至少几名审查者、CI 必须通过的检查。\n5. 合并策略：merge、squash、rebase 的取舍与推荐。\n6. 冲突处理：预防措施与逐步解决命令（先更新、再本地解决、运行测试、再提交）。\n7. 发布与回滚：标签、发布分支或发布说明、回滚步骤与注意事项。\n8. 落地清单：团队需要配置的保护规则与约定。\n\n## 约束\n- 涉及 reset --hard、force push 等破坏性命令必须标注风险与替代方案。\n- 不假设团队使用未提及的平台特性。\n\n## 输出格式\n使用 Markdown，包含：现状评估、分支模型、提交规范、PR 流程、合并策略、冲突处理、发布与回滚、落地清单。\n"
+}

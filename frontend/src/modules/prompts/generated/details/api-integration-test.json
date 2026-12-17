@@ -1,0 +1,172 @@
+{
+  "slug": "api-integration-test",
+  "title": "接口联调测试",
+  "titleEn": "API Integration Test Plan",
+  "description": "根据接口文档与联调场景生成联调步骤、测试数据、请求示例、排查清单与联调结论模板。",
+  "category": "software",
+  "subcategory": "api",
+  "categoryLabel": "软件工程",
+  "subcategoryLabel": "接口设计",
+  "categoryIcon": "⌘",
+  "categoryHue": 210,
+  "type": "template",
+  "language": "zh-CN",
+  "tags": [
+    "api-testing",
+    "integration-testing",
+    "api",
+    "rest",
+    "http",
+    "debugging",
+    "fullstack-engineer",
+    "test-cases",
+    "json"
+  ],
+  "tagLabels": [
+    "接口测试",
+    "集成测试",
+    "API",
+    "REST",
+    "HTTP",
+    "调试排错",
+    "全栈工程师",
+    "测试用例",
+    "JSON"
+  ],
+  "tech": [
+    "api",
+    "rest",
+    "http",
+    "json"
+  ],
+  "techLabels": [
+    "API",
+    "REST",
+    "HTTP",
+    "JSON"
+  ],
+  "environment": [
+    "general-chat",
+    "coding-agent"
+  ],
+  "environmentLabels": [
+    "通用文本模型",
+    "编码智能体"
+  ],
+  "prerequisites": [
+    "接口文档或契约、联调环境信息、需要验证的业务场景。"
+  ],
+  "usage": [
+    "粘贴接口文档与联调场景。",
+    "按步骤逐项勾选，失败时用排查清单定位责任边界。",
+    "联调完成后用结论模板同步阻塞项。"
+  ],
+  "variables": [
+    {
+      "key": "api_doc",
+      "label": "接口文档或契约",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "接口路径、方法、参数、响应结构、错误码"
+    },
+    {
+      "key": "scenario",
+      "label": "联调场景与关注点",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "例如：创建订单 → 支付回调 → 查询订单状态"
+    },
+    {
+      "key": "env",
+      "label": "联调环境",
+      "type": "text",
+      "required": false,
+      "default": null,
+      "fallback": "联调环境未提供，请按本地或测试环境说明配置步骤。",
+      "maxLength": 300,
+      "options": []
+    },
+    {
+      "key": "tech_stack",
+      "label": "技术栈",
+      "type": "select",
+      "required": true,
+      "default": "通用",
+      "fallback": null,
+      "maxLength": 100,
+      "options": [
+        {
+          "value": "通用",
+          "label": "通用"
+        },
+        {
+          "value": "Spring Boot + Vue",
+          "label": "Spring Boot + Vue"
+        },
+        {
+          "value": "FastAPI + 前端",
+          "label": "FastAPI + 前端"
+        },
+        {
+          "value": "Node.js + 前端",
+          "label": "Node.js + 前端"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "login-demo",
+      "title": "登录接口联调",
+      "values": {
+        "api_doc": "POST /api/login，请求 {username, password}，响应 {token, user}；错误码 401 账号或密码错误。",
+        "scenario": "登录成功后携带 token 访问用户信息接口",
+        "env": "本地前端 5174 代理到后端 8088",
+        "tech_stack": "Spring Boot + Vue"
+      },
+      "expectedOutput": "联调步骤、正常/异常用例、curl 示例、排查清单与结论模板。",
+      "note": "示例为通用演示输入。"
+    }
+  ],
+  "outputDescription": "联调前置检查、分步联调流程、正常与异常用例表、请求示例、常见失败排查清单、联调结论记录模板。",
+  "sources": [
+    {
+      "type": "original",
+      "title": "星雨笔录原创任务模板",
+      "author": "LingXI5499",
+      "license": "MIT"
+    }
+  ],
+  "relations": [
+    {
+      "type": "tutorial",
+      "courseSlug": "frontend-api-integration",
+      "courseTitle": "第 11 章 · 前后端通信与接口联调"
+    },
+    {
+      "type": "tutorial",
+      "courseSlug": "python-fastapi-ai",
+      "courseTitle": "FastAPI 与 AI 应用开发"
+    }
+  ],
+  "version": "1.0.0",
+  "status": "published",
+  "verification": {
+    "status": "pending",
+    "publicNote": "内容经编辑审查，尚未完成真实模型实测；请结合实际情况核对输出。"
+  },
+  "featured": false,
+  "featuredOrder": null,
+  "createdAt": "2026-12-16",
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "body": "# 接口联调测试\n\n## 角色\n你是一名负责前后端联调的测试与开发协作工程师。请把接口契约转化为可执行的联调计划。\n\n## 联调输入\n- 接口文档或契约：{{api_doc}}\n- 联调场景与关注点：{{scenario}}\n- 联调环境：{{env}}\n- 技术栈：{{tech_stack}}\n\n## 输出要求\n1. 前置检查：环境地址、代理/CORS、鉴权信息、测试账号与数据准备。\n2. 联调步骤：按调用顺序编号，每一步说明请求、预期响应与如何判断成功。\n3. 测试用例表：正常路径、边界值、未登录/无权限、参数缺失、重复提交、依赖失败。\n4. 为关键请求提供 curl 或 HTTP 示例（使用占位凭据）。\n5. 失败排查清单：按“请求是否发出 → 状态码 → 响应结构 → 字段映射 → 业务状态”顺序定位。\n6. 联调结论模板：通过项、阻塞项、责任方、待确认字段、回归建议。\n\n## 约束\n- 不要生成真实 token、密码或生产地址。\n- 对无法从文档确认的字段明确标注“待确认”。\n\n## 输出格式\n使用 Markdown，包含：前置检查、联调步骤、测试用例表、请求示例、排查清单、结论模板。\n"
+}

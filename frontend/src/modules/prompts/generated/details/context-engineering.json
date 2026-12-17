@@ -1,0 +1,143 @@
+{
+  "slug": "context-engineering",
+  "title": "上下文工程与压缩",
+  "titleEn": "Context Engineering and Compression",
+  "description": "为长文档、多轮对话或复杂任务设计上下文分层、压缩摘要、检索注入与记忆管理策略。",
+  "category": "ai",
+  "subcategory": "context",
+  "categoryLabel": "人工智能",
+  "subcategoryLabel": "上下文工程",
+  "categoryIcon": "✦",
+  "categoryHue": 270,
+  "type": "template",
+  "language": "zh-CN",
+  "tags": [
+    "context-engineering",
+    "prompt-engineering",
+    "llm",
+    "agent",
+    "ai-engineer",
+    "checklist",
+    "prompt"
+  ],
+  "tagLabels": [
+    "上下文工程",
+    "提示词工程",
+    "LLM",
+    "Agent",
+    "AI 应用工程师",
+    "清单",
+    "提示词"
+  ],
+  "tech": [
+    "llm",
+    "prompt",
+    "agent"
+  ],
+  "techLabels": [
+    "LLM",
+    "提示词",
+    "Agent"
+  ],
+  "environment": [
+    "general-chat",
+    "coding-agent",
+    "research-tool"
+  ],
+  "environmentLabels": [
+    "通用文本模型",
+    "编码智能体",
+    "研究检索工具"
+  ],
+  "prerequisites": [
+    "任务类型、上下文来源、窗口或成本限制与当前失败表现。"
+  ],
+  "usage": [
+    "填写任务、上下文材料与限制。",
+    "优先采用“稳定规则 + 结构化状态 + 按需检索”的分层方式。",
+    "压缩后用小测试集检查关键信息是否丢失。"
+  ],
+  "variables": [
+    {
+      "key": "task",
+      "label": "任务与目标",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "模型需要持续完成什么任务？输出要求是什么？"
+    },
+    {
+      "key": "context",
+      "label": "上下文来源与当前问题",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "系统规则、对话历史、文档、工具结果等；当前出现了什么遗忘或混乱？"
+    },
+    {
+      "key": "limit",
+      "label": "窗口或成本限制",
+      "type": "text",
+      "required": false,
+      "default": null,
+      "fallback": "未提供上下文窗口限制，请按分层摘要与按需检索策略给出通用方案。",
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "例如：每轮最多 8k tokens，需控制成本"
+    }
+  ],
+  "examples": [
+    {
+      "id": "support-demo",
+      "title": "长对话客服助手",
+      "values": {
+        "task": "多轮排查用户问题，最终给出解决步骤与工单摘要。",
+        "context": "对话超过 30 轮后模型忘记已确认的环境信息，并重复询问相同问题。",
+        "limit": "每轮上下文预算约 6k tokens。"
+      },
+      "expectedOutput": "上下文分层结构、状态卡模板、压缩与检索策略、评估检查清单。",
+      "note": "示例为通用演示输入。"
+    }
+  ],
+  "outputDescription": "上下文分层设计、每层内容与更新时机、压缩摘要模板、状态/记忆结构、按需检索规则、丢失风险与评估清单。",
+  "sources": [
+    {
+      "type": "original",
+      "title": "星雨笔录原创任务模板",
+      "author": "LingXI5499",
+      "license": "MIT"
+    }
+  ],
+  "relations": [
+    {
+      "type": "tutorial",
+      "courseSlug": "agent-core-protocols",
+      "courseTitle": "Agent 核心能力与协议生态",
+      "chapterSlug": "ch-01",
+      "chapterTitle": "一、上下文工程：Agent 的真实瓶颈"
+    },
+    {
+      "type": "tutorial",
+      "courseSlug": "ai-llm",
+      "courseTitle": "大模型基础与原理"
+    }
+  ],
+  "version": "1.0.0",
+  "status": "published",
+  "verification": {
+    "status": "pending",
+    "publicNote": "内容经编辑审查，尚未完成真实模型实测；请结合实际情况核对输出。"
+  },
+  "featured": false,
+  "featuredOrder": null,
+  "createdAt": "2026-12-16",
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "body": "# 上下文工程与压缩\n\n## 角色\n你是一名上下文工程专家。请把“把所有东西塞进提示词”的做法，改为分层、可维护的上下文设计。\n\n## 输入\n- 任务与目标：{{task}}\n- 上下文来源与当前问题：{{context}}\n- 窗口或成本限制：{{limit}}\n\n## 设计要求\n1. 上下文分层：系统规则、任务目标、当前状态、关键事实、近期对话、参考资料、工具结果，分别说明内容与优先级。\n2. 为每层定义：保留什么、丢弃什么、何时更新、由谁写入（系统/模型/用户）。\n3. 设计一个“状态卡”模板：用结构化字段记录目标、已确认事实、未决问题、下一步，替代复述全部历史。\n4. 压缩策略：何时触发摘要、摘要必须保留的字段、如何避免摘要漂移与信息丢失。\n5. 检索策略：哪些信息不常驻上下文，改为按需查询；给出查询时机与注入格式。\n6. 冲突处理：新信息与旧状态冲突时以谁为准，如何标记不确定。\n7. 评估：列出会导致上下文失败的场景与对应检查方法（关键事实回忆、指令遵循、重复提问率）。\n\n## 约束\n- 不假设模型具有无限窗口；明确标注 tokens 预算分配建议。\n- 不把用户隐私或密钥放入长期记忆。\n\n## 输出格式\n使用 Markdown，包含：分层表、状态卡模板、压缩规则、检索注入规则、冲突处理、评估清单。\n"
+}

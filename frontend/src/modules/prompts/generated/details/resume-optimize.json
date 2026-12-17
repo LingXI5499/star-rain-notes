@@ -1,0 +1,126 @@
+{
+  "slug": "resume-optimize",
+  "title": "简历优化与岗位匹配",
+  "titleEn": "Resume Optimization and Job Matching",
+  "description": "对照目标岗位 JD 诊断简历问题，把经历改写为成果导向表达，并列出面试可能追问的薄弱点。",
+  "category": "career",
+  "subcategory": "resume",
+  "categoryLabel": "职场与求职",
+  "subcategoryLabel": "简历",
+  "categoryIcon": "◉",
+  "categoryHue": 45,
+  "type": "template",
+  "language": "zh-CN",
+  "tags": [
+    "resume",
+    "editing",
+    "checklist",
+    "report",
+    "job-seeker",
+    "student",
+    "markdown",
+    "word"
+  ],
+  "tagLabels": [
+    "简历",
+    "润色",
+    "清单",
+    "报告",
+    "求职者",
+    "学生",
+    "Markdown",
+    "Word"
+  ],
+  "tech": [
+    "markdown",
+    "word"
+  ],
+  "techLabels": [
+    "Markdown",
+    "Word"
+  ],
+  "environment": [
+    "general-chat"
+  ],
+  "environmentLabels": [
+    "通用文本模型"
+  ],
+  "prerequisites": [
+    "现有简历内容与目标岗位 JD；请先脱敏手机号、邮箱等敏感信息。"
+  ],
+  "usage": [
+    "粘贴脱敏简历与目标岗位 JD。",
+    "优先补全缺失的量化结果，不要编造数据。",
+    "根据“面试追问”提前准备项目细节。"
+  ],
+  "variables": [
+    {
+      "key": "resume",
+      "label": "现有简历内容",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "教育背景、项目/工作经历、技能等（请脱敏联系方式）"
+    },
+    {
+      "key": "job",
+      "label": "目标岗位 JD",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "粘贴岗位职责与任职要求"
+    },
+    {
+      "key": "experience",
+      "label": "补充信息",
+      "type": "textarea",
+      "required": false,
+      "default": null,
+      "fallback": "未提供额外经历，请只基于已有简历改写并标注需要补充的量化信息。",
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "简历里没写清但真实做过的成果、数据、职责边界"
+    }
+  ],
+  "examples": [
+    {
+      "id": "backend-demo",
+      "title": "初级后端简历",
+      "values": {
+        "resume": "某项目：负责用户模块开发，使用 Spring Boot 和 MySQL。",
+        "job": "初级 Java 后端：熟悉 Spring Boot、MySQL、Redis；有接口设计与性能优化经验优先。",
+        "experience": "用户模块接口平均响应从 800ms 降到 220ms，通过增加索引与缓存实现；负责 6 个接口。"
+      },
+      "expectedOutput": "岗位匹配分析、问题清单、STAR 改写示例、技能清单建议与面试追问。",
+      "note": "示例为通用演示输入。"
+    }
+  ],
+  "outputDescription": "岗位匹配度分析、简历问题清单、逐段改写建议（成果导向）、技能与项目排序建议、缺失信息清单、面试追问与准备要点。",
+  "sources": [
+    {
+      "type": "original",
+      "title": "星雨笔录原创任务模板",
+      "author": "LingXI5499",
+      "license": "MIT"
+    }
+  ],
+  "relations": [],
+  "version": "1.0.0",
+  "status": "published",
+  "verification": {
+    "status": "pending",
+    "publicNote": "内容经编辑审查，尚未完成真实模型实测；请结合实际情况核对输出。"
+  },
+  "featured": false,
+  "featuredOrder": null,
+  "createdAt": "2026-12-16",
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "body": "# 简历优化与岗位匹配\n\n## 角色\n你是一名既懂技术招聘又懂简历写作的职业顾问。请基于事实优化表达，不鼓励夸大或造假。\n\n## 输入\n- 现有简历内容：\n{{resume}}\n- 目标岗位 JD：\n{{job}}\n- 补充信息：\n{{experience}}\n\n## 分析要求\n1. 岗位匹配分析：提取 JD 中的核心要求，与简历逐项对照，标出“已体现 / 部分体现 / 未体现”。\n2. 简历问题清单：按重要程度列出（定位不清、缺少结果、技术栈埋没、项目描述流水账等）。\n3. 逐段改写建议：用“动作 + 方法/技术 + 结果（可量化）”重写经历；保留我提供的真实信息，缺失数据用 [待补充：具体指标] 标注。\n4. 给出建议的简历结构顺序与技能清单分组方式。\n5. 针对目标岗位列出 5–8 个高概率面试追问，并指出每个追问对应的简历薄弱点。\n6. 列出下一步需要我补充的材料。\n\n## 约束\n- 绝不编造公司、项目、指标或证书；无法确认的内容只能写占位提示。\n- 不输出任何真实联系方式或隐私信息。\n\n## 输出格式\n使用 Markdown，包含：匹配分析表、问题清单、改写对比、结构与技能建议、面试追问、待补充清单。\n"
+}

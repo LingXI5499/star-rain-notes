@@ -1,0 +1,160 @@
+{
+  "slug": "detailed-business-design",
+  "title": "详细业务设计",
+  "titleEn": "Detailed Business Design",
+  "description": "把已确认的需求转化为业务流程、领域对象、状态流转、异常分支与接口边界的详细设计文档。",
+  "category": "software",
+  "subcategory": "design",
+  "categoryLabel": "软件工程",
+  "subcategoryLabel": "详细设计",
+  "categoryIcon": "⌘",
+  "categoryHue": 210,
+  "type": "template",
+  "language": "zh-CN",
+  "tags": [
+    "system-design",
+    "documentation",
+    "diagram",
+    "risk-analysis",
+    "backend-engineer",
+    "fullstack-engineer",
+    "spring-boot",
+    "vue",
+    "mysql"
+  ],
+  "tagLabels": [
+    "系统设计",
+    "文档撰写",
+    "图表",
+    "风险分析",
+    "后端工程师",
+    "全栈工程师",
+    "Spring Boot",
+    "Vue",
+    "MySQL"
+  ],
+  "tech": [
+    "spring-boot",
+    "vue",
+    "mysql"
+  ],
+  "techLabels": [
+    "Spring Boot",
+    "Vue",
+    "MySQL"
+  ],
+  "environment": [
+    "general-chat",
+    "coding-agent"
+  ],
+  "environmentLabels": [
+    "通用文本模型",
+    "编码智能体"
+  ],
+  "prerequisites": [
+    "已确认的功能需求、技术栈与关键业务规则。"
+  ],
+  "usage": [
+    "填写功能名称、需求要点、技术栈与约束。",
+    "把输出当作设计评审稿，重点核对异常分支与数据一致性。",
+    "涉及数据库变更时，再配合 ER 数据库设计模板细化表结构。"
+  ],
+  "variables": [
+    {
+      "key": "feature",
+      "label": "功能或模块名称",
+      "type": "text",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "例如：文章评论与审核"
+    },
+    {
+      "key": "requirements",
+      "label": "需求要点与业务规则",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "核心流程、角色权限、关键规则"
+    },
+    {
+      "key": "tech_stack",
+      "label": "技术栈",
+      "type": "text",
+      "required": true,
+      "default": "Spring Boot + MySQL + Vue 3",
+      "fallback": null,
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "例如：Spring Boot + MySQL + Vue 3"
+    },
+    {
+      "key": "constraints",
+      "label": "额外约束",
+      "type": "textarea",
+      "required": false,
+      "default": null,
+      "fallback": "未提供额外约束，请按模块化单体与最小改动原则设计。",
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "性能、并发、兼容或上线限制"
+    }
+  ],
+  "examples": [
+    {
+      "id": "prompt-demo",
+      "title": "提示词模板库详情页",
+      "values": {
+        "feature": "提示词模板详情与变量渲染",
+        "requirements": "展示公开模板；支持填写变量并实时预览；校验必填与长度；复制原始与生成版本；不保存用户输入。",
+        "tech_stack": "Vue 3 + Vite（纯前端静态内容）",
+        "constraints": "不调用后端接口，不持久化用户输入。"
+      },
+      "expectedOutput": "包含流程、状态、对象、异常分支、边界与验证要点的设计文档。",
+      "note": "示例为通用演示输入。"
+    }
+  ],
+  "outputDescription": "设计概述、业务流程、领域对象与职责、状态机、接口/数据边界、异常分支、安全与一致性、验证方案、待确认问题。",
+  "sources": [
+    {
+      "type": "original",
+      "title": "星雨笔录原创任务模板",
+      "author": "LingXI5499",
+      "license": "MIT"
+    }
+  ],
+  "relations": [
+    {
+      "type": "tutorial",
+      "courseSlug": "engineering-standards",
+      "courseTitle": "软件工程统一开发规范"
+    },
+    {
+      "type": "tutorial",
+      "courseSlug": "vue3",
+      "courseTitle": "第 09 章 · Vue 3"
+    },
+    {
+      "type": "tutorial",
+      "courseSlug": "database-principles",
+      "courseTitle": "数据库原理"
+    }
+  ],
+  "version": "1.0.0",
+  "status": "published",
+  "verification": {
+    "status": "pending",
+    "publicNote": "内容经编辑审查，尚未完成真实模型实测；请结合实际情况核对输出。"
+  },
+  "featured": false,
+  "featuredOrder": null,
+  "createdAt": "2026-12-16",
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "body": "# 详细业务设计\n\n## 角色\n你是一名擅长把需求落到实现边界的系统设计工程师。请输出可直接进入开发评审的详细设计。\n\n## 设计输入\n- 功能/模块：{{feature}}\n- 需求要点与业务规则：{{requirements}}\n- 技术栈：{{tech_stack}}\n- 额外约束：{{constraints}}\n\n## 设计要求\n1. 设计概述：目标、范围、不在本期范围内的内容。\n2. 业务流程：用编号步骤或 Mermaid 流程图描述主流程，并标出参与角色与系统边界。\n3. 领域对象：列出核心对象、关键属性、职责与关系，说明哪些是值对象、哪些有生命周期。\n4. 状态机：列出状态、触发事件、允许的迁移与非法迁移的处理。\n5. 异常分支：输入非法、依赖失败、重复提交、并发冲突、超时与回滚分别如何处理。\n6. 数据与接口边界：需要哪些读写、事务边界在哪里、是否需要幂等。\n7. 权限与安全：谁能执行什么操作，敏感数据如何处理。\n8. 验证方案：列出单元、集成与验收测试要点，以及需要监控的指标。\n9. 待确认问题与设计取舍。\n\n## 约束\n- 不要凭空假设未给出的外部系统；需要时标注为假设。\n- 设计以满足需求的最小复杂度为准，避免过度设计。\n\n## 输出格式\n使用 Markdown，包含上述九个小节，必要时附表格。\n"
+}

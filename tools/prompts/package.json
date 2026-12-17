@@ -1,0 +1,16 @@
+{
+  "name": "star-rain-prompts-tools",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "星雨笔录提示词模板库：共享检索/渲染引擎、内容校验与双端投影生成工具（仅本地与 CI 使用）。",
+  "scripts": {
+    "validate": "node validate.mjs",
+    "generate": "node generate.mjs",
+    "check": "node check-generated.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "fuse.js": "7.5.0"
+  }
+}
