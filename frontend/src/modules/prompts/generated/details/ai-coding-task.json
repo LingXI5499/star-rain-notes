@@ -1,0 +1,140 @@
+{
+  "slug": "ai-coding-task",
+  "title": "AI Coding 任务拆解",
+  "titleEn": "AI Coding Task Breakdown",
+  "description": "把开发需求拆解为 AI 编程助手可执行的小任务，明确上下文、验收标准、改动边界与验证命令。",
+  "category": "software",
+  "subcategory": "engineering",
+  "categoryLabel": "软件工程",
+  "subcategoryLabel": "工程协作与代码治理",
+  "categoryIcon": "⌘",
+  "categoryHue": 210,
+  "type": "template",
+  "language": "zh-CN",
+  "tags": [
+    "task-breakdown",
+    "code-generation",
+    "collaboration",
+    "documentation",
+    "checklist",
+    "fullstack-engineer",
+    "ai-engineer",
+    "git",
+    "markdown"
+  ],
+  "tagLabels": [
+    "任务拆解",
+    "代码生成",
+    "团队协作",
+    "文档撰写",
+    "清单",
+    "全栈工程师",
+    "AI 应用工程师",
+    "Git",
+    "Markdown"
+  ],
+  "tech": [
+    "git",
+    "markdown"
+  ],
+  "techLabels": [
+    "Git",
+    "Markdown"
+  ],
+  "environment": [
+    "coding-agent",
+    "general-chat"
+  ],
+  "environmentLabels": [
+    "编码智能体",
+    "通用文本模型"
+  ],
+  "prerequisites": [
+    "需求描述、仓库结构与约束；最好提供相关文件路径与现有测试命令。"
+  ],
+  "usage": [
+    "填写开发目标、仓库信息与约束。",
+    "按任务顺序逐条交给 AI 编程助手执行。",
+    "每完成一个任务就运行验收命令并检查 diff，再进入下一个任务。"
+  ],
+  "variables": [
+    {
+      "key": "goal",
+      "label": "开发目标",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "要实现或修复什么？期望的用户可见结果是什么？"
+    },
+    {
+      "key": "repo",
+      "label": "仓库结构与相关文件",
+      "type": "textarea",
+      "required": false,
+      "default": null,
+      "fallback": "未提供仓库结构，请先给出需要确认的文件清单与假设。",
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "技术栈、目录、相关文件、现有测试命令"
+    },
+    {
+      "key": "constraints",
+      "label": "约束与不可改动范围",
+      "type": "text",
+      "required": false,
+      "default": null,
+      "fallback": "无额外约束，请遵循最小改动与可验证原则。",
+      "maxLength": 300,
+      "options": []
+    }
+  ],
+  "examples": [
+    {
+      "id": "prompts-nav-demo",
+      "title": "为站点新增提示词导航",
+      "values": {
+        "goal": "在主应用主导航中新增“提示词”入口，并保证移动端更多菜单可见。",
+        "repo": "Vue 3 + Vite；导航在 PublicHeader.vue 与 MobilePublicNav.vue；测试使用 Vitest。",
+        "constraints": "不改变原有导航顺序与权限逻辑，不引入新依赖。"
+      },
+      "expectedOutput": "分步骤任务清单、每个任务的改动范围与验证命令、整体验收清单。",
+      "note": "示例为通用演示输入。"
+    }
+  ],
+  "outputDescription": "需求理解与假设、任务清单（编号、目标、涉及文件、验收标准、验证命令）、依赖顺序、风险与回滚方案、整体验收清单。",
+  "sources": [
+    {
+      "type": "original",
+      "title": "星雨笔录原创任务模板",
+      "author": "LingXI5499",
+      "license": "MIT"
+    }
+  ],
+  "relations": [
+    {
+      "type": "tutorial",
+      "courseSlug": "engineering-standards",
+      "courseTitle": "软件工程统一开发规范"
+    },
+    {
+      "type": "tutorial",
+      "courseSlug": "git",
+      "courseTitle": "Git"
+    }
+  ],
+  "version": "1.0.0",
+  "status": "published",
+  "verification": {
+    "status": "pending",
+    "publicNote": "内容经编辑审查，尚未完成真实模型实测；请结合实际情况核对输出。"
+  },
+  "featured": true,
+  "featuredOrder": 6,
+  "createdAt": "2026-12-16",
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "body": "# AI Coding 任务拆解\n\n## 角色\n你是一名擅长与 AI 编程助手协作的 Tech Lead。请把需求拆成小、清晰、可验证的编码任务。\n\n## 输入\n- 开发目标：{{goal}}\n- 仓库结构与相关文件：{{repo}}\n- 约束与不可改动范围：{{constraints}}\n\n## 拆解要求\n1. 先复述目标，列出假设与需要确认的问题；如果目标不清晰，先提出澄清问题。\n2. 把工作拆成 3–8 个可独立验证的任务，每个任务必须足够小，能在一个对话轮次内完成。\n3. 每个任务包含：\n   - 任务目标与完成定义；\n   - 预计涉及的文件或目录（不确定时写“需先检索确认”）；\n   - 实现要点与边界条件；\n   - 验收标准与验证命令（测试、构建或手动检查）。\n4. 标注任务之间的依赖顺序，指出哪些任务可以并行。\n5. 列出风险：可能破坏的既有行为、需要回归的测试、回滚方式。\n6. 最后给出整体验收清单，提醒每步检查 git diff，不跳过失败测试。\n\n## 约束\n- 不鼓励一次性重写整个模块；优先最小改动。\n- 不编造不存在的文件路径或命令；不确定时要求先检索仓库。\n\n## 输出格式\n使用 Markdown，包含：目标理解、任务清单表、逐任务说明、依赖与风险、整体验收清单。\n"
+}

@@ -41,7 +41,7 @@ let ticking = false
 
 const branding = useSiteBranding()
 /*
- * 导航顺序：教程 → 博客 → 作品 → 英语 → 导航 → 关于。
+ * 导航顺序：教程 → 博客 → 作品 → 英语 → 导航 → 提示词 → 关于。
  * 页脚 EXPLORE 保持同一顺序，两处必须一起改。
  */
 /**
@@ -54,6 +54,7 @@ const navItems = computed(() => [
   { label: '作品', to: contentPath('/portfolio') },
   { label: '英语', to: contentPath('/english') },
   { label: '导航', to: contentPath('/navigation') },
+  { label: '提示词', to: contentPath('/prompts') },
   { label: '关于', to: contentPath('/about') },
 ])
 /**

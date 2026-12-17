@@ -43,7 +43,7 @@ async function render(id = 'new') {
  ] })
  await router.push(`/useradmin/portfolio/editor/${id}`)
  const root = mount(RouterView, { global: { plugins: [router, createPinia()], stubs: {
-  MarkdownEditor: Markdown, EditorRecovery: true, ContentHistoryPanel: true, WorkSectionEditor: Blocks,
+  MarkdownEditor: Markdown, ContentHistoryPanel: true, WorkSectionEditor: Blocks,
   MediaPicker: true, AppConfirmDialog: defineComponent({ setup(_, { expose }) { expose({ ask: vi.fn(async () => false) }) }, template: '<div />' }),
  } } })
  await flushPromises()
@@ -69,13 +69,11 @@ describe('single page work authoring', () => {
   expect(title(view).element.value).toBe('下一个作品')
   root.unmount()
  })
- it('warns about an unbound prototype entry and preserves it in recovery data', async () => {
+ it('warns about an unbound prototype entry after saving', async () => {
   const { view, root } = await render('42')
   await view.find('input[placeholder="index.html"]').setValue('preview/start.html')
   await save(view)
   expect(view.text()).toContain('原型入口尚未绑定')
-  const recovery = view.findComponent({ name: 'EditorRecovery' })
-  expect(JSON.parse(recovery.props('source')).prototypeEntry).toBe('preview/start.html')
   root.unmount()
  })
  it('saves entry changes for an already bound prototype through the existing binding API', async () => {
@@ -256,13 +254,4 @@ describe('single page work authoring', () => {
   expect(server.links).toHaveLength(1)
   root.unmount()
  })
- it('restores pending metadata with the existing recovery component while retaining Markdown', async () => {
-  const { view, root } = await render()
-  await view.find('[data-markdown]').setValue('当前正文')
-  view.findComponent({ name: 'EditorRecovery' }).vm.$emit('restore', JSON.stringify({ metadata: { title: '本地标题' }, links: [], link: {} }))
-  await flushPromises()
-  expect(title(view).element.value).toBe('本地标题')
-  expect(view.find('[data-markdown]').element.value).toBe('当前正文')
-  root.unmount()
  })
-})

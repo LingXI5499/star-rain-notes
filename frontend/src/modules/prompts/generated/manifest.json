@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "engineVersion": "1.0.0",
+  "contentDigest": "f9c107e0d717f514ea0ea8c8dd6ff855eff97fe08f75c223780b6fd68e72ad1f",
+  "publishedCount": 30,
+  "categoryCounts": {
+    "ai": 5,
+    "career": 1,
+    "computer": 3,
+    "data": 1,
+    "education": 1,
+    "humanities": 1,
+    "language": 1,
+    "life": 1,
+    "office": 1,
+    "research": 1,
+    "software": 12,
+    "visual": 1,
+    "writing": 1
+  }
+}

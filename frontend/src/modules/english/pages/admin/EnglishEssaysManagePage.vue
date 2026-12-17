@@ -76,10 +76,14 @@ onMounted(load)
       <RouterLink v-if="canEdit" class="essays-admin__new" :to="accountPath('/english/manage/essays/new')">新建随笔</RouterLink>
     </header>
 
-    <form class="essays-admin__filters" @submit.prevent="page=1;load()">
-      <input v-model="search" maxlength="100" placeholder="搜索标题、摘要或关键词" aria-label="搜索随笔">
+    <form class="essays-admin__filters" role="search" @submit.prevent="page=1;load()">
+      <div class="essays-admin__search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        <input v-model="search" type="search" maxlength="100" placeholder="搜索标题、摘要或关键词…" aria-label="搜索随笔" autocomplete="off">
+        <button v-if="search" type="button" class="essays-admin__search-clear" aria-label="清空搜索" @click="search = ''">×</button>
+      </div>
       <PublicSelect v-model="state" label="创作状态" :options="[{value:'',label:'全部状态'},{value:'DRAFT',label:'草稿'},{value:'COMPLETED',label:'已完成'}]" />
-      <button type="submit" :disabled="loading">查询</button>
+      <button type="submit" class="essays-admin__search-submit" :disabled="loading">搜索</button>
     </form>
 
     <p v-if="error" class="essays-admin__error" role="alert">{{ error }}</p>
@@ -122,9 +126,18 @@ onMounted(load)
 .essays-admin__head h1{margin:8px 0;font-size:34px}
 .essays-admin__head p:last-child{color:var(--text-secondary)}
 .essays-admin__new{padding:11px 18px;border-radius:10px;background:var(--primary);color:var(--on-primary)}
-.essays-admin__filters{display:flex;align-items:end;gap:12px;flex-wrap:wrap;padding:18px;margin-bottom:20px;border:1px solid var(--border);border-radius:14px;background:var(--bg-surface)}
-.essays-admin__filters>input{flex:1;min-width:240px;padding:12px 14px;border:1px solid var(--border-strong);border-radius:10px;background:var(--bg-page);color:var(--text-primary);font:inherit}
+.essays-admin__filters{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;padding:18px;margin-bottom:20px;border:1px solid var(--border);border-radius:16px;background:var(--bg-surface)}
+.essays-admin__search{display:flex;align-items:center;gap:9px;box-sizing:border-box;flex:1;min-width:260px;height:46px;padding:0 7px 0 15px;border:1px solid var(--border);border-radius:999px;background:var(--bg-page);color:var(--text-muted);transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease}
+.essays-admin__search:focus-within{border-color:var(--primary);background:var(--bg-surface);box-shadow:0 0 0 3px var(--primary-soft)}
+.essays-admin__search>svg{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.essays-admin .essays-admin__search input{box-sizing:border-box;flex:1;min-width:0;height:100%;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:var(--text-primary);font:inherit;font-size:14px;outline:none;box-shadow:none;appearance:none}
+.essays-admin__search input::placeholder{color:var(--text-muted);opacity:.85}
+.essays-admin__search input::-webkit-search-cancel-button{display:none}
+.essays-admin .essays-admin__search-clear{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--text-muted);font:inherit;font-size:17px;line-height:1;cursor:pointer}
+.essays-admin .essays-admin__search-clear:hover{background:var(--bg-subtle);color:var(--primary)}
 .essays-admin__filters>button,.essays-admin__actions button,.essays-admin__confirm button{padding:9px 13px;border:1px solid var(--border);border-radius:9px;background:var(--bg-surface);color:var(--text-primary);cursor:pointer}
+.essays-admin__filters>.essays-admin__search-submit{height:46px;padding:0 22px;border:0;border-radius:999px;background:var(--primary);color:var(--on-primary);font:inherit;font-size:14px;font-weight:600;white-space:nowrap;transition:background-color .18s ease}
+.essays-admin__filters>.essays-admin__search-submit:hover:not(:disabled){background:var(--primary-hover)}
 .essays-admin__error,.essays-admin__notice{padding:12px 16px;border-radius:10px}
 .essays-admin__error{color:#a13b2b;background:#fff0e8}
 .essays-admin__notice{color:var(--primary);background:var(--primary-soft)}

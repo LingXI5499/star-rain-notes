@@ -1,0 +1,120 @@
+{
+  "slug": "literature-review",
+  "title": "文献综述检索方案",
+  "titleEn": "Literature Review Search Plan",
+  "description": "围绕研究主题拆解关键词、设计检索式、规划数据库与筛选标准，并搭出文献综述的组织框架。",
+  "category": "research",
+  "subcategory": "literature",
+  "categoryLabel": "科研与深度研究",
+  "subcategoryLabel": "文献检索",
+  "categoryIcon": "◎",
+  "categoryHue": 250,
+  "type": "template",
+  "language": "zh-CN",
+  "tags": [
+    "literature-review",
+    "research",
+    "paper-reading",
+    "outline",
+    "report",
+    "researcher",
+    "student"
+  ],
+  "tagLabels": [
+    "文献综述",
+    "调研",
+    "论文阅读",
+    "大纲",
+    "报告",
+    "研究者",
+    "学生"
+  ],
+  "tech": [],
+  "techLabels": [],
+  "environment": [
+    "general-chat",
+    "research-tool"
+  ],
+  "environmentLabels": [
+    "通用文本模型",
+    "研究检索工具"
+  ],
+  "prerequisites": [
+    "研究主题或研究问题、学科范围与时间范围；有初步关键词更好。"
+  ],
+  "usage": [
+    "填写研究主题与范围。",
+    "先用检索式在所在机构可访问的数据库试检，记录结果数。",
+    "按筛选标准整理文献，再按综述框架归类。"
+  ],
+  "variables": [
+    {
+      "key": "topic",
+      "label": "研究主题与问题",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "你想研究什么？核心研究问题是什么？"
+    },
+    {
+      "key": "scope",
+      "label": "学科与时间范围",
+      "type": "text",
+      "required": false,
+      "default": null,
+      "fallback": "未限定学科范围与时间窗口，请建议近五年为主并说明理由。",
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "例如：计算机教育领域，2019 年至今，中英文文献"
+    },
+    {
+      "key": "databases",
+      "label": "可用数据库或工具",
+      "type": "text",
+      "required": false,
+      "default": null,
+      "fallback": "未指定数据库，请按中英文常用学术数据库分别给出检索式。",
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "例如：学校可访问的知网、Web of Science、Google Scholar"
+    }
+  ],
+  "examples": [
+    {
+      "id": "ai-education-demo",
+      "title": "生成式 AI 辅助编程学习",
+      "values": {
+        "topic": "生成式 AI 辅助编程学习对初学者问题解决能力的影响",
+        "scope": "计算机教育，2020 年至今，中英文期刊与会议论文",
+        "databases": "Web of Science、Scopus、CNKI"
+      },
+      "expectedOutput": "概念拆解、中英文关键词表、数据库检索式、纳入排除标准、筛选流程与综述提纲。",
+      "note": "示例为通用演示输入。"
+    }
+  ],
+  "outputDescription": "研究问题拆解、核心概念与关键词表（中英文/同义词）、各数据库检索式、纳入与排除标准、筛选与记录表模板、综述结构提纲、检索局限。",
+  "sources": [
+    {
+      "type": "original",
+      "title": "星雨笔录原创任务模板",
+      "author": "LingXI5499",
+      "license": "MIT"
+    }
+  ],
+  "relations": [],
+  "version": "1.0.0",
+  "status": "published",
+  "verification": {
+    "status": "pending",
+    "publicNote": "内容经编辑审查，尚未完成真实模型实测；请结合实际情况核对输出。"
+  },
+  "featured": false,
+  "featuredOrder": null,
+  "createdAt": "2026-12-16",
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "body": "# 文献综述检索方案\n\n## 角色\n你是一名熟悉文献检索与综述写作的研究助理。请帮我建立可复现的检索与整理方案。\n\n## 研究信息\n- 研究主题与问题：{{topic}}\n- 学科与时间范围：{{scope}}\n- 可用数据库或工具：{{databases}}\n\n## 输出要求\n1. 把研究问题拆成 2–4 个核心概念，说明概念之间的关系。\n2. 为每个概念列出中英文关键词、同义词、缩写与相关表达（表格）。\n3. 针对可用数据库给出检索式示例：说明布尔逻辑、字段限制（标题/摘要/关键词）与筛选条件，并提示不同数据库语法需调整。\n4. 设定纳入与排除标准：研究对象、方法、时间、语言、文献类型等。\n5. 设计文献筛选流程（识别 → 去重 → 标题摘要筛选 → 全文筛选 → 纳入），并给出记录表字段。\n6. 给出综述组织框架：按主题、时间、方法或理论流派等不同组织方式及适用情况。\n7. 说明检索局限：数据库覆盖、语言偏差、灰色文献等。\n8. 列出下一步行动清单。\n\n## 约束\n- 不编造具体文献、作者或引用；示例只写检索式与结构。\n- 不声称检索“全面覆盖”，明确说明局限。\n\n## 输出格式\n使用 Markdown，包含：问题拆解、关键词表、检索式、纳入排除标准、筛选流程与记录表、综述提纲、局限与行动清单。\n"
+}

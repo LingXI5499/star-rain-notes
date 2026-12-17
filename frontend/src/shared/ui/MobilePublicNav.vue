@@ -35,6 +35,7 @@ const primary = [
 const more = [
   { path: '/portfolio', label: '作品', description: '查看工程案例与项目复盘' },
   { path: '/navigation', label: '导航', description: '常用软件与平台的官方入口' },
+  { path: '/prompts', label: '提示词', description: '发现、填写并复制 AI 提示词模板' },
   { path: '/about', label: '关于', description: '认识作者与这套知识系统' },
   { path: '/search', label: '搜索', description: '查找站内内容' },
 ]

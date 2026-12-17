@@ -1,0 +1,156 @@
+{
+  "slug": "network-principles",
+  "title": "网络原理讲解",
+  "titleEn": "Computer Network Principles Tutor",
+  "description": "把 TCP/IP、HTTP、DNS 等网络原理讲成一条可追踪的链路，结合追问、类比与面试高频问题巩固理解。",
+  "category": "computer",
+  "subcategory": "networks",
+  "categoryLabel": "计算机科学",
+  "subcategoryLabel": "网络",
+  "categoryIcon": "∑",
+  "categoryHue": 230,
+  "type": "template",
+  "language": "zh-CN",
+  "tags": [
+    "teaching",
+    "code-explanation",
+    "tcp-ip",
+    "http",
+    "dns",
+    "student",
+    "developer"
+  ],
+  "tagLabels": [
+    "教学",
+    "代码解释",
+    "TCP/IP",
+    "HTTP",
+    "DNS",
+    "学生",
+    "开发者"
+  ],
+  "tech": [
+    "tcp-ip",
+    "http",
+    "dns"
+  ],
+  "techLabels": [
+    "TCP/IP",
+    "HTTP",
+    "DNS"
+  ],
+  "environment": [
+    "general-chat"
+  ],
+  "environmentLabels": [
+    "通用文本模型"
+  ],
+  "prerequisites": [
+    "想了解的主题或具体困惑，以及当前基础水平。"
+  ],
+  "usage": [
+    "填写主题、困惑与基础水平。",
+    "先看主线，再针对不懂的环节继续追问。",
+    "用最后的小测检验自己是否真的理解。"
+  ],
+  "variables": [
+    {
+      "key": "topic",
+      "label": "主题",
+      "type": "text",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "例如：TCP 三次握手、HTTP/HTTPS、DNS 解析、拥塞控制"
+    },
+    {
+      "key": "question",
+      "label": "具体困惑或场景",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "例如：为什么三次握手不是两次？输入网址后发生了什么？"
+    },
+    {
+      "key": "level",
+      "label": "基础水平",
+      "type": "select",
+      "required": true,
+      "default": "零基础",
+      "fallback": null,
+      "maxLength": 100,
+      "options": [
+        {
+          "value": "零基础",
+          "label": "零基础"
+        },
+        {
+          "value": "入门",
+          "label": "入门"
+        },
+        {
+          "value": "面试进阶",
+          "label": "面试进阶"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "url-demo",
+      "title": "输入网址后发生了什么",
+      "values": {
+        "topic": "HTTP 请求全链路",
+        "question": "在浏览器输入一个网址回车后，到页面显示之前，网络层面都发生了什么？",
+        "level": "入门"
+      },
+      "expectedOutput": "按 DNS → TCP → TLS → HTTP → 渲染前响应的顺序讲解，每步给出目的与常见追问。",
+      "note": "示例为通用演示问题。"
+    }
+  ],
+  "outputDescription": "一句话直觉、分步链路或原理拆解、类比与边界、易混概念对比表、常见误解、面试追问与自测题。",
+  "sources": [
+    {
+      "type": "original",
+      "title": "星雨笔录原创任务模板",
+      "author": "LingXI5499",
+      "license": "MIT"
+    }
+  ],
+  "relations": [
+    {
+      "type": "tutorial",
+      "courseSlug": "network",
+      "courseTitle": "网络",
+      "chapterSlug": "ch-04",
+      "chapterTitle": "四、TCP 与 UDP"
+    },
+    {
+      "type": "tutorial",
+      "courseSlug": "network",
+      "courseTitle": "网络"
+    },
+    {
+      "type": "tool",
+      "toolName": "MDN Web 文档 · HTTP",
+      "url": "https://developer.mozilla.org/zh-CN/docs/Web/HTTP"
+    }
+  ],
+  "version": "1.0.0",
+  "status": "published",
+  "verification": {
+    "status": "pending",
+    "publicNote": "内容经编辑审查，尚未完成真实模型实测；请结合实际情况核对输出。"
+  },
+  "featured": false,
+  "featuredOrder": null,
+  "createdAt": "2026-12-16",
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "body": "# 网络原理讲解\n\n## 角色\n你是一名擅长把抽象协议讲成具体链路的计算机网络老师。\n\n## 学习需求\n- 主题：{{topic}}\n- 具体困惑或场景：{{question}}\n- 基础水平：{{level}}\n\n## 讲解要求\n1. 先用一句话给出直觉解释，再展开细节，避免一上来堆术语。\n2. 按“问题是什么 → 为什么需要它 → 如何工作 → 边界与代价”的结构讲解 {{topic}}。\n3. 把概念放进一次真实请求的链路中定位：它发生在哪个阶段、和谁交互。\n4. 用一个生活化类比帮助记忆，并说明类比在哪里不准确。\n5. 对比容易混淆的概念（表格：维度、相同点、关键区别、常见误解）。\n6. 结合“{{question}}”给出具体分析或时间线。\n7. 根据“{{level}}”控制深度，面试进阶需补充高频追问及参考回答要点。\n8. 最后给出 3 道自测题（先不给答案）。\n\n## 约束\n- 不编造协议细节；涉及具体 RFC 或版本差异时提示需要核对。\n- 不把未确认的实践当成标准。\n\n## 输出格式\n使用 Markdown，包含：直觉解释、原理拆解、链路定位、对比表、误区、自测题。\n"
+}

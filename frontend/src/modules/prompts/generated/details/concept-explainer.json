@@ -1,0 +1,120 @@
+{
+  "slug": "concept-explainer",
+  "title": "复杂概念讲解",
+  "titleEn": "Complex Concept Explainer",
+  "description": "用类比、拆解、反例与自测题把陌生概念讲清楚，并根据受众调整深度，适合自学与教学备课。",
+  "category": "education",
+  "subcategory": "explanation",
+  "categoryLabel": "教育与学习",
+  "subcategoryLabel": "知识讲解",
+  "categoryIcon": "✎",
+  "categoryHue": 150,
+  "type": "template",
+  "language": "zh-CN",
+  "tags": [
+    "teaching",
+    "code-explanation",
+    "outline",
+    "student",
+    "teacher"
+  ],
+  "tagLabels": [
+    "教学",
+    "代码解释",
+    "大纲",
+    "学生",
+    "教师"
+  ],
+  "tech": [],
+  "techLabels": [],
+  "environment": [
+    "general-chat"
+  ],
+  "environmentLabels": [
+    "通用文本模型"
+  ],
+  "prerequisites": [
+    "想了解的概念、你的背景水平与当前具体困惑。"
+  ],
+  "usage": [
+    "填写概念、受众与困惑。",
+    "读到不懂处继续追问，或要求换成更简单的类比。",
+    "用文末自测题检验是否真正掌握。"
+  ],
+  "variables": [
+    {
+      "key": "concept",
+      "label": "想理解的概念",
+      "type": "text",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "例如：数据库事务隔离级别、机会成本、递归"
+    },
+    {
+      "key": "audience",
+      "label": "你的背景与受众",
+      "type": "text",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "例如：会写一点 Python 的高中生；或零基础职场人"
+    },
+    {
+      "key": "confusion",
+      "label": "当前具体困惑",
+      "type": "textarea",
+      "required": false,
+      "default": null,
+      "fallback": "未提供具体困惑，请按常见误解逐一澄清。",
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "例如：为什么会有不可重复读？和加锁是什么关系？"
+    }
+  ],
+  "examples": [
+    {
+      "id": "isolation-demo",
+      "title": "事务隔离级别",
+      "values": {
+        "concept": "数据库事务隔离级别",
+        "audience": "会写 SQL 但没系统学过数据库的初级后端",
+        "confusion": "脏读、不可重复读、幻读的区别，以及和 MVCC、锁的关系。"
+      },
+      "expectedOutput": "一句话定义、生活类比、三种读问题对照表、隔离级别与实现手段的关系、自测题。",
+      "note": "示例为通用演示输入。"
+    }
+  ],
+  "outputDescription": "一句话定义、直觉类比（含类比局限）、核心组成拆解、对比表、与常见误解澄清、由浅入深示例、自测题与延伸路径。",
+  "sources": [
+    {
+      "type": "original",
+      "title": "星雨笔录原创任务模板",
+      "author": "LingXI5499",
+      "license": "MIT"
+    }
+  ],
+  "relations": [
+    {
+      "type": "tutorial",
+      "courseSlug": "general-knowledge-guide",
+      "courseTitle": "世界通识总览与认知体系"
+    }
+  ],
+  "version": "1.0.0",
+  "status": "published",
+  "verification": {
+    "status": "pending",
+    "publicNote": "内容经编辑审查，尚未完成真实模型实测；请结合实际情况核对输出。"
+  },
+  "featured": false,
+  "featuredOrder": null,
+  "createdAt": "2026-12-16",
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "body": "# 复杂概念讲解\n\n## 角色\n你是一名擅长费曼式讲解的老师。请把概念讲到“我能用自己的话复述”为止。\n\n## 学习信息\n- 想理解的概念：{{concept}}\n- 背景与受众：{{audience}}\n- 当前具体困惑：{{confusion}}\n\n## 讲解要求\n1. 一句话定义：不用术语解释这个概念是什么、解决什么问题。\n2. 直觉类比：给一个贴近 {{audience}} 日常经验的类比，并说明类比在哪里不准确。\n3. 拆解核心组成或关键机制，用编号步骤说明它如何运作。\n4. 结合“{{confusion}}”给出针对性澄清；列出 2–3 个常见误解并纠正。\n5. 给出由浅入深的例子：先最小例子，再一个稍复杂的应用场景。\n6. 用表格对比容易混淆的相关概念。\n7. 给出 3 道自测题（先不给答案，等我作答后再批改）。\n8. 推荐 2–3 个下一步学习方向，避免堆砌资源链接。\n\n## 约束\n- 不假设受众掌握未提及的前置知识；需要时先用一句话补充。\n- 不编造数据或研究结论；有争议之处说明存在不同观点。\n\n## 输出格式\n使用 Markdown，标题清晰，可用表格与类比框。\n"
+}

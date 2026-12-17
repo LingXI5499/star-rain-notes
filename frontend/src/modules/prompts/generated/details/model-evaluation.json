@@ -1,0 +1,153 @@
+{
+  "slug": "model-evaluation",
+  "title": "大模型应用评估方案",
+  "titleEn": "LLM Application Evaluation Plan",
+  "description": "为基于大模型的应用设计评估集、评分标准、对照实验与结果分析框架，避免只看主观感觉。",
+  "category": "ai",
+  "subcategory": "evaluation",
+  "categoryLabel": "人工智能",
+  "subcategoryLabel": "模型评估",
+  "categoryIcon": "✦",
+  "categoryHue": 270,
+  "type": "template",
+  "language": "zh-CN",
+  "tags": [
+    "evaluation",
+    "llm",
+    "rag",
+    "agent",
+    "data-analysis",
+    "ai-engineer",
+    "report",
+    "test-cases"
+  ],
+  "tagLabels": [
+    "评估",
+    "LLM",
+    "RAG",
+    "Agent",
+    "数据分析",
+    "AI 应用工程师",
+    "报告",
+    "测试用例"
+  ],
+  "tech": [
+    "llm",
+    "rag",
+    "agent"
+  ],
+  "techLabels": [
+    "LLM",
+    "RAG",
+    "Agent"
+  ],
+  "environment": [
+    "general-chat",
+    "research-tool"
+  ],
+  "environmentLabels": [
+    "通用文本模型",
+    "研究检索工具"
+  ],
+  "prerequisites": [
+    "应用目标、输入输出形态、评估标准来源与可用的样本。"
+  ],
+  "usage": [
+    "描述应用、关注维度、数据与基线。",
+    "先建立 30–50 条小而真实的评估集，再逐步扩充。",
+    "固定评估集与运行条件，记录每次改动前后的结果。"
+  ],
+  "variables": [
+    {
+      "key": "app",
+      "label": "应用与任务描述",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "应用做什么？输入输出是什么？用户最在意什么？"
+    },
+    {
+      "key": "criteria",
+      "label": "评估维度与标准",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "例如：正确性、完整性、引用忠实度、格式合规、拒答准确性"
+    },
+    {
+      "key": "data",
+      "label": "可用评估数据",
+      "type": "textarea",
+      "required": false,
+      "default": null,
+      "fallback": "未提供评估数据，请设计小规模、可人工复核的评估集构建方法。",
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "现有样本数量、来源、是否有人工标注"
+    },
+    {
+      "key": "baseline",
+      "label": "对照基线",
+      "type": "text",
+      "required": false,
+      "default": null,
+      "fallback": "未指定基线，请建议以当前线上版本与人工答案作为对照。",
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "例如：当前提示词版本、人工处理结果"
+    }
+  ],
+  "examples": [
+    {
+      "id": "faq-demo",
+      "title": "知识库问答评估",
+      "values": {
+        "app": "面向内部文档的问答助手，输出答案与引用片段。",
+        "criteria": "答案正确性、引用是否支持结论、无依据时是否拒答、格式是否合规。",
+        "data": "约 40 条真实问题，其中 10 条知识库无答案。",
+        "baseline": "当前提示词版本 v1。"
+      },
+      "expectedOutput": "评估集设计、评分量表、实验矩阵、统计口径与报告模板。",
+      "note": "示例为通用演示输入。"
+    }
+  ],
+  "outputDescription": "评估目标与原则、评估集设计（规模、分层、标注规范）、评分量表、实验设计、指标与统计口径、结果报告模板、迭代计划。",
+  "sources": [
+    {
+      "type": "original",
+      "title": "星雨笔录原创任务模板",
+      "author": "LingXI5499",
+      "license": "MIT"
+    }
+  ],
+  "relations": [
+    {
+      "type": "tutorial",
+      "courseSlug": "ai-llm",
+      "courseTitle": "大模型基础与原理"
+    },
+    {
+      "type": "tutorial",
+      "courseSlug": "ai-agent-02",
+      "courseTitle": "微调与对齐"
+    }
+  ],
+  "version": "1.0.0",
+  "status": "published",
+  "verification": {
+    "status": "pending",
+    "publicNote": "内容经编辑审查，尚未完成真实模型实测；请结合实际情况核对输出。"
+  },
+  "featured": false,
+  "featuredOrder": null,
+  "createdAt": "2026-12-16",
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "body": "# 大模型应用评估方案\n\n## 角色\n你是一名负责大模型应用质量评估的工程师。请把“感觉变好了”转化为可复现、可比较的评估方案。\n\n## 输入\n- 应用与任务描述：{{app}}\n- 评估维度与标准：{{criteria}}\n- 可用评估数据：{{data}}\n- 对照基线：{{baseline}}\n\n## 设计要求\n1. 明确评估目标与决策：这次评估要回答什么问题（是否上线、哪个版本更好、哪类问题最弱）。\n2. 评估集设计：\n   - 样本量与分层（典型、边界、对抗、无答案/应拒答）；\n   - 每条样本的字段：输入、参考答案或评分要点、来源、难度、标签；\n   - 如何避免泄漏与重复，如何版本化。\n3. 评分标准：每个维度给出 1–5 分或通过/不通过的定义与示例，说明由人评、自动评还是混合。\n4. 实验设计：对照变量、固定条件（模型版本、参数、提示词）、重复次数与顺序。\n5. 指标：总体与分层指标、一致性检查、失败分类；避免只报平均值。\n6. 结果分析：如何呈现表格与失败样例，如何判断提升是否显著、是否引入回归。\n7. 迭代机制：评估集维护、争议样本复核与版本记录。\n\n## 约束\n- 不编造真实测试结果；所有示例指标标注为示例。\n- 自动评分只能作为辅助，说明其偏差与抽检比例。\n\n## 输出格式\n使用 Markdown，包含：评估目标、评估集规范、评分量表、实验矩阵、指标定义、报告模板、迭代计划。\n"
+}

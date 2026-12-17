@@ -1,0 +1,166 @@
+{
+  "slug": "sql-optimization",
+  "title": "SQL 性能优化分析",
+  "titleEn": "SQL Performance Optimization",
+  "description": "基于查询、索引与执行计划定位性能瓶颈，给出语义不变、可验证的 SQL 优化方案。",
+  "category": "software",
+  "subcategory": "database",
+  "categoryLabel": "软件工程",
+  "subcategoryLabel": "数据库设计",
+  "categoryIcon": "⌘",
+  "categoryHue": 210,
+  "type": "template",
+  "language": "zh-CN",
+  "tags": [
+    "sql",
+    "mysql",
+    "postgresql",
+    "oracle",
+    "database",
+    "performance",
+    "database-design",
+    "backend-engineer",
+    "report"
+  ],
+  "tagLabels": [
+    "SQL",
+    "MySQL",
+    "PostgreSQL",
+    "Oracle",
+    "数据库",
+    "性能优化",
+    "数据库设计",
+    "后端工程师",
+    "报告"
+  ],
+  "tech": [
+    "sql",
+    "mysql",
+    "postgresql",
+    "oracle"
+  ],
+  "techLabels": [
+    "SQL",
+    "MySQL",
+    "PostgreSQL",
+    "Oracle"
+  ],
+  "environment": [
+    "general-chat",
+    "coding-agent"
+  ],
+  "environmentLabels": [
+    "通用文本模型",
+    "编码智能体"
+  ],
+  "prerequisites": [
+    "提供实际查询语句；推荐提供表结构、索引与执行计划。"
+  ],
+  "usage": [
+    "填写数据库类型和 SQL。",
+    "提供脱敏的 DDL、索引或 EXPLAIN 输出。",
+    "复制生成结果至支持文本的 AI 工具，实际执行前自行验证。"
+  ],
+  "variables": [
+    {
+      "key": "database",
+      "label": "数据库类型",
+      "type": "select",
+      "required": true,
+      "default": "MySQL",
+      "fallback": null,
+      "maxLength": 100,
+      "options": [
+        {
+          "value": "MySQL",
+          "label": "MySQL"
+        },
+        {
+          "value": "PostgreSQL",
+          "label": "PostgreSQL"
+        },
+        {
+          "value": "Oracle",
+          "label": "Oracle"
+        }
+      ]
+    },
+    {
+      "key": "sql",
+      "label": "原始 SQL",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "粘贴需要优化的查询语句"
+    },
+    {
+      "key": "schema",
+      "label": "表结构、索引与执行计划",
+      "type": "textarea",
+      "required": false,
+      "default": null,
+      "fallback": "未提供，请说明缺少的证据与获取方式。",
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "脱敏后的 DDL、索引定义或 EXPLAIN 输出"
+    }
+  ],
+  "examples": [
+    {
+      "id": "employee-demo",
+      "title": "员工部门查询",
+      "values": {
+        "database": "MySQL",
+        "sql": "SELECT * FROM employee WHERE department_id = 10;",
+        "schema": "未提供执行计划。"
+      },
+      "expectedOutput": "指出证据不足，给出检查索引和 EXPLAIN 的方案，不虚构性能收益。",
+      "note": "示例为通用演示输入。"
+    }
+  ],
+  "outputDescription": "问题清单、证据需求、SQL 改写及索引建议、风险、验证步骤。",
+  "sources": [
+    {
+      "type": "original",
+      "title": "星雨笔录原创任务模板",
+      "author": "LingXI5499",
+      "license": "MIT"
+    }
+  ],
+  "relations": [
+    {
+      "type": "tutorial",
+      "courseSlug": "mysql",
+      "courseTitle": "MySQL 核心手册"
+    },
+    {
+      "type": "tutorial",
+      "courseSlug": "postgresql",
+      "courseTitle": "PostgreSQL",
+      "chapterSlug": "ch-04",
+      "chapterTitle": "三、索引与性能"
+    },
+    {
+      "type": "tutorial",
+      "courseSlug": "database-principles",
+      "courseTitle": "数据库原理",
+      "chapterSlug": "ch-04",
+      "chapterTitle": "四、索引原理"
+    }
+  ],
+  "version": "1.0.0",
+  "status": "published",
+  "verification": {
+    "status": "pending",
+    "publicNote": "内容经编辑审查，尚未完成真实模型实测；请结合实际情况核对输出。"
+  },
+  "featured": true,
+  "featuredOrder": 4,
+  "createdAt": "2026-12-16",
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "body": "# SQL 性能优化分析\n\n## 目标\n保持业务语义不变，诊断查询性能瓶颈，并制定可验证的优化方案。\n\n## 输入\n数据库类型：{{database}}\n\n原始 SQL：\n{{sql}}\n\n表结构、索引与执行计划：\n{{schema}}\n\n## 执行要求\n1. 解释查询目标与相关业务约束。\n2. 区分已有证据、潜在问题和待确认问题。\n3. 分析查询条件、连接、排序、索引选择及数据量对性能的影响。\n4. 如缺少执行计划，说明如何在对应数据库安全获取；不虚构执行结果。\n5. 提出最小必要的 SQL 改写、索引建议及可能的写入成本。\n6. 给出语义一致性验证、执行计划对比与性能测试方法。\n\n## 约束\n不要直接操作生产数据库。对于改变数据或影响线上服务的命令，明确风险和执行前提。\n\n## 输出\n问题与证据、优化建议、可选 SQL、风险、验证步骤、尚缺资料。\n"
+}

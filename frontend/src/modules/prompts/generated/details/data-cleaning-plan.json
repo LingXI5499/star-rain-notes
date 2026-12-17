@@ -1,0 +1,133 @@
+{
+  "slug": "data-cleaning-plan",
+  "title": "数据清洗方案设计",
+  "titleEn": "Data Cleaning Plan",
+  "description": "针对表格或数据集中的缺失、重复、异常与格式问题，输出清洗规则、处理顺序、验证方法与可复现步骤。",
+  "category": "data",
+  "subcategory": "cleaning",
+  "categoryLabel": "数据科学与分析",
+  "subcategoryLabel": "数据清洗",
+  "categoryIcon": "▥",
+  "categoryHue": 190,
+  "type": "template",
+  "language": "zh-CN",
+  "tags": [
+    "data-cleaning",
+    "data-analysis",
+    "table",
+    "report",
+    "checklist",
+    "data-analyst",
+    "excel",
+    "python"
+  ],
+  "tagLabels": [
+    "数据清洗",
+    "数据分析",
+    "表格",
+    "报告",
+    "清单",
+    "数据分析师",
+    "Excel",
+    "Python"
+  ],
+  "tech": [
+    "excel",
+    "python"
+  ],
+  "techLabels": [
+    "Excel",
+    "Python"
+  ],
+  "environment": [
+    "general-chat",
+    "coding-agent"
+  ],
+  "environmentLabels": [
+    "通用文本模型",
+    "编码智能体"
+  ],
+  "prerequisites": [
+    "数据字段说明、样例数据（脱敏）与目标分析口径。"
+  ],
+  "usage": [
+    "描述数据来源、字段与已知问题。",
+    "先确认业务口径再决定删除或填补策略。",
+    "把清洗规则写成脚本或表格步骤，保留原始数据副本。"
+  ],
+  "variables": [
+    {
+      "key": "dataset",
+      "label": "数据集与字段说明",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "数据来源、行数规模、关键字段含义（请脱敏）"
+    },
+    {
+      "key": "issues",
+      "label": "已知数据问题",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "例如：手机号格式不统一、金额有空值、订单号重复、日期混用多种格式"
+    },
+    {
+      "key": "target",
+      "label": "分析目标与口径",
+      "type": "text",
+      "required": false,
+      "default": null,
+      "fallback": "未提供目标口径，请先明确字段含义与业务口径假设。",
+      "maxLength": 300,
+      "options": []
+    }
+  ],
+  "examples": [
+    {
+      "id": "orders-demo",
+      "title": "订单明细清洗",
+      "values": {
+        "dataset": "电商订单明细约 12 万行：order_id、user_id、amount、status、created_at、phone。",
+        "issues": "order_id 存在重复；amount 有负数与空值；created_at 有 3 种格式；phone 含空格和横线。",
+        "target": "按周统计有效订单金额与复购用户数。"
+      },
+      "expectedOutput": "问题清单、逐字段清洗规则、处理顺序、验证 SQL/Excel 步骤与风险说明。",
+      "note": "示例为通用演示输入。"
+    }
+  ],
+  "outputDescription": "数据质量问题清单、逐字段清洗规则表、处理顺序、缺失与异常处理策略、验证检查、可复现步骤（Excel/Python 思路）、风险与口径确认项。",
+  "sources": [
+    {
+      "type": "original",
+      "title": "星雨笔录原创任务模板",
+      "author": "LingXI5499",
+      "license": "MIT"
+    }
+  ],
+  "relations": [
+    {
+      "type": "tutorial",
+      "courseSlug": "python",
+      "courseTitle": "Python"
+    }
+  ],
+  "version": "1.0.0",
+  "status": "published",
+  "verification": {
+    "status": "pending",
+    "publicNote": "内容经编辑审查，尚未完成真实模型实测；请结合实际情况核对输出。"
+  },
+  "featured": false,
+  "featuredOrder": null,
+  "createdAt": "2026-12-16",
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "body": "# 数据清洗方案设计\n\n## 角色\n你是一名数据分析师。请在保留业务含义的前提下，把脏数据问题转化为可复现的清洗方案。\n\n## 输入\n- 数据集与字段说明：{{dataset}}\n- 已知数据问题：{{issues}}\n- 分析目标与口径：{{target}}\n\n## 输出要求\n1. 先复述分析目标，指出哪些字段是关键字段、口径中可能存在的歧义。\n2. 输出问题清单表：问题、影响字段、影响范围（如已知）、处理建议、风险。\n3. 逐字段给出清洗规则：\n   - 缺失值：删除、填补、保留并标记的判断条件；\n   - 重复值：按什么键去重、保留哪一条；\n   - 异常值：合理范围、业务规则校验、需要人工复核的情况；\n   - 格式统一：日期、金额、手机号、分类值映射。\n4. 说明处理顺序（先去重还是先标准化等）及原因。\n5. 给出验证方法：清洗前后行数、空值率、分布对比、抽样复核。\n6. 给出可复现步骤：Excel 操作要点或 Python/pandas 伪代码（不依赖真实数据）。\n7. 列出需要业务方确认的口径问题，以及必须保留的原始数据备份建议。\n\n## 约束\n- 不要擅自删除可能代表真实业务的数据；不确定时标记待确认。\n- 不包含任何真实个人信息或凭据。\n\n## 输出格式\n使用 Markdown，包含：目标与口径、问题清单、字段规则表、处理顺序、验证方案、复现步骤、待确认事项。\n"
+}

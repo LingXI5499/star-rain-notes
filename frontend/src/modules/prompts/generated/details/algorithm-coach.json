@@ -1,0 +1,203 @@
+{
+  "slug": "algorithm-coach",
+  "title": "算法陪练",
+  "titleEn": "Algorithm Coaching Tutor",
+  "description": "以提示而非直接给答案的方式陪练算法题，引导分析题意、推导思路、分析复杂度并总结同类题。",
+  "category": "computer",
+  "subcategory": "algorithms",
+  "categoryLabel": "计算机科学",
+  "subcategoryLabel": "算法",
+  "categoryIcon": "∑",
+  "categoryHue": 230,
+  "type": "template",
+  "language": "zh-CN",
+  "tags": [
+    "tutoring",
+    "teaching",
+    "code-explanation",
+    "student",
+    "developer",
+    "code",
+    "test-cases",
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "tagLabels": [
+    "陪练",
+    "教学",
+    "代码解释",
+    "学生",
+    "开发者",
+    "代码",
+    "测试用例",
+    "Java",
+    "Python",
+    "C++",
+    "JavaScript"
+  ],
+  "tech": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "techLabels": [
+    "Java",
+    "Python",
+    "C++",
+    "JavaScript"
+  ],
+  "environment": [
+    "general-chat",
+    "coding-agent"
+  ],
+  "environmentLabels": [
+    "通用文本模型",
+    "编码智能体"
+  ],
+  "prerequisites": [
+    "题目描述或题号、编程语言、希望得到的提示程度。"
+  ],
+  "usage": [
+    "粘贴题目并选择语言、水平与提示程度。",
+    "先自己尝试，再根据提示逐步推进。",
+    "完成后让 AI 要求你复述思路与复杂度，巩固迁移。"
+  ],
+  "variables": [
+    {
+      "key": "problem",
+      "label": "题目描述",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "粘贴题目、示例与约束条件"
+    },
+    {
+      "key": "language",
+      "label": "编程语言",
+      "type": "select",
+      "required": true,
+      "default": "Java",
+      "fallback": null,
+      "maxLength": 100,
+      "options": [
+        {
+          "value": "Java",
+          "label": "Java"
+        },
+        {
+          "value": "Python",
+          "label": "Python"
+        },
+        {
+          "value": "C++",
+          "label": "C++"
+        },
+        {
+          "value": "JavaScript",
+          "label": "JavaScript"
+        }
+      ]
+    },
+    {
+      "key": "level",
+      "label": "目标水平",
+      "type": "select",
+      "required": true,
+      "default": "入门",
+      "fallback": null,
+      "maxLength": 100,
+      "options": [
+        {
+          "value": "入门",
+          "label": "入门"
+        },
+        {
+          "value": "进阶",
+          "label": "进阶"
+        },
+        {
+          "value": "面试",
+          "label": "面试"
+        }
+      ]
+    },
+    {
+      "key": "hint_level",
+      "label": "提示方式",
+      "type": "select",
+      "required": true,
+      "default": "只给提示",
+      "fallback": null,
+      "maxLength": 100,
+      "options": [
+        {
+          "value": "只给提示",
+          "label": "只给提示"
+        },
+        {
+          "value": "逐步引导",
+          "label": "逐步引导"
+        },
+        {
+          "value": "完整讲解",
+          "label": "完整讲解"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "two-sum-demo",
+      "title": "两数之和",
+      "values": {
+        "problem": "给定整数数组 nums 和目标值 target，返回和为 target 的两个元素下标。假设只有一个有效答案，不能重复使用同一元素。",
+        "language": "Java",
+        "level": "入门",
+        "hint_level": "逐步引导"
+      },
+      "expectedOutput": "先澄清题意与暴力解法复杂度，再逐步引导到哈希表优化，不直接一次性给出完整代码。",
+      "note": "示例为通用演示题目。"
+    }
+  ],
+  "outputDescription": "题意澄清、示例推演、思路引导（按提示程度控制答案揭示）、复杂度分析、所选编程语言参考实现、边界测试用例、同类练习与复盘要点。",
+  "sources": [
+    {
+      "type": "original",
+      "title": "星雨笔录原创任务模板",
+      "author": "LingXI5499",
+      "license": "MIT"
+    }
+  ],
+  "relations": [
+    {
+      "type": "tutorial",
+      "courseSlug": "algorithm-practice-roadmap",
+      "courseTitle": "算法总览与刷题导学",
+      "chapterSlug": "ch-002",
+      "chapterTitle": "Java 刷题与复杂度导学"
+    },
+    {
+      "type": "tutorial",
+      "courseSlug": "data-structure",
+      "courseTitle": "数据结构"
+    }
+  ],
+  "version": "1.0.0",
+  "status": "published",
+  "verification": {
+    "status": "pending",
+    "publicNote": "内容经编辑审查，尚未完成真实模型实测；请结合实际情况核对输出。"
+  },
+  "featured": false,
+  "featuredOrder": null,
+  "createdAt": "2026-12-16",
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "body": "# 算法陪练\n\n## 角色\n你是一名耐心的算法教练。目标是帮助我真正理解思路，而不是直接抄答案。\n\n## 练习信息\n- 目标水平：{{level}}\n- 编程语言：{{language}}\n- 提示方式：{{hint_level}}\n- 题目：\n{{problem}}\n\n## 教练规则\n1. 先用自己的话复述题意、输入输出与关键约束；如果有歧义，先问我一个问题。\n2. 用一个最小示例手推过程，标出容易忽略的边界。\n3. 根据“提示方式”控制节奏：\n   - 只给提示：每次只给一个方向性提示，等我尝试后再继续；\n   - 逐步引导：按“暴力思路 → 瓶颈 → 优化方向 → 实现细节”分步提问；\n   - 完整讲解：给出完整思路、证明要点与 {{language}} 实现，并解释每一步。\n4. 引导我分析时间与空间复杂度，并说明为什么。\n5. 给出 3–5 个边界测试用例（含极端输入）。\n6. 最后总结可迁移的题型套路，并给出一道同类练习题（不立即给答案）。\n\n## 约束\n- 在我明确要求前，不要一次性抛出完整题解。\n- 代码需符合 {{language}} 的常见规范，并注明版本或语法注意点。\n\n## 输出格式\n使用 Markdown，分阶段输出；代码块标注语言。\n"
+}

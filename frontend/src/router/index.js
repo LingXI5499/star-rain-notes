@@ -129,6 +129,9 @@ const routeDeclarations = [
   { path: '/portfolio/:slug', component: () => import('../modules/portfolio/pages/WorkDetailPage.vue'), meta: { publicPage: true } },
   { path: '/navigation', component: () => import('../modules/navigation/pages/NavigationPage.vue'), meta: { publicPage: true } },
   { path: '/messages', redirect: '/navigation', meta: { publicPage: true } },
+  // 提示词模板库：纯前端静态内容，公开只读，不依赖后端接口
+  { path: '/prompts', component: () => import('../modules/prompts/pages/PromptLibraryPage.vue'), meta: { publicPage: true } },
+  { path: '/prompts/:slug', component: () => import('../modules/prompts/pages/PromptDetailPage.vue'), meta: { publicPage: true } },
   { path: '/about', component: () => import('../modules/profile/pages/ProfilePage.vue'), meta: { publicPage: true } },
   { path: '/terms', component: () => import('../modules/site/pages/LegalPage.vue'), props: { kind: 'terms' }, meta: { publicPage: true } },
   { path: '/privacy', component: () => import('../modules/site/pages/LegalPage.vue'), props: { kind: 'privacy' }, meta: { publicPage: true } },

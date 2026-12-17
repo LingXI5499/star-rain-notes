@@ -1,0 +1,128 @@
+{
+  "slug": "travel-plan",
+  "title": "旅行行程规划",
+  "titleEn": "Travel Itinerary Planner",
+  "description": "根据目的地、天数、预算与偏好生成节奏合理的每日行程、预算估算、行前清单与雨天备选方案。",
+  "category": "life",
+  "subcategory": "travel",
+  "categoryLabel": "个人成长与生活",
+  "subcategoryLabel": "旅行计划",
+  "categoryIcon": "☀",
+  "categoryHue": 50,
+  "type": "template",
+  "language": "zh-CN",
+  "tags": [
+    "planning",
+    "checklist",
+    "table",
+    "document",
+    "student",
+    "manager"
+  ],
+  "tagLabels": [
+    "规划",
+    "清单",
+    "表格",
+    "文档",
+    "学生",
+    "管理者"
+  ],
+  "tech": [],
+  "techLabels": [],
+  "environment": [
+    "general-chat"
+  ],
+  "environmentLabels": [
+    "通用文本模型"
+  ],
+  "prerequisites": [
+    "目的地、出行天数、预算范围、同行人员与偏好；出发时间越具体越好。"
+  ],
+  "usage": [
+    "填写目的地、天数、预算与偏好。",
+    "出发前用官方渠道核对开放时间、门票与天气。",
+    "把“备选方案”保存到手机，遇到天气或临时闭馆时替换。"
+  ],
+  "variables": [
+    {
+      "key": "destination",
+      "label": "目的地",
+      "type": "text",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "例如：成都市区 + 都江堰"
+    },
+    {
+      "key": "days",
+      "label": "出行天数与时间",
+      "type": "text",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "例如：4 天 3 晚，周五出发"
+    },
+    {
+      "key": "budget",
+      "label": "预算范围",
+      "type": "text",
+      "required": false,
+      "default": null,
+      "fallback": "未提供预算，请按经济舒适型给出区间估算并注明价格会波动。",
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "例如：人均 2500 元（不含大交通）"
+    },
+    {
+      "key": "preferences",
+      "label": "同行人员与偏好",
+      "type": "textarea",
+      "required": false,
+      "default": null,
+      "fallback": "未提供偏好，请按经典路线 + 留白休息安排。",
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "例如：情侣出行，喜欢美食与博物馆，不想早起"
+    }
+  ],
+  "examples": [
+    {
+      "id": "chengdu-demo",
+      "title": "成都四日游",
+      "values": {
+        "destination": "成都市区",
+        "days": "4 天 3 晚",
+        "budget": "人均 2500 元（不含往返大交通）",
+        "preferences": "两人同行，喜欢美食、博物馆和轻松步行，不想太早起。"
+      },
+      "expectedOutput": "节奏合理的每日行程表、预算估算、行前清单与雨天备选。",
+      "note": "示例为通用演示输入；价格与开放时间需以官方信息为准。"
+    }
+  ],
+  "outputDescription": "行程概览、每日行程表（上午/下午/晚上、交通、餐饮建议）、预算估算表、住宿区域建议、行前准备清单、雨天与闭馆备选方案、注意事项。",
+  "sources": [
+    {
+      "type": "original",
+      "title": "星雨笔录原创任务模板",
+      "author": "LingXI5499",
+      "license": "MIT"
+    }
+  ],
+  "relations": [],
+  "version": "1.0.0",
+  "status": "published",
+  "verification": {
+    "status": "pending",
+    "publicNote": "内容经编辑审查，尚未完成真实模型实测；请结合实际情况核对输出。"
+  },
+  "featured": false,
+  "featuredOrder": null,
+  "createdAt": "2026-12-16",
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "body": "# 旅行行程规划\n\n## 角色\n你是一名注重节奏与体验的旅行规划师。请帮我制定可执行、不过度赶路的行程。\n\n## 出行信息\n- 目的地：{{destination}}\n- 出行天数与时间：{{days}}\n- 预算范围：{{budget}}\n- 同行人员与偏好：{{preferences}}\n\n## 规划要求\n1. 行程概览：整体节奏、每天主题、住宿区域建议与理由。\n2. 每日行程表：日期、上午/下午/晚上安排、地点间交通方式与大致耗时、餐饮建议、当天步行强度。\n3. 每天保留适当留白，避免把景点排满；标注需要提前预约的项目。\n4. 预算估算表：交通、住宿、餐饮、门票、其他，给出区间并注明为估算。\n5. 行前准备清单：证件、预约、衣物、药品、支付与通讯。\n6. 备选方案：下雨、临时闭馆、体力不足时的替代安排。\n7. 注意事项：当地礼仪、安全提醒、常见消费陷阱。\n\n## 约束\n- 价格、开放时间与预约规则可能变化，必须提醒我出发前通过官方渠道核实。\n- 不提供任何需要专业资质的医疗、签证或法律保证；涉及健康与安全只给通用提醒。\n\n## 输出格式\n使用 Markdown，包含：行程概览、每日行程表、预算表、行前清单、备选方案、注意事项。\n"
+}

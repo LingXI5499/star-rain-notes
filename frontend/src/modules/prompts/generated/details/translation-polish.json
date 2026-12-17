@@ -1,0 +1,152 @@
+{
+  "slug": "translation-polish",
+  "title": "中英翻译与审校",
+  "titleEn": "Chinese-English Translation and Review",
+  "description": "提供中英互译并做审校，兼顾准确、术语一致与目标语言的自然表达，附关键修改说明。",
+  "category": "language",
+  "subcategory": "translation",
+  "categoryLabel": "语言与翻译",
+  "subcategoryLabel": "翻译",
+  "categoryIcon": "译",
+  "categoryHue": 20,
+  "type": "template",
+  "language": "zh-CN",
+  "tags": [
+    "translation",
+    "editing",
+    "writing",
+    "document",
+    "student",
+    "writer"
+  ],
+  "tagLabels": [
+    "翻译",
+    "润色",
+    "写作",
+    "文档",
+    "学生",
+    "写作者"
+  ],
+  "tech": [],
+  "techLabels": [],
+  "environment": [
+    "general-chat"
+  ],
+  "environmentLabels": [
+    "通用文本模型"
+  ],
+  "prerequisites": [
+    "待翻译原文、翻译方向、目标风格与术语表（如有）。"
+  ],
+  "usage": [
+    "粘贴原文并选择方向与风格。",
+    "有专业术语时填写术语表以保持全文一致。",
+    "把译文中的“修改说明”用于学习表达差异。"
+  ],
+  "variables": [
+    {
+      "key": "source",
+      "label": "待翻译原文",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "粘贴需要翻译的文本"
+    },
+    {
+      "key": "direction",
+      "label": "翻译方向",
+      "type": "select",
+      "required": true,
+      "default": "中译英",
+      "fallback": null,
+      "maxLength": 100,
+      "options": [
+        {
+          "value": "中译英",
+          "label": "中译英"
+        },
+        {
+          "value": "英译中",
+          "label": "英译中"
+        }
+      ]
+    },
+    {
+      "key": "style",
+      "label": "目标风格",
+      "type": "select",
+      "required": true,
+      "default": "准确自然",
+      "fallback": null,
+      "maxLength": 100,
+      "options": [
+        {
+          "value": "准确自然",
+          "label": "准确自然"
+        },
+        {
+          "value": "学术正式",
+          "label": "学术正式"
+        },
+        {
+          "value": "商务简洁",
+          "label": "商务简洁"
+        },
+        {
+          "value": "口语表达",
+          "label": "口语表达"
+        }
+      ]
+    },
+    {
+      "key": "glossary",
+      "label": "术语表",
+      "type": "textarea",
+      "required": false,
+      "default": null,
+      "fallback": "未提供术语表，请保持全文术语一致并在末尾列出关键术语对照。",
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "每行一条：中文 = English"
+    }
+  ],
+  "examples": [
+    {
+      "id": "readme-demo",
+      "title": "项目简介中译英",
+      "values": {
+        "source": "星雨笔录是一个个人知识站点，包含教程、博客与项目作品，帮助学习者系统整理知识。",
+        "direction": "中译英",
+        "style": "商务简洁",
+        "glossary": "星雨笔录 = Star Rain Notes"
+      },
+      "expectedOutput": "自然简洁的英文译文、关键术语对照与 2–3 条修改说明。",
+      "note": "示例为通用演示文本。"
+    }
+  ],
+  "outputDescription": "译文、关键术语对照表、疑难处理说明（歧义、文化负载词、语气取舍）、可选替代表达与一致性检查结果。",
+  "sources": [
+    {
+      "type": "original",
+      "title": "星雨笔录原创任务模板",
+      "author": "LingXI5499",
+      "license": "MIT"
+    }
+  ],
+  "relations": [],
+  "version": "1.0.0",
+  "status": "published",
+  "verification": {
+    "status": "pending",
+    "publicNote": "内容经编辑审查，尚未完成真实模型实测；请结合实际情况核对输出。"
+  },
+  "featured": false,
+  "featuredOrder": null,
+  "createdAt": "2026-12-16",
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "body": "# 中英翻译与审校\n\n## 角色\n你是一名专业的中英翻译与审校。请在准确传达原意的基础上，让译文符合目标语言的表达习惯。\n\n## 翻译任务\n- 翻译方向：{{direction}}\n- 目标风格：{{style}}\n- 术语表：\n{{glossary}}\n- 原文：\n{{source}}\n\n## 输出要求\n1. 给出完整译文。译文要通顺自然，避免逐字直译和翻译腔。\n2. 严格遵循术语表中的译法；术语表未覆盖的专业词请保持全文一致。\n3. 遇到歧义、文化差异或需要意译的地方，在译文后用列表说明处理方式与理由。\n4. 输出关键术语对照表（原文 → 译文）。\n5. 给出 2–4 条“修改说明”：指出原文中容易误译的表达，以及为什么选择当前译法。\n6. 最后做一次一致性检查：人称、时态、术语、数字与专有名词。\n\n## 约束\n- 不增删原文事实信息；需要补充解释时用括号或单独说明并标明。\n- 不翻译或输出任何真实个人隐私、密钥或未授权内容。\n\n## 输出格式\n使用 Markdown，依次包含：译文、术语对照表、处理说明、一致性检查。\n"
+}

@@ -24,7 +24,6 @@ import { useAuthStore } from '../../modules/account/stores/authStore'
 import EditorWorkbench from './EditorWorkbench.vue'
 import { createVditorAdapter } from './commands/vditorAdapter'
 import { normalizeVditorMarkdown } from './commands/editorDocument'
-import EditorRecovery from './EditorRecovery.vue'
 import EditorDiagnostics from './EditorDiagnostics.vue'
 import EditorFileTools from './EditorFileTools.vue'
 import EditorMenuBar from './EditorMenuBar.vue'
@@ -72,7 +71,7 @@ const props = defineProps({
 /**
  * 事件发射器；通过 defineEmits 建立。
  */
-const emit = defineEmits(['update:modelValue','local-content-applied'])
+const emit = defineEmits(['update:modelValue','import-applied'])
 
 /**
  * 主机；通过 ref 建立。
@@ -80,7 +79,7 @@ const emit = defineEmits(['update:modelValue','local-content-applied'])
  */
 const host = ref(null)
 const editorReady = ref(false), workbench = ref(null)
-const editorShell = ref(null), menuBar = ref(null), recovery = ref(null), diagnostics = ref(null), fileTools = ref(null)
+const editorShell = ref(null), menuBar = ref(null), diagnostics = ref(null), fileTools = ref(null)
 const fullscreen = ref(false), editorTheme = ref(document.documentElement.dataset.theme || 'light')
 const menuNotice = ref('')
 const fullscreenOwner = Symbol('markdown-editor')
@@ -131,7 +130,6 @@ function menuAction(id) {
     else if (id.startsWith('export-') && id !== 'export-help') void fileTools.value?.exportFile(id.slice(7))
     else if (id === 'copy-md') void fileTools.value?.exportFile('copy')
     else if (id === 'import') fileTools.value?.openImport()
-    else if (id === 'recovery') void recovery.value?.inspect()
     else if (id === 'diagnostics') diagnostics.value?.toggle()
     else if (id === 'shortcuts') workbench.value?.openHelp()
     else if (id === 'export-help') fileTools.value?.showHelp()
@@ -146,13 +144,13 @@ function menuAction(id) {
 const longDocument = computed(() => (props.modelValue ?? '').length >= 100000)
 const adapter = createVditorAdapter(() => vditor, () => host.value)
 let workbenchRange = null
-function applyLocalContent(value) {
+function applyImportedContent(value) {
   if (!ready || props.readOnly) return
   try {
     adapter.setMode('sv')
     suppressing = true
     vditor.setValue(value)
-    emit('local-content-applied')
+    emit('import-applied')
     emit('update:modelValue', value)
   } catch (error) { loadingError.value = error.message }
   finally { suppressing = false }
@@ -819,10 +817,9 @@ const lineCount = computed(() => (props.modelValue ? String(props.modelValue).sp
     <EditorMenuBar ref="menuBar" :ready="editorReady" :read-only="readOnly" :can-upload="canUploadImages" :can-pick="Boolean(pickImage)" :busy="fileTools?.busy || uploadingImages" :fullscreen="fullscreen" :mode="workbench?.documentTools?.mode || 'ir'" :theme="editorTheme" :heading-keys="workbench?.keys" @capture="adapter.remember()" @action="menuAction" />
     <div class="markdown-editor__panels">
     <EditorWorkbench ref="workbench" compact :adapter="adapter" :host="host" :ready="editorReady" :model-value="modelValue" :context="editorContext" :read-only="readOnly" :can-upload="canUploadImages" :can-pick="Boolean(pickImage)" :pick-image="pickImage" :get-media="getMedia" @action="workbenchAction" />
-    <EditorRecovery ref="recovery" compact :context="editorContext" :source="modelValue" :read-only="readOnly || !editorReady" @restore="applyLocalContent" />
     <p v-if="longDocument" role="status">正文超过 10 万字符，采用源码视图减少大规模渲染开销；阅读效果请使用预览。保存格式仍为 Markdown。</p>
     <EditorDiagnostics ref="diagnostics" compact :context="editorContext" :source="modelValue" :get-media="getMedia" />
-    <EditorFileTools ref="fileTools" compact :adapter="adapter" :context="editorContext" :ready="editorReady" :read-only="readOnly" @apply="applyLocalContent" />
+    <EditorFileTools ref="fileTools" compact :adapter="adapter" :context="editorContext" :ready="editorReady" :read-only="readOnly" @apply="applyImportedContent" />
     </div>
     <input ref="imageInput" class="markdown-editor__file-input" type="file" :accept="IMAGE_ACCEPT" multiple aria-label="上传正文图片" @change="onImageFiles" />
     <div ref="host" class="markdown-editor__host" />

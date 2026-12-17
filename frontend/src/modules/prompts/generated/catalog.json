@@ -1,0 +1,2619 @@
+{
+  "manifest": {
+    "schemaVersion": 1,
+    "engineVersion": "1.0.0",
+    "contentDigest": "f9c107e0d717f514ea0ea8c8dd6ff855eff97fe08f75c223780b6fd68e72ad1f",
+    "publishedCount": 30,
+    "categoryCounts": {
+      "ai": 5,
+      "career": 1,
+      "computer": 3,
+      "data": 1,
+      "education": 1,
+      "humanities": 1,
+      "language": 1,
+      "life": 1,
+      "office": 1,
+      "research": 1,
+      "software": 12,
+      "visual": 1,
+      "writing": 1
+    }
+  },
+  "categories": [
+    {
+      "id": "software",
+      "label": "软件工程",
+      "icon": "⌘",
+      "hue": 210,
+      "summary": "从需求、设计、编码到测试、部署与工程协作的软件交付任务。",
+      "order": 1,
+      "children": [
+        {
+          "id": "requirements",
+          "label": "需求分析",
+          "order": 1,
+          "summary": "拆解目标、角色、范围、功能与非功能需求。"
+        },
+        {
+          "id": "prototype",
+          "label": "原型设计",
+          "order": 2,
+          "summary": "信息架构、页面线框、交互规则与设计系统。"
+        },
+        {
+          "id": "design",
+          "label": "详细设计",
+          "order": 3,
+          "summary": "业务流程、领域对象、状态机、技术选型与架构评估。"
+        },
+        {
+          "id": "database",
+          "label": "数据库设计",
+          "order": 4,
+          "summary": "ER 建模、字段约束、DDL、索引与 SQL 性能优化。"
+        },
+        {
+          "id": "api",
+          "label": "接口设计",
+          "order": 5,
+          "summary": "REST 资源、文档、错误码、鉴权与接口联调。"
+        },
+        {
+          "id": "implementation",
+          "label": "编码实现",
+          "order": 6,
+          "summary": "项目初始化、组件、业务实现、代码解释与最小修复。"
+        },
+        {
+          "id": "testing",
+          "label": "软件测试",
+          "order": 7,
+          "summary": "测试计划、单元测试、集成测试、自动化与验收。"
+        },
+        {
+          "id": "operations",
+          "label": "部署运维",
+          "order": 8,
+          "summary": "容器部署、Nginx、CI/CD、日志分析与上线回滚。"
+        },
+        {
+          "id": "engineering",
+          "label": "工程协作与代码治理",
+          "order": 9,
+          "summary": "Git 协作、PR 审查、代码安全、项目规则与技术债。"
+        }
+      ]
+    },
+    {
+      "id": "computer",
+      "label": "计算机科学",
+      "icon": "∑",
+      "hue": 230,
+      "summary": "编程语言、数据结构、算法、操作系统、网络与数学基础。",
+      "order": 2,
+      "children": [
+        {
+          "id": "languages",
+          "label": "编程语言",
+          "order": 1,
+          "summary": "语法、类型系统、内存模型与语言特性陪练。"
+        },
+        {
+          "id": "structures",
+          "label": "数据结构",
+          "order": 2,
+          "summary": "数组、链表、树、图、哈希与选型分析。"
+        },
+        {
+          "id": "algorithms",
+          "label": "算法",
+          "order": 3,
+          "summary": "复杂度、经典算法、刷题思路与题解复盘。"
+        },
+        {
+          "id": "os",
+          "label": "操作系统",
+          "order": 4,
+          "summary": "进程线程、调度、内存、文件系统与并发同步。"
+        },
+        {
+          "id": "networks",
+          "label": "网络",
+          "order": 5,
+          "summary": "TCP/IP、HTTP、DNS、路由与请求全链路。"
+        },
+        {
+          "id": "architecture",
+          "label": "计算机组成与体系",
+          "order": 6,
+          "summary": "CPU、存储层次、指令集与性能分析。"
+        },
+        {
+          "id": "math",
+          "label": "数学基础",
+          "order": 7,
+          "summary": "离散数学、线性代数、概率统计与证明训练。"
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "label": "人工智能",
+      "icon": "✦",
+      "hue": 270,
+      "summary": "大模型应用、提示词、上下文、RAG、智能体、MCP 与评估训练。",
+      "order": 3,
+      "children": [
+        {
+          "id": "llm",
+          "label": "大模型应用",
+          "order": 1,
+          "summary": "结构化输出、应用集成、成本与可靠性设计。"
+        },
+        {
+          "id": "prompt",
+          "label": "提示词工程",
+          "order": 2,
+          "summary": "任务拆解、指令设计、迭代与提示词审查。"
+        },
+        {
+          "id": "context",
+          "label": "上下文工程",
+          "order": 3,
+          "summary": "上下文组织、压缩、记忆与长对话管理。"
+        },
+        {
+          "id": "rag",
+          "label": "知识库与检索",
+          "order": 4,
+          "summary": "数据准备、切片、召回、重排与检索评估。"
+        },
+        {
+          "id": "agent",
+          "label": "智能体",
+          "order": 5,
+          "summary": "工具定义、规划、权限边界与失败处理。"
+        },
+        {
+          "id": "mcp",
+          "label": "工具协议",
+          "order": 6,
+          "summary": "MCP 接口、资源、工具与提示模板设计。"
+        },
+        {
+          "id": "skills",
+          "label": "技能设计",
+          "order": 7,
+          "summary": "Skill 结构、触发描述、测试与维护。"
+        },
+        {
+          "id": "evaluation",
+          "label": "模型评估",
+          "order": 8,
+          "summary": "评估集、评分标准、对照实验与结果分析。"
+        },
+        {
+          "id": "training",
+          "label": "模型训练",
+          "order": 9,
+          "summary": "微调数据、训练配置与效果分析。"
+        }
+      ]
+    },
+    {
+      "id": "data",
+      "label": "数据科学与分析",
+      "icon": "▥",
+      "hue": 190,
+      "summary": "数据清洗、统计分析、可视化、数据建模与商业分析。",
+      "order": 4,
+      "children": [
+        {
+          "id": "cleaning",
+          "label": "数据清洗",
+          "order": 1,
+          "summary": "缺失值、异常值、重复数据与格式标准化。"
+        },
+        {
+          "id": "statistics",
+          "label": "统计分析",
+          "order": 2,
+          "summary": "描述统计、假设检验、相关与回归解读。"
+        },
+        {
+          "id": "visualization",
+          "label": "可视化",
+          "order": 3,
+          "summary": "图表选型、仪表盘布局与数据叙事。"
+        },
+        {
+          "id": "modeling",
+          "label": "数据建模",
+          "order": 4,
+          "summary": "指标体系、维度建模与预测方案设计。"
+        },
+        {
+          "id": "business",
+          "label": "商业数据分析",
+          "order": 5,
+          "summary": "业务指标拆解、归因分析与决策建议。"
+        }
+      ]
+    },
+    {
+      "id": "education",
+      "label": "教育与学习",
+      "icon": "✎",
+      "hue": 150,
+      "summary": "知识讲解、课程设计、练习反馈、考试复习与学习规划。",
+      "order": 5,
+      "children": [
+        {
+          "id": "explanation",
+          "label": "知识讲解",
+          "order": 1,
+          "summary": "把复杂概念讲清、举例并检查理解。"
+        },
+        {
+          "id": "curriculum",
+          "label": "课程设计",
+          "order": 2,
+          "summary": "学习路径、章节目标、练习与评估设计。"
+        },
+        {
+          "id": "practice",
+          "label": "练习与反馈",
+          "order": 3,
+          "summary": "出题、陪练、批改与针对性反馈。"
+        },
+        {
+          "id": "exam",
+          "label": "考试复习",
+          "order": 4,
+          "summary": "考纲梳理、重点提炼、模拟题与错题复盘。"
+        },
+        {
+          "id": "plan",
+          "label": "学习规划",
+          "order": 5,
+          "summary": "目标拆解、时间安排与阶段检查点。"
+        }
+      ]
+    },
+    {
+      "id": "research",
+      "label": "科研与深度研究",
+      "icon": "◎",
+      "hue": 250,
+      "summary": "文献检索、论文阅读、研究方法、行业调研与证据核查。",
+      "order": 6,
+      "children": [
+        {
+          "id": "literature",
+          "label": "文献检索",
+          "order": 1,
+          "summary": "检索式、数据库选择、筛选与综述整理。"
+        },
+        {
+          "id": "paper",
+          "label": "论文阅读",
+          "order": 2,
+          "summary": "结构化精读、方法拆解、局限与复现要点。"
+        },
+        {
+          "id": "method",
+          "label": "研究方法",
+          "order": 3,
+          "summary": "研究问题、假设、实验设计与效度分析。"
+        },
+        {
+          "id": "industry",
+          "label": "行业调研",
+          "order": 4,
+          "summary": "市场格局、竞争分析、访谈提纲与调研报告。"
+        },
+        {
+          "id": "evidence",
+          "label": "证据核查",
+          "order": 5,
+          "summary": "主张拆解、来源分级、事实核查与不确定性标注。"
+        }
+      ]
+    },
+    {
+      "id": "language",
+      "label": "语言与翻译",
+      "icon": "译",
+      "hue": 20,
+      "summary": "词汇、语法、阅读、写作、口语与翻译学习。",
+      "order": 7,
+      "children": [
+        {
+          "id": "vocabulary",
+          "label": "词汇",
+          "order": 1,
+          "summary": "词根词缀、语境记忆、搭配与复习计划。"
+        },
+        {
+          "id": "grammar",
+          "label": "语法",
+          "order": 2,
+          "summary": "语法点讲解、改错、对比与练习。"
+        },
+        {
+          "id": "reading",
+          "label": "阅读",
+          "order": 3,
+          "summary": "长难句、篇章结构、精读与泛读训练。"
+        },
+        {
+          "id": "writing",
+          "label": "写作",
+          "order": 4,
+          "summary": "句子润色、段落组织、文体与批改。"
+        },
+        {
+          "id": "speaking",
+          "label": "口语",
+          "order": 5,
+          "summary": "情景对话、表达替换与口语陪练。"
+        },
+        {
+          "id": "translation",
+          "label": "翻译",
+          "order": 6,
+          "summary": "中英互译、术语一致、风格与审校。"
+        }
+      ]
+    },
+    {
+      "id": "writing",
+      "label": "写作与文学",
+      "icon": "文",
+      "hue": 330,
+      "summary": "文章博客、小说、剧本、世界观与润色编辑。",
+      "order": 8,
+      "children": [
+        {
+          "id": "blog",
+          "label": "文章与博客",
+          "order": 1,
+          "summary": "选题、提纲、初稿、标题与发布检查。"
+        },
+        {
+          "id": "fiction",
+          "label": "小说",
+          "order": 2,
+          "summary": "人物、冲突、情节推进与章节写作。"
+        },
+        {
+          "id": "script",
+          "label": "剧本",
+          "order": 3,
+          "summary": "场次、对白、节奏与视听化表达。"
+        },
+        {
+          "id": "worldbuilding",
+          "label": "世界观",
+          "order": 4,
+          "summary": "设定体系、规则一致性、势力与历史脉络。"
+        },
+        {
+          "id": "editing",
+          "label": "润色与编辑",
+          "order": 5,
+          "summary": "结构、语言、节奏与事实层面的修改建议。"
+        }
+      ]
+    },
+    {
+      "id": "visual",
+      "label": "视觉设计",
+      "icon": "◈",
+      "hue": 300,
+      "summary": "UI/UX、平面设计、品牌、插画、摄影与图像生成。",
+      "order": 9,
+      "children": [
+        {
+          "id": "uiux",
+          "label": "UI/UX",
+          "order": 1,
+          "summary": "界面结构、交互流程、可用性与设计评审。"
+        },
+        {
+          "id": "graphic",
+          "label": "平面设计",
+          "order": 2,
+          "summary": "版式、配色、字体、海报与物料设计。"
+        },
+        {
+          "id": "brand",
+          "label": "品牌",
+          "order": 3,
+          "summary": "品牌定位、视觉识别、语气与一致性。"
+        },
+        {
+          "id": "illustration",
+          "label": "插画",
+          "order": 4,
+          "summary": "画面构图、风格描述、提示词与系列延展。"
+        },
+        {
+          "id": "photo",
+          "label": "摄影与图像生成",
+          "order": 5,
+          "summary": "拍摄方案、光线构图、修图与图像提示词。"
+        }
+      ]
+    },
+    {
+      "id": "media",
+      "label": "多媒体创作",
+      "icon": "▶",
+      "hue": 350,
+      "summary": "视频、分镜、音频、音乐与动画创作。",
+      "order": 10,
+      "children": [
+        {
+          "id": "video",
+          "label": "视频",
+          "order": 1,
+          "summary": "脚本、节奏、镜头语言与剪辑思路。"
+        },
+        {
+          "id": "storyboard",
+          "label": "分镜",
+          "order": 2,
+          "summary": "镜头拆分、景别、时长与画面描述。"
+        },
+        {
+          "id": "audio",
+          "label": "音频",
+          "order": 3,
+          "summary": "播客、配音、音效与声音设计。"
+        },
+        {
+          "id": "music",
+          "label": "音乐",
+          "order": 4,
+          "summary": "作词、编曲思路、旋律与风格描述。"
+        },
+        {
+          "id": "animation",
+          "label": "动画",
+          "order": 5,
+          "summary": "动作节奏、角色设定与动画提示词。"
+        }
+      ]
+    },
+    {
+      "id": "business",
+      "label": "商业与运营",
+      "icon": "↗",
+      "hue": 30,
+      "summary": "市场、营销、电商、增长与产品运营。",
+      "order": 11,
+      "children": [
+        {
+          "id": "market",
+          "label": "市场",
+          "order": 1,
+          "summary": "市场分析、竞品对比、定位与进入策略。"
+        },
+        {
+          "id": "marketing",
+          "label": "营销",
+          "order": 2,
+          "summary": "活动策划、内容营销、渠道与文案。"
+        },
+        {
+          "id": "commerce",
+          "label": "电商",
+          "order": 3,
+          "summary": "商品详情、店铺运营、转化与复购。"
+        },
+        {
+          "id": "growth",
+          "label": "增长",
+          "order": 4,
+          "summary": "增长模型、漏斗分析、实验与留存。"
+        },
+        {
+          "id": "product",
+          "label": "产品运营",
+          "order": 5,
+          "summary": "用户运营、内容运营、数据指标与复盘。"
+        }
+      ]
+    },
+    {
+      "id": "career",
+      "label": "职场与求职",
+      "icon": "◉",
+      "hue": 45,
+      "summary": "简历、面试、职业规划与沟通谈判。",
+      "order": 12,
+      "children": [
+        {
+          "id": "resume",
+          "label": "简历",
+          "order": 1,
+          "summary": "经历梳理、成果量化、岗位匹配与修改。"
+        },
+        {
+          "id": "interview",
+          "label": "面试",
+          "order": 2,
+          "summary": "问题准备、模拟追问、复盘与表达优化。"
+        },
+        {
+          "id": "planning",
+          "label": "职业规划",
+          "order": 3,
+          "summary": "能力盘点、方向选择、阶段目标与行动路径。"
+        },
+        {
+          "id": "communication",
+          "label": "沟通谈判",
+          "order": 4,
+          "summary": "汇报、反馈、冲突处理与薪资谈判。"
+        }
+      ]
+    },
+    {
+      "id": "office",
+      "label": "办公与管理",
+      "icon": "▤",
+      "hue": 170,
+      "summary": "文档、表格、演示、会议与项目管理。",
+      "order": 13,
+      "children": [
+        {
+          "id": "documents",
+          "label": "文档",
+          "order": 1,
+          "summary": "方案、报告、纪要、规范与邮件撰写。"
+        },
+        {
+          "id": "spreadsheet",
+          "label": "表格",
+          "order": 2,
+          "summary": "公式、数据整理、透视分析与模板设计。"
+        },
+        {
+          "id": "slides",
+          "label": "演示",
+          "order": 3,
+          "summary": "汇报结构、页面文案、图表与演讲备注。"
+        },
+        {
+          "id": "meeting",
+          "label": "会议",
+          "order": 4,
+          "summary": "议程、纪要、行动项与复盘。"
+        },
+        {
+          "id": "project",
+          "label": "项目管理",
+          "order": 5,
+          "summary": "范围、里程碑、风险、排期与进度同步。"
+        }
+      ]
+    },
+    {
+      "id": "humanities",
+      "label": "人文与社会科学",
+      "icon": "◍",
+      "hue": 15,
+      "summary": "历史、哲学、社会文化与经济知识。",
+      "order": 14,
+      "children": [
+        {
+          "id": "history",
+          "label": "历史",
+          "order": 1,
+          "summary": "时间线、因果分析、史料辨析与比较。"
+        },
+        {
+          "id": "philosophy",
+          "label": "哲学",
+          "order": 2,
+          "summary": "概念澄清、论证重构、立场对比与反思。"
+        },
+        {
+          "id": "society",
+          "label": "社会与文化",
+          "order": 3,
+          "summary": "社会现象分析、文化比较与多视角讨论。"
+        },
+        {
+          "id": "economics",
+          "label": "经济知识",
+          "order": 4,
+          "summary": "经济学概念、政策解读与生活应用。"
+        }
+      ]
+    },
+    {
+      "id": "life",
+      "label": "个人成长与生活",
+      "icon": "☀",
+      "hue": 50,
+      "summary": "目标规划、时间管理、思维训练、运动健康与旅行计划。",
+      "order": 15,
+      "children": [
+        {
+          "id": "goals",
+          "label": "目标规划",
+          "order": 1,
+          "summary": "目标澄清、拆解里程碑、复盘与调整。"
+        },
+        {
+          "id": "time",
+          "label": "时间管理",
+          "order": 2,
+          "summary": "精力分配、优先级、日程与习惯设计。"
+        },
+        {
+          "id": "thinking",
+          "label": "思维训练",
+          "order": 3,
+          "summary": "批判性思维、决策分析、复盘与表达。"
+        },
+        {
+          "id": "fitness",
+          "label": "运动与健康知识",
+          "order": 4,
+          "summary": "通用运动计划与健康信息整理，不替代专业医疗建议。"
+        },
+        {
+          "id": "travel",
+          "label": "旅行计划",
+          "order": 5,
+          "summary": "行程规划、预算清单、行前准备与备选方案。"
+        }
+      ]
+    }
+  ],
+  "tags": [
+    {
+      "id": "agent",
+      "label": "Agent",
+      "kind": "technology",
+      "aliases": [
+        "智能体"
+      ]
+    },
+    {
+      "id": "api",
+      "label": "API",
+      "kind": "technology",
+      "aliases": [
+        "接口"
+      ]
+    },
+    {
+      "id": "astro",
+      "label": "Astro",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "ci-cd",
+      "label": "CI/CD",
+      "kind": "technology",
+      "aliases": [
+        "持续集成",
+        "持续交付"
+      ]
+    },
+    {
+      "id": "cpp",
+      "label": "C++",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "csharp",
+      "label": "C#",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "css",
+      "label": "CSS",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "database",
+      "label": "数据库",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "dns",
+      "label": "DNS",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "docker",
+      "label": "Docker",
+      "kind": "technology",
+      "aliases": [
+        "容器"
+      ]
+    },
+    {
+      "id": "dotnet",
+      "label": ".NET",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "elasticsearch",
+      "label": "Elasticsearch",
+      "kind": "technology",
+      "aliases": [
+        "ES"
+      ]
+    },
+    {
+      "id": "embedding",
+      "label": "Embedding",
+      "kind": "technology",
+      "aliases": [
+        "向量"
+      ]
+    },
+    {
+      "id": "excel",
+      "label": "Excel",
+      "kind": "technology",
+      "aliases": [
+        "电子表格"
+      ]
+    },
+    {
+      "id": "fastapi",
+      "label": "FastAPI",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "figma",
+      "label": "Figma",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "git",
+      "label": "Git",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "github",
+      "label": "GitHub",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "github-actions",
+      "label": "GitHub Actions",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "graphql",
+      "label": "GraphQL",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "html",
+      "label": "HTML",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "http",
+      "label": "HTTP",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "java",
+      "label": "Java",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "javascript",
+      "label": "JavaScript",
+      "kind": "technology",
+      "aliases": [
+        "JS"
+      ]
+    },
+    {
+      "id": "json",
+      "label": "JSON",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "junit",
+      "label": "JUnit",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "kubernetes",
+      "label": "Kubernetes",
+      "kind": "technology",
+      "aliases": [
+        "K8s"
+      ]
+    },
+    {
+      "id": "linux",
+      "label": "Linux",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "llm",
+      "label": "LLM",
+      "kind": "technology",
+      "aliases": [
+        "大模型",
+        "大语言模型"
+      ]
+    },
+    {
+      "id": "markdown",
+      "label": "Markdown",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "mcp",
+      "label": "MCP",
+      "kind": "technology",
+      "aliases": [
+        "Model Context Protocol"
+      ]
+    },
+    {
+      "id": "mongodb",
+      "label": "MongoDB",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "mysql",
+      "label": "MySQL",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "nginx",
+      "label": "Nginx",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "nodejs",
+      "label": "Node.js",
+      "kind": "technology",
+      "aliases": [
+        "Node"
+      ]
+    },
+    {
+      "id": "oracle",
+      "label": "Oracle",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "playwright",
+      "label": "Playwright",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "postgresql",
+      "label": "PostgreSQL",
+      "kind": "technology",
+      "aliases": [
+        "postgres",
+        "pg"
+      ]
+    },
+    {
+      "id": "powerpoint",
+      "label": "PowerPoint",
+      "kind": "technology",
+      "aliases": [
+        "PPT"
+      ]
+    },
+    {
+      "id": "prompt",
+      "label": "提示词",
+      "kind": "technology",
+      "aliases": [
+        "Prompt"
+      ]
+    },
+    {
+      "id": "pytest",
+      "label": "pytest",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "python",
+      "label": "Python",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "pytorch",
+      "label": "PyTorch",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "rag",
+      "label": "RAG",
+      "kind": "technology",
+      "aliases": [
+        "检索增强生成",
+        "知识库检索"
+      ]
+    },
+    {
+      "id": "react",
+      "label": "React",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "redis",
+      "label": "Redis",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "rest",
+      "label": "REST",
+      "kind": "technology",
+      "aliases": [
+        "RESTful"
+      ]
+    },
+    {
+      "id": "shell",
+      "label": "Shell",
+      "kind": "technology",
+      "aliases": [
+        "Bash"
+      ]
+    },
+    {
+      "id": "spring-boot",
+      "label": "Spring Boot",
+      "kind": "technology",
+      "aliases": [
+        "SpringBoot"
+      ]
+    },
+    {
+      "id": "sql",
+      "label": "SQL",
+      "kind": "technology",
+      "aliases": [
+        "结构化查询语言"
+      ]
+    },
+    {
+      "id": "tcp-ip",
+      "label": "TCP/IP",
+      "kind": "technology",
+      "aliases": [
+        "TCP",
+        "IP"
+      ]
+    },
+    {
+      "id": "typescript",
+      "label": "TypeScript",
+      "kind": "technology",
+      "aliases": [
+        "TS"
+      ]
+    },
+    {
+      "id": "vector-db",
+      "label": "向量数据库",
+      "kind": "technology",
+      "aliases": [
+        "Vector DB"
+      ]
+    },
+    {
+      "id": "vite",
+      "label": "Vite",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "vue",
+      "label": "Vue",
+      "kind": "technology",
+      "aliases": [
+        "Vue 3",
+        "Vue3"
+      ]
+    },
+    {
+      "id": "word",
+      "label": "Word",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "yaml",
+      "label": "YAML",
+      "kind": "technology",
+      "aliases": []
+    },
+    {
+      "id": "agent-design",
+      "label": "智能体设计",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "api-design",
+      "label": "接口设计",
+      "kind": "task",
+      "aliases": [
+        "API 设计"
+      ]
+    },
+    {
+      "id": "api-testing",
+      "label": "接口测试",
+      "kind": "task",
+      "aliases": [
+        "接口联调"
+      ]
+    },
+    {
+      "id": "brainstorming",
+      "label": "头脑风暴",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "code-explanation",
+      "label": "代码解释",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "code-generation",
+      "label": "代码生成",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "code-review",
+      "label": "代码审查",
+      "kind": "task",
+      "aliases": [
+        "代码评审",
+        "PR 审查"
+      ]
+    },
+    {
+      "id": "collaboration",
+      "label": "团队协作",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "context-engineering",
+      "label": "上下文工程",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "data-analysis",
+      "label": "数据分析",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "data-cleaning",
+      "label": "数据清洗",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "database-design",
+      "label": "数据库设计",
+      "kind": "task",
+      "aliases": [
+        "ER建模"
+      ]
+    },
+    {
+      "id": "debugging",
+      "label": "调试排错",
+      "kind": "task",
+      "aliases": [
+        "Bug 定位"
+      ]
+    },
+    {
+      "id": "deployment",
+      "label": "部署",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "documentation",
+      "label": "文档撰写",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "editing",
+      "label": "润色",
+      "kind": "task",
+      "aliases": [
+        "编辑"
+      ]
+    },
+    {
+      "id": "evaluation",
+      "label": "评估",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "exam-prep",
+      "label": "备考",
+      "kind": "task",
+      "aliases": [
+        "考试复习"
+      ]
+    },
+    {
+      "id": "growth",
+      "label": "增长",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "integration-testing",
+      "label": "集成测试",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "interview",
+      "label": "面试",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "literature-review",
+      "label": "文献综述",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "marketing",
+      "label": "营销",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "mcp-design",
+      "label": "MCP 设计",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "meeting",
+      "label": "会议",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "operations",
+      "label": "运维",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "paper-reading",
+      "label": "论文阅读",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "performance",
+      "label": "性能优化",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "planning",
+      "label": "规划",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "presentation",
+      "label": "演示汇报",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "product",
+      "label": "产品运营",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "project-management",
+      "label": "项目管理",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "prompt-engineering",
+      "label": "提示词工程",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "prototyping",
+      "label": "原型设计",
+      "kind": "task",
+      "aliases": [
+        "线框"
+      ]
+    },
+    {
+      "id": "rag-optimization",
+      "label": "检索优化",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "refactoring",
+      "label": "重构",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "requirements-analysis",
+      "label": "需求分析",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "research",
+      "label": "调研",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "resume",
+      "label": "简历",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "risk-analysis",
+      "label": "风险分析",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "security",
+      "label": "安全审查",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "spreadsheet",
+      "label": "表格处理",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "summarization",
+      "label": "总结",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "system-design",
+      "label": "系统设计",
+      "kind": "task",
+      "aliases": [
+        "详细设计",
+        "架构设计"
+      ]
+    },
+    {
+      "id": "task-breakdown",
+      "label": "任务拆解",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "teaching",
+      "label": "教学",
+      "kind": "task",
+      "aliases": [
+        "讲解"
+      ]
+    },
+    {
+      "id": "testing",
+      "label": "软件测试",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "translation",
+      "label": "翻译",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "tutoring",
+      "label": "陪练",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "unit-testing",
+      "label": "单元测试",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "visualization",
+      "label": "可视化",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "writing",
+      "label": "写作",
+      "kind": "task",
+      "aliases": []
+    },
+    {
+      "id": "ai-engineer",
+      "label": "AI 应用工程师",
+      "kind": "role",
+      "aliases": []
+    },
+    {
+      "id": "backend-engineer",
+      "label": "后端工程师",
+      "kind": "role",
+      "aliases": []
+    },
+    {
+      "id": "data-analyst",
+      "label": "数据分析师",
+      "kind": "role",
+      "aliases": []
+    },
+    {
+      "id": "designer",
+      "label": "设计师",
+      "kind": "role",
+      "aliases": []
+    },
+    {
+      "id": "developer",
+      "label": "开发者",
+      "kind": "role",
+      "aliases": []
+    },
+    {
+      "id": "frontend-engineer",
+      "label": "前端工程师",
+      "kind": "role",
+      "aliases": []
+    },
+    {
+      "id": "fullstack-engineer",
+      "label": "全栈工程师",
+      "kind": "role",
+      "aliases": []
+    },
+    {
+      "id": "job-seeker",
+      "label": "求职者",
+      "kind": "role",
+      "aliases": []
+    },
+    {
+      "id": "manager",
+      "label": "管理者",
+      "kind": "role",
+      "aliases": []
+    },
+    {
+      "id": "operations-engineer",
+      "label": "运维工程师",
+      "kind": "role",
+      "aliases": []
+    },
+    {
+      "id": "product-manager",
+      "label": "产品经理",
+      "kind": "role",
+      "aliases": []
+    },
+    {
+      "id": "qa-engineer",
+      "label": "测试工程师",
+      "kind": "role",
+      "aliases": []
+    },
+    {
+      "id": "researcher",
+      "label": "研究者",
+      "kind": "role",
+      "aliases": []
+    },
+    {
+      "id": "student",
+      "label": "学生",
+      "kind": "role",
+      "aliases": []
+    },
+    {
+      "id": "teacher",
+      "label": "教师",
+      "kind": "role",
+      "aliases": []
+    },
+    {
+      "id": "writer",
+      "label": "写作者",
+      "kind": "role",
+      "aliases": []
+    },
+    {
+      "id": "checklist",
+      "label": "清单",
+      "kind": "output",
+      "aliases": []
+    },
+    {
+      "id": "code",
+      "label": "代码",
+      "kind": "output",
+      "aliases": []
+    },
+    {
+      "id": "diagram",
+      "label": "图表",
+      "kind": "output",
+      "aliases": [
+        "图示"
+      ]
+    },
+    {
+      "id": "document",
+      "label": "文档",
+      "kind": "output",
+      "aliases": []
+    },
+    {
+      "id": "outline",
+      "label": "大纲",
+      "kind": "output",
+      "aliases": []
+    },
+    {
+      "id": "plan",
+      "label": "计划",
+      "kind": "output",
+      "aliases": []
+    },
+    {
+      "id": "report",
+      "label": "报告",
+      "kind": "output",
+      "aliases": []
+    },
+    {
+      "id": "review-comments",
+      "label": "评审意见",
+      "kind": "output",
+      "aliases": []
+    },
+    {
+      "id": "slides",
+      "label": "幻灯片",
+      "kind": "output",
+      "aliases": []
+    },
+    {
+      "id": "summary",
+      "label": "摘要",
+      "kind": "output",
+      "aliases": []
+    },
+    {
+      "id": "table",
+      "label": "表格",
+      "kind": "output",
+      "aliases": []
+    },
+    {
+      "id": "test-cases",
+      "label": "测试用例",
+      "kind": "output",
+      "aliases": []
+    }
+  ],
+  "environments": [
+    {
+      "id": "general-chat",
+      "label": "通用文本模型"
+    },
+    {
+      "id": "coding-agent",
+      "label": "编码智能体"
+    },
+    {
+      "id": "research-tool",
+      "label": "研究检索工具"
+    },
+    {
+      "id": "image-model",
+      "label": "图像模型"
+    },
+    {
+      "id": "video-model",
+      "label": "视频模型"
+    },
+    {
+      "id": "audio-model",
+      "label": "音频模型"
+    }
+  ],
+  "cards": [
+    {
+      "slug": "agent-design",
+      "title": "Agent 智能体设计",
+      "titleEn": "AI Agent Design",
+      "description": "从任务目标出发设计智能体的工具、规划循环、记忆、失败处理与权限边界，避免不可控的自主执行。",
+      "category": "ai",
+      "subcategory": "agent",
+      "type": "template",
+      "language": "zh-CN",
+      "tags": [
+        "agent-design",
+        "agent",
+        "llm",
+        "mcp",
+        "evaluation",
+        "risk-analysis",
+        "ai-engineer",
+        "diagram"
+      ],
+      "tech": [
+        "agent",
+        "llm",
+        "mcp"
+      ],
+      "environment": [
+        "general-chat",
+        "coding-agent",
+        "research-tool"
+      ],
+      "featured": false,
+      "featuredOrder": null,
+      "verificationStatus": "pending",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-16",
+      "publishedAt": "2026-12-16"
+    },
+    {
+      "slug": "ai-coding-task",
+      "title": "AI Coding 任务拆解",
+      "titleEn": "AI Coding Task Breakdown",
+      "description": "把开发需求拆解为 AI 编程助手可执行的小任务，明确上下文、验收标准、改动边界与验证命令。",
+      "category": "software",
+      "subcategory": "engineering",
+      "type": "template",
+      "language": "zh-CN",
+      "tags": [
+        "task-breakdown",
+        "code-generation",
+        "collaboration",
+        "documentation",
+        "checklist",
+        "fullstack-engineer",
+        "ai-engineer",
+        "git",
+        "markdown"
+      ],
+      "tech": [
+        "git",
+        "markdown"
+      ],
+      "environment": [
+        "coding-agent",
+        "general-chat"
+      ],
+      "featured": true,
+      "featuredOrder": 6,
+      "verificationStatus": "pending",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-16",
+      "publishedAt": "2026-12-16"
+    },
+    {
+      "slug": "algorithm-coach",
+      "title": "算法陪练",
+      "titleEn": "Algorithm Coaching Tutor",
+      "description": "以提示而非直接给答案的方式陪练算法题，引导分析题意、推导思路、分析复杂度并总结同类题。",
+      "category": "computer",
+      "subcategory": "algorithms",
+      "type": "template",
+      "language": "zh-CN",
+      "tags": [
+        "tutoring",
+        "teaching",
+        "code-explanation",
+        "student",
+        "developer",
+        "code",
+        "test-cases",
+        "java",
+        "python",
+        "cpp",
+        "javascript"
+      ],
+      "tech": [
+        "java",
+        "python",
+        "cpp",
+        "javascript"
+      ],
+      "environment": [
+        "general-chat",
+        "coding-agent"
+      ],
+      "featured": false,
+      "featuredOrder": null,
+      "verificationStatus": "pending",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-16",
+      "publishedAt": "2026-12-16"
+    },
+    {
+      "slug": "api-integration-test",
+      "title": "接口联调测试",
+      "titleEn": "API Integration Test Plan",
+      "description": "根据接口文档与联调场景生成联调步骤、测试数据、请求示例、排查清单与联调结论模板。",
+      "category": "software",
+      "subcategory": "api",
+      "type": "template",
+      "language": "zh-CN",
+      "tags": [
+        "api-testing",
+        "integration-testing",
+        "api",
+        "rest",
+        "http",
+        "debugging",
+        "fullstack-engineer",
+        "test-cases",
+        "json"
+      ],
+      "tech": [
+        "api",
+        "rest",
+        "http",
+        "json"
+      ],
+      "environment": [
+        "general-chat",
+        "coding-agent"
+      ],
+      "featured": false,
+      "featuredOrder": null,
+      "verificationStatus": "pending",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-16",
+      "publishedAt": "2026-12-16"
+    },
+    {
+      "slug": "blog-outline-draft",
+      "title": "博客文章提纲与初稿",
+      "titleEn": "Blog Outline and First Draft",
+      "description": "根据主题、读者与核心观点生成文章提纲和初稿，提供标题备选、开头钩子与发布前检查清单。",
+      "category": "writing",
+      "subcategory": "blog",
+      "type": "template",
+      "language": "zh-CN",
+      "tags": [
+        "writing",
+        "editing",
+        "outline",
+        "document",
+        "markdown",
+        "writer"
+      ],
+      "tech": [
+        "markdown"
+      ],
+      "environment": [
+        "general-chat"
+      ],
+      "featured": false,
+      "featuredOrder": null,
+      "verificationStatus": "pending",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-16",
+      "publishedAt": "2026-12-16"
+    },
+    {
+      "slug": "concept-explainer",
+      "title": "复杂概念讲解",
+      "titleEn": "Complex Concept Explainer",
+      "description": "用类比、拆解、反例与自测题把陌生概念讲清楚，并根据受众调整深度，适合自学与教学备课。",
+      "category": "education",
+      "subcategory": "explanation",
+      "type": "template",
+      "language": "zh-CN",
+      "tags": [
+        "teaching",
+        "code-explanation",
+        "outline",
+        "student",
+        "teacher"
+      ],
+      "tech": [],
+      "environment": [
+        "general-chat"
+      ],
+      "featured": false,
+      "featuredOrder": null,
+      "verificationStatus": "pending",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-16",
+      "publishedAt": "2026-12-16"
+    },
+    {
+      "slug": "context-engineering",
+      "title": "上下文工程与压缩",
+      "titleEn": "Context Engineering and Compression",
+      "description": "为长文档、多轮对话或复杂任务设计上下文分层、压缩摘要、检索注入与记忆管理策略。",
+      "category": "ai",
+      "subcategory": "context",
+      "type": "template",
+      "language": "zh-CN",
+      "tags": [
+        "context-engineering",
+        "prompt-engineering",
+        "llm",
+        "agent",
+        "ai-engineer",
+        "checklist",
+        "prompt"
+      ],
+      "tech": [
+        "llm",
+        "prompt",
+        "agent"
+      ],
+      "environment": [
+        "general-chat",
+        "coding-agent",
+        "research-tool"
+      ],
+      "featured": false,
+      "featuredOrder": null,
+      "verificationStatus": "pending",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-16",
+      "publishedAt": "2026-12-16"
+    },
+    {
+      "slug": "data-cleaning-plan",
+      "title": "数据清洗方案设计",
+      "titleEn": "Data Cleaning Plan",
+      "description": "针对表格或数据集中的缺失、重复、异常与格式问题，输出清洗规则、处理顺序、验证方法与可复现步骤。",
+      "category": "data",
+      "subcategory": "cleaning",
+      "type": "template",
+      "language": "zh-CN",
+      "tags": [
+        "data-cleaning",
+        "data-analysis",
+        "table",
+        "report",
+        "checklist",
+        "data-analyst",
+        "excel",
+        "python"
+      ],
+      "tech": [
+        "excel",
+        "python"
+      ],
+      "environment": [
+        "general-chat",
+        "coding-agent"
+      ],
+      "featured": false,
+      "featuredOrder": null,
+      "verificationStatus": "pending",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-16",
+      "publishedAt": "2026-12-16"
+    },
+    {
+      "slug": "detailed-business-design",
+      "title": "详细业务设计",
+      "titleEn": "Detailed Business Design",
+      "description": "把已确认的需求转化为业务流程、领域对象、状态流转、异常分支与接口边界的详细设计文档。",
+      "category": "software",
+      "subcategory": "design",
+      "type": "template",
+      "language": "zh-CN",
+      "tags": [
+        "system-design",
+        "documentation",
+        "diagram",
+        "risk-analysis",
+        "backend-engineer",
+        "fullstack-engineer",
+        "spring-boot",
+        "vue",
+        "mysql"
+      ],
+      "tech": [
+        "spring-boot",
+        "vue",
+        "mysql"
+      ],
+      "environment": [
+        "general-chat",
+        "coding-agent"
+      ],
+      "featured": false,
+      "featuredOrder": null,
+      "verificationStatus": "pending",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-16",
+      "publishedAt": "2026-12-16"
+    },
+    {
+      "slug": "docker-deployment",
+      "title": "Docker 容器化部署",
+      "titleEn": "Docker Container Deployment",
+      "description": "为应用生成 Dockerfile、Compose 配置、环境变量清单、健康检查与上线回滚步骤，并说明常见排错点。",
+      "category": "software",
+      "subcategory": "operations",
+      "type": "template",
+      "language": "zh-CN",
+      "tags": [
+        "deployment",
+        "operations",
+        "docker",
+        "kubernetes",
+        "nginx",
+        "linux",
+        "operations-engineer",
+        "checklist"
+      ],
+      "tech": [
+        "docker",
+        "kubernetes",
+        "nginx",
+        "linux"
+      ],
+      "environment": [
+        "general-chat",
+        "coding-agent"
+      ],
+      "featured": false,
+      "featuredOrder": null,
+      "verificationStatus": "pending",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-16",
+      "publishedAt": "2026-12-16"
+    },
+    {
+      "slug": "er-database-design",
+      "title": "ER 数据库设计",
+      "titleEn": "ER Database Design",
+      "description": "根据业务描述识别实体与关系，输出 ER 模型、字段类型约束、索引建议与建表 DDL 要点。",
+      "category": "software",
+      "subcategory": "database",
+      "type": "template",
+      "language": "zh-CN",
+      "tags": [
+        "database-design",
+        "database",
+        "sql",
+        "mysql",
+        "postgresql",
+        "diagram",
+        "backend-engineer"
+      ],
+      "tech": [
+        "sql",
+        "mysql",
+        "postgresql",
+        "database"
+      ],
+      "environment": [
+        "general-chat",
+        "coding-agent"
+      ],
+      "featured": true,
+      "featuredOrder": 3,
+      "verificationStatus": "pending",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-16",
+      "publishedAt": "2026-12-16"
+    },
+    {
+      "slug": "git-collaboration",
+      "title": "Git 团队协作流程",
+      "titleEn": "Git Team Collaboration Workflow",
+      "description": "根据团队规模与发布节奏设计 Git 分支模型、提交规范、PR 流程、冲突处理与回滚策略。",
+      "category": "software",
+      "subcategory": "engineering",
+      "type": "template",
+      "language": "zh-CN",
+      "tags": [
+        "collaboration",
+        "git",
+        "github",
+        "documentation",
+        "checklist",
+        "developer"
+      ],
+      "tech": [
+        "git",
+        "github"
+      ],
+      "environment": [
+        "general-chat",
+        "coding-agent"
+      ],
+      "featured": false,
+      "featuredOrder": null,
+      "verificationStatus": "pending",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-16",
+      "publishedAt": "2026-12-16"
+    },
+    {
+      "slug": "history-cause-analysis",
+      "title": "历史事件因果分析",
+      "titleEn": "Historical Event Cause Analysis",
+      "description": "用时间线、背景、多因素因果与不同史学观点分析历史事件，适合历史学习与论述题训练。",
+      "category": "humanities",
+      "subcategory": "history",
+      "type": "prompt",
+      "language": "zh-CN",
+      "tags": [
+        "research",
+        "teaching",
+        "outline",
+        "report",
+        "student",
+        "researcher"
+      ],
+      "tech": [],
+      "environment": [
+        "general-chat"
+      ],
+      "featured": false,
+      "featuredOrder": null,
+      "verificationStatus": "pending",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-16",
+      "publishedAt": "2026-12-16"
+    },
+    {
+      "slug": "java-code-review",
+      "title": "Java 代码审查",
+      "titleEn": "Java Code Review",
+      "description": "从正确性、性能、安全与可维护性审查 Java 代码，按严重级别给出可执行的修改建议。",
+      "category": "software",
+      "subcategory": "engineering",
+      "type": "template",
+      "language": "zh-CN",
+      "tags": [
+        "code-review",
+        "java",
+        "spring-boot",
+        "security",
+        "performance",
+        "refactoring",
+        "backend-engineer",
+        "review-comments"
+      ],
+      "tech": [
+        "java",
+        "spring-boot"
+      ],
+      "environment": [
+        "general-chat",
+        "coding-agent"
+      ],
+      "featured": true,
+      "featuredOrder": 5,
+      "verificationStatus": "pending",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-16",
+      "publishedAt": "2026-12-16"
+    },
+    {
+      "slug": "java-syntax-coach",
+      "title": "Java 语法陪练",
+      "titleEn": "Java Syntax Coaching Tutor",
+      "description": "通过讲解、改错与渐进练习陪练 Java 基础语法，针对报错和易混概念给出可操作的反馈。",
+      "category": "computer",
+      "subcategory": "languages",
+      "type": "template",
+      "language": "zh-CN",
+      "tags": [
+        "tutoring",
+        "teaching",
+        "java",
+        "code-explanation",
+        "student",
+        "developer"
+      ],
+      "tech": [
+        "java"
+      ],
+      "environment": [
+        "general-chat",
+        "coding-agent"
+      ],
+      "featured": false,
+      "featuredOrder": null,
+      "verificationStatus": "pending",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-16",
+      "publishedAt": "2026-12-16"
+    },
+    {
+      "slug": "literature-review",
+      "title": "文献综述检索方案",
+      "titleEn": "Literature Review Search Plan",
+      "description": "围绕研究主题拆解关键词、设计检索式、规划数据库与筛选标准，并搭出文献综述的组织框架。",
+      "category": "research",
+      "subcategory": "literature",
+      "type": "template",
+      "language": "zh-CN",
+      "tags": [
+        "literature-review",
+        "research",
+        "paper-reading",
+        "outline",
+        "report",
+        "researcher",
+        "student"
+      ],
+      "tech": [],
+      "environment": [
+        "general-chat",
+        "research-tool"
+      ],
+      "featured": false,
+      "featuredOrder": null,
+      "verificationStatus": "pending",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-16",
+      "publishedAt": "2026-12-16"
+    },
+    {
+      "slug": "mcp-tool-design",
+      "title": "MCP 工具接口设计",
+      "titleEn": "MCP Tool Interface Design",
+      "description": "设计 MCP Server 的工具、资源与错误语义，明确参数 schema、返回结构、权限与测试要点。",
+      "category": "ai",
+      "subcategory": "mcp",
+      "type": "template",
+      "language": "zh-CN",
+      "tags": [
+        "mcp-design",
+        "mcp",
+        "agent",
+        "api-design",
+        "security",
+        "documentation",
+        "ai-engineer",
+        "json"
+      ],
+      "tech": [
+        "mcp",
+        "agent",
+        "json"
+      ],
+      "environment": [
+        "general-chat",
+        "coding-agent"
+      ],
+      "featured": false,
+      "featuredOrder": null,
+      "verificationStatus": "pending",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-16",
+      "publishedAt": "2026-12-16"
+    },
+    {
+      "slug": "meeting-minutes",
+      "title": "会议纪要整理",
+      "titleEn": "Meeting Minutes Organizer",
+      "description": "把零散的会议记录整理成结论、决策、行动项与待确认问题清晰的可发送纪要，并标注责任人与期限。",
+      "category": "office",
+      "subcategory": "meeting",
+      "type": "template",
+      "language": "zh-CN",
+      "tags": [
+        "meeting",
+        "summarization",
+        "document",
+        "checklist",
+        "manager",
+        "product-manager",
+        "markdown",
+        "word"
+      ],
+      "tech": [
+        "markdown",
+        "word"
+      ],
+      "environment": [
+        "general-chat"
+      ],
+      "featured": false,
+      "featuredOrder": null,
+      "verificationStatus": "pending",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-16",
+      "publishedAt": "2026-12-16"
+    },
+    {
+      "slug": "model-evaluation",
+      "title": "大模型应用评估方案",
+      "titleEn": "LLM Application Evaluation Plan",
+      "description": "为基于大模型的应用设计评估集、评分标准、对照实验与结果分析框架，避免只看主观感觉。",
+      "category": "ai",
+      "subcategory": "evaluation",
+      "type": "template",
+      "language": "zh-CN",
+      "tags": [
+        "evaluation",
+        "llm",
+        "rag",
+        "agent",
+        "data-analysis",
+        "ai-engineer",
+        "report",
+        "test-cases"
+      ],
+      "tech": [
+        "llm",
+        "rag",
+        "agent"
+      ],
+      "environment": [
+        "general-chat",
+        "research-tool"
+      ],
+      "featured": false,
+      "featuredOrder": null,
+      "verificationStatus": "pending",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-16",
+      "publishedAt": "2026-12-16"
+    },
+    {
+      "slug": "network-principles",
+      "title": "网络原理讲解",
+      "titleEn": "Computer Network Principles Tutor",
+      "description": "把 TCP/IP、HTTP、DNS 等网络原理讲成一条可追踪的链路，结合追问、类比与面试高频问题巩固理解。",
+      "category": "computer",
+      "subcategory": "networks",
+      "type": "template",
+      "language": "zh-CN",
+      "tags": [
+        "teaching",
+        "code-explanation",
+        "tcp-ip",
+        "http",
+        "dns",
+        "student",
+        "developer"
+      ],
+      "tech": [
+        "tcp-ip",
+        "http",
+        "dns"
+      ],
+      "environment": [
+        "general-chat"
+      ],
+      "featured": false,
+      "featuredOrder": null,
+      "verificationStatus": "pending",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-16",
+      "publishedAt": "2026-12-16"
+    },
+    {
+      "slug": "page-prototype",
+      "title": "页面原型设计",
+      "titleEn": "Page Prototype Design",
+      "description": "根据产品目标与页面清单，生成页面结构、信息层级、核心交互与响应式规则的低保真原型说明。",
+      "category": "software",
+      "subcategory": "prototype",
+      "type": "template",
+      "language": "zh-CN",
+      "tags": [
+        "prototyping",
+        "system-design",
+        "diagram",
+        "checklist",
+        "product-manager",
+        "frontend-engineer",
+        "designer",
+        "html",
+        "css"
+      ],
+      "tech": [
+        "html",
+        "css"
+      ],
+      "environment": [
+        "general-chat",
+        "coding-agent"
+      ],
+      "featured": true,
+      "featuredOrder": 2,
+      "verificationStatus": "pending",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-16",
+      "publishedAt": "2026-12-16"
+    },
+    {
+      "slug": "rag-retrieval-optimization",
+      "title": "RAG 检索优化",
+      "titleEn": "RAG Retrieval Optimization",
+      "description": "诊断知识库检索召回率低、结果不相关等问题，从切片、召回、重排与评估四层给出优化方案。",
+      "category": "ai",
+      "subcategory": "rag",
+      "type": "template",
+      "language": "zh-CN",
+      "tags": [
+        "rag-optimization",
+        "rag",
+        "llm",
+        "embedding",
+        "vector-db",
+        "evaluation",
+        "ai-engineer",
+        "report"
+      ],
+      "tech": [
+        "rag",
+        "llm",
+        "embedding",
+        "vector-db"
+      ],
+      "environment": [
+        "general-chat",
+        "coding-agent",
+        "research-tool"
+      ],
+      "featured": false,
+      "featuredOrder": null,
+      "verificationStatus": "pending",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-16",
+      "publishedAt": "2026-12-16"
+    },
+    {
+      "slug": "requirement-analysis",
+      "title": "项目需求分析",
+      "titleEn": "Project Requirement Analysis",
+      "description": "从模糊想法中梳理项目目标、用户角色、范围边界、功能与非功能需求，并形成可评审的需求清单。",
+      "category": "software",
+      "subcategory": "requirements",
+      "type": "template",
+      "language": "zh-CN",
+      "tags": [
+        "requirements-analysis",
+        "system-design",
+        "documentation",
+        "checklist",
+        "product-manager"
+      ],
+      "tech": [],
+      "environment": [
+        "general-chat",
+        "coding-agent"
+      ],
+      "featured": true,
+      "featuredOrder": 1,
+      "verificationStatus": "pending",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-16",
+      "publishedAt": "2026-12-16"
+    },
+    {
+      "slug": "rest-api-design",
+      "title": "REST API 接口设计",
+      "titleEn": "REST API Design",
+      "description": "围绕资源、操作、鉴权与错误契约设计 REST 接口，输出接口清单、请求响应示例与文档要点。",
+      "category": "software",
+      "subcategory": "api",
+      "type": "template",
+      "language": "zh-CN",
+      "tags": [
+        "api-design",
+        "api",
+        "rest",
+        "http",
+        "documentation",
+        "backend-engineer",
+        "frontend-engineer",
+        "json"
+      ],
+      "tech": [
+        "api",
+        "rest",
+        "http",
+        "json"
+      ],
+      "environment": [
+        "general-chat",
+        "coding-agent"
+      ],
+      "featured": false,
+      "featuredOrder": null,
+      "verificationStatus": "pending",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-16",
+      "publishedAt": "2026-12-16"
+    },
+    {
+      "slug": "resume-optimize",
+      "title": "简历优化与岗位匹配",
+      "titleEn": "Resume Optimization and Job Matching",
+      "description": "对照目标岗位 JD 诊断简历问题，把经历改写为成果导向表达，并列出面试可能追问的薄弱点。",
+      "category": "career",
+      "subcategory": "resume",
+      "type": "template",
+      "language": "zh-CN",
+      "tags": [
+        "resume",
+        "editing",
+        "checklist",
+        "report",
+        "job-seeker",
+        "student",
+        "markdown",
+        "word"
+      ],
+      "tech": [
+        "markdown",
+        "word"
+      ],
+      "environment": [
+        "general-chat"
+      ],
+      "featured": false,
+      "featuredOrder": null,
+      "verificationStatus": "pending",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-16",
+      "publishedAt": "2026-12-16"
+    },
+    {
+      "slug": "sql-optimization",
+      "title": "SQL 性能优化分析",
+      "titleEn": "SQL Performance Optimization",
+      "description": "基于查询、索引与执行计划定位性能瓶颈，给出语义不变、可验证的 SQL 优化方案。",
+      "category": "software",
+      "subcategory": "database",
+      "type": "template",
+      "language": "zh-CN",
+      "tags": [
+        "sql",
+        "mysql",
+        "postgresql",
+        "oracle",
+        "database",
+        "performance",
+        "database-design",
+        "backend-engineer",
+        "report"
+      ],
+      "tech": [
+        "sql",
+        "mysql",
+        "postgresql",
+        "oracle"
+      ],
+      "environment": [
+        "general-chat",
+        "coding-agent"
+      ],
+      "featured": true,
+      "featuredOrder": 4,
+      "verificationStatus": "pending",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-16",
+      "publishedAt": "2026-12-16"
+    },
+    {
+      "slug": "translation-polish",
+      "title": "中英翻译与审校",
+      "titleEn": "Chinese-English Translation and Review",
+      "description": "提供中英互译并做审校，兼顾准确、术语一致与目标语言的自然表达，附关键修改说明。",
+      "category": "language",
+      "subcategory": "translation",
+      "type": "template",
+      "language": "zh-CN",
+      "tags": [
+        "translation",
+        "editing",
+        "writing",
+        "document",
+        "student",
+        "writer"
+      ],
+      "tech": [],
+      "environment": [
+        "general-chat"
+      ],
+      "featured": false,
+      "featuredOrder": null,
+      "verificationStatus": "pending",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-16",
+      "publishedAt": "2026-12-16"
+    },
+    {
+      "slug": "travel-plan",
+      "title": "旅行行程规划",
+      "titleEn": "Travel Itinerary Planner",
+      "description": "根据目的地、天数、预算与偏好生成节奏合理的每日行程、预算估算、行前清单与雨天备选方案。",
+      "category": "life",
+      "subcategory": "travel",
+      "type": "template",
+      "language": "zh-CN",
+      "tags": [
+        "planning",
+        "checklist",
+        "table",
+        "document",
+        "student",
+        "manager"
+      ],
+      "tech": [],
+      "environment": [
+        "general-chat"
+      ],
+      "featured": false,
+      "featuredOrder": null,
+      "verificationStatus": "pending",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-16",
+      "publishedAt": "2026-12-16"
+    },
+    {
+      "slug": "ui-review",
+      "title": "UI 界面设计评审",
+      "titleEn": "UI Design Review",
+      "description": "从信息层级、布局、交互、可访问性与视觉一致性评审界面方案，按优先级给出可执行的改进建议。",
+      "category": "visual",
+      "subcategory": "uiux",
+      "type": "template",
+      "language": "zh-CN",
+      "tags": [
+        "prototyping",
+        "diagram",
+        "checklist",
+        "designer",
+        "frontend-engineer",
+        "review-comments",
+        "figma",
+        "css",
+        "html"
+      ],
+      "tech": [
+        "figma",
+        "css",
+        "html"
+      ],
+      "environment": [
+        "general-chat"
+      ],
+      "featured": false,
+      "featuredOrder": null,
+      "verificationStatus": "pending",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-16",
+      "publishedAt": "2026-12-16"
+    },
+    {
+      "slug": "unit-test-design",
+      "title": "单元测试用例设计",
+      "titleEn": "Unit Test Case Design",
+      "description": "针对给定代码或函数设计单元测试用例，覆盖正常路径、边界值、异常分支与可测性改进建议。",
+      "category": "software",
+      "subcategory": "testing",
+      "type": "template",
+      "language": "zh-CN",
+      "tags": [
+        "unit-testing",
+        "testing",
+        "test-cases",
+        "junit",
+        "pytest",
+        "qa-engineer",
+        "backend-engineer",
+        "frontend-engineer",
+        "java",
+        "python",
+        "javascript",
+        "typescript"
+      ],
+      "tech": [
+        "java",
+        "python",
+        "javascript",
+        "typescript",
+        "junit",
+        "pytest"
+      ],
+      "environment": [
+        "general-chat",
+        "coding-agent"
+      ],
+      "featured": false,
+      "featuredOrder": null,
+      "verificationStatus": "pending",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-16",
+      "publishedAt": "2026-12-16"
+    }
+  ]
+}

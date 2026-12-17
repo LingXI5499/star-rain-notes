@@ -20,6 +20,16 @@ import { accountPath } from './shared/viewMode'
 import { installPublicTracking } from './modules/analytics/tracking/publicTracking'
 import { installSeoMeta } from './modules/seo/seoMeta'
 
+// 清理旧版编辑器遗留在浏览器里的本地正文恢复库、账号隐私标记和新建文档标识。
+try { globalThis.indexedDB?.deleteDatabase('star-rain-editor-drafts-v1') } catch {}
+for (const storage of [window.localStorage, window.sessionStorage]) {
+  try {
+    for (const key of Object.keys(storage)) {
+      if (key.startsWith('star-rain-draft-owner:') || key.startsWith('star-rain-editor-new:')) storage.removeItem(key)
+    }
+  } catch {}
+}
+
 const pinia = createPinia()
 installPublicTracking(router)
 installSeoMeta(router)

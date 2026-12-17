@@ -5,7 +5,7 @@ const emit=defineEmits(['action','capture'])
 const root=ref(null),popup=ref(null),opened=ref(null),position=ref({}),uid=useId()
 const item=(id,label,shortcut='',extra={})=>({id,label,shortcut,...extra})
 const groups=computed(()=>[
-  {id:'file',label:'文件',items:[item('import','导入 Markdown…','',{edit:true}),item('export-md','导出 Markdown'),item('export-pdf','导出 PDF'),item('export-word','导出 Word'),item('copy-md','复制 Markdown'),item('recovery','本地恢复点')]},
+  {id:'file',label:'文件',items:[item('import','导入 Markdown…','',{edit:true}),item('export-md','导出 Markdown'),item('export-pdf','导出 PDF'),item('export-word','导出 Word'),item('copy-md','复制 Markdown')]},
   {id:'edit',label:'编辑',items:[item('native:undo','撤销','Ctrl+Z',{edit:true}),item('native:redo','重做','Ctrl+Y',{edit:true}),item('copy-selection','复制选区 Markdown'),item('diagnostics','质量检查')]},
   {id:'paragraph',label:'段落',items:[...Array.from({length:7},(_,level)=>item(`heading:${level}`,level?`标题 ${level}`:'正文',props.headingKeys?.[`heading${level}`] || `Alt+${level}`,{edit:true})),...['list','ordered-list','check','quote'].map((name,index)=>item(`native:${name}`,['无序列表','有序列表','任务清单','引用'][index],'',{edit:true}))]},
   {id:'format',label:'格式',items:[...['bold','italic','strike','inline-code','link','code','line'].map((name,index)=>item(`native:${name}`,['加粗','斜体','删除线','行内代码','链接','代码块','分隔线'][index],'',{edit:true})),item('math','插入公式','',{edit:true}),item('table','插入表格…','',{edit:true}),item('edit-table','编辑表格…','',{edit:true}),item('code-group','插入代码组…','',{edit:true}),...(props.canUpload?[item('upload','上传图片…','',{edit:true})]:[]),...(props.canPick?[item('library','从媒体库选择图片…','',{edit:true})]:[]),item('image','图片属性…','',{edit:true}),item('media','素材公开检查')]},

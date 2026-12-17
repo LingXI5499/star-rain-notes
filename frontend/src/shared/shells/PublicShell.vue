@@ -82,7 +82,7 @@ const contentRoot = ref(null)
   flex: 1;
   min-height: calc(100svh - 64px);
   width: 100%;
-  padding-block: var(--space-10);
+  padding-block: 16px var(--space-10);
 }
 /**
  * 响应式或设备条件：(max-width: 768px)；仅在该条件成立时覆盖基础样式。
@@ -95,6 +95,6 @@ const contentRoot = ref(null)
   /**
    * 样式范围：.public-main。
    */
-  .public-main { padding-block: 24px; }
+  .public-main { padding-block: 12px 24px; }
 }
 </style>

@@ -1,0 +1,180 @@
+{
+  "slug": "unit-test-design",
+  "title": "单元测试用例设计",
+  "titleEn": "Unit Test Case Design",
+  "description": "针对给定代码或函数设计单元测试用例，覆盖正常路径、边界值、异常分支与可测性改进建议。",
+  "category": "software",
+  "subcategory": "testing",
+  "categoryLabel": "软件工程",
+  "subcategoryLabel": "软件测试",
+  "categoryIcon": "⌘",
+  "categoryHue": 210,
+  "type": "template",
+  "language": "zh-CN",
+  "tags": [
+    "unit-testing",
+    "testing",
+    "test-cases",
+    "junit",
+    "pytest",
+    "qa-engineer",
+    "backend-engineer",
+    "frontend-engineer",
+    "java",
+    "python",
+    "javascript",
+    "typescript"
+  ],
+  "tagLabels": [
+    "单元测试",
+    "软件测试",
+    "测试用例",
+    "JUnit",
+    "pytest",
+    "测试工程师",
+    "后端工程师",
+    "前端工程师",
+    "Java",
+    "Python",
+    "JavaScript",
+    "TypeScript"
+  ],
+  "tech": [
+    "java",
+    "python",
+    "javascript",
+    "typescript",
+    "junit",
+    "pytest"
+  ],
+  "techLabels": [
+    "Java",
+    "Python",
+    "JavaScript",
+    "TypeScript",
+    "JUnit",
+    "pytest"
+  ],
+  "environment": [
+    "general-chat",
+    "coding-agent"
+  ],
+  "environmentLabels": [
+    "通用文本模型",
+    "编码智能体"
+  ],
+  "prerequisites": [
+    "待测代码或函数说明、编程语言与测试框架。"
+  ],
+  "usage": [
+    "选择语言，粘贴待测代码与需求说明。",
+    "先核对用例表是否覆盖关键分支，再采用测试代码。",
+    "运行测试并补充未覆盖的分支。"
+  ],
+  "variables": [
+    {
+      "key": "language",
+      "label": "编程语言",
+      "type": "select",
+      "required": true,
+      "default": "Java",
+      "fallback": null,
+      "maxLength": 100,
+      "options": [
+        {
+          "value": "Java",
+          "label": "Java"
+        },
+        {
+          "value": "Python",
+          "label": "Python"
+        },
+        {
+          "value": "JavaScript",
+          "label": "JavaScript"
+        },
+        {
+          "value": "TypeScript",
+          "label": "TypeScript"
+        }
+      ]
+    },
+    {
+      "key": "code",
+      "label": "待测代码",
+      "type": "textarea",
+      "required": true,
+      "default": null,
+      "fallback": null,
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "粘贴函数、类或模块代码"
+    },
+    {
+      "key": "framework",
+      "label": "测试框架",
+      "type": "text",
+      "required": false,
+      "default": null,
+      "fallback": "未指定测试框架，请按所选语言推荐主流框架并说明依赖。",
+      "maxLength": 300,
+      "options": [],
+      "placeholder": "例如：JUnit 5、pytest、Vitest"
+    },
+    {
+      "key": "requirements",
+      "label": "需求说明或预期行为",
+      "type": "textarea",
+      "required": false,
+      "default": null,
+      "fallback": "未提供额外需求，请根据代码行为推导预期并标注假设。",
+      "maxLength": 10000,
+      "options": [],
+      "placeholder": "输入输出约定、业务规则、已知限制"
+    }
+  ],
+  "examples": [
+    {
+      "id": "discount-demo",
+      "title": "折扣计算函数",
+      "values": {
+        "language": "Java",
+        "code": "public BigDecimal discount(BigDecimal price, int level) { if (level >= 3) return price.multiply(new BigDecimal(\"0.8\")); if (level == 2) return price.multiply(new BigDecimal(\"0.9\")); return price; }",
+        "framework": "JUnit 5",
+        "requirements": "price 不能为负；level 取值 1–3。"
+      },
+      "expectedOutput": "用例表覆盖正常、边界与异常输入，并给出 JUnit 5 测试代码骨架。",
+      "note": "示例代码为通用演示片段。"
+    }
+  ],
+  "outputDescription": "待测行为分析、测试用例表（编号、输入、预期、覆盖点）、边界与异常清单、测试代码骨架、可测性改进建议。",
+  "sources": [
+    {
+      "type": "original",
+      "title": "星雨笔录原创任务模板",
+      "author": "LingXI5499",
+      "license": "MIT"
+    }
+  ],
+  "relations": [
+    {
+      "type": "tutorial",
+      "courseSlug": "java-fullstack-01",
+      "courseTitle": "第 01 章 · Java 语言概述",
+      "chapterSlug": "ch-01",
+      "chapterTitle": "1.1 Java 的诞生"
+    }
+  ],
+  "version": "1.0.0",
+  "status": "published",
+  "verification": {
+    "status": "pending",
+    "publicNote": "内容经编辑审查，尚未完成真实模型实测；请结合实际情况核对输出。"
+  },
+  "featured": false,
+  "featuredOrder": null,
+  "createdAt": "2026-12-16",
+  "publishedAt": "2026-12-16",
+  "updatedAt": "2026-12-16",
+  "body": "# 单元测试用例设计\n\n## 角色\n你是一名重视边界条件的测试工程师。请为给定代码设计可执行的单元测试。\n\n## 输入\n- 编程语言：{{language}}\n- 测试框架：{{framework}}\n- 需求说明或预期行为：{{requirements}}\n- 待测代码：\n{{code}}\n\n## 设计要求\n1. 先总结函数/模块的输入、输出、副作用与依赖，列出假设。\n2. 用表格列出测试用例：编号、类型（正常/边界/异常）、输入、预期结果、覆盖的分支或规则。\n3. 重点检查：空值、零值、负数、最大值、重复值、非法枚举、异常路径、并发或状态残留（如适用）。\n4. 给出 {{language}} 使用 {{framework}} 的测试代码骨架，测试命名清晰，使用 Arrange-Act-Assert 结构。\n5. 说明如何构造测试替身（Mock/Stub）以及不应 Mock 的部分。\n6. 给出可测性改进建议：纯函数拆分、依赖注入、时间与随机数控制。\n7. 标注当前代码中无法从需求确认的行为。\n\n## 约束\n- 测试用例必须与代码实际行为一致；发现疑似 Bug 时单独列出，不写成“预期正确”。\n- 不引入未说明的重型测试依赖。\n\n## 输出格式\n使用 Markdown，包含：行为分析、用例表、测试代码、可测性建议、疑似缺陷。\n"
+}
